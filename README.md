@@ -3,6 +3,17 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Pigeon Pigeon en ligne (`pigeon-en-ligne/`)
+
+Jeu de bluff en 2 équipes, chacun sur son téléphone. À chaque tour, une équipe reçoit une question insolite
+et sa vraie réponse, puis écrit 2 fausses réponses (les « pigeons »). L'autre équipe voit les 3 réponses mélangées
+et doit miser tous ses jetons, sur une ou plusieurs réponses : les jetons misés sur un pigeon sont perdus.
+Les rôles s'inversent à chaque tour ; l'équipe qui n'a plus de jetons perd.
+Trois boîtes : L'Original (dès 12 ans), Petit Pigeon (famille, dès 7 ans) et Version Extrême (18 ans et +).
+Réglages : jetons par équipe (16 par défaut), temps pour inventer, lecture à voix haute.
+Questions écrites pour ce jeu (`questions.js`, une ligne = « question | vraie réponse »), traduites automatiquement,
+comme les fausses réponses écrites par les joueurs.
+
 ## Osmooz en ligne (`osmooz-en-ligne/`)
 
 Jeu de couple pour 2 joueurs, sur un seul téléphone qu'on se passe ou chacun sur le sien (même à distance, avec un code).

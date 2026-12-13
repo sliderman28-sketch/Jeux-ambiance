@@ -176,15 +176,15 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 <!-- Bibliothèques (connexion Supabase, QR code), réglages, textes et thèmes -->
 <script src="lib/supabase-2.119.2.js"></script>
 <script src="lib/qrcode-1.5.2.js"></script>
-<script src="config.js?v=8"></script>
-<script src="langues.js?v=8"></script>
-<script src="themes/base.js?v=8"></script>
-<script src="themes/fr.js?v=8"></script>
-<script src="themes/en.js?v=8"></script>
-<script src="themes/es.js?v=8"></script>
-<script src="themes/it.js?v=8"></script>
-<script src="themes/de.js?v=8"></script>
-<script src="themes/pt.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="langues.js?v=9"></script>
+<script src="themes/base.js?v=9"></script>
+<script src="themes/fr.js?v=9"></script>
+<script src="themes/en.js?v=9"></script>
+<script src="themes/es.js?v=9"></script>
+<script src="themes/it.js?v=9"></script>
+<script src="themes/de.js?v=9"></script>
+<script src="themes/pt.js?v=9"></script>
 <script>
 {
 /* =====================================================================
@@ -202,7 +202,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 
 /* Numéro de version du jeu : s'il diffère entre le meneur et un joueur,
    le téléphone qui a l'ancienne version affiche « Mets le jeu à jour ». */
-const VERSION_JEU = 8;
+const VERSION_JEU = 9;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -506,7 +506,7 @@ function poser(id, carteId, mot, langue) {
   const p = H.joueurs.find(x => x.id === id); if (!p) return;
   const k = p.main.findIndex(c => c.id === carteId); if (k < 0) return;
   mot = String(mot || '').trim().slice(0, 40);
-  if (H.distance && (!mot || sansAccent(mot)[0] !== p.main[k].l)) return;
+  if (!mot || sansAccent(mot)[0] !== p.main[k].l) return; // mot obligatoire, avec la bonne première lettre
   const carte = p.main.splice(k, 1)[0];
   H.reponses.push({ id, carte, mot, langue: LANGUES[langue] ? langue : LG, statut: 'attente', t: Date.now() }); // l'ordre d'arrivée = l'ordre de la liste
   clac(); vibrer(40); rendreHote(); diffuser();
@@ -577,7 +577,7 @@ function rendreHote(complet) {
     <div class="barre"><span class="manche">${esc(t('manche', { n: H.manche }))} · ${esc(H.code)}</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < H.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>
     ${carteTheme(texteTheme(H.version, H.themeIdx), restant, H.duree, H.tempsFini, true)}
     ${listeReponses(H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot, langue: r.langue, statut: r.statut })), H.joueurs, true)}
-    <p class="consigne">${esc(enAttente() ? t(H.distance ? 'hoteJugeDist' : 'hoteJuge') : H.tempsFini ? t('tempsEcoule') : t('hoteAttente'))}</p>
+    <p class="consigne">${esc(enAttente() ? t('hoteJugeDist') : H.tempsFini ? t('tempsEcoule') : t('hoteAttente'))}</p>
     ${(H.pioches || []).length ? `<p class="consigne" style="color:var(--rouge)">+1 : ${esc(H.pioches.map(id => (H.joueurs.find(p => p.id === id) || {}).nom).join(', '))}</p>` : ''}
     <div class="joueurs-mini">${H.joueurs.map(p => { const enLigne = p.id === 'hote' || Date.now() - p.vu < 12000;
       return `<span class="${enLigne ? '' : 'hors'}">${p.vieux ? '⚠️ ' : ''}${esc(p.nom)} · <b>${esc(nbLettres(p.main.length))}</b> · ${esc(t('pts', { n: p.score }))}${enLigne ? '' : ' ' + esc(t('horsLigne'))}</span>`; }).join('')}</div>
@@ -851,7 +851,7 @@ function rendreJoueur() {
     ${statut}
     ${listeReponses(E.reponses.filter(r => r.id !== J.id || r.statut === 'ok'), E.joueurs, false)}
     ${mainHTML(moi.main, ferme || !!maRep || !!J.envoi, 'poserJoueur', J.envoi)}
-    <p class="consigne">${esc(t(E.distance ? 'consigneJDist' : 'consigneJ'))}</p>`;
+    <p class="consigne">${esc(t('consigneJDist'))}</p>`;
 }
 function quitterJoueur() {
   if (J) envoyer({ type: 'quitter', id: J.id });
@@ -899,8 +899,8 @@ const actions = {
       setTimeout(() => { if (J && J.envoi) { J.envoi = null; rendreJoueur(); } }, 4000); // si le meneur n'a rien reçu, on débloque
       rendreJoueur();
     };
-    if (J.E.distance) ouvrirSaisie(+b.dataset.id, b.dataset.l, envoyerLettre);
-    else envoyerLettre(+b.dataset.id, '');
+    // tout le monde écrit son mot (le meneur peut ainsi le lire et le faire traduire)
+    ouvrirSaisie(+b.dataset.id, b.dataset.l, envoyerLettre);
   },
   mancheSuivante: () => { if (H) nouvelleManche(); },
   revanche: () => { if (!H) return; H.joueurs.forEach(p => p.score = 0); H.manche = 0; nouvelleManche(); },

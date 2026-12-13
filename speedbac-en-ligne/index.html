@@ -34,6 +34,8 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:46px;border-radius:12px;border:3px solid var(--nuit);background:#fff;font-size:16px}
 .seg button.on{background:var(--nuit);color:#fff}
+/* 7 durées : on les range sur deux lignes */
+.seg.duree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
 .option small{display:block;font-size:14px;opacity:.65;font-weight:700}
 .inter{width:62px;height:36px;border-radius:20px;background:#ccc;position:relative;flex:none;border:3px solid var(--nuit)}
@@ -171,15 +173,15 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 <!-- Bibliothèques (connexion Supabase, QR code), réglages, textes et thèmes -->
 <script src="lib/supabase-2.119.2.js"></script>
 <script src="lib/qrcode-1.5.2.js"></script>
-<script src="config.js?v=5"></script>
-<script src="langues.js?v=5"></script>
-<script src="themes/base.js?v=5"></script>
-<script src="themes/fr.js?v=5"></script>
-<script src="themes/en.js?v=5"></script>
-<script src="themes/es.js?v=5"></script>
-<script src="themes/it.js?v=5"></script>
-<script src="themes/de.js?v=5"></script>
-<script src="themes/pt.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="langues.js?v=6"></script>
+<script src="themes/base.js?v=6"></script>
+<script src="themes/fr.js?v=6"></script>
+<script src="themes/en.js?v=6"></script>
+<script src="themes/es.js?v=6"></script>
+<script src="themes/it.js?v=6"></script>
+<script src="themes/de.js?v=6"></script>
+<script src="themes/pt.js?v=6"></script>
 <script>
 {
 /* =====================================================================
@@ -197,7 +199,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 
 /* Numéro de version du jeu : s'il diffère entre le meneur et un joueur,
    le téléphone qui a l'ancienne version affiche « Mets le jeu à jour ». */
-const VERSION_JEU = 5;
+const VERSION_JEU = 6;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -407,7 +409,7 @@ function etatPublic() {
   const restant = H.phase === 'jeu' ? Math.max(0, H.duree - (Date.now() - H.debut) / 1000) : 0;
   return {
     code: H.code, version: H.version, phase: H.phase, manche: H.manche, limite: H.limite, duree: H.duree, distance: H.distance,
-    themeIdx: H.themeIdx, theme: texteTheme(H.version, H.themeIdx), langueTheme: LG, numTheme: H.numTheme, restant, tempsFini: !!H.tempsFini, pause: H.reponses.length >= 3 || enAttente(), son: H.son,
+    themeIdx: H.themeIdx, theme: texteTheme(H.version, H.themeIdx), langueTheme: LG, numTheme: H.numTheme, restant, tempsFini: !!H.tempsFini, pause: false, son: H.son,
     reponses: H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot || '', langue: r.langue || 'fr', statut: r.statut })),
     joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, score: p.score, main: p.main, en_ligne: p.id === 'hote' || Date.now() - p.vu < 12000 })),
     bilan: H.bilan || null, dernier: H.dernier || null, dernierRefus: H.dernierRefus || null, pioches: H.pioches || []
@@ -477,14 +479,13 @@ function demarrerChrono() {
   clearInterval(minuteur); dernierBip = -1;
   minuteur = setInterval(() => {
     if (!H || H.phase !== 'jeu') return clearInterval(minuteur);
-    if (H.reponses.length >= 3 || enAttente()) { H.debut += 250; } // pause pendant qu'on juge une réponse
     const restant = Math.max(0, H.duree - (Date.now() - H.debut) / 1000), sec = Math.ceil(restant);
     afficherChrono(restant, H.duree);
-    if (sec <= 5 && sec > 0 && sec !== dernierBip && !enAttente()) { dernierBip = sec; bip(sec === 1 ? 990 : 660); }
-    if (restant <= 0 && !H.tempsFini) {
+    if (sec <= 5 && sec > 0 && sec !== dernierBip) { dernierBip = sec; bip(sec === 1 ? 990 : 660); }
+    if (restant <= 0 && !H.tempsFini && !H.reponses.some(r => r.statut === 'ok')) {
       H.tempsFini = true; clearInterval(minuteur); fermerSaisie();
       jouer('buzzer', .7); rendreHote(); diffuser();
-      themeSuivantDans(2200);
+      if (!enAttente()) themeSuivantDans(2200); // sinon : le thème change quand le meneur a jugé
     }
   }, 250);
 }
@@ -584,11 +585,11 @@ function rendreSalon() {
     <div class="bloc"><h3>${esc(t('leMeneur'))}</h3>${opt('meneurJoue', 'jeJoue', 'jeJoueAide')}
       ${H.meneurJoue ? `<input id="in-meneur" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(H.nomMeneur)}">` : ''}</div>
     <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      <span>${esc(t('tempsRep'))}</span><div class="seg duree">${[10, 15, 20, 30, 45, 60, 90].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
       ${opt('distance', 'distance', 'distanceAide')}
       ${opt('piocheAbsents', 'piocheAbsents', 'piocheAbsentsAide')}
       <span>${esc(t('finA'))}</span><div class="seg">${[20, 40, 60].map(n => `<button class="${H.limite === n ? 'on' : ''}" data-a="reg" data-k="limite" data-n="${n}">${n}</button>`).join('')}</div>
       <span>${esc(t('lettresMain'))}</span><div class="seg">${[4, 5, 6].map(n => `<button class="${H.nbLettres === n ? 'on' : ''}" data-a="reg" data-k="nbLettres" data-n="${n}">${n}</button>`).join('')}</div>
-      <span>${esc(t('tempsRep'))}</span><div class="seg">${[20, 30, 45, 60].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
       ${opt('voix', 'voixOpt', 'voixAide')}${opt('son', 'sons', 'sonsAide')}</div>
     <button class="btn" id="bt-lancer" data-a="lancer"></button>
     <button class="btn blanc petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('annulerPartie'))}</button>`;

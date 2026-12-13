@@ -7,6 +7,11 @@ Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Chaque joueur ouvre le jeu sur **son propre téléphone** et ne voit que **ses lettres**.
 Le meneur crée la partie, affiche un code et un QR code, lit les thèmes et valide les réponses.
 
+- **Partie à distance** (réglage du meneur) : chacun écrit son mot (ou le dicte avec le micro du clavier),
+  et chaque téléphone lit le thème à voix haute. On peut jouer depuis des villes ou des pays différents.
+- **Multilingue** : le jeu s'affiche dans la langue du téléphone (français, anglais, espagnol, italien,
+  allemand, portugais), thèmes compris. Chacun voit le même thème au même moment, dans sa langue.
+
 ### Mise en route
 1. Créer un projet gratuit sur [supabase.com](https://supabase.com) (aucune table à créer).
 2. Dans `speedbac-en-ligne/config.js`, renseigner :
@@ -20,7 +25,9 @@ Sans configuration Supabase, le jeu marche en **mode test** (entre onglets d'un 
 
 ### Fichiers
 - `index.html` : le jeu (meneur + joueurs), code commenté en français.
-- `themes.js` : les thèmes des 3 boîtes (Classique, Le Carnage, Kids) — une ligne = un thème.
+- `langues.js` : les textes de l'interface dans les 6 langues.
+- `themes/` : les thèmes des 3 boîtes (Classique, Le Carnage, Kids), un fichier par langue.
+  Une ligne = un thème ; la ligne N doit correspondre au même thème dans chaque langue.
 - `config.js` : les réglages de connexion Supabase.
 - `lib/` : bibliothèques Supabase (2.119.2) et QR code (qrcode-generator 1.5.2).
 - `sons/` : buzzer, applaudissements, foule (banque de sons Pixabay, libre d'utilisation).

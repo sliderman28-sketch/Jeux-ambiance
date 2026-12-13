@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1B2A5C">
-<title>Speed Bac en ligne</title>
+<title>Speed Bac</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ===== Couleurs : chaque boîte (classique, carnage, kids) a sa couleur de fond ===== */
-:root{--nuit:#1B2A5C;--jaune:#FFC23D;--rouge:#E83B5B;--turquoise:#2EC4C9;--vert:#22b573;--fond:var(--nuit);--accent:var(--jaune)}
+:root{--nuit:#1B2A5C;--jaune:#FFC23D;--rouge:#E83B5B;--turquoise:#2EC4C9;--vert:#22b573;--fond:var(--nuit)}
 body.v-classique{--fond:var(--jaune)}body.v-carnage{--fond:var(--rouge)}body.v-kids{--fond:var(--turquoise)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--fond);color:var(--nuit);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:800;overflow-x:clip;-webkit-user-select:none;user-select:none;transition:background .3s}
@@ -23,7 +23,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .btn{display:block;width:100%;min-height:58px;padding:12px 18px;border-radius:16px;background:var(--nuit);color:#fff;font-family:Anton,Impact,sans-serif;font-size:23px;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 6px 0 rgba(0,0,0,.3)}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .btn:disabled{opacity:.35;pointer-events:none}
-.btn.blanc{background:#fff;color:var(--nuit)}.btn.jaune{background:var(--jaune);color:var(--nuit)}.btn.vert{background:var(--vert)}.btn.rouge{background:var(--rouge)}
+.btn.blanc{background:#fff;color:var(--nuit)}.btn.jaune{background:var(--jaune);color:var(--nuit)}.btn.vert{background:var(--vert)}
 .btn.petit{min-height:48px;font-size:18px}
 .bloc{background:#fff;color:var(--nuit);border-radius:20px;padding:14px;display:grid;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .bloc h3{font-size:21px}
@@ -54,13 +54,15 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 
 <style>
 /* ----- Accueil ----- */
-.logo{text-align:center;padding-top:3vh;position:relative}
+.logo{text-align:center;padding-top:2vh;position:relative}
 .logo h1{font-size:clamp(70px,23vw,120px);line-height:.9}
 .logo h1 span{display:block}.logo h1 span+span{color:var(--jaune)}
 .logo .ec{position:absolute;width:50px;height:66px;color:var(--jaune);right:10%;top:18%;transform:rotate(14deg)}
-.logo p{margin:6px 0 0;opacity:.85}
 .en-ligne{display:inline-block;background:var(--jaune);color:var(--nuit);border-radius:20px;padding:2px 12px;font-size:15px;margin-top:8px}
-/* ----- Salon de l'hôte ----- */
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:40px;min-width:48px;border-radius:10px;border:2px solid rgba(255,255,255,.4);font-size:14px;padding:0 8px}
+.langues button.on{background:var(--jaune);color:var(--nuit);border-color:var(--jaune)}
+/* ----- Salon du meneur ----- */
 .code{display:grid;justify-items:center;gap:6px;text-align:center}
 .code b{font-family:Anton;font-weight:400;font-size:64px;letter-spacing:.18em;line-height:1}
 .qr{background:#fff;border-radius:16px;padding:8px;width:190px;height:190px;display:grid;place-items:center}
@@ -72,7 +74,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .liste-j .x{width:40px;height:40px;border-radius:10px;background:var(--rouge);color:#fff;font-size:22px}
 .liste-j .hors{opacity:.45}
 .boites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.boites button{border-radius:14px;min-height:64px;padding:6px;font-family:Anton;font-size:18px;text-transform:uppercase;border:3px solid transparent;color:var(--nuit);line-height:1.1}
+.boites button{border-radius:14px;min-height:64px;padding:6px;font-family:Anton;font-size:17px;text-transform:uppercase;border:3px solid transparent;color:var(--nuit);line-height:1.1}
 .boites button.on{border-color:var(--nuit);box-shadow:inset 0 0 0 3px #fff}
 /* ----- Jeu ----- */
 .barre{display:flex;align-items:center;gap:10px}
@@ -92,9 +94,10 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .secondes.urgent{color:#fff;animation:pouls .5s ease-in-out infinite}
 @keyframes pouls{50%{transform:scale(1.25)}}
 .poses{display:grid;gap:8px}
-.pose{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;min-height:56px}
-.pose .qui{flex:1;font-size:17px}
-.pose b{font-family:Anton;font-weight:400;font-size:30px;width:44px;height:48px;display:grid;place-items:center;background:var(--nuit);color:#fff;border-radius:10px}
+.pose{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;min-height:56px;flex-wrap:wrap}
+.pose .qui{flex:1;font-size:17px;line-height:1.2}
+.pose .qui em{display:block;font-style:normal;font-family:Anton;font-size:24px;text-transform:uppercase;overflow-wrap:anywhere}
+.pose b{font-family:Anton;font-weight:400;font-size:30px;width:44px;height:48px;display:grid;place-items:center;background:var(--nuit);color:#fff;border-radius:10px;flex:none}
 .pose button{border-radius:10px;min-height:46px;padding:0 12px;font-size:15px;color:#fff;background:var(--rouge)}
 .pose button.oui{background:var(--vert)}
 .pose.ok{background:var(--vert);color:#fff}
@@ -114,6 +117,14 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .l.envoi{background:var(--jaune);color:var(--nuit)}
 .statut{border-radius:16px;padding:12px;text-align:center;font-size:18px;background:#fff}
 .statut.ok{background:var(--vert);color:#fff}.statut.ko{background:var(--rouge);color:#fff}.statut.attente{background:var(--jaune)}
+/* ----- La fenêtre pour écrire sa réponse (partie à distance) ----- */
+.saisie{position:fixed;inset:0;background:rgba(10,15,40,.75);z-index:45;display:none;align-items:flex-end;justify-content:center;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.saisie.on{display:flex}
+.saisie form{background:#fff;color:var(--nuit);border-radius:24px;padding:16px;width:100%;max-width:520px;display:grid;gap:10px;animation:monte .2s ease-out}
+@keyframes monte{from{transform:translateY(40px);opacity:0}}
+.saisie .grosse{font-family:Anton;font-size:56px;line-height:1;width:72px;height:84px;display:grid;place-items:center;background:var(--nuit);color:#fff;border-radius:14px;margin:0 auto}
+.saisie input{font-family:Anton;font-size:28px;text-transform:uppercase;text-align:center;letter-spacing:.03em}
+.saisie .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 /* ----- Bilan ----- */
 .tableau{background:#fff;border-radius:20px;padding:14px;display:grid;gap:6px}
 .tableau div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:6px 4px;border-bottom:2px solid #eef}
@@ -127,25 +138,45 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 </style>
 
 <main id="app"></main>
+
+<!-- La fenêtre pour écrire sa réponse : elle reste en dehors de l'écran principal,
+     comme ça elle n'est pas effacée quand l'écran se met à jour pendant qu'on écrit -->
+<div class="saisie" id="saisie">
+  <form id="form-saisie" autocomplete="off">
+    <div class="grosse" id="saisie-lettre"></div>
+    <strong id="saisie-titre" style="text-align:center"></strong>
+    <input id="saisie-mot" maxlength="40" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <p class="note" id="saisie-astuce" style="opacity:.6"></p>
+    <div class="duo"><button type="button" class="btn blanc petit" style="border:3px solid var(--nuit)" id="saisie-annuler"></button><button type="submit" class="btn vert petit" id="saisie-envoyer"></button></div>
+  </form>
+</div>
 <canvas id="confettis"></canvas>
 
-<!-- Bibliothèques : connexion Supabase et dessin du QR code (copiées dans le dossier lib) -->
+<!-- Bibliothèques (connexion Supabase, QR code), réglages, textes et thèmes -->
 <script src="lib/supabase-2.119.2.js"></script>
 <script src="lib/qrcode-1.5.2.js"></script>
 <script src="config.js"></script>
-<script src="themes.js"></script>
+<script src="langues.js"></script>
+<script src="themes/base.js"></script>
+<script src="themes/fr.js"></script>
+<script src="themes/en.js"></script>
+<script src="themes/es.js"></script>
+<script src="themes/it.js"></script>
+<script src="themes/de.js"></script>
+<script src="themes/pt.js"></script>
 <script>
 {
 /* =====================================================================
    SPEED BAC EN LIGNE
    Chaque joueur ouvre la page sur son téléphone et ne voit que SES lettres.
-   Le meneur (l'« hôte ») crée la partie : son téléphone affiche le thème,
-   le compte à rebours, et c'est lui qui valide ou refuse les réponses.
+   Le meneur (l'« hôte ») crée la partie : son téléphone garde toute la partie
+   (les mains, les scores…), affiche le compte à rebours et valide les réponses.
 
    Comment les téléphones se parlent :
-   - le téléphone du meneur garde TOUTE la partie (les mains, les scores…) ;
-   - à chaque changement, il envoie « l'état de la partie » à tout le monde ;
-   - un joueur qui touche une lettre envoie juste « je pose telle lettre » au meneur.
+   - à chaque changement, le meneur envoie « l'état de la partie » à tout le monde ;
+   - un joueur qui pose une lettre envoie juste « je pose telle lettre (+ mon mot) ».
+   Chaque téléphone affiche le jeu dans SA langue : le meneur n'envoie pas le
+   texte du thème, mais son numéro ; chacun le lit dans sa propre liste traduite.
    ===================================================================== */
 
 const $ = s => document.querySelector(s);
@@ -158,23 +189,47 @@ function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } 
 function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
 
 /* =====================================================================
+   0. LA LANGUE
+   On prend la langue du téléphone si le jeu la connaît, sinon l'anglais.
+   Le choix fait à la main sur l'accueil est retenu.
+   ===================================================================== */
+function langueDuTelephone() {
+  const choisie = charger('sbl_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+/* t('cle', {nom:'Léa'}) : renvoie le texte dans la bonne langue, avec les valeurs remplacées */
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+const nbLettres = n => t(n > 1 ? 'lettresN' : 'lettre1', { n });
+/* Le texte d'un thème, à partir de la boîte et de son numéro, dans la langue du téléphone */
+function texteTheme(version, idx) {
+  const liste = (THEMES[LG] && THEMES[LG][version]) || THEMES.fr[version] || [];
+  return liste[idx] ?? (THEMES.fr[version] || [])[idx] ?? '';
+}
+/* Compare deux lettres sans tenir compte des accents ni des majuscules (é = E) */
+const sansAccent = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+
+/* =====================================================================
    1. LA CONNEXION ENTRE TÉLÉPHONES
-   - Avec Supabase configuré (config.js) : vraie partie entre plusieurs téléphones.
-   - Sans configuration : « mode test » entre onglets du même appareil.
    ===================================================================== */
 const C = window.CONFIG || {};
 const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
 let client = null, canal = null;
 
-function bandeau(texte, test) {
-  const b = $('#bandeau'); b.textContent = texte || ''; b.classList.toggle('on', !!texte); b.classList.toggle('test', !!test);
+function bandeau(cle, test) {
+  const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test);
 }
 /* Ouvre le « salon » de la partie (un canal par code) ; « recevoir » est appelé pour chaque message reçu */
 function ouvrirCanal(code, recevoir) {
   fermerCanal();
   const nom = 'speedbac-' + code;
   if (MODE_TEST) {
-    bandeau('Mode test : seulement entre onglets de cet appareil (Supabase pas encore configuré)', true);
+    bandeau('modeTest', true);
     const bc = new BroadcastChannel(nom);
     bc.onmessage = e => recevoir(e.data);
     canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() };
@@ -184,16 +239,16 @@ function ouvrirCanal(code, recevoir) {
   const ch = client.channel(nom, { config: { broadcast: { self: false } } });
   ch.on('broadcast', { event: 'm' }, ({ payload }) => recevoir(payload));
   ch.subscribe(statut => {
-    // on affiche un bandeau rouge si la connexion est perdue
+    // bandeau rouge si la connexion est perdue (Supabase se reconnecte tout seul)
     if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
-    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('Connexion perdue… reconnexion en cours');
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
   });
   canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
 }
 function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
 const envoyer = m => { if (canal) canal.envoyer(m); };
 
-/* Garde l'écran allumé pendant la partie (iPhone récent et la plupart des Android) */
+/* Garde l'écran allumé pendant la partie */
 let verrouEcran = null;
 async function garderEcranAllume() {
   try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {}
@@ -201,7 +256,7 @@ async function garderEcranAllume() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
 
 /* =====================================================================
-   2. LES SONS (vrais enregistrements + petits bips fabriqués)
+   2. LES SONS ET LA VOIX
    ===================================================================== */
 let AC = null;
 const SONS = { buzzer: 'sons/buzzer.mp3', bravo: 'sons/bravo.mp3', victoire: 'sons/victoire.mp3' };
@@ -216,29 +271,29 @@ function audio() {
   });
   return AC;
 }
+const reglageSon = () => H ? H.son : (J && J.E ? J.E.son !== false : true);
 function jouer(nom, vol = 1, duree = 0) {
   if (!reglageSon()) return; const a = audio(); const s = tampons[nom]; if (!a || !s || s === 'en cours') return;
   const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
-  if (duree) { const t = a.currentTime; g.gain.setValueAtTime(vol, t + duree * .6); g.gain.linearRampToValueAtTime(.0001, t + duree); l.start(t, 0, duree); } else l.start();
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
 }
 function bip(f, d = .12, type = 'square', vol = .15) {
   if (!reglageSon()) return; const a = audio(); if (!a) return;
-  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+  const tt = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d);
+  o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02);
 }
 const ding = () => { bip(880, .25, 'sine', .25); setTimeout(() => bip(1320, .25, 'sine', .25), 90); };
 const clac = () => bip(600, .08, 'triangle', .3);
 const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
-const reglageSon = () => H ? H.son : (J ? J.son !== false : true);
 
-/* Le meneur lit le thème à voix haute */
+/* Lit un texte à voix haute, avec une voix de la langue du téléphone */
 function lire(texte) {
-  if (!H || !H.voix || !window.speechSynthesis) return;
+  if (!window.speechSynthesis || !texte) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(texte).replace(/«|»/g, '')); u.lang = 'fr-FR'; u.rate = 1.02;
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('fr')); if (v) u.voice = v;
+    const u = new SpeechSynthesisUtterance(String(texte).replace(/«|»|"/g, '')); u.lang = t('voix'); u.rate = 1.02;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(LG)); if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -259,30 +314,30 @@ function boucle() {
 }
 
 /* =====================================================================
-   3. L'ACCUEIL : créer une partie ou en rejoindre une
+   3. L'ACCUEIL
    ===================================================================== */
 let H = null; // la partie, côté MENEUR (null si on est joueur)
 let J = null; // le joueur, côté JOUEUR (null si on est meneur)
-
-function couleur(version) { document.body.className = version ? 'v-' + version : 'v-accueil'; }
+function couleur(version) { document.body.className = version ? 'v-' + version : 'v-accueil'; document.documentElement.lang = LG; }
 
 function ecranAccueil() {
   couleur(null);
   const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const ancienHote = charger('sbl_hote', null), ancienJoueur = charger('sbl_joueur', null);
   const recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3; // moins de 6 heures
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('sbl_prenom', '');
   $('#app').innerHTML = `
     <div class="logo"><svg class="ec" aria-hidden="true"><use href="#eclair"/></svg>
-      <h1><span>Speed</span><span>Bac</span></h1><span class="en-ligne">En ligne · chacun son téléphone</span></div>
-    ${recent(ancienHote) && ancienHote.phase !== 'fin' ? `<button class="btn jaune" data-a="reprendreHote">Reprendre ma partie ${esc(ancienHote.code)}</button>` : ''}
-    ${recent(ancienJoueur) ? `<button class="btn jaune" data-a="reprendreJoueur">Revenir dans la partie ${esc(ancienJoueur.code)}</button>` : ''}
-    <div class="bloc"><h3>Rejoindre une partie</h3>
-      <input id="in-code" placeholder="Code (4 lettres)" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:Anton;font-size:26px;letter-spacing:.2em;text-align:center">
-      <input id="in-nom" placeholder="Ton prénom" maxlength="14" autocomplete="given-name" value="${esc(charger('sbl_prenom', ''))}">
-      <button class="btn" data-a="rejoindre">Rejoindre</button></div>
-    <button class="btn blanc" data-a="creer">Créer une partie (je suis le meneur)</button>
-    <p class="note">Le meneur affiche un code et un QR code&nbsp;: les autres le scannent avec l'appareil photo.</p>`;
-  if (codeLien) setTimeout(() => $('#in-nom').focus(), 50);
+      <h1><span>Speed</span><span>Bac</span></h1><span class="en-ligne">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(ancienHote) && ancienHote.phase !== 'fin' ? `<button class="btn jaune" data-a="reprendreHote">${esc(t('reprendreHote', { code: ancienHote.code }))}</button>` : ''}
+    ${recent(ancienJoueur) ? `<button class="btn jaune" data-a="reprendreJoueur">${esc(t('reprendreJoueur', { code: ancienJoueur.code }))}</button>` : ''}
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:Anton;font-size:26px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn blanc" data-a="creer">${esc(t('creer'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`;
 }
 
 /* =====================================================================
@@ -292,8 +347,8 @@ const NB_MAX = 8; // joueurs maximum (meneur compris)
 function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
 function piocherLettre() {
   const dispo = LETTRES.filter(x => !(H.version === 'kids' && x.e === 3)); // pas de lettres très dures en Kids
-  const total = dispo.reduce((s, x) => s + x.poids, 0); let t = Math.random() * total;
-  for (const x of dispo) { t -= x.poids; if (t <= 0) return { id: ++H.compteur, l: x.l, e: x.e }; }
+  const total = dispo.reduce((s, x) => s + x.poids, 0); let r = Math.random() * total;
+  for (const x of dispo) { r -= x.poids; if (r <= 0) return { id: ++H.compteur, l: x.l, e: x.e }; }
   return { id: ++H.compteur, l: 'A', e: 1 };
 }
 function creerPartie() {
@@ -301,13 +356,15 @@ function creerPartie() {
   H = {
     code: nouveauCode(), phase: 'salon', maj: Date.now(), compteur: 0,
     version: r.version || 'classique', limite: r.limite || 40, nbLettres: r.nbLettres || 5, duree: r.duree || 30,
-    voix: r.voix !== false, son: r.son !== false, meneurJoue: r.meneurJoue !== false, nomMeneur: r.nomMeneur || charger('sbl_prenom', '') || 'Meneur',
-    joueurs: [], pile: [], reponses: [], manche: 0, numTheme: 0
+    voix: r.voix !== false, son: r.son !== false, distance: !!r.distance,
+    meneurJoue: r.meneurJoue !== false, nomMeneur: r.nomMeneur || charger('sbl_prenom', '') || 'Meneur',
+    joueurs: [], pile: [], reponses: [], manche: 0, numTheme: 0, themeIdx: 0
   };
   demarrerHote();
 }
+let H_battement = null;
 function demarrerHote() {
-  J = null; effacer('sbl_joueur');
+  J = null; effacer('sbl_joueur'); fermerSaisie();
   ouvrirCanal(H.code, recevoirHote);
   canal.surConnexion = diffuser; // dès qu'on est connecté, on envoie l'état
   garderEcranAllume();
@@ -318,17 +375,16 @@ function demarrerHote() {
   H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); } }, 2000);
   if (H.phase === 'jeu') demarrerChrono();
 }
-let H_battement = null;
 function sauverHote() { H.maj = Date.now(); sauver('sbl_hote', H); }
-function sauverReglages() { sauver('sbl_reglages', { version: H.version, limite: H.limite, nbLettres: H.nbLettres, duree: H.duree, voix: H.voix, son: H.son, meneurJoue: H.meneurJoue, nomMeneur: H.nomMeneur }); }
+function sauverReglages() { sauver('sbl_reglages', { version: H.version, limite: H.limite, nbLettres: H.nbLettres, duree: H.duree, voix: H.voix, son: H.son, distance: H.distance, meneurJoue: H.meneurJoue, nomMeneur: H.nomMeneur }); }
 
-/* L'état envoyé aux joueurs : ce qu'il faut pour que chaque téléphone affiche son écran */
+/* L'état envoyé aux joueurs : tout ce qu'il faut pour que chaque téléphone affiche son écran */
 function etatPublic() {
   const restant = H.phase === 'jeu' ? Math.max(0, H.duree - (Date.now() - H.debut) / 1000) : 0;
   return {
-    code: H.code, version: H.version, phase: H.phase, manche: H.manche, limite: H.limite, duree: H.duree,
-    theme: H.theme || '', numTheme: H.numTheme, restant, tempsFini: !!H.tempsFini, pause: H.reponses.length >= 3, son: H.son,
-    reponses: H.reponses.map(r => ({ id: r.id, l: r.carte.l, statut: r.statut })),
+    code: H.code, version: H.version, phase: H.phase, manche: H.manche, limite: H.limite, duree: H.duree, distance: H.distance,
+    themeIdx: H.themeIdx, numTheme: H.numTheme, restant, tempsFini: !!H.tempsFini, pause: H.reponses.length >= 3 || enAttente(), son: H.son,
+    reponses: H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot || '', statut: r.statut })),
     joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, score: p.score, main: p.main, en_ligne: p.id === 'hote' || Date.now() - p.vu < 12000 })),
     bilan: H.bilan || null, dernier: H.dernier || null, dernierRefus: H.dernierRefus || null
   };
@@ -344,9 +400,10 @@ function recevoirHote(m) {
     const nom = String(m.nom || '').trim().slice(0, 14) || 'Joueur';
     if (p) { p.nom = nom; p.vu = Date.now(); }
     else {
-      if (H.joueurs.length >= NB_MAX) return envoyer({ type: 'refus', id, raison: 'La partie est pleine.' });
+      if (H.joueurs.length >= NB_MAX) return envoyer({ type: 'refus', id, raison: 'pleine' });
       const nouveau = { id, nom, score: 0, main: [], vu: Date.now() };
-      if (H.phase !== 'salon') { nouveau.main = Array.from({ length: H.nbLettres }, piocherLettre); nouveau.score = Math.max(0, ...H.joueurs.map(x => x.score)); } // arrivée en cours de partie
+      // arrivée en cours de partie : on lui donne des lettres et le score le plus haut (pour rester juste)
+      if (H.phase !== 'salon') { nouveau.main = Array.from({ length: H.nbLettres }, piocherLettre); nouveau.score = Math.max(0, ...H.joueurs.map(x => x.score)); }
       H.joueurs.push(nouveau);
       bip(990, .1, 'sine', .2);
     }
@@ -354,7 +411,7 @@ function recevoirHote(m) {
   } else if (m.type === 'coucou' && p) {
     const etaitHors = Date.now() - p.vu > 12000; p.vu = Date.now(); if (etaitHors) rendreHote();
   } else if (m.type === 'poser' && p) {
-    poser(id, +m.carte);
+    poser(id, +m.carte, m.mot);
   } else if (m.type === 'quitter' && p && H.phase === 'salon') {
     H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon();
   }
@@ -366,7 +423,7 @@ function lancerPartie() {
   H.joueurs = H.joueurs.filter(p => p.id !== 'hote');
   if (H.meneurJoue) H.joueurs.unshift({ id: 'hote', nom: H.nomMeneur || 'Meneur', score: 0, main: [], vu: Date.now() });
   if (H.joueurs.length < 2) return;
-  H.joueurs.forEach(p => p.score = 0); H.manche = 0; sauverReglages();
+  H.joueurs.forEach(p => p.score = 0); H.manche = 0; H.pile = []; sauverReglages();
   nouvelleManche();
 }
 function nouvelleManche() {
@@ -374,16 +431,21 @@ function nouvelleManche() {
   H.joueurs.forEach(p => p.main = Array.from({ length: H.nbLettres }, piocherLettre));
   H.phase = 'jeu'; nouveauTheme();
 }
-function prochainTheme() { if (!H.pile.length) H.pile = melanger([...VERSIONS[H.version].themes]); return H.pile.pop(); }
-function nouveauTheme() {
-  H.theme = prochainTheme(); H.reponses = []; H.debut = Date.now(); H.tempsFini = false; H.numTheme++; H.dernierRefus = null;
-  ding(); rendreHote(); diffuser(); demarrerChrono();
-  setTimeout(() => lire(H.theme), 250);
+/* On tire les thèmes dans un ordre mélangé, sans répétition (on garde leur NUMÉRO) */
+function prochainTheme() {
+  if (!H.pile.length) H.pile = melanger([...THEMES.fr[H.version].keys()]);
+  return H.pile.pop();
 }
-const enAttente = () => H.reponses.some(r => r.statut === 'attente');
+function nouveauTheme() {
+  H.themeIdx = prochainTheme(); H.reponses = []; H.debut = Date.now(); H.tempsFini = false; H.numTheme++; H.dernierRefus = null;
+  fermerSaisie();
+  ding(); rendreHote(); diffuser(); demarrerChrono();
+  if (H.voix) setTimeout(() => lire(texteTheme(H.version, H.themeIdx)), 250);
+}
+const enAttente = () => !!(H && H.reponses.some(r => r.statut === 'attente'));
 function themeSuivantDans(ms) { const n = H.numTheme; setTimeout(() => { if (H && H.phase === 'jeu' && H.numTheme === n) nouveauTheme(); }, ms); }
 
-/* Compte à rebours (sur le téléphone du meneur, qui fait foi) */
+/* Compte à rebours (le téléphone du meneur fait foi) */
 let minuteur = null, dernierBip = -1;
 function demarrerChrono() {
   clearInterval(minuteur); dernierBip = -1;
@@ -394,7 +456,7 @@ function demarrerChrono() {
     afficherChrono(restant, H.duree);
     if (sec <= 5 && sec > 0 && sec !== dernierBip && !enAttente()) { dernierBip = sec; bip(sec === 1 ? 990 : 660); }
     if (restant <= 0 && !H.tempsFini) {
-      H.tempsFini = true; clearInterval(minuteur);
+      H.tempsFini = true; clearInterval(minuteur); fermerSaisie();
       jouer('buzzer', .7); rendreHote(); diffuser();
       themeSuivantDans(2200);
     }
@@ -402,18 +464,21 @@ function demarrerChrono() {
 }
 /* Met à jour la barre et les secondes sans redessiner tout l'écran */
 function afficherChrono(restant, duree) {
-  const b = $('#chrono-barre'), t = $('#chrono-sec'), sec = Math.ceil(restant);
+  const b = $('#chrono-barre'), s = $('#chrono-sec'), sec = Math.ceil(restant);
   if (b) b.style.width = (restant / duree * 100) + '%';
-  if (t) { t.textContent = sec; t.classList.toggle('urgent', sec <= 5 && sec > 0); }
+  if (s) { s.textContent = sec; s.classList.toggle('urgent', sec <= 5 && sec > 0); }
 }
 
-/* Un joueur pose une lettre (message reçu, ou le meneur qui joue lui-même) */
-function poser(id, carteId) {
+/* Un joueur pose une lettre (message reçu, ou le meneur qui joue lui-même).
+   En partie à distance, le mot écrit est obligatoire et doit commencer par la lettre. */
+function poser(id, carteId, mot) {
   if (!H || H.phase !== 'jeu' || H.tempsFini || H.reponses.length >= 3 || H.reponses.some(r => r.id === id)) return;
   const p = H.joueurs.find(x => x.id === id); if (!p) return;
   const k = p.main.findIndex(c => c.id === carteId); if (k < 0) return;
+  mot = String(mot || '').trim().slice(0, 40);
+  if (H.distance && (!mot || sansAccent(mot)[0] !== p.main[k].l)) return;
   const carte = p.main.splice(k, 1)[0];
-  H.reponses.push({ id, carte, statut: 'attente', t: Date.now() }); // l'ordre d'arrivée = l'ordre de la liste
+  H.reponses.push({ id, carte, mot, statut: 'attente', t: Date.now() }); // l'ordre d'arrivée = l'ordre de la liste
   clac(); vibrer(40); rendreHote(); diffuser();
 }
 /* Bonne réponse : validée, on passe au thème suivant */
@@ -436,7 +501,7 @@ function refuser(id) {
 }
 /* Fin de manche : 1 point de pénalité par éclair resté en main */
 function finManche() {
-  clearInterval(minuteur);
+  clearInterval(minuteur); fermerSaisie();
   H.bilan = H.joueurs.map(p => { const pen = p.id === H.dernier ? 0 : p.main.reduce((s, c) => s + c.e, 0); p.score += pen; return { id: p.id, pen }; });
   H.phase = H.joueurs.some(p => p.score >= H.limite) ? 'fin' : 'bilan';
   jouer(H.phase === 'fin' ? 'victoire' : 'bravo'); confettis(H.phase === 'fin' ? 300 : 120);
@@ -456,92 +521,126 @@ function rendreHote(complet) {
   const moi = H.joueurs.find(p => p.id === 'hote');
   const dejaRepondu = moi && H.reponses.some(r => r.id === 'hote');
   $('#app').innerHTML = `
-    <div class="barre"><span class="manche">Manche ${H.manche} · ${esc(H.code)}</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < H.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>
-    ${carteTheme(H.theme, restant, H.duree, H.tempsFini, true)}
-    ${H.reponses.length ? `<div class="poses">${H.reponses.map(r => { const p = H.joueurs.find(x => x.id === r.id);
-      return r.statut === 'ok'
-        ? `<div class="pose ok"><span class="qui">${esc(p ? p.nom : '?')}</span><b>${r.carte.l}</b><span>Validée</span></div>`
-        : `<div class="pose"><span class="qui">${esc(p ? p.nom : '?')}</span><b>${r.carte.l}</b><button class="oui" data-a="valider" data-id="${esc(r.id)}">Valider</button><button data-a="refuser" data-id="${esc(r.id)}">Refuser</button></div>`; }).join('')}</div>` : ''}
-    <p class="consigne">${enAttente() ? 'Écoutez la réponse, puis validez ou refusez.' : H.tempsFini ? 'Temps écoulé&nbsp;!' : 'Le premier qui crie une bonne réponse touche sa lettre sur son téléphone.'}</p>
+    <div class="barre"><span class="manche">${esc(t('manche', { n: H.manche }))} · ${esc(H.code)}</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < H.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>
+    ${carteTheme(texteTheme(H.version, H.themeIdx), restant, H.duree, H.tempsFini, true)}
+    ${listeReponses(H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot, statut: r.statut })), H.joueurs, true)}
+    <p class="consigne">${esc(enAttente() ? t(H.distance ? 'hoteJugeDist' : 'hoteJuge') : H.tempsFini ? t('tempsEcoule') : t('hoteAttente'))}</p>
     <div class="joueurs-mini">${H.joueurs.map(p => { const enLigne = p.id === 'hote' || Date.now() - p.vu < 12000;
-      return `<span class="${enLigne ? '' : 'hors'}">${esc(p.nom)} · <b>${p.main.length}</b> lettre${p.main.length > 1 ? 's' : ''} · ${p.score} pts${enLigne ? '' : ' (hors ligne)'}</span>`; }).join('')}</div>
-    ${moi ? `<div class="bloc" style="padding:10px"><h3 style="font-size:17px">Mes lettres</h3>${mainHTML(moi.main, ferme || dejaRepondu, 'poserHote')}</div>` : ''}
-    ${!enAttente() ? `<button class="btn ${ferme ? '' : 'blanc petit'}" data-a="passer">${ferme ? 'Thème suivant' : 'Personne ne trouve ? Passer'}</button>` : ''}
-    <button class="btn blanc petit" data-a="quitterHote" style="opacity:.8">${confirmeQuitter ? 'Sûr ? Touche encore pour arrêter' : 'Arrêter la partie'}</button>`;
+      return `<span class="${enLigne ? '' : 'hors'}">${esc(p.nom)} · <b>${esc(nbLettres(p.main.length))}</b> · ${esc(t('pts', { n: p.score }))}${enLigne ? '' : ' ' + esc(t('horsLigne'))}</span>`; }).join('')}</div>
+    ${moi ? `<div class="bloc" style="padding:10px"><h3 style="font-size:17px">${esc(t('mesLettres'))}</h3>${mainHTML(moi.main, ferme || dejaRepondu, 'poserHote')}</div>` : ''}
+    ${!enAttente() ? `<button class="btn ${ferme ? '' : 'blanc petit'}" data-a="passer">${esc(ferme ? t('themeSuivant') : t('passer'))}</button>` : ''}
+    <button class="btn blanc petit" data-a="quitterHote" style="opacity:.8">${esc(confirmeQuitter ? t('sur') : t('arreter'))}</button>`;
 }
-
 function rendreSalon() {
   const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const opt = (k, titre, aide) => `<button class="option" data-a="opt" data-k="${k}" role="switch" aria-checked="${!!H[k]}"><span>${esc(t(titre))}<small>${esc(t(aide))}</small></span><i class="inter ${H[k] ? 'on' : ''}"></i></button>`;
   $('#app').innerHTML = `
-    <div id="salon" class="bloc code"><h3>Code de la partie</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div>
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div>
       <span class="lien-partie">${esc(lienPartie())}</span>
-      <button class="btn blanc petit" style="border:3px solid var(--nuit)" data-a="copierLien">Copier le lien</button></div>
-    <div class="bloc"><h3 id="titre-liste">Joueurs connectés</h3><div class="liste-j" id="liste-salon"></div></div>
-    <div class="bloc"><h3>La boîte</h3><div class="boites">
-      ${[['classique', 'Classique', 'var(--jaune)'], ['carnage', 'Carnage', 'var(--rouge)'], ['kids', 'Kids', 'var(--turquoise)']].map(([v, n, c]) =>
-        `<button class="${H.version === v ? 'on' : ''}" style="background:${c}" data-a="version" data-v="${v}">${n}</button>`).join('')}</div>
-      ${H.version === 'carnage' ? '<small style="font-size:14px">Réservé aux adultes&nbsp;: thèmes osés, trash et humour noir.</small>' : ''}</div>
-    <div class="bloc"><h3>Le meneur</h3>
-      <button class="option" data-a="opt" data-k="meneurJoue" role="switch" aria-checked="${H.meneurJoue}"><span>Je joue aussi<small>Sinon je suis seulement arbitre</small></span><i class="inter ${H.meneurJoue ? 'on' : ''}"></i></button>
-      ${H.meneurJoue ? `<input id="in-meneur" maxlength="14" placeholder="Mon prénom" value="${esc(H.nomMeneur)}">` : ''}</div>
-    <div class="bloc"><h3>Réglages</h3>
-      <span>Fin de partie à (points de pénalité)</span><div class="seg">${[20, 40, 60].map(n => `<button class="${H.limite === n ? 'on' : ''}" data-a="reg" data-k="limite" data-n="${n}">${n}</button>`).join('')}</div>
-      <span>Lettres en main</span><div class="seg">${[4, 5, 6].map(n => `<button class="${H.nbLettres === n ? 'on' : ''}" data-a="reg" data-k="nbLettres" data-n="${n}">${n}</button>`).join('')}</div>
-      <span>Temps pour répondre</span><div class="seg">${[20, 30, 45].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
-      <button class="option" data-a="opt" data-k="voix" role="switch" aria-checked="${H.voix}"><span>Lire les thèmes à voix haute<small>Sur le téléphone du meneur</small></span><i class="inter ${H.voix ? 'on' : ''}"></i></button>
-      <button class="option" data-a="opt" data-k="son" role="switch" aria-checked="${H.son}"><span>Sons<small>Bips, buzzer, applaudissements</small></span><i class="inter ${H.son ? 'on' : ''}"></i></button></div>
-    <button class="btn" id="bt-lancer" data-a="lancer">Lancer la partie</button>
-    <button class="btn blanc petit" data-a="quitterHote">${confirmeQuitter ? 'Sûr ? Touche encore pour annuler' : 'Annuler la partie'}</button>`;
-  const im = $('#in-meneur'); if (im) im.addEventListener('input', () => { H.nomMeneur = im.value.trim().slice(0, 14) || 'Meneur'; sauverHote(); });
+      <button class="btn blanc petit" style="border:3px solid var(--nuit)" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+    <div class="bloc"><h3 id="titre-liste"></h3><div class="liste-j" id="liste-salon"></div></div>
+    <div class="bloc"><h3>${esc(t('laBoite'))}</h3><div class="boites">
+      ${[['classique', 'var(--jaune)'], ['carnage', 'var(--rouge)'], ['kids', 'var(--turquoise)']].map(([v, c]) =>
+        `<button class="${H.version === v ? 'on' : ''}" style="background:${c}" data-a="version" data-v="${v}">${esc(t(v))}</button>`).join('')}</div>
+      ${H.version === 'carnage' ? `<small style="font-size:14px">${esc(t('avertCarnage'))}</small>` : ''}</div>
+    <div class="bloc"><h3>${esc(t('leMeneur'))}</h3>${opt('meneurJoue', 'jeJoue', 'jeJoueAide')}
+      ${H.meneurJoue ? `<input id="in-meneur" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(H.nomMeneur)}">` : ''}</div>
+    <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      ${opt('distance', 'distance', 'distanceAide')}
+      <span>${esc(t('finA'))}</span><div class="seg">${[20, 40, 60].map(n => `<button class="${H.limite === n ? 'on' : ''}" data-a="reg" data-k="limite" data-n="${n}">${n}</button>`).join('')}</div>
+      <span>${esc(t('lettresMain'))}</span><div class="seg">${[4, 5, 6].map(n => `<button class="${H.nbLettres === n ? 'on' : ''}" data-a="reg" data-k="nbLettres" data-n="${n}">${n}</button>`).join('')}</div>
+      <span>${esc(t('tempsRep'))}</span><div class="seg">${[20, 30, 45, 60].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
+      ${opt('voix', 'voixOpt', 'voixAide')}${opt('son', 'sons', 'sonsAide')}</div>
+    <button class="btn" id="bt-lancer" data-a="lancer"></button>
+    <button class="btn blanc petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('annulerPartie'))}</button>`;
+  const im = $('#in-meneur'); if (im) im.addEventListener('input', () => { H.nomMeneur = im.value.trim().slice(0, 14) || 'Meneur'; sauverHote(); sauverReglages(); });
   majSalon();
 }
 /* Met à jour seulement la liste des joueurs du salon (sans toucher aux champs de saisie) */
 function majSalon() {
   const l = $('#liste-salon'); if (!l) return;
   const total = H.joueurs.length + (H.meneurJoue ? 1 : 0);
-  $('#titre-liste').textContent = `Joueurs connectés (${H.joueurs.length})`;
-  l.innerHTML = H.joueurs.length ? H.joueurs.map(p => `<div class="${Date.now() - p.vu < 12000 ? '' : 'hors'}"><span>${esc(p.nom)}</span><button class="x" data-a="exclure" data-id="${esc(p.id)}" aria-label="Retirer ${esc(p.nom)}">×</button></div>`).join('')
-    : '<p class="note">En attente des joueurs… Ils scannent le QR code ou tapent le code.</p>';
-  const b = $('#bt-lancer'); if (b) { b.disabled = total < 2; b.textContent = total < 2 ? 'Il faut au moins 2 joueurs' : `Lancer la partie (${total} joueurs)`; }
+  $('#titre-liste').textContent = t('joueursCo', { n: H.joueurs.length });
+  l.innerHTML = H.joueurs.length ? H.joueurs.map(p => `<div class="${Date.now() - p.vu < 12000 ? '' : 'hors'}"><span>${esc(p.nom)}</span><button class="x" data-a="exclure" data-id="${esc(p.id)}" aria-label="×">×</button></div>`).join('')
+    : `<p class="note">${esc(t('attenteJoueurs'))}</p>`;
+  const b = $('#bt-lancer'); if (b) { b.disabled = total < 2; b.textContent = total < 2 ? t('ilFaut2') : t('lancer', { n: total }); }
 }
 
 /* ----- Morceaux d'écran communs au meneur et aux joueurs ----- */
 function carteTheme(theme, restant, duree, fini, relire) {
   const sec = Math.ceil(restant);
-  return `<div class="theme"><div class="haut"><small>${fini ? 'Temps écoulé&nbsp;!' : 'Le thème'}</small>${relire ? '<button class="relire" data-a="relire">Relire</button>' : ''}</div>
+  return `<div class="theme"><div class="haut"><small>${esc(fini ? t('tempsEcoule') : t('leTheme'))}</small>${relire ? `<button class="relire" data-a="relire">${esc(t('relire'))}</button>` : ''}</div>
     <p>${esc(theme)}</p>
     <div class="ligne-chrono"><div class="chrono"><i id="chrono-barre" style="width:${restant / duree * 100}%"></i></div><b id="chrono-sec" class="secondes ${sec <= 5 && sec > 0 ? 'urgent' : ''}">${sec}</b></div></div>`;
 }
+/* La liste des réponses posées sur ce thème (avec les boutons Valider/Refuser pour le meneur) */
+function listeReponses(reponses, joueurs, estHote) {
+  if (!reponses.length) return '';
+  return `<div class="poses">${reponses.map(r => { const p = joueurs.find(x => x.id === r.id), nom = esc(p ? p.nom : '?');
+    const qui = `<span class="qui">${nom}${r.mot ? `<em>${esc(r.mot)}</em>` : ''}</span><b>${esc(r.l)}</b>`;
+    if (r.statut === 'ok') return `<div class="pose ok">${qui}<span>${esc(t('validee'))}</span></div>`;
+    return `<div class="pose">${qui}${estHote ? `<button class="oui" data-a="valider" data-id="${esc(r.id)}">${esc(t('valider'))}</button><button data-a="refuser" data-id="${esc(r.id)}">${esc(t('refuser'))}</button>` : '<span>…</span>'}</div>`;
+  }).join('')}</div>`;
+}
 function mainHTML(main, bloque, action, envoi) {
-  return `<div class="main">${main.map(c => `<button class="l ${envoi === c.id ? 'envoi' : ''}" data-a="${action}" data-id="${c.id}" ${bloque ? 'disabled' : ''} aria-label="Lettre ${esc(c.l)}, ${c.e} éclair${c.e > 1 ? 's' : ''}"><b>${esc(c.l)}</b><span>${eclairs(+c.e || 1)}</span></button>`).join('')}</div>`;
+  return `<div class="main">${main.map(c => `<button class="l ${envoi === c.id ? 'envoi' : ''}" data-a="${action}" data-id="${c.id}" data-l="${esc(c.l)}" ${bloque ? 'disabled' : ''} aria-label="${esc(c.l)}"><b>${esc(c.l)}</b><span>${eclairs(+c.e || 1)}</span></button>`).join('')}</div>`;
 }
 function rendreBilan(E, estHote) {
   const nom = id => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
   const pen = id => { const b = (E.bilan || []).find(x => x.id === id); return b ? b.pen : 0; };
   if (E.phase === 'fin') {
     const tri = [...E.joueurs].sort((a, b) => a.score - b.score), meilleur = tri[0] ? tri[0].score : 0;
-    $('#app').innerHTML = `<div class="victoire"><svg aria-hidden="true"><use href="#eclair"/></svg><p class="titre" style="font-size:24px">Le plus rapide, c'est…</p>
+    $('#app').innerHTML = `<div class="victoire"><svg aria-hidden="true"><use href="#eclair"/></svg><p class="titre" style="font-size:24px">${esc(t('plusRapide'))}</p>
       <h2>${esc(tri.filter(p => p.score === meilleur).map(p => p.nom).join(' & '))}</h2></div>
       <div class="tableau">${tri.map(p => `<div><span>${esc(p.nom)}</span><em></em><b>${p.score}</b></div>`).join('')}</div>
-      ${estHote ? '<button class="btn" data-a="revanche">Revanche&nbsp;!</button><button class="btn blanc petit" data-a="quitterHote">Terminer</button>' : '<p class="note">Le meneur peut lancer une revanche.</p><button class="btn blanc petit" data-a="quitterJoueur">Quitter</button>'}`;
+      ${estHote ? `<button class="btn" data-a="revanche">${esc(t('revanche'))}</button><button class="btn blanc petit" data-a="quitterHote">${esc(t('terminer'))}</button>`
+                : `<p class="note">${esc(t('meneurRevanche'))}</p><button class="btn blanc petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`}`;
     return;
   }
-  $('#app').innerHTML = `<div class="theme"><small>Fin de la manche ${E.manche}</small><p>${esc(nom(E.dernier))} a vidé sa main&nbsp;!</p></div>
+  $('#app').innerHTML = `<div class="theme"><small>${esc(t('finManche', { n: E.manche }))}</small><p>${esc(t('aVide', { nom: nom(E.dernier) }))}</p></div>
     <div class="tableau">${E.joueurs.map(p => `<div><span>${esc(p.nom)}</span><em>${pen(p.id) ? '+' + pen(p.id) : '0'}</em><b>${p.score}</b></div>`).join('')}</div>
-    <p class="consigne">Chaque éclair resté en main = 1 point de pénalité. Fin de partie à ${E.limite} points&nbsp;: le plus petit score gagne.</p>
-    ${estHote ? '<button class="btn" data-a="mancheSuivante">Manche suivante</button>' : '<p class="note">En attente du meneur pour la manche suivante…</p>'}`;
+    <p class="consigne">${esc(t('expliqueBilan', { n: E.limite }))}</p>
+    ${estHote ? `<button class="btn" data-a="mancheSuivante">${esc(t('mancheSuivante'))}</button>` : `<p class="note">${esc(t('attenteManche'))}</p>`}`;
 }
 
 /* =====================================================================
-   5. CÔTÉ JOUEUR
+   5. LA FENÊTRE « ÉCRIS TON MOT » (partie à distance)
+   Le joueur touche une lettre → la fenêtre s'ouvre avec la lettre déjà tapée.
+   Il complète (au clavier ou avec le micro du clavier) puis envoie.
+   ===================================================================== */
+let saisieEnCours = null; // { carteId, lettre, envoyerMot }
+function ouvrirSaisie(carteId, lettre, envoyerMot) {
+  saisieEnCours = { carteId, lettre, envoyerMot };
+  $('#saisie-lettre').textContent = lettre;
+  $('#saisie-titre').textContent = t('saisieTitre', { l: lettre });
+  $('#saisie-astuce').textContent = t('astuceDictee');
+  $('#saisie-annuler').textContent = t('annuler');
+  $('#saisie-envoyer').textContent = t('envoyer');
+  const champ = $('#saisie-mot'); champ.value = lettre;
+  $('#saisie').classList.add('on');
+  setTimeout(() => { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }, 60);
+}
+function fermerSaisie() { saisieEnCours = null; const s = $('#saisie'); if (s) s.classList.remove('on'); const c = $('#saisie-mot'); if (c) c.blur(); }
+$('#saisie-annuler').addEventListener('click', fermerSaisie);
+$('#saisie').addEventListener('click', e => { if (e.target.id === 'saisie') fermerSaisie(); });
+$('#form-saisie').addEventListener('submit', e => {
+  e.preventDefault(); if (!saisieEnCours) return;
+  const mot = $('#saisie-mot').value.trim();
+  if (mot.length < 2) return alerte(t('motVide'));
+  if (sansAccent(mot)[0] !== saisieEnCours.lettre) return alerte(t('motLettre', { l: saisieEnCours.lettre }));
+  const s = saisieEnCours; fermerSaisie(); s.envoyerMot(s.carteId, mot);
+});
+
+/* =====================================================================
+   6. CÔTÉ JOUEUR
    ===================================================================== */
 let J_battement = null, J_chrono = null;
 function rejoindre(code, nom, id) {
   code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
-  if (code.length !== 4) return alerte('Le code fait 4 lettres.');
-  if (!nom) return alerte('Entre ton prénom.');
+  if (code.length !== 4) return alerte(t('code4'));
+  if (!nom) return alerte(t('entrePrenom'));
   H = null; sauver('sbl_prenom', nom);
-  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0, envoi: null, monStatut: null, nbLettres: null, son: true };
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0, envoi: null };
   sauver('sbl_joueur', { code, nom, id: J.id, maj: Date.now() });
   ouvrirCanal(code, recevoirJoueur);
   canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
@@ -568,19 +667,22 @@ function rejoindre(code, nom, id) {
 }
 function recevoirJoueur(m) {
   if (!J || !m || typeof m !== 'object') return;
-  if (m.type === 'refus' && m.id === J.id) { alerte(m.raison || 'Impossible de rejoindre.'); return quitterJoueur(); }
+  if (m.type === 'refus' && m.id === J.id) { alerte(t(m.raison === 'pleine' ? 'pleine' : 'verifCode')); return quitterJoueur(); }
   if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
-  const avant = J.E, E = m.etat; J.E = E; J.recuA = Date.now(); J.son = E.son !== false;
-  const moi = E.joueurs.find(p => p.id === J.id);
+  const avant = J.E, E = m.etat; J.E = E; J.recuA = Date.now();
   const maRep = E.reponses.find(r => r.id === J.id);
-  // sons et vibrations selon ce qui vient de se passer pour moi
-  if (avant && E.phase === 'jeu') {
-    const avantRep = avant.reponses.find(r => r.id === J.id);
-    if (avantRep && avantRep.statut === 'attente' && maRep && maRep.statut === 'ok' && avant.numTheme === E.numTheme) { jouer('bravo', .6, 1.4); vibrer([60, 40, 60]); confettis(80); }
-    if (E.dernierRefus && E.dernierRefus.id === J.id && (!avant.dernierRefus || avant.dernierRefus.n !== E.dernierRefus.n)) { jouer('buzzer'); vibrer([200, 80, 200]); }
-    if (avant.numTheme !== E.numTheme) { ding(); J.envoi = null; }
+  // sons, vibrations et voix selon ce qui vient de se passer
+  if (E.phase === 'jeu') {
+    const nouveauTheme = !avant || avant.numTheme !== E.numTheme || avant.phase !== 'jeu';
+    if (nouveauTheme) { if (avant) ding(); J.envoi = null; fermerSaisie(); if (E.distance) setTimeout(() => lire(texteTheme(E.version, E.themeIdx)), 250); }
+    if (avant && !nouveauTheme) {
+      const avantRep = avant.reponses.find(r => r.id === J.id);
+      if (avantRep && avantRep.statut === 'attente' && maRep && maRep.statut === 'ok') { jouer('bravo', .6, 1.4); vibrer([60, 40, 60]); confettis(80); }
+    }
+    if (avant && E.dernierRefus && E.dernierRefus.id === J.id && (!avant.dernierRefus || avant.dernierRefus.n !== E.dernierRefus.n)) { jouer('buzzer'); vibrer([200, 80, 200]); }
+    if (E.tempsFini || E.reponses.length >= 3) fermerSaisie();
   }
-  if (avant && avant.phase !== E.phase && (E.phase === 'bilan' || E.phase === 'fin')) { jouer(E.phase === 'fin' ? 'victoire' : 'bravo'); confettis(E.phase === 'fin' ? 300 : 100); }
+  if (avant && avant.phase !== E.phase && (E.phase === 'bilan' || E.phase === 'fin')) { fermerSaisie(); jouer(E.phase === 'fin' ? 'victoire' : 'bravo'); confettis(E.phase === 'fin' ? 300 : 100); }
   if (maRep) J.envoi = null; // le meneur a bien reçu ma lettre
   rendreJoueur();
 }
@@ -589,62 +691,62 @@ function rendreJoueur() {
   const E = J.E;
   if (!E || Date.now() - J.recuA > 8000) {
     couleur(E ? E.version : null);
-    $('#app').innerHTML = `<div class="bloc" style="text-align:center"><h3>Partie ${esc(J.code)}</h3>
-      <p>${E ? 'Le meneur ne répond plus… On attend qu\'il revienne.' : 'Connexion au meneur…'}</p>
-      <p class="note">Vérifie le code. Le meneur doit avoir créé la partie et garder l'appli ouverte.</p></div>
-      <button class="btn blanc petit" data-a="quitterJoueur">Quitter</button>`;
+    $('#app').innerHTML = `<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3>
+      <p>${esc(E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn blanc petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`;
     return;
   }
   couleur(E.version);
   const moi = E.joueurs.find(p => p.id === J.id);
   if (E.phase === 'salon') {
-    $('#app').innerHTML = `<div class="theme"><small>Partie ${esc(E.code)}</small><p>Salut ${esc(J.nom)}&nbsp;!</p></div>
-      <div class="bloc"><h3>Dans la partie</h3><div class="liste-j">${E.joueurs.map(p => `<div><span>${esc(p.nom)}${p.id === J.id ? ' (toi)' : ''}</span></div>`).join('')}</div></div>
-      <p class="consigne">En attente du lancement par le meneur…</p>
-      <button class="btn blanc petit" data-a="quitterJoueur">Quitter</button>`;
+    $('#app').innerHTML = `<div class="theme"><small>${esc(t('partie', { code: E.code }))}</small><p>${esc(t('salut', { nom: J.nom }))}</p></div>
+      <div class="bloc"><h3>${esc(t('dansPartie'))}</h3><div class="liste-j">${E.joueurs.map(p => `<div><span>${esc(p.nom)}${p.id === J.id ? ' ' + esc(t('toi')) : ''}</span></div>`).join('')}</div></div>
+      <p class="consigne">${esc(t('attenteLancement'))}</p>
+      <button class="btn blanc petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`;
     return;
   }
   if (E.phase === 'bilan' || E.phase === 'fin') return rendreBilan(E, false);
-  if (!moi) { $('#app').innerHTML = `<div class="bloc">Tu n'es pas (ou plus) dans cette partie.</div><button class="btn" data-a="quitterJoueur">Retour</button>`; return; }
+  if (!moi) { $('#app').innerHTML = `<div class="bloc">${esc(t('pasDansPartie'))}</div><button class="btn" data-a="quitterJoueur">${esc(t('retour'))}</button>`; return; }
   // phase « jeu »
   const maRep = E.reponses.find(r => r.id === J.id);
   const ferme = E.tempsFini || E.reponses.length >= 3;
   const restant = E.pause ? E.restant : Math.max(0, E.restant - (Date.now() - J.recuA) / 1000);
   let statut = '';
-  if (J.envoi) statut = '<div class="statut attente">Envoi de ta lettre…</div>';
-  else if (maRep && maRep.statut === 'attente') statut = `<div class="statut attente">Tu as posé le <b>${esc(maRep.l)}</b>. Le meneur juge ta réponse…</div>`;
-  else if (maRep && maRep.statut === 'ok') statut = `<div class="statut ok">Validée&nbsp;! Une lettre de moins.</div>`;
-  else if (E.dernierRefus && E.dernierRefus.id === J.id) statut = `<div class="statut ko">Refusée&nbsp;: tu reprends ta lettre + 1 de pénalité.</div>`;
-  else if (ferme) statut = `<div class="statut">${E.tempsFini ? 'Temps écoulé&nbsp;!' : 'Thème terminé&nbsp;!'}</div>`;
-  else if (E.reponses.length) statut = `<div class="statut">${esc(E.joueurs.find(p => p.id === E.reponses[0].id)?.nom || '?')} a posé le ${esc(E.reponses[0].l)}… à toi&nbsp;!</div>`;
+  if (J.envoi) statut = `<div class="statut attente">${esc(t('envoi'))}</div>`;
+  else if (maRep && maRep.statut === 'attente') statut = `<div class="statut attente">${esc(t('tuAsPose', { l: maRep.l }))}</div>`;
+  else if (maRep && maRep.statut === 'ok') statut = `<div class="statut ok">${esc(t('valideeJ'))}</div>`;
+  else if (E.dernierRefus && E.dernierRefus.id === J.id) statut = `<div class="statut ko">${esc(t('refuseeJ'))}</div>`;
+  else if (ferme) statut = `<div class="statut">${esc(E.tempsFini ? t('tempsEcoule') : t('themeTermine'))}</div>`;
   $('#app').innerHTML = `
-    <div class="barre"><span class="manche">${esc(moi.nom)} · ${moi.score} pts</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < E.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>
-    ${carteTheme(E.theme, restant, E.duree, E.tempsFini, false)}
+    <div class="barre"><span class="manche">${esc(moi.nom)} · ${esc(t('pts', { n: moi.score }))}</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < E.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>
+    ${carteTheme(texteTheme(E.version, E.themeIdx), restant, E.duree, E.tempsFini, true)}
     ${statut}
+    ${listeReponses(E.reponses.filter(r => r.id !== J.id || r.statut === 'ok'), E.joueurs, false)}
     ${mainHTML(moi.main, ferme || !!maRep || !!J.envoi, 'poserJoueur', J.envoi)}
-    <p class="consigne">Crie ton mot, puis touche la lettre par laquelle il commence.</p>`;
+    <p class="consigne">${esc(t(E.distance ? 'consigneJDist' : 'consigneJ'))}</p>`;
 }
 function quitterJoueur() {
   if (J) envoyer({ type: 'quitter', id: J.id });
-  clearInterval(J_battement); clearInterval(J_chrono); fermerCanal(); J = null; effacer('sbl_joueur'); bandeau('');
+  clearInterval(J_battement); clearInterval(J_chrono); fermerCanal(); fermerSaisie(); J = null; effacer('sbl_joueur'); bandeau('');
   history.replaceState(null, '', location.pathname); ecranAccueil();
 }
-function alerte(t) { // petit message en bas de l'écran (les boîtes d'alerte du navigateur bloquent tout)
-  let a = $('#alerte'); if (!a) { a = document.createElement('div'); a.id = 'alerte'; a.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#1B2A5C;color:#fff;border-radius:14px;padding:14px;text-align:center;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.35)'; document.body.appendChild(a); }
-  a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.t); alerte.t = setTimeout(() => a.style.display = 'none', 3000);
+function alerte(texte) { // petit message en bas de l'écran (les boîtes d'alerte du navigateur bloquent tout)
+  let a = $('#alerte'); if (!a) { a = document.createElement('div'); a.id = 'alerte'; a.setAttribute('role', 'status'); a.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#1B2A5C;color:#fff;border-radius:14px;padding:14px;text-align:center;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.35)'; document.body.appendChild(a); }
+  a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.minuteur); alerte.minuteur = setTimeout(() => a.style.display = 'none', 3000);
 }
 
 /* =====================================================================
-   6. LES BOUTONS
+   7. LES BOUTONS
    ===================================================================== */
 let confirmeQuitter = false;
 const actions = {
+  langue: b => { LG = b.dataset.l; sauver('sbl_langue', LG); ecranAccueil(); },
   creer: creerPartie,
   rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
   reprendreHote: () => { H = charger('sbl_hote', null); if (H) demarrerHote(); },
   reprendreJoueur: () => { const a = charger('sbl_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
-  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte('Lien copié !'), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
-  version: b => { H.version = b.dataset.v; sauverReglages(); diffuser(); rendreSalon(); couleur(H.version); },
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  version: b => { H.version = b.dataset.v; H.pile = []; sauverReglages(); diffuser(); rendreSalon(); couleur(H.version); },
   reg: b => { H[b.dataset.k] = +b.dataset.n; sauverReglages(); diffuser(); rendreSalon(); },
   opt: b => { const k = b.dataset.k; H[k] = !H[k]; sauverReglages(); diffuser(); rendreSalon(); },
   exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
@@ -652,14 +754,24 @@ const actions = {
   valider: b => valider(b.dataset.id),
   refuser: b => refuser(b.dataset.id),
   passer: () => { if (H && H.phase === 'jeu' && !enAttente()) nouveauTheme(); },
-  relire: () => H && lire(H.theme),
-  poserHote: b => poser('hote', +b.dataset.id),
+  relire: () => { const E = H ? { version: H.version, themeIdx: H.themeIdx } : (J && J.E); if (E) lire(texteTheme(E.version, E.themeIdx)); },
+  // le meneur pose une de ses lettres (à distance : il écrit d'abord son mot)
+  poserHote: b => {
+    if (!H) return;
+    if (H.distance) ouvrirSaisie(+b.dataset.id, b.dataset.l, (id, mot) => poser('hote', id, mot));
+    else poser('hote', +b.dataset.id, '');
+  },
+  // un joueur pose une lettre (à distance : il écrit d'abord son mot)
   poserJoueur: b => {
     if (!J || !J.E || J.envoi) return;
-    J.envoi = +b.dataset.id; clac(); vibrer(30);
-    envoyer({ type: 'poser', id: J.id, carte: J.envoi });
-    setTimeout(() => { if (J && J.envoi) { J.envoi = null; rendreJoueur(); } }, 4000); // si le meneur n'a rien reçu, on débloque
-    rendreJoueur();
+    const envoyerLettre = (carteId, mot) => {
+      J.envoi = carteId; clac(); vibrer(30);
+      envoyer({ type: 'poser', id: J.id, carte: carteId, mot });
+      setTimeout(() => { if (J && J.envoi) { J.envoi = null; rendreJoueur(); } }, 4000); // si le meneur n'a rien reçu, on débloque
+      rendreJoueur();
+    };
+    if (J.E.distance) ouvrirSaisie(+b.dataset.id, b.dataset.l, envoyerLettre);
+    else envoyerLettre(+b.dataset.id, '');
   },
   mancheSuivante: () => { if (H) nouvelleManche(); },
   revanche: () => { if (!H) return; H.joueurs.forEach(p => p.score = 0); H.manche = 0; nouvelleManche(); },
@@ -667,7 +779,7 @@ const actions = {
     if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; rendreHote(true); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
     confirmeQuitter = false;
     if (H) { H.phase = 'fin'; diffuser(); }
-    clearInterval(minuteur); clearInterval(H_battement); effacer('sbl_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+    clearInterval(minuteur); clearInterval(H_battement); effacer('sbl_hote'); fermerCanal(); fermerSaisie(); H = null; bandeau(''); ecranAccueil();
   },
   quitterJoueur
 };
@@ -676,8 +788,10 @@ document.addEventListener('click', e => {
   audio(); // réveille le son au premier toucher (obligatoire sur iPhone)
   const f = actions[b.dataset.a]; if (f) f(b);
 });
-// Entrée dans le champ prénom = rejoindre
+// Entrée dans le champ prénom ou code = rejoindre
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+// les voix de synthèse se chargent parfois en retard : on les demande dès le début
+try { speechSynthesis && speechSynthesis.getVoices(); } catch (e) {}
 
 /* Au démarrage : écran d'accueil */
 ecranAccueil();

@@ -1,12 +1,11 @@
 /* =====================================================================
-   THÈMES ET LETTRES DE SPEED BAC (les 3 boîtes)
-   Ce fichier ne contient que des listes : une ligne = un thème.
-   Pour ajouter un thème, ajoutez simplement une ligne dans la bonne liste.
+   THÈMES EN FRANÇAIS (la version de référence)
+   Une ligne = un thème. Les fichiers des autres langues suivent EXACTEMENT
+   le même ordre : si vous ajoutez un thème ici, ajoutez sa traduction à la
+   même position dans chaque autre fichier (en.js, es.js, it.js, de.js, pt.js).
    ===================================================================== */
-const lignes = t => t.trim().split('\n').map(s => s.trim()).filter(Boolean);
-
-const VERSIONS = {
-  classique: { nom: 'Classique', themes: lignes(`
+THEMES.fr = {
+  classique: lignes(`
 C'est mou
 Un loisir de grand-père
 Ça finit en « -ette »
@@ -108,8 +107,8 @@ Un truc qui énerve
 Ça se jette
 Un truc de bricoleur
 Ça a un bouchon
-`)},
-  carnage: { nom: 'Le Carnage', themes: lignes(`
+`),
+  carnage: lignes(`
 C'est long et dur
 On y va sans les enfants
 Ça ferait du bien à mon voisin de droite
@@ -202,8 +201,8 @@ Une vengeance contre son ex
 La pire chose à dire au lit
 Une odeur de lendemain de soirée
 Ce qu'on fait avec une banane (à part la manger)
-`)},
-  kids: { nom: 'Kids', themes: lignes(`
+`),
+  kids: lignes(`
 Un animal
 Un animal de la ferme
 Un fruit
@@ -293,14 +292,5 @@ Quelque chose au supermarché
 Un cri d'animal
 Ça se lave
 Un truc de chevalier
-`)}
+`)
 };
-
-/* Les lettres et leurs éclairs (difficulté) :
-   1 éclair = lettre facile, 2 = moyenne, 3 = difficile.
-   « poids » = combien de fois la lettre revient dans la pioche. */
-const LETTRES = [
-  ...'ABCDLMPRST'.split('').map(l => ({ l, e: 1, poids: 4 })),
-  ...'EFGHIJNOUV'.split('').map(l => ({ l, e: 2, poids: 3 })),
-  ...'KQWXYZ'.split('').map(l => ({ l, e: 3, poids: 1 }))
-];

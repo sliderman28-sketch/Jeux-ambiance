@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0E3B43">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Skyjo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Couleurs : tapis de jeu vert-bleu, cartes colorées selon leur valeur ===== */
+:root{--tapis:#0E3B43;--tapis2:#155866;--creme:#FFF8EC;--jaune:#FFC93C;--vert:#2BB673;--rouge:#E5484D;--nuit:#0b1f24}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,var(--tapis2) 0%,var(--tapis) 70%) fixed;color:var(--creme);font:16px/1.4 Nunito,system-ui,sans-serif;font-weight:800;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;font-size:16px;padding:12px;border:3px solid var(--nuit);border-radius:12px;background:#fff;color:var(--nuit);width:100%;-webkit-user-select:text;user-select:text}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 16px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;min-height:52px;padding:10px 18px;border-radius:16px;background:var(--jaune);color:var(--nuit);font-family:'Baloo 2',sans-serif;font-size:21px;box-shadow:0 5px 0 #b98a10;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b98a10}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:#1d4a53;color:var(--creme);box-shadow:0 5px 0 #08262b}.btn.vert{background:var(--vert);color:#fff;box-shadow:0 5px 0 #17703f}
+.btn.petit{min-height:44px;font-size:17px}
+.bloc{background:var(--creme);color:var(--nuit);border-radius:18px;padding:14px;display:grid;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.bloc h3{font-size:21px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 0;min-height:44px;border-radius:12px;border:3px solid var(--nuit);background:#fff;color:var(--nuit);font-size:16px}
+.seg button.on{background:var(--nuit);color:#fff}
+.option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.option small{display:block;font-size:14px;opacity:.65;font-weight:700}
+.inter{width:60px;height:34px;border-radius:20px;background:#bbb;position:relative;flex:none;border:3px solid var(--nuit)}
+.inter::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--nuit);transition:left .15s}
+.inter.on{background:var(--vert)}.inter.on::after{left:26px}
+.note{font-size:14px;opacity:.8;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--rouge);color:#fff;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 52px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Les cartes (couleur selon la valeur, comme dans le jeu) ===== */
+.c{position:relative;aspect-ratio:5/7;border-radius:10%/7%;display:grid;place-items:center;font-family:'Baloo 2',sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.35);overflow:hidden;container-type:inline-size}
+.c b{font-size:46cqw;line-height:1;color:#fff;text-shadow:0 .04em 0 rgba(0,0,0,.35);position:relative;z-index:1;
+  width:72%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);border:.06em solid rgba(255,255,255,.55)}
+.c i{position:absolute;font-style:normal;font-size:18cqw;color:#fff;line-height:1;opacity:.95}
+.c i.h{top:5%;left:8%}.c i.b{bottom:5%;right:8%;transform:rotate(180deg)}
+.c::before{content:"";position:absolute;inset:6%;border-radius:8%/6%;border:2px solid rgba(255,255,255,.35)}
+.c.v-m2,.c.v-m1{background:linear-gradient(150deg,#5B4FCF,#2E2A8C)}
+.c.v-0{background:linear-gradient(150deg,#6FD3F7,#2B9CD8)}
+.c.v-1,.c.v-2,.c.v-3,.c.v-4{background:linear-gradient(150deg,#7BD87F,#2E9E4F)}
+.c.v-5,.c.v-6,.c.v-7,.c.v-8{background:linear-gradient(150deg,#FFE066,#F2B01E)}
+.c.v-5 b,.c.v-6 b,.c.v-7 b,.c.v-8 b,.c.v-5 i,.c.v-6 i,.c.v-7 i,.c.v-8 i{color:#5a3d00;text-shadow:none}
+.c.v-9,.c.v-10,.c.v-11,.c.v-12{background:linear-gradient(150deg,#FF8A65,#D7332F)}
+/* le dos des cartes */
+.c.dos{background:repeating-linear-gradient(45deg,#1BA3A3 0 8%,#178E8E 8% 16%);border:3px solid #fff}
+.c.dos::before{border-color:rgba(255,255,255,.5)}
+.c.dos b{background:#0E3B43;border-color:#FFC93C;color:#FFC93C;font-size:30cqw}
+.c.vide{background:rgba(0,0,0,.15);box-shadow:none;border:2px dashed rgba(255,255,255,.2)}.c.vide::before{display:none}
+.c.cliquable{cursor:pointer;outline:3px solid var(--jaune);outline-offset:2px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:rgba(255,201,60,.25)}}
+.c.nouveau{animation:retourne .45s ease-out}
+@keyframes retourne{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:3vh}
+.logo h1{font-size:clamp(70px,22vw,120px);color:var(--jaune);text-shadow:0 5px 0 #b98a10;letter-spacing:.02em}
+.logo .eventail{display:flex;justify-content:center;gap:0;margin-bottom:-6px}
+.logo .eventail .c{width:56px}
+.logo .eventail .c:nth-child(1){transform:rotate(-18deg) translateY(10px)}.logo .eventail .c:nth-child(2){transform:rotate(-6deg)}
+.logo .eventail .c:nth-child(3){transform:rotate(6deg)}.logo .eventail .c:nth-child(4){transform:rotate(18deg) translateY(10px)}
+.sous{display:inline-block;margin-top:6px;font-size:15px;opacity:.9}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:40px;min-width:48px;border-radius:10px;border:2px solid rgba(255,255,255,.3);font-size:14px;padding:0 8px}
+.langues button.on{background:var(--jaune);border-color:var(--jaune);color:var(--nuit)}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Baloo 2',sans-serif;font-size:60px;letter-spacing:.18em;line-height:1}
+.qr{background:#fff;border-radius:16px;padding:8px;width:170px;height:170px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:13px;word-break:break-all;opacity:.7}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:15px;padding:8px 4px}
+.invites .wa{background:#25D366;color:#fff;box-shadow:none}.invites .sms{background:#34C759;color:#fff;box-shadow:none}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:#fff;border:2px solid #d8cfbd;border-radius:20px;padding:4px 12px;font-size:15px}
+.liste-j button{width:26px;height:26px;border-radius:50%;background:var(--rouge);color:#fff;font-size:15px;margin-left:6px;line-height:1}
+.hors{opacity:.45}
+/* ----- La table de jeu ----- */
+.scores{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.scores span{flex:none;background:rgba(0,0,0,.25);border-radius:12px;padding:4px 10px;font-size:13px;border:2px solid transparent;white-space:nowrap}
+.scores span.actif{border-color:var(--jaune);background:rgba(255,201,60,.2)}
+.scores b{font-family:'Baloo 2',sans-serif;font-size:17px;margin-left:4px}
+.autres{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}
+.autre{flex:none;background:rgba(0,0,0,.2);border-radius:12px;padding:6px;display:grid;gap:4px;border:2px solid transparent}
+.autre.actif{border-color:var(--jaune)}
+.autre .nom{font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.mini{display:grid;grid-template-columns:repeat(4,22px);gap:3px}
+.mini .c{border-radius:4px;box-shadow:none}.mini .c::before{display:none}.mini .c b{background:none;border:0;width:auto;font-size:60cqw}.mini .c i{display:none}
+.mini .c.dos{border-width:1px}.mini .c.dos b{display:none}
+/* la table et ma grille rétrécissent sur les petits écrans pour que tout tienne sans faire défiler */
+.centre-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;width:100%;max-width:min(300px,30dvh);margin:0 auto}
+.pile{display:grid;gap:4px;justify-items:center;text-align:center;font-size:13px}
+.pile .c{width:100%}
+.pile .c.empile{box-shadow:3px 3px 0 #0b6f6f,6px 6px 0 #095a5a,0 3px 0 rgba(0,0,0,.35)}
+.main-carte .c{transform:rotate(-4deg) scale(1.06);box-shadow:0 10px 20px rgba(0,0,0,.45)}
+.message{text-align:center;min-height:2.6em;font-size:16px;margin:0;display:grid;place-items:center}
+.message.moi{color:var(--jaune)}
+.ma-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:rgba(0,0,0,.18);border-radius:16px;width:100%;max-width:max(240px,36dvh);margin:0 auto}
+.mon-nom{display:flex;justify-content:space-between;font-size:14px;opacity:.9;width:100%;max-width:max(240px,36dvh);margin:0 auto}
+.alerte-jeu{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--jaune);color:var(--nuit);font-family:'Baloo 2',sans-serif;font-size:24px;padding:12px 20px;border-radius:18px;z-index:55;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center;max-width:90vw;animation:saute .4s ease-out}
+@keyframes saute{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+/* ----- Fin de manche ----- */
+.tableau{background:var(--creme);color:var(--nuit);border-radius:16px;padding:12px;display:grid;gap:6px}
+.ligne{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:2px solid #eee3cf}
+.ligne:last-child{border:0}
+.ligne .rg{font-family:'Baloo 2',sans-serif;font-size:18px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eee3cf}
+.ligne.premier .rg{background:#FFC23D}
+.ligne .pts{font-size:14px;opacity:.75}.ligne .pts.x2{color:var(--rouge);opacity:1}
+.ligne b{font-family:'Baloo 2',sans-serif;font-size:22px}
+.revelees{display:grid;gap:10px}
+.revelees .autre{background:rgba(0,0,0,.2)}
+.voile{position:fixed;inset:0;background:rgba(5,20,24,.88);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--creme);color:var(--nuit);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   SKYJO EN LIGNE
+   Chaque joueur sur son téléphone. Le créateur (l'« hôte ») garde la partie :
+   le paquet, les grilles de chacun, la défausse. Il n'envoie aux téléphones
+   que les cartes visibles (les cartes cachées restent secrètes, même pour le code).
+   Une grille = 12 cases : la case n° i est dans la colonne i % 4 et la rangée i / 4.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('sk_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+
+/* ===== 1. Le dessin d'une carte ===== */
+// v = valeur (−2 à 12), ou null pour une carte cachée ; « vide » = case d'une colonne éliminée
+function carteHTML(v, classes = '', attrs = '') {
+  if (v === undefined) return `<div class="c vide ${classes}" ${attrs}></div>`;
+  if (v === null) return `<div class="c dos ${classes}" ${attrs}><b>★</b></div>`;
+  const cl = 'v-' + String(v).replace('-', 'm');
+  return `<div class="c ${cl} ${classes}" ${attrs}><i class="h">${v}</i><b>${v}</b><i class="b">${v}</i></div>`;
+}
+
+/* ===== 2. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir) {
+  fermerCanal();
+  const nom = 'skyjo-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); }; // personne ne peut se faire passer pour l'hôte
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null; // garde l'écran allumé pendant la partie
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons et confettis ===== */
+let AC = null;
+const SONS = { bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() { // prépare le son (l'iPhone exige un premier toucher)
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+const reglageSon = () => { const E = etatCourant(); return E ? E.son !== false : true; };
+function jouer(nom, vol = 1, duree = 0) {
+  if (!reglageSon()) return; const a = audio(); const s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+/* Un petit « fffft » de carte : un bruit blanc très court */
+function bruitCarte(vol = .25) {
+  if (!reglageSon()) return; const a = audio(); if (!a) return;
+  const n = a.sampleRate * .08, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = vol;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+function bip(f, d = .15, vol = .15) { if (!reglageSon()) return; const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 150) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#5B4FCF', '#2B9CD8', '#2E9E4F', '#F2B01E', '#D7332F'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 3, m.t, m.t * .7); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. CÔTÉ HÔTE (le téléphone qui garde la partie)
+   ===================================================================== */
+let H = null, J = null;
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerPartie() {
+  const r = charger('sk_reglages', {});
+  H = { code: nouveauCode(), phase: 'salon', limite: r.limite || 100, son: r.son !== false,
+        joueurs: [{ id: 'hote', nom: r.nomHote || charger('sk_prenom', '') || '🃏', vu: Date.now(), total: 0 }], manche: 0, evt: { n: 0 }, dernierE: null };
+  demarrerHote();
+}
+let H_battement = null;
+function demarrerHote() {
+  J = null; effacer('sk_joueur');
+  ouvrirCanal(H.code, recevoirHote); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); } }, 2000);
+}
+function sauverHote() { if (H) sauver('sk_hote', Object.assign({}, H, { dernierE: null, maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('sk_reglages', { limite: H.limite, son: H.son, nomHote: moi ? moi.nom : '' }); }
+const enLigne = p => p.id === 'hote' || Date.now() - p.vu < 12000;
+// ce que les autres voient d'une case : rien (éliminée), une carte cachée (null), ou sa valeur
+const caseVue = c => c === null ? undefined : (c.vis ? c.v : null);
+const sommeVisible = g => g.reduce((s, c) => s + (c && c.vis ? c.v : 0), 0);
+
+/* L'état envoyé à tous : les cartes cachées ne sont JAMAIS envoyées */
+function etatPublic() {
+  return { code: H.code, phase: H.phase, limite: H.limite, son: H.son, manche: H.manche, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, total: p.total, en_ligne: enLigne(p) })),
+    grilles: H.grilles ? Object.fromEntries(Object.entries(H.grilles).map(([id, g]) => [id, g.map(caseVue)])) : null,
+    nbPioche: H.pioche ? H.pioche.length : 0, defausse: H.defausse && H.defausse.length ? H.defausse[H.defausse.length - 1] : undefined, nbDefausse: H.defausse ? H.defausse.length : 0,
+    tour: H.joueurs[H.tour] ? H.joueurs[H.tour].id : null, etape: H.etape, main: H.main, finisseur: H.finisseur, debutRet: H.debutRet, bilan: H.bilan, evt: H.evt };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() { const E = etatPublic(); reagir(H.dernierE, E, 'hote'); H.dernierE = JSON.parse(JSON.stringify(E)); rendre(); diffuser(); }
+const evenement = (k, vals) => { H.evt = Object.assign({ n: H.evt.n + 1, k }, vals || {}); };
+
+/* Les messages reçus (ceux des joueurs, et les actions de ce téléphone avec l'id « hote ») */
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '🃏';
+    if (p) p.nom = nom;
+    else {
+      if (H.phase !== 'salon') return envoyer({ type: 'refus', id, raison: 'commencee' });
+      if (H.joueurs.length >= 8) return envoyer({ type: 'refus', id, raison: 'pleine' });
+      H.joueurs.push({ id, nom, vu: Date.now(), total: 0 }); bip(880, .2);
+    }
+    diffuser(); return H.phase === 'salon' ? majSalon() : maj();
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return; }
+  if (m.type !== 'act' || !p) return;
+  if (action(id, m.a, m.d || {})) maj();
+}
+
+/* ----- Une nouvelle manche : on mélange les 150 cartes et on distribue ----- */
+function paquetNeuf() {
+  const p = [];
+  const ajouter = (v, n) => { for (let i = 0; i < n; i++) p.push(v); };
+  ajouter(-2, 5); ajouter(-1, 10); ajouter(0, 15); for (let v = 1; v <= 12; v++) ajouter(v, 10);
+  return melanger(p);
+}
+function nouvelleManche() {
+  H.manche++; H.pioche = paquetNeuf(); H.grilles = {}; H.debutRet = {};
+  H.joueurs.forEach(p => { H.grilles[p.id] = Array.from({ length: 12 }, () => ({ v: H.pioche.pop(), vis: false })); H.debutRet[p.id] = 0; });
+  H.defausse = [H.pioche.pop()];
+  H.main = null; H.etape = 'debut'; H.bilan = null; H.phase = 'debut';
+  H.premier = H.finisseur || null; H.finisseur = null; H.tour = -1;
+  evenement('manche', { n: H.manche }); maj();
+}
+function lancerPartie() {
+  if (H.joueurs.length < 2) return alerte(t('ilFaut2'));
+  H.joueurs.forEach(p => p.total = 0); H.manche = 0; H.finisseur = null; sauverReglages();
+  nouvelleManche();
+}
+// si la pioche est vide, on remélange la défausse (sauf sa carte du dessus)
+function piocherCarte() { if (!H.pioche.length) { const dessus = H.defausse.pop(); H.pioche = melanger(H.defausse); H.defausse = [dessus]; } return H.pioche.pop(); }
+
+/* ----- Les actions d'un joueur ----- */
+function action(id, a, d) {
+  const g = H.grilles && H.grilles[id], pos = +d.pos;
+  const caseOk = Number.isInteger(pos) && pos >= 0 && pos < 12 && g && g[pos];
+  // au début de la manche, chacun retourne 2 cartes (en même temps)
+  if (a === 'retournerDebut') {
+    if (H.phase !== 'debut' || !caseOk || g[pos].vis || H.debutRet[id] >= 2) return false;
+    g[pos].vis = true; H.debutRet[id]++;
+    if (H.joueurs.every(p => H.debutRet[p.id] >= 2)) {
+      // qui commence ? celui qui a fini la manche d'avant, sinon la plus grosse somme visible
+      let i = H.joueurs.findIndex(p => p.id === H.premier);
+      if (i < 0) { let max = -99; H.joueurs.forEach((p, k) => { const s = sommeVisible(H.grilles[p.id]); if (s > max) { max = s; i = k; } }); }
+      H.tour = i; H.phase = 'jeu'; H.etape = 'choix'; evenement('commence', { qui: H.joueurs[i].id });
+    }
+    return true;
+  }
+  if (H.phase !== 'jeu' || H.joueurs[H.tour].id !== id) return false; // ce n'est pas ton tour
+  switch (a) {
+    case 'piocher': if (H.etape !== 'choix') return false; H.main = { v: piocherCarte(), source: 'pioche' }; H.etape = 'main'; return true;
+    case 'prendre': if (H.etape !== 'choix' || !H.defausse.length) return false; H.main = { v: H.defausse.pop(), source: 'defausse' }; H.etape = 'main'; return true;
+    case 'echanger': // la carte en main remplace une de mes cartes, qui part (visible) sur la défausse
+      if (H.etape !== 'main' || !caseOk) return false;
+      H.defausse.push(g[pos].v); g[pos] = { v: H.main.v, vis: true }; H.main = null; finDuTour(id, pos); return true;
+    case 'jeter': // seulement une carte piochée : je la jette, puis je retourne une de mes cartes
+      if (H.etape !== 'main' || H.main.source !== 'pioche') return false;
+      H.defausse.push(H.main.v); H.main = null;
+      if (g.some(c => c && !c.vis)) H.etape = 'retourner'; else finDuTour(id, -1);
+      return true;
+    case 'retourner': if (H.etape !== 'retourner' || !caseOk || g[pos].vis) return false; g[pos].vis = true; finDuTour(id, pos); return true;
+  }
+  return false;
+}
+function finDuTour(id, pos) {
+  const g = H.grilles[id];
+  // une colonne de 3 cartes identiques visibles est éliminée (elle part sur la défausse)
+  for (let col = 0; col < 4; col++) {
+    const cases = [col, col + 4, col + 8].map(i => g[i]);
+    if (cases.every(c => c && c.vis) && cases.every(c => c.v === cases[0].v)) {
+      cases.forEach(c => H.defausse.push(c.v)); [col, col + 4, col + 8].forEach(i => g[i] = null);
+      evenement('colonne', { qui: id });
+    }
+  }
+  // toutes mes cartes sont visibles : les autres jouent encore une fois
+  if (!H.finisseur && g.every(c => c === null || c.vis)) { H.finisseur = id; evenement('aFini', { qui: id }); }
+  H.tour = (H.tour + 1) % H.joueurs.length; H.etape = 'choix';
+  if (H.finisseur && H.joueurs[H.tour].id === H.finisseur) finManche();
+}
+/* ----- Fin de manche : on retourne tout et on compte ----- */
+function finManche() {
+  Object.values(H.grilles).forEach(g => g.forEach(c => { if (c) c.vis = true; }));
+  const points = {}; H.joueurs.forEach(p => points[p.id] = sommeVisible(H.grilles[p.id]));
+  // celui qui a fini doit avoir le plus petit score (strictement), sinon ses points (positifs) sont doublés
+  const f = H.finisseur, double = H.joueurs.some(p => p.id !== f && points[p.id] <= points[f]) && points[f] > 0;
+  if (double) points[f] *= 2;
+  H.joueurs.forEach(p => p.total += points[p.id]);
+  const fin = H.joueurs.some(p => p.total >= H.limite);
+  H.bilan = { points, double: double ? f : null, manche: H.manche, fin };
+  H.phase = fin ? 'fin' : 'finManche'; H.etape = null; H.main = null;
+  evenement(fin ? 'fin' : 'finManche');
+}
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('sk_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('sk_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement); // toutes les 3 secondes : « je suis toujours là »
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('sk_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte(t(m.raison === 'pleine' ? 'pleine' : 'dejaCommencee')); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('sk_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); else if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? (H.phase === 'salon' ? null : etatPublic()) : J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+
+/* Sons, vibrations et grands messages quand il se passe quelque chose */
+function reagir(avant, E, moi) {
+  if (!E || !E.evt) return;
+  const A = avant || {};
+  const nbVisibles = X => X && X.grilles ? Object.values(X.grilles).flat().filter(v => v !== null && v !== undefined).length : 0;
+  if (avant && nbVisibles(E) !== nbVisibles(A)) bruitCarte();
+  if (avant && E.main && !A.main) bruitCarte(.35);
+  if (E.phase === 'jeu' && E.tour === moi && (A.tour !== moi || A.phase !== 'jeu')) { vibrer([60, 40, 60]); bip(1050, .18, .12); }
+  if (!A.evt || A.evt.n !== E.evt.n) {
+    const k = E.evt.k;
+    if (k === 'colonne') { jouer('bravo', .6, 1.6); afficher('✨ ' + t('colonne')); if (E.evt.qui === moi) confettis(80); }
+    if (k === 'aFini') { bip(660, .3, .2); setTimeout(() => bip(880, .3, .2), 200); afficher('🏁 ' + t('aFini', { nom: nomDe(E, E.evt.qui) })); }
+    if (k === 'commence') afficher(t('commence', { nom: nomDe(E, E.evt.qui) }));
+    if (k === 'manche') { carteNouvelle = {}; afficher(t('manche', { n: E.manche })); }
+    if (k === 'finManche') { jouer('bravo', .5, 2); }
+    if (k === 'fin') { setTimeout(() => { jouer('victoire'); confettis(300); }, 400); }
+  }
+  // repère les cartes qui viennent d'être retournées chez moi (pour l'animation)
+  if (avant && E.grilles && A.grilles && E.grilles[moi] && A.grilles[moi]) E.grilles[moi].forEach((v, i) => { if (v !== null && v !== undefined && A.grilles[moi][i] === null) carteNouvelle[i] = Date.now(); });
+}
+let carteNouvelle = {};
+function afficher(texte) {
+  document.querySelectorAll('.alerte-jeu').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'alerte-jeu'; d.textContent = texte; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2200);
+}
+
+/* =====================================================================
+   6. LES ÉCRANS (l'écran n'est redessiné que s'il a changé)
+   ===================================================================== */
+let dernierHTML = '';
+function poser(html) { if (html !== dernierHTML) { $('#app').innerHTML = html; dernierHTML = html; } }
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  const quitter = `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  if (E.phase === 'salon') return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: E.code }))}</h3><p style="margin:0">${esc(t('attenteLancement', { nom: E.nomHote }))}</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}</span>`).join('')}</div></div>
+      <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>${quitter}`);
+  if (!E.grilles || !E.grilles[moi]) return poser(`<div class="bloc">${esc(t('dejaCommencee'))}</div>${quitter}`);
+  if (E.phase === 'finManche' || E.phase === 'fin') return poser(ecranBilan(E, moi) + quitter);
+  poser(ecranTable(E, moi) + quitter);
+}
+
+/* ----- La table de jeu ----- */
+function ecranTable(E, moi) {
+  const monTour = E.phase === 'jeu' && E.tour === moi, maG = E.grilles[moi];
+  // les scores (total et points visibles de la manche)
+  let html = `<div class="scores">${E.joueurs.map(p => `<span class="${E.tour === p.id ? 'actif' : ''} ${p.en_ligne ? '' : 'hors'}">${esc(p.nom)}${E.finisseur === p.id ? ' 🏁' : ''}<b>${p.total}</b></span>`).join('')}</div>`;
+  // les jeux des autres, en petit
+  html += `<div class="autres">${E.joueurs.filter(p => p.id !== moi).map(p => `<div class="autre ${E.tour === p.id ? 'actif' : ''}"><span class="nom">${esc(p.nom)} · ${sommeG(E.grilles[p.id])}</span>
+    <div class="mini">${E.grilles[p.id].map(v => carteHTML(v)).join('')}</div></div>`).join('')}</div>`;
+  // le centre de la table : pioche, carte en main, défausse
+  const peutPrendre = monTour && E.etape === 'choix', peutJeter = monTour && E.etape === 'main' && E.main && E.main.source === 'pioche';
+  html += `<div class="centre-table">
+    <div class="pile">${carteHTML(null, 'empile' + (peutPrendre ? ' cliquable' : ''), peutPrendre ? 'data-a="piocher" role="button"' : '')}<span>${esc(t('pioche'))} (${E.nbPioche})</span></div>
+    <div class="pile main-carte">${E.main ? carteHTML(E.main.v) + `<span>${esc(t('enMain'))}</span>` : ''}</div>
+    <div class="pile">${carteHTML(E.defausse, (peutPrendre || peutJeter) ? 'cliquable' : '', peutPrendre ? 'data-a="prendre" role="button"' : peutJeter ? 'data-a="jeter" role="button"' : '')}<span>${esc(t('defausse'))}</span></div></div>`;
+  // le message du moment
+  let msg = '';
+  if (E.phase === 'debut') msg = E.debutRet[moi] < 2 ? t('retourne2') + ` (${E.debutRet[moi]}/2)` : t('attenteAutres');
+  else if (!monTour) msg = t('tourDe', { nom: nomDe(E, E.tour) }) + (E.finisseur ? ' · ' + t('dernierTour') : '');
+  else if (E.etape === 'choix') msg = t('tonTour') + ' ' + t('piocheOuDefausse');
+  else if (E.etape === 'main') msg = E.main.source === 'pioche' ? t('echangerOuJeter') : t('doitEchanger');
+  else if (E.etape === 'retourner') msg = t('retourneUne');
+  html += `<p class="message ${monTour || (E.phase === 'debut' && E.debutRet[moi] < 2) ? 'moi' : ''}">${esc(msg)}</p>`;
+  // ma grille : quelles cartes puis-je toucher ?
+  const cliquable = (v) => v === undefined ? false
+    : E.phase === 'debut' ? E.debutRet[moi] < 2 && v === null
+    : monTour && E.etape === 'main' ? true : monTour && E.etape === 'retourner' ? v === null : false;
+  const actionCase = E.phase === 'debut' ? 'retournerDebut' : E.etape === 'main' ? 'echanger' : 'retourner';
+  const recent = i => carteNouvelle[i] && Date.now() - carteNouvelle[i] < 600;
+  html += `<div class="mon-nom"><span>${esc(nomDe(E, moi))} ${esc(t('toi'))}</span><span>${esc(t('visible', { n: sommeG(maG) }))}</span></div>
+    <div class="ma-grille">${maG.map((v, i) => carteHTML(v, (cliquable(v) ? 'cliquable' : '') + (recent(i) ? ' nouveau' : ''), cliquable(v) ? `data-a="case" data-act="${actionCase}" data-pos="${i}" role="button"` : '')).join('')}</div>`;
+  if (peutJeter) html += `<button class="btn sombre petit" data-a="jeter">🗑️ ${esc(t('jeter'))}</button>`;
+  return html;
+}
+const sommeG = g => g.reduce((s, v) => s + (typeof v === 'number' ? v : 0), 0);
+
+/* ----- Fin de manche : les jeux retournés et le classement ----- */
+function ecranBilan(E, moi) {
+  const B = E.bilan, tri = [...E.joueurs].sort((a, b) => a.total - b.total);
+  let html = `<h2 style="text-align:center;color:var(--jaune);font-size:30px">${esc(E.phase === 'fin' ? t('gagne', { nom: tri[0].nom }) : t('finManche', { n: B.manche }))}</h2>`;
+  if (B.double) html += `<p class="note" style="font-size:16px">⚠️ ${esc(t('double', { nom: nomDe(E, B.double) }))}</p>`;
+  html += `<div class="tableau"><h3>${esc(t('classement'))}</h3>${tri.map((p, i) => `<div class="ligne ${i === 0 ? 'premier' : ''}"><span class="rg">${i + 1}</span><span>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}${E.finisseur === p.id ? ' 🏁' : ''}</span>
+      <span class="pts ${B.double === p.id ? 'x2' : ''}">${esc(t('cetteManche'))} ${B.points[p.id] > 0 ? '+' : ''}${B.points[p.id]}${B.double === p.id ? ' (×2)' : ''}</span><b>${p.total}</b></div>`).join('')}</div>`;
+  html += `<div class="revelees">${E.joueurs.map(p => `<div class="autre"><span class="nom">${esc(p.nom)} · ${sommeG(E.grilles[p.id])}</span><div class="mini">${E.grilles[p.id].map(v => carteHTML(v)).join('')}</div></div>`).join('')}</div>`;
+  if (H) html += E.phase === 'fin' ? `<button class="btn" data-a="nouvelle">${esc(t('nouvellePartie'))}</button>` : `<button class="btn" data-a="mancheSuivante">${esc(t('mancheSuivante'))}</button>`;
+  else html += `<p class="note">${esc(t('createurSuite'))}</p>`;
+  return html;
+}
+
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG;
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('sk_hote', null), aJ = charger('sk_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 12 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('sk_prenom', '');
+  dernierHTML = '';
+  poser(`<div class="logo"><div class="eventail">${[-2, 0, 4, 12].map(v => carteHTML(v)).join('')}</div><h1>Skyjo</h1><span class="sous">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) && aH.phase !== 'salon' && aH.phase !== 'fin' ? `<button class="btn sombre" data-a="reprendreHote">${esc(t('reprendre', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">${esc(t('reprendre', { code: aJ.code }))}</button>` : ''}
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Baloo 2',sans-serif;font-size:26px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn sombre" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`);
+}
+
+/* ----- Salon (écran du créateur avant de commencer) ----- */
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  dernierHTML = '';
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn vert" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(moi.nom === '🃏' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div></div>
+    <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      <span>${esc(t('limite'))}</span><div class="seg">${[50, 100, 150, 200].map(n => `<button class="${H.limite === n ? 'on' : ''}" data-a="limite" data-n="${n}">${n}</button>`).join('')}</div>
+      <button class="option" data-a="son" role="switch" aria-checked="${H.son}"><span>${esc(t('sons'))}<small>${esc(t('sonsAide'))}</small></span><i class="inter ${H.son ? 'on' : ''}"></i></button></div>
+    <button class="btn" id="bt-lancer" data-a="lancer">${esc(t('lancer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn sombre petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '🃏'; sauver('sk_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = t('joueurs', { n: H.joueurs.length });
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="×">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+  const b = $('#bt-lancer'); b.disabled = H.joueurs.length < 2; b.textContent = H.joueurs.length < 2 ? t('ilFaut2') : t('lancer');
+}
+
+/* ===== 7. Messages et boutons ===== */
+function alerte(texte) {
+  let a = $('#alerte'); if (!a) { a = document.createElement('div'); a.id = 'alerte'; a.setAttribute('role', 'status'); a.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#FFF8EC;color:#0b1f24;border-radius:14px;padding:14px;text-align:center;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.5)'; document.body.appendChild(a); }
+  a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 3000);
+}
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: 'Skyjo', text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('sk_langue', LG); ecranAccueil(); },
+  regles: () => { $('#fen').innerHTML = `<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p>
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${[-2, -1, 0, 3, 7, 12].slice(0, 5).map(v => carteHTML(v)).join('')}</div>
+      <button class="btn" data-a="fermerVoile">OK</button>`; $('#voile').classList.add('on'); },
+  fermerVoile: () => $('#voile').classList.remove('on'),
+  creer: creerPartie,
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('sk_hote', null); if (H) { H.dernierE = null; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('sk_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  limite: b => { H.limite = +b.dataset.n; sauverReglages(); rendreSalon(); },
+  son: () => { H.son = !H.son; sauverReglages(); rendreSalon(); },
+  lancer: lancerPartie,
+  // pendant le jeu
+  piocher: () => agir('piocher'),
+  prendre: () => agir('prendre'),
+  jeter: () => agir('jeter'),
+  case: b => agir(b.dataset.act, { pos: +b.dataset.pos }),
+  mancheSuivante: () => { if (H && H.phase === 'finManche') nouvelleManche(); },
+  nouvelle: () => { if (!H) return; H.phase = 'salon'; H.grilles = null; H.bilan = null; H.finisseur = null; H.dernierE = null; diffuser(); rendre(true); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; dernierHTML = ''; if (H.phase === 'salon') rendreSalon(); else rendre(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false;
+    clearInterval(H_battement); effacer('sk_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); // réveille le son au premier toucher (obligatoire sur iPhone)
+  const f = actions[b.dataset.a]; if (f) f(b);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+ecranAccueil();
+}
+</script>
+</body>
+</html>

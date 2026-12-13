@@ -3,6 +3,14 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Skyjo en ligne (`skyjo-en-ligne/`)
+
+De 2 à 8 joueurs, chacun sur son téléphone. Le créateur garde le paquet de 150 cartes (−2 à 12) et n'envoie aux
+téléphones que les cartes visibles. Chacun retourne 2 cartes au début ; à son tour, on pioche ou on prend la défausse,
+on échange avec une de ses 12 cartes, ou on jette la carte piochée et on retourne une carte cachée. Les colonnes de
+3 cartes identiques sont éliminées. Quand un joueur a tout retourné, les autres jouent un dernier tour ; ses points
+sont doublés s'il n'a pas le plus petit score. Partie en 100 points (réglable : 50, 100, 150, 200).
+
 ## Loup-Garou pour une Nuit en ligne (`loup-garou-en-ligne/`)
 
 De 3 à 10 joueurs, chacun sur son téléphone ; le téléphone du créateur fait le narrateur (voix de synthèse),

@@ -74,6 +74,9 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .qr{background:#fff;border-radius:16px;padding:8px;width:190px;height:190px;display:grid;place-items:center}
 .qr svg{width:100%;height:100%}
 .lien-partie{font-size:13px;word-break:break-all;opacity:.7}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;text-decoration:none;font-size:16px;padding:8px 4px}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
 .liste-j{display:grid;gap:6px}
 .liste-j div{display:flex;align-items:center;gap:10px;background:#f4f6fb;border-radius:12px;padding:6px 6px 6px 12px;min-height:48px}
 .liste-j span{flex:1}
@@ -173,15 +176,15 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 <!-- Bibliothèques (connexion Supabase, QR code), réglages, textes et thèmes -->
 <script src="lib/supabase-2.119.2.js"></script>
 <script src="lib/qrcode-1.5.2.js"></script>
-<script src="config.js?v=6"></script>
-<script src="langues.js?v=6"></script>
-<script src="themes/base.js?v=6"></script>
-<script src="themes/fr.js?v=6"></script>
-<script src="themes/en.js?v=6"></script>
-<script src="themes/es.js?v=6"></script>
-<script src="themes/it.js?v=6"></script>
-<script src="themes/de.js?v=6"></script>
-<script src="themes/pt.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="langues.js?v=7"></script>
+<script src="themes/base.js?v=7"></script>
+<script src="themes/fr.js?v=7"></script>
+<script src="themes/en.js?v=7"></script>
+<script src="themes/es.js?v=7"></script>
+<script src="themes/it.js?v=7"></script>
+<script src="themes/de.js?v=7"></script>
+<script src="themes/pt.js?v=7"></script>
 <script>
 {
 /* =====================================================================
@@ -199,7 +202,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 
 /* Numéro de version du jeu : s'il diffère entre le meneur et un joueur,
    le téléphone qui a l'ancienne version affiche « Mets le jeu à jour ». */
-const VERSION_JEU = 6;
+const VERSION_JEU = 7;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -548,6 +551,18 @@ function finManche() {
 
 /* ----- Écrans du meneur ----- */
 function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+/* Le message d'invitation envoyé aux amis (dans la langue du meneur) */
+function messageInvitation() { return t('messageInvit', { code: H.code, nom: H.nomMeneur || '' }) + '\n' + lienPartie(); }
+/* Ouvre le menu de partage du téléphone (WhatsApp, SMS, Messenger…) avec le message tout prêt */
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Speed Bac', text: texte }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; } // l'utilisateur a fermé le menu : rien à faire
+  }
+  // pas de menu de partage (ordinateur) : on copie le message
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
 function rendreHote(complet) {
   if (!H) return;
   couleur(H.version);
@@ -576,7 +591,12 @@ function rendreSalon() {
   $('#app').innerHTML = `
     <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div>
       <span class="lien-partie">${esc(lienPartie())}</span>
-      <button class="btn blanc petit" style="border:3px solid var(--nuit)" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <button class="btn vert" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites">
+        <a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn blanc petit" style="border:3px solid var(--nuit)" data-a="copierLien">${esc(t('copierLien'))}</button>
+      </div></div>
     <div class="bloc"><h3 id="titre-liste"></h3><div class="liste-j" id="liste-salon"></div></div>
     <div class="bloc"><h3>${esc(t('laBoite'))}</h3><div class="boites">
       ${[['classique', 'var(--jaune)'], ['carnage', 'var(--rouge)'], ['kids', 'var(--turquoise)']].map(([v, c]) =>
@@ -851,6 +871,7 @@ const actions = {
   rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
   reprendreHote: () => { H = charger('sbl_hote', null); if (H) demarrerHote(); },
   reprendreJoueur: () => { const a = charger('sbl_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
   copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
   version: b => { H.version = b.dataset.v; H.pile = []; sauverReglages(); diffuser(); rendreSalon(); couleur(H.version); },
   reg: b => { H[b.dataset.k] = +b.dataset.n; sauverReglages(); diffuser(); rendreSalon(); },

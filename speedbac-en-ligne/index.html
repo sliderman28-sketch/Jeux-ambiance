@@ -118,6 +118,8 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .l b{font-family:Anton;font-weight:400;font-size:clamp(44px,14vw,64px);line-height:1}
 .l span{position:absolute;bottom:8px;display:flex;gap:2px;color:var(--jaune)}
 .l span svg{width:12px;height:16px}
+.main.moyen{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.main.moyen .l b{font-size:clamp(34px,10vw,48px)}.main.moyen .l span svg{width:9px;height:12px}
+.main.petit{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.main.petit .l{border-radius:12px}.main.petit .l b{font-size:clamp(26px,8vw,38px)}.main.petit .l span{bottom:4px}.main.petit .l span svg{width:7px;height:10px}
 .l:active{transform:translateY(4px);box-shadow:none}
 .l:disabled{opacity:.4}
 .l.envoi{background:var(--jaune);color:var(--nuit)}
@@ -137,6 +139,14 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .tableau div:last-child{border:0}
 .tableau em{font-style:normal;color:var(--rouge)}
 .tableau b{font-family:Anton;font-weight:400;font-size:22px;min-width:3ch;text-align:right}
+.classement h3{font-size:20px;margin-bottom:2px}
+.classement .rang{grid-template-columns:auto minmax(0,1fr) auto auto}
+.classement .num{font-family:Anton;font-size:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eef;color:var(--nuit)}
+.classement .or .num{background:#FFC23D}.classement .argent .num{background:#cfd6e4}.classement .bronze .num{background:#e8a56b}
+.classement .or{background:#fff7dd;border-radius:12px}
+.classement .qui{display:grid;gap:4px;font-size:17px}
+.jauge{display:block;height:6px;border-radius:3px;background:#eef;overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--rouge);border-radius:3px}
 .victoire{text-align:center;display:grid;gap:10px;justify-items:center;padding-top:4vh}
 .victoire h2{font-size:clamp(48px,14vw,80px)}
 .victoire svg{width:70px;height:94px;color:var(--nuit);animation:pouls .6s infinite}
@@ -161,15 +171,15 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 <!-- Bibliothèques (connexion Supabase, QR code), réglages, textes et thèmes -->
 <script src="lib/supabase-2.119.2.js"></script>
 <script src="lib/qrcode-1.5.2.js"></script>
-<script src="config.js?v=4"></script>
-<script src="langues.js?v=4"></script>
-<script src="themes/base.js?v=4"></script>
-<script src="themes/fr.js?v=4"></script>
-<script src="themes/en.js?v=4"></script>
-<script src="themes/es.js?v=4"></script>
-<script src="themes/it.js?v=4"></script>
-<script src="themes/de.js?v=4"></script>
-<script src="themes/pt.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="langues.js?v=5"></script>
+<script src="themes/base.js?v=5"></script>
+<script src="themes/fr.js?v=5"></script>
+<script src="themes/en.js?v=5"></script>
+<script src="themes/es.js?v=5"></script>
+<script src="themes/it.js?v=5"></script>
+<script src="themes/de.js?v=5"></script>
+<script src="themes/pt.js?v=5"></script>
 <script>
 {
 /* =====================================================================
@@ -187,7 +197,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 
 /* Numéro de version du jeu : s'il diffère entre le meneur et un joueur,
    le téléphone qui a l'ancienne version affiche « Mets le jeu à jour ». */
-const VERSION_JEU = 4;
+const VERSION_JEU = 5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -370,7 +380,7 @@ function creerPartie() {
   H = {
     code: nouveauCode(), phase: 'salon', maj: Date.now(), compteur: 0,
     version: r.version || 'classique', limite: r.limite || 40, nbLettres: r.nbLettres || 5, duree: r.duree || 30,
-    voix: r.voix !== false, son: r.son !== false, distance: !!r.distance,
+    voix: r.voix !== false, son: r.son !== false, distance: !!r.distance, piocheAbsents: r.piocheAbsents !== false,
     meneurJoue: r.meneurJoue !== false, nomMeneur: r.nomMeneur || charger('sbl_prenom', '') || 'Meneur',
     joueurs: [], pile: [], reponses: [], manche: 0, numTheme: 0, themeIdx: 0
   };
@@ -390,7 +400,7 @@ function demarrerHote() {
   if (H.phase === 'jeu') demarrerChrono();
 }
 function sauverHote() { H.maj = Date.now(); sauver('sbl_hote', H); }
-function sauverReglages() { sauver('sbl_reglages', { version: H.version, limite: H.limite, nbLettres: H.nbLettres, duree: H.duree, voix: H.voix, son: H.son, distance: H.distance, meneurJoue: H.meneurJoue, nomMeneur: H.nomMeneur }); }
+function sauverReglages() { sauver('sbl_reglages', { version: H.version, limite: H.limite, nbLettres: H.nbLettres, duree: H.duree, voix: H.voix, son: H.son, distance: H.distance, piocheAbsents: H.piocheAbsents, meneurJoue: H.meneurJoue, nomMeneur: H.nomMeneur }); }
 
 /* L'état envoyé aux joueurs : tout ce qu'il faut pour que chaque téléphone affiche son écran */
 function etatPublic() {
@@ -400,7 +410,7 @@ function etatPublic() {
     themeIdx: H.themeIdx, theme: texteTheme(H.version, H.themeIdx), langueTheme: LG, numTheme: H.numTheme, restant, tempsFini: !!H.tempsFini, pause: H.reponses.length >= 3 || enAttente(), son: H.son,
     reponses: H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot || '', langue: r.langue || 'fr', statut: r.statut })),
     joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, score: p.score, main: p.main, en_ligne: p.id === 'hote' || Date.now() - p.vu < 12000 })),
-    bilan: H.bilan || null, dernier: H.dernier || null, dernierRefus: H.dernierRefus || null
+    bilan: H.bilan || null, dernier: H.dernier || null, dernierRefus: H.dernierRefus || null, pioches: H.pioches || []
   };
 }
 function diffuser() { if (H) { envoyer({ type: 'etat', v: VERSION_JEU, etat: etatPublic() }); sauverHote(); } }
@@ -453,6 +463,7 @@ function prochainTheme() {
 }
 function nouveauTheme() {
   H.themeIdx = prochainTheme(); H.reponses = []; H.debut = Date.now(); H.tempsFini = false; H.numTheme++; H.dernierRefus = null;
+  H.refusesTheme = []; H.pioches = []; H.piocheFaite = false;
   fermerSaisie();
   ding(); rendreHote(); diffuser(); demarrerChrono();
   if (H.voix) setTimeout(() => lire(texteTheme(H.version, H.themeIdx)), 250);
@@ -487,7 +498,7 @@ function afficherChrono(restant, duree) {
 /* Un joueur pose une lettre (message reçu, ou le meneur qui joue lui-même).
    En partie à distance, le mot écrit est obligatoire et doit commencer par la lettre. */
 function poser(id, carteId, mot, langue) {
-  if (!H || H.phase !== 'jeu' || H.tempsFini || H.reponses.length >= 3 || H.reponses.some(r => r.id === id)) return;
+  if (!H || H.phase !== 'jeu' || H.tempsFini || H.reponses.length >= 3 || H.reponses.some(r => r.id === id || r.statut === 'ok')) return;
   const p = H.joueurs.find(x => x.id === id); if (!p) return;
   const k = p.main.findIndex(c => c.id === carteId); if (k < 0) return;
   mot = String(mot || '').trim().slice(0, 40);
@@ -502,8 +513,17 @@ function valider(id) {
   r.statut = 'ok'; ding(); jouer('bravo', .5, 1.1);
   const p = H.joueurs.find(x => x.id === id);
   if (p && !p.main.length) { H.dernier = id; return finManche(); }
+  if (!enAttente()) piocheAbsents(); // le thème est gagné : ceux qui n'ont pas répondu piochent
   rendreHote(); diffuser();
-  if (!enAttente()) themeSuivantDans(1200);
+  if (!enAttente()) themeSuivantDans(1500);
+}
+/* Variante (option du meneur) : quand une réponse est validée, chaque joueur qui n'a
+   rien posé sur ce thème pioche 1 lettre. Ceux qui ont été refusés ont déjà leur pénalité. */
+function piocheAbsents() {
+  if (!H.piocheAbsents || H.piocheFaite) return;
+  H.piocheFaite = true;
+  H.pioches = H.joueurs.filter(p => !H.reponses.some(r => r.id === p.id) && !(H.refusesTheme || []).includes(p.id)).map(p => p.id);
+  H.pioches.forEach(id => { const p = H.joueurs.find(x => x.id === id); if (p) p.main.push(piocherLettre()); });
 }
 /* Mauvaise réponse : le joueur reprend sa lettre + 1 lettre de pénalité */
 function refuser(id) {
@@ -511,6 +531,8 @@ function refuser(id) {
   const { carte } = H.reponses.splice(k, 1)[0];
   const p = H.joueurs.find(x => x.id === id); if (p) p.main.push(carte, piocherLettre());
   H.dernierRefus = { id, n: Date.now() };
+  (H.refusesTheme = H.refusesTheme || []).push(id); // il a déjà sa pénalité : il ne piochera pas une 2e fois
+  if (!enAttente() && H.reponses.some(r => r.statut === 'ok')) piocheAbsents();
   jouer('buzzer'); vibrer([150, 60, 150]); rendreHote(); diffuser();
   if (!enAttente() && (H.tempsFini || H.reponses.some(r => r.statut === 'ok'))) themeSuivantDans(1500);
 }
@@ -531,7 +553,7 @@ function rendreHote(complet) {
   if (H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
   if (H.phase === 'bilan' || H.phase === 'fin') return rendreBilan(etatPublic(), true);
   // phase « jeu »
-  const plein = H.reponses.length >= 3, ferme = plein || H.tempsFini;
+  const plein = H.reponses.length >= 3, ferme = plein || H.tempsFini || H.reponses.some(r => r.statut === 'ok');
   const restant = Math.max(0, H.duree - (Date.now() - H.debut) / 1000);
   const moi = H.joueurs.find(p => p.id === 'hote');
   const dejaRepondu = moi && H.reponses.some(r => r.id === 'hote');
@@ -540,6 +562,7 @@ function rendreHote(complet) {
     ${carteTheme(texteTheme(H.version, H.themeIdx), restant, H.duree, H.tempsFini, true)}
     ${listeReponses(H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot, langue: r.langue, statut: r.statut })), H.joueurs, true)}
     <p class="consigne">${esc(enAttente() ? t(H.distance ? 'hoteJugeDist' : 'hoteJuge') : H.tempsFini ? t('tempsEcoule') : t('hoteAttente'))}</p>
+    ${(H.pioches || []).length ? `<p class="consigne" style="color:var(--rouge)">+1 : ${esc(H.pioches.map(id => (H.joueurs.find(p => p.id === id) || {}).nom).join(', '))}</p>` : ''}
     <div class="joueurs-mini">${H.joueurs.map(p => { const enLigne = p.id === 'hote' || Date.now() - p.vu < 12000;
       return `<span class="${enLigne ? '' : 'hors'}">${p.vieux ? '⚠️ ' : ''}${esc(p.nom)} · <b>${esc(nbLettres(p.main.length))}</b> · ${esc(t('pts', { n: p.score }))}${enLigne ? '' : ' ' + esc(t('horsLigne'))}</span>`; }).join('')}</div>
     ${moi ? `<div class="bloc" style="padding:10px"><h3 style="font-size:17px">${esc(t('mesLettres'))}</h3>${mainHTML(moi.main, ferme || dejaRepondu, 'poserHote')}</div>` : ''}
@@ -562,6 +585,7 @@ function rendreSalon() {
       ${H.meneurJoue ? `<input id="in-meneur" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(H.nomMeneur)}">` : ''}</div>
     <div class="bloc"><h3>${esc(t('reglages'))}</h3>
       ${opt('distance', 'distance', 'distanceAide')}
+      ${opt('piocheAbsents', 'piocheAbsents', 'piocheAbsentsAide')}
       <span>${esc(t('finA'))}</span><div class="seg">${[20, 40, 60].map(n => `<button class="${H.limite === n ? 'on' : ''}" data-a="reg" data-k="limite" data-n="${n}">${n}</button>`).join('')}</div>
       <span>${esc(t('lettresMain'))}</span><div class="seg">${[4, 5, 6].map(n => `<button class="${H.nbLettres === n ? 'on' : ''}" data-a="reg" data-k="nbLettres" data-n="${n}">${n}</button>`).join('')}</div>
       <span>${esc(t('tempsRep'))}</span><div class="seg">${[20, 30, 45, 60].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
@@ -604,22 +628,33 @@ function listeReponses(reponses, joueurs, estHote) {
   }).join('')}</div>`;
 }
 function mainHTML(main, bloque, action, envoi) {
-  return `<div class="main">${main.map(c => `<button class="l ${envoi === c.id ? 'envoi' : ''}" data-a="${action}" data-id="${c.id}" data-l="${esc(c.l)}" ${bloque ? 'disabled' : ''} aria-label="${esc(c.l)}"><b>${esc(c.l)}</b><span>${eclairs(+c.e || 1)}</span></button>`).join('')}</div>`;
+  // plus il y a de lettres, plus elles sont petites : 3 par ligne, puis 4, puis 5
+  const taille = main.length <= 6 ? '' : main.length <= 12 ? 'moyen' : 'petit';
+  return `<div class="main ${taille}">${main.map(c => `<button class="l ${envoi === c.id ? 'envoi' : ''}" data-a="${action}" data-id="${c.id}" data-l="${esc(c.l)}" ${bloque ? 'disabled' : ''} aria-label="${esc(c.l)}"><b>${esc(c.l)}</b><span>${eclairs(+c.e || 1)}</span></button>`).join('')}</div>`;
 }
 function rendreBilan(E, estHote) {
   const nom = id => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
   const pen = id => { const b = (E.bilan || []).find(x => x.id === id); return b ? b.pen : 0; };
+  // classement : le plus petit score est 1er ; deux joueurs à égalité ont le même rang
+  const tri = [...E.joueurs].sort((a, b) => a.score - b.score);
+  const rangs = tri.map((p, i) => i && p.score === tri[i - 1].score ? null : i + 1);
+  for (let i = 1; i < rangs.length; i++) if (rangs[i] === null) rangs[i] = rangs[i - 1];
+  const medaille = r => r === 1 ? 'or' : r === 2 ? 'argent' : r === 3 ? 'bronze' : '';
+  const lignes = tri.map((p, i) => `<div class="rang ${medaille(rangs[i])}">
+      <span class="num">${rangs[i]}</span>
+      <span class="qui">${esc(p.nom)}<i class="jauge"><i style="width:${Math.min(100, p.score / E.limite * 100)}%"></i></i></span>
+      ${E.phase === 'fin' ? '' : `<em>${pen(p.id) ? '+' + pen(p.id) : '0'}</em>`}<b>${p.score}</b></div>`).join('');
+  const tableau = `<div class="tableau classement"><h3>${esc(t('classement'))}</h3>${lignes}</div>`;
   if (E.phase === 'fin') {
-    const tri = [...E.joueurs].sort((a, b) => a.score - b.score), meilleur = tri[0] ? tri[0].score : 0;
+    const gagnants = tri.filter((p, i) => rangs[i] === 1).map(p => p.nom).join(' & ');
     $('#app').innerHTML = `<div class="victoire"><svg aria-hidden="true"><use href="#eclair"/></svg><p class="titre" style="font-size:24px">${esc(t('plusRapide'))}</p>
-      <h2>${esc(tri.filter(p => p.score === meilleur).map(p => p.nom).join(' & '))}</h2></div>
-      <div class="tableau">${tri.map(p => `<div><span>${esc(p.nom)}</span><em></em><b>${p.score}</b></div>`).join('')}</div>
+      <h2>${esc(gagnants)}</h2></div>${tableau}
       ${estHote ? `<button class="btn" data-a="revanche">${esc(t('revanche'))}</button><button class="btn blanc petit" data-a="quitterHote">${esc(t('terminer'))}</button>`
                 : `<p class="note">${esc(t('meneurRevanche'))}</p><button class="btn blanc petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`}`;
     return;
   }
   $('#app').innerHTML = `<div class="theme"><small>${esc(t('finManche', { n: E.manche }))}</small><p>${esc(t('aVide', { nom: nom(E.dernier) }))}</p></div>
-    <div class="tableau">${E.joueurs.map(p => `<div><span>${esc(p.nom)}</span><em>${pen(p.id) ? '+' + pen(p.id) : '0'}</em><b>${p.score}</b></div>`).join('')}</div>
+    ${tableau}
     <p class="consigne">${esc(t('expliqueBilan', { n: E.limite }))}</p>
     ${estHote ? `<button class="btn" data-a="mancheSuivante">${esc(t('mancheSuivante'))}</button>` : `<p class="note">${esc(t('attenteManche'))}</p>`}`;
 }
@@ -644,18 +679,20 @@ function traduction(mot, depuis) {
 }
 async function traduire(mot, depuis, vers) {
   const delai = ms => new Promise((_, ko) => setTimeout(() => ko(new Error('délai dépassé')), ms));
-  // 1er essai : MyMemory
-  try {
-    const r = await Promise.race([fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(mot) + '&langpair=' + depuis + '|' + vers), delai(5000)]);
-    const d = await r.json();
-    const tr = d && d.responseData && d.responseData.translatedText;
-    if (tr && !/MYMEMORY|QUERY LENGTH|INVALID/i.test(tr)) return nettoyer(tr);
-  } catch (e) {}
-  // 2e essai : Google Traduction
+  // 1er essai : Google Traduction (le plus juste pour un mot isolé : « pulga » → « puce »)
   try {
     const r = await Promise.race([fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + depuis + '&tl=' + vers + '&q=' + encodeURIComponent(mot)), delai(5000)]);
     const d = await r.json();
     const tr = d && d[0] && d[0].map(x => x[0]).join('');
+    if (tr) return nettoyer(tr);
+  } catch (e) {}
+  // 2e essai : MyMemory
+  try {
+    const r = await Promise.race([fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(mot.toLowerCase()) + '&langpair=' + depuis + '|' + vers), delai(5000)]);
+    const d = await r.json();
+    // MyMemory propose plusieurs traductions : on préfère la plus courte et la plus « courante »
+    const choix = [(d && d.responseData && d.responseData.translatedText) || ''].concat(((d && d.matches) || []).filter(m => +m.quality >= 70).map(m => m.translation));
+    const tr = choix.filter(x => x && !/MYMEMORY|QUERY LENGTH|INVALID/i.test(x)).sort((x, y) => x.length - y.length)[0];
     if (tr) return nettoyer(tr);
   } catch (e) {}
   return '';
@@ -741,7 +778,8 @@ function recevoirJoueur(m) {
       if (avantRep && avantRep.statut === 'attente' && maRep && maRep.statut === 'ok') { jouer('bravo', .6, 1.4); vibrer([60, 40, 60]); confettis(80); }
     }
     if (avant && E.dernierRefus && E.dernierRefus.id === J.id && (!avant.dernierRefus || avant.dernierRefus.n !== E.dernierRefus.n)) { jouer('buzzer'); vibrer([200, 80, 200]); }
-    if (E.tempsFini || E.reponses.length >= 3) fermerSaisie();
+    if (avant && !nouveauTheme && (E.pioches || []).includes(J.id) && !(avant.pioches || []).includes(J.id)) { bip(300, .25, 'sawtooth', .2); vibrer(120); }
+    if (E.tempsFini || E.reponses.length >= 3 || (E.pioches || []).length) fermerSaisie();
   }
   if (avant && avant.phase !== E.phase && (E.phase === 'bilan' || E.phase === 'fin')) { fermerSaisie(); jouer(E.phase === 'fin' ? 'victoire' : 'bravo'); confettis(E.phase === 'fin' ? 300 : 100); }
   if (maRep) J.envoi = null; // le meneur a bien reçu ma lettre
@@ -775,13 +813,14 @@ function rendreJoueur() {
   if (!moi) { $('#app').innerHTML = `<div class="bloc">${esc(t('pasDansPartie'))}</div><button class="btn" data-a="quitterJoueur">${esc(t('retour'))}</button>`; return; }
   // phase « jeu »
   const maRep = E.reponses.find(r => r.id === J.id);
-  const ferme = E.tempsFini || E.reponses.length >= 3;
+  const ferme = E.tempsFini || E.reponses.length >= 3 || E.reponses.some(r => r.statut === 'ok');
   const restant = E.pause ? E.restant : Math.max(0, E.restant - (Date.now() - J.recuA) / 1000);
   let statut = '';
   if (J.envoi) statut = `<div class="statut attente">${esc(t('envoi'))}</div>`;
   else if (maRep && maRep.statut === 'attente') statut = `<div class="statut attente">${esc(t('tuAsPose', { l: maRep.l }))}</div>`;
   else if (maRep && maRep.statut === 'ok') statut = `<div class="statut ok">${esc(t('valideeJ'))}</div>`;
   else if (E.dernierRefus && E.dernierRefus.id === J.id) statut = `<div class="statut ko">${esc(t('refuseeJ'))}</div>`;
+  else if ((E.pioches || []).includes(J.id)) statut = `<div class="statut ko">${esc(t('tuPioches'))}</div>`;
   else if (ferme) statut = `<div class="statut">${esc(E.tempsFini ? t('tempsEcoule') : t('themeTermine'))}</div>`;
   $('#app').innerHTML = `
     <div class="barre"><span class="manche">${esc(moi.nom)} · ${esc(t('pts', { n: moi.score }))}</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < E.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>

@@ -5,7 +5,8 @@
    {nom}, {code}, {n}, {l} sont remplacés par la vraie valeur au moment d'afficher.
    ===================================================================== */
 const LANGUES = {
-  fr: { majTitre: 'Mise à jour du jeu', majTexte: "Ton téléphone et celui du meneur n'ont pas la même version du jeu. Rechargez la page tous les deux.", recharger: 'Recharger la page',
+  fr: { piocheAbsents: 'Pioche pour ceux qui ne répondent pas', piocheAbsentsAide: 'Quand une réponse est validée, ceux qui n\'ont rien posé piochent 1 lettre (variante maison)', tuPioches: 'Pas de réponse : tu pioches 1 lettre !', classement: 'Classement',
+    majTitre: 'Mise à jour du jeu', majTexte: "Ton téléphone et celui du meneur n'ont pas la même version du jeu. Rechargez la page tous les deux.", recharger: 'Recharger la page',
     nomLangue: 'Français', voix: 'fr-FR',
     sousTitre: 'En ligne · chacun son téléphone', reprendreHote: 'Reprendre ma partie {code}', reprendreJoueur: 'Revenir dans la partie {code}',
     rejoindreTitre: 'Rejoindre une partie', phCode: 'Code (4 lettres)', phNom: 'Ton prénom', rejoindre: 'Rejoindre',
@@ -39,7 +40,8 @@ const LANGUES = {
     modeTest: 'Mode test : seulement entre onglets de cet appareil (Supabase pas encore configuré)', connexionPerdue: 'Connexion perdue… reconnexion en cours',
     reponses: 'réponses', lePlusRapide: 'Réponses' },
 
-  en: { majTitre: 'Game update', majTexte: "Your phone and the host's phone don't have the same version of the game. Both of you, please reload the page.", recharger: 'Reload the page',
+  en: { piocheAbsents: 'Draw for those who don\'t answer', piocheAbsentsAide: 'When an answer is accepted, those who played nothing draw 1 letter (house rule)', tuPioches: 'No answer: you draw 1 letter!', classement: 'Ranking',
+    majTitre: 'Game update', majTexte: "Your phone and the host's phone don't have the same version of the game. Both of you, please reload the page.", recharger: 'Reload the page',
     nomLangue: 'English', voix: 'en-GB',
     sousTitre: 'Online · everyone on their own phone', reprendreHote: 'Resume my game {code}', reprendreJoueur: 'Go back to game {code}',
     rejoindreTitre: 'Join a game', phCode: 'Code (4 letters)', phNom: 'Your first name', rejoindre: 'Join',
@@ -73,7 +75,8 @@ const LANGUES = {
     modeTest: 'Test mode: only between tabs on this device (Supabase not configured yet)', connexionPerdue: 'Connection lost… reconnecting',
     reponses: 'answers', lePlusRapide: 'Answers' },
 
-  es: { majTitre: 'Actualización del juego', majTexte: 'Tu móvil y el del presentador no tienen la misma versión del juego. Recargad la página los dos.', recharger: 'Recargar la página',
+  es: { piocheAbsents: 'Roba quien no responde', piocheAbsentsAide: 'Cuando se valida una respuesta, quien no ha jugado roba 1 letra (regla de la casa)', tuPioches: 'Sin respuesta: ¡robas 1 letra!', classement: 'Clasificación',
+    majTitre: 'Actualización del juego', majTexte: 'Tu móvil y el del presentador no tienen la misma versión del juego. Recargad la página los dos.', recharger: 'Recargar la página',
     nomLangue: 'Español', voix: 'es-ES',
     sousTitre: 'En línea · cada uno con su móvil', reprendreHote: 'Retomar mi partida {code}', reprendreJoueur: 'Volver a la partida {code}',
     rejoindreTitre: 'Unirse a una partida', phCode: 'Código (4 letras)', phNom: 'Tu nombre', rejoindre: 'Unirse',
@@ -107,7 +110,8 @@ const LANGUES = {
     modeTest: 'Modo prueba: solo entre pestañas de este dispositivo (Supabase aún no configurado)', connexionPerdue: 'Conexión perdida… reconectando',
     reponses: 'respuestas', lePlusRapide: 'Respuestas' },
 
-  it: { majTitre: 'Aggiornamento del gioco', majTexte: 'Il tuo telefono e quello del conduttore non hanno la stessa versione del gioco. Ricaricate la pagina entrambi.', recharger: 'Ricarica la pagina',
+  it: { piocheAbsents: 'Pesca chi non risponde', piocheAbsentsAide: 'Quando una risposta è convalidata, chi non ha giocato pesca 1 lettera (regola della casa)', tuPioches: 'Nessuna risposta: peschi 1 lettera!', classement: 'Classifica',
+    majTitre: 'Aggiornamento del gioco', majTexte: 'Il tuo telefono e quello del conduttore non hanno la stessa versione del gioco. Ricaricate la pagina entrambi.', recharger: 'Ricarica la pagina',
     nomLangue: 'Italiano', voix: 'it-IT',
     sousTitre: 'Online · ognuno col suo telefono', reprendreHote: 'Riprendi la mia partita {code}', reprendreJoueur: 'Torna alla partita {code}',
     rejoindreTitre: 'Unisciti a una partita', phCode: 'Codice (4 lettere)', phNom: 'Il tuo nome', rejoindre: 'Entra',
@@ -141,7 +145,8 @@ const LANGUES = {
     modeTest: 'Modalità test: solo tra schede di questo dispositivo (Supabase non ancora configurato)', connexionPerdue: 'Connessione persa… riconnessione',
     reponses: 'risposte', lePlusRapide: 'Risposte' },
 
-  de: { majTitre: 'Spiel-Update', majTexte: 'Dein Handy und das des Spielleiters haben nicht dieselbe Spielversion. Ladet beide die Seite neu.', recharger: 'Seite neu laden',
+  de: { piocheAbsents: 'Wer nicht antwortet, zieht', piocheAbsentsAide: 'Wird eine Antwort angenommen, zieht jeder ohne Antwort 1 Buchstaben (Hausregel)', tuPioches: 'Keine Antwort: du ziehst 1 Buchstaben!', classement: 'Rangliste',
+    majTitre: 'Spiel-Update', majTexte: 'Dein Handy und das des Spielleiters haben nicht dieselbe Spielversion. Ladet beide die Seite neu.', recharger: 'Seite neu laden',
     nomLangue: 'Deutsch', voix: 'de-DE',
     sousTitre: 'Online · jeder mit seinem Handy', reprendreHote: 'Mein Spiel {code} fortsetzen', reprendreJoueur: 'Zurück zum Spiel {code}',
     rejoindreTitre: 'Einem Spiel beitreten', phCode: 'Code (4 Buchstaben)', phNom: 'Dein Vorname', rejoindre: 'Beitreten',
@@ -175,7 +180,8 @@ const LANGUES = {
     modeTest: 'Testmodus: nur zwischen Tabs auf diesem Gerät (Supabase noch nicht eingerichtet)', connexionPerdue: 'Verbindung verloren… verbinde neu',
     reponses: 'Antworten', lePlusRapide: 'Antworten' },
 
-  pt: { majTitre: 'Atualização do jogo', majTexte: 'O teu telemóvel e o do apresentador não têm a mesma versão do jogo. Recarreguem os dois a página.', recharger: 'Recarregar a página',
+  pt: { piocheAbsents: 'Quem não responde tira uma letra', piocheAbsentsAide: 'Quando uma resposta é validada, quem não jogou tira 1 letra (regra da casa)', tuPioches: 'Sem resposta: tiras 1 letra!', classement: 'Classificação',
+    majTitre: 'Atualização do jogo', majTexte: 'O teu telemóvel e o do apresentador não têm a mesma versão do jogo. Recarreguem os dois a página.', recharger: 'Recarregar a página',
     nomLangue: 'Português', voix: 'pt-PT',
     sousTitre: 'Online · cada um no seu telemóvel', reprendreHote: 'Retomar o meu jogo {code}', reprendreJoueur: 'Voltar ao jogo {code}',
     rejoindreTitre: 'Entrar num jogo', phCode: 'Código (4 letras)', phNom: 'O teu nome', rejoindre: 'Entrar',

@@ -13,6 +13,6 @@
    il ne relie que des onglets ouverts sur le MÊME appareil (pratique pour essayer).
    ===================================================================== */
 window.CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_KEY: ''
+  SUPABASE_URL: 'https://qwwumdwcwjogxzvltfka.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_NEAOjo4nm7c3TeePJX_yCA_k47SSAwt'
 };

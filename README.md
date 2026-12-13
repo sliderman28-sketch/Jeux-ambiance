@@ -7,6 +7,8 @@ Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
 Chaque joueur sur son téléphone. À chaque tour, un joueur est « Maître du Juduku » : il lit la question,
 lance le chrono, puis accepte ou refuse la réponse écrite du joueur suivant (1 point). Le rôle tourne.
+Six boîtes au choix : L'Original, La Fesse Cachée (humour noir), Le Vice Ultime (soirées et vacances),
+Révélations Explosives (séduction et confidences), Pride (LGBTQIA+) et Judukids (enfants, sans cartes coquines).
 Premier à 7 points (réglable). Cartes spéciales (Fusil à pompe, Duel, Tournée générale, Retour en arrière,
 Enfant de chœur, Carte coquine) et variante « Bouc émissaire ». Questions écrites pour ce jeu
 (`questions.js`, une ligne = une question), traduites automatiquement dans la langue de chaque téléphone.

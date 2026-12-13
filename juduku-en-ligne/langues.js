@@ -4,7 +4,9 @@
    {nom}, {code}, {n}, {i} sont remplacés par la vraie valeur au moment d'afficher.
    ===================================================================== */
 const LANGUES = {
-  fr: { nomLangue: 'Français', voix: 'fr-FR',
+  fr: { b_original: "L'Original", b_fesse: 'La Fesse Cachée', b_vice: 'Le Vice Ultime', b_revelations: 'Révélations Explosives', b_pride: 'Pride', b_kids: 'Judukids',
+    boite: 'La boîte', b_originalAide: 'La base : décalé et un peu osé', b_fesseAide: 'Humour noir', b_viceAide: 'Soirées, plage et vacances', b_revelationsAide: 'Séduction et confidences', b_prideAide: 'Culture et humour LGBTQIA+', b_kidsAide: 'Pour les enfants, dès 8 ans',
+    nomLangue: 'Français', voix: 'fr-FR',
     sousTitre: 'En ligne · réponds en quelques secondes', reprendreHote: 'Reprendre ma partie {code}', reprendreJoueur: 'Revenir dans la partie {code}',
     rejoindreTitre: 'Rejoindre une partie', phCode: 'Code (4 lettres)', phNom: 'Ton prénom', rejoindre: 'Rejoindre', creer: 'Créer une partie',
     noteAccueil: "Celui qui crée la partie affiche un code et un QR code : les autres le scannent avec l'appareil photo. Dès 16 ans.",
@@ -37,7 +39,9 @@ const LANGUES = {
     sp_choeur: 'Enfant de chœur', sp_choeurAide: 'Réponse sans aucune vulgarité !', sp_dsq: 'Carte coquine', sp_dsqAide: 'Réponse obligatoirement coquine !',
     texteRegles: "Le Maître du Juduku lit une question au joueur suivant, qui a quelques secondes pour écrire sa réponse. Si le Maître l'accepte, le joueur marque 1 point. Puis le rôle de Maître passe au joueur suivant. Le premier à 7 points gagne." },
 
-  en: { nomLangue: 'English', voix: 'en-GB',
+  en: { b_original: "L'Original", b_fesse: 'La Fesse Cachée', b_vice: 'Le Vice Ultime', b_revelations: 'Révélations Explosives', b_pride: 'Pride', b_kids: 'Judukids',
+    boite: 'The box', b_originalAide: 'The classic: quirky and a bit daring', b_fesseAide: 'Dark humour', b_viceAide: 'Parties, beach and holidays', b_revelationsAide: 'Flirting and confessions', b_prideAide: 'LGBTQIA+ culture and humour', b_kidsAide: 'For kids, ages 8+',
+    nomLangue: 'English', voix: 'en-GB',
     sousTitre: 'Online · answer in a few seconds', reprendreHote: 'Resume my game {code}', reprendreJoueur: 'Go back to game {code}',
     rejoindreTitre: 'Join a game', phCode: 'Code (4 letters)', phNom: 'Your first name', rejoindre: 'Join', creer: 'Create a game',
     noteAccueil: 'Whoever creates the game shows a code and a QR code: the others scan it with their camera. Ages 16+.',
@@ -70,7 +74,9 @@ const LANGUES = {
     sp_choeur: 'Choirboy', sp_choeurAide: 'Answer without any vulgarity!', sp_dsq: 'Naughty card', sp_dsqAide: 'The answer must be naughty!',
     texteRegles: 'The Juduku Master reads a question to the next player, who has a few seconds to type an answer. If the Master accepts it, the player scores 1 point. Then the Master role passes to the next player. First to 7 points wins.' },
 
-  es: { nomLangue: 'Español', voix: 'es-ES',
+  es: { b_original: "L'Original", b_fesse: 'La Fesse Cachée', b_vice: 'Le Vice Ultime', b_revelations: 'Révélations Explosives', b_pride: 'Pride', b_kids: 'Judukids',
+    boite: 'La caja', b_originalAide: 'La base: absurda y algo atrevida', b_fesseAide: 'Humor negro', b_viceAide: 'Fiestas, playa y vacaciones', b_revelationsAide: 'Ligoteo y confidencias', b_prideAide: 'Cultura y humor LGTBIQ+', b_kidsAide: 'Para niños, desde 8 años',
+    nomLangue: 'Español', voix: 'es-ES',
     sousTitre: 'En línea · responde en unos segundos', reprendreHote: 'Retomar mi partida {code}', reprendreJoueur: 'Volver a la partida {code}',
     rejoindreTitre: 'Unirse a una partida', phCode: 'Código (4 letras)', phNom: 'Tu nombre', rejoindre: 'Unirse', creer: 'Crear una partida',
     noteAccueil: 'Quien crea la partida muestra un código y un QR: los demás lo escanean con la cámara. Mayores de 16.',
@@ -103,7 +109,9 @@ const LANGUES = {
     sp_choeur: 'Niño del coro', sp_choeurAide: '¡Respuesta sin ninguna palabrota!', sp_dsq: 'Carta picante', sp_dsqAide: '¡La respuesta tiene que ser picante!',
     texteRegles: 'El Maestro del Juduku lee una pregunta al siguiente jugador, que tiene unos segundos para escribir su respuesta. Si el Maestro la acepta, el jugador gana 1 punto. Luego el papel de Maestro pasa al siguiente. Gana el primero en llegar a 7 puntos.' },
 
-  it: { nomLangue: 'Italiano', voix: 'it-IT',
+  it: { b_original: "L'Original", b_fesse: 'La Fesse Cachée', b_vice: 'Le Vice Ultime', b_revelations: 'Révélations Explosives', b_pride: 'Pride', b_kids: 'Judukids',
+    boite: 'La scatola', b_originalAide: 'La base: strampalata e un po\' audace', b_fesseAide: 'Humour nero', b_viceAide: 'Feste, spiaggia e vacanze', b_revelationsAide: 'Seduzione e confidenze', b_prideAide: 'Cultura e humour LGBTQIA+', b_kidsAide: 'Per bambini, dagli 8 anni',
+    nomLangue: 'Italiano', voix: 'it-IT',
     sousTitre: 'Online · rispondi in pochi secondi', reprendreHote: 'Riprendi la mia partita {code}', reprendreJoueur: 'Torna alla partita {code}',
     rejoindreTitre: 'Unisciti a una partita', phCode: 'Codice (4 lettere)', phNom: 'Il tuo nome', rejoindre: 'Entra', creer: 'Crea una partita',
     noteAccueil: 'Chi crea la partita mostra un codice e un QR: gli altri lo inquadrano con la fotocamera. Dai 16 anni.',
@@ -136,7 +144,9 @@ const LANGUES = {
     sp_choeur: 'Chierichetto', sp_choeurAide: 'Risposta senza alcuna volgarità!', sp_dsq: 'Carta piccante', sp_dsqAide: 'La risposta deve essere piccante!',
     texteRegles: 'Il Maestro del Juduku legge una domanda al giocatore successivo, che ha pochi secondi per scrivere la risposta. Se il Maestro la accetta, il giocatore segna 1 punto. Poi il ruolo di Maestro passa al successivo. Vince il primo a 7 punti.' },
 
-  de: { nomLangue: 'Deutsch', voix: 'de-DE',
+  de: { b_original: "L'Original", b_fesse: 'La Fesse Cachée', b_vice: 'Le Vice Ultime', b_revelations: 'Révélations Explosives', b_pride: 'Pride', b_kids: 'Judukids',
+    boite: 'Die Box', b_originalAide: 'Das Original: schräg und etwas frech', b_fesseAide: 'Schwarzer Humor', b_viceAide: 'Partys, Strand und Urlaub', b_revelationsAide: 'Flirten und Geständnisse', b_prideAide: 'LGBTQIA+-Kultur und Humor', b_kidsAide: 'Für Kinder ab 8 Jahren',
+    nomLangue: 'Deutsch', voix: 'de-DE',
     sousTitre: 'Online · antworte in wenigen Sekunden', reprendreHote: 'Mein Spiel {code} fortsetzen', reprendreJoueur: 'Zurück zum Spiel {code}',
     rejoindreTitre: 'Einem Spiel beitreten', phCode: 'Code (4 Buchstaben)', phNom: 'Dein Vorname', rejoindre: 'Beitreten', creer: 'Spiel erstellen',
     noteAccueil: 'Wer das Spiel erstellt, zeigt einen Code und einen QR-Code: die anderen scannen ihn mit der Kamera. Ab 16 Jahren.',
@@ -169,7 +179,9 @@ const LANGUES = {
     sp_choeur: 'Chorknabe', sp_choeurAide: 'Antwort ganz ohne Vulgäres!', sp_dsq: 'Freche Karte', sp_dsqAide: 'Die Antwort muss frech sein!',
     texteRegles: 'Der Juduku-Meister liest dem nächsten Spieler eine Frage vor, der ein paar Sekunden hat, um seine Antwort zu tippen. Nimmt der Meister sie an, bekommt der Spieler 1 Punkt. Dann geht die Meisterrolle zum nächsten Spieler. Wer zuerst 7 Punkte hat, gewinnt.' },
 
-  pt: { nomLangue: 'Português', voix: 'pt-PT',
+  pt: { b_original: "L'Original", b_fesse: 'La Fesse Cachée', b_vice: 'Le Vice Ultime', b_revelations: 'Révélations Explosives', b_pride: 'Pride', b_kids: 'Judukids',
+    boite: 'A caixa', b_originalAide: 'A base: absurda e um pouco ousada', b_fesseAide: 'Humor negro', b_viceAide: 'Festas, praia e férias', b_revelationsAide: 'Sedução e confidências', b_prideAide: 'Cultura e humor LGBTQIA+', b_kidsAide: 'Para crianças, a partir dos 8 anos',
+    nomLangue: 'Português', voix: 'pt-PT',
     sousTitre: 'Online · responde em poucos segundos', reprendreHote: 'Retomar o meu jogo {code}', reprendreJoueur: 'Voltar ao jogo {code}',
     rejoindreTitre: 'Entrar num jogo', phCode: 'Código (4 letras)', phNom: 'O teu nome', rejoindre: 'Entrar', creer: 'Criar um jogo',
     noteAccueil: 'Quem cria o jogo mostra um código e um QR: os outros leem-no com a câmara. A partir dos 16 anos.',

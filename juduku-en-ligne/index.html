@@ -109,6 +109,11 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .saisie textarea{min-height:76px;resize:none;font-size:18px}
 .saisie .ligne-chrono .chrono{background:#e9dcc4}
 .saisie .duo{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.boites{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.boites button{text-align:left;border-radius:14px;padding:10px 12px;background:#fff;border:3px solid var(--c);border-left-width:10px;min-height:72px;color:var(--nuit)}
+.boites button b{display:block;font-family:Anton;font-weight:400;font-size:18px;text-transform:uppercase;line-height:1.1}
+.boites button small{display:block;font-size:13px;opacity:.7;line-height:1.25;margin-top:3px}
+.boites button.on{background:var(--c);color:#fff}.boites button.on small{opacity:.9}
 /* ----- Classement ----- */
 .classement{background:var(--creme);color:var(--nuit);border-radius:20px;padding:14px;display:grid;gap:6px}
 .classement h3{font-size:20px}
@@ -148,9 +153,9 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 <!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
 <script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
 <script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
-<script src="../speedbac-en-ligne/config.js?v=1"></script>
-<script src="langues.js?v=1"></script>
-<script src="questions.js?v=1"></script>
+<script src="../speedbac-en-ligne/config.js?v=2"></script>
+<script src="langues.js?v=2"></script>
+<script src="questions.js?v=2"></script>
 <script>
 {
 /* =====================================================================
@@ -160,7 +165,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
    « Maître du Juduku » : il lit la question, lance le chrono et juge les réponses.
    Le rôle de Maître passe ensuite au joueur suivant.
    ===================================================================== */
-const VERSION_JEU = 1;
+const VERSION_JEU = 2;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -310,7 +315,7 @@ const SPECIALES = ['shotgun', 'duel', 'tournee', 'cut', 'choeur', 'dsq'];
 function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
 function creerPartie() {
   const r = charger('jdk_reglages', {});
-  H = { code: nouveauCode(), phase: 'salon', maj: Date.now(), cible: r.cible || 7, duree: r.duree || 15, special: r.special !== false, bouc: !!r.bouc,
+  H = { code: nouveauCode(), phase: 'salon', maj: Date.now(), boite: PAQUETS[r.boite] ? r.boite : 'original', cible: r.cible || 7, duree: r.duree || 15, special: r.special !== false, bouc: !!r.bouc,
         voix: r.voix !== false, son: r.son !== false, nomHote: r.nomHote || charger('jdk_prenom', '') || 'Hôte',
         joueurs: [], pile: [], maitre: 0, tour: null, numTour: 0, precedente: null };
   demarrerHote();
@@ -318,6 +323,7 @@ function creerPartie() {
 let H_battement = null, H_chrono = null;
 function demarrerHote() {
   J = null; effacer('jdk_joueur'); fermerSaisie();
+  utiliserBoite(H.boite || 'original'); // les questions de la boîte choisie
   ouvrirCanal(H.code, recevoirHote);
   canal.surConnexion = diffuser;
   garderEcranAllume(); history.replaceState(null, '', location.pathname);
@@ -326,14 +332,14 @@ function demarrerHote() {
   clearInterval(H_chrono); H_chrono = setInterval(tictac, 200);
 }
 function sauverHote() { H.maj = Date.now(); sauver('jdk_hote', H); }
-function sauverReglages() { sauver('jdk_reglages', { cible: H.cible, duree: H.duree, special: H.special, bouc: H.bouc, voix: H.voix, son: H.son, nomHote: H.nomHote }); }
+function sauverReglages() { sauver('jdk_reglages', { boite: H.boite, cible: H.cible, duree: H.duree, special: H.special, bouc: H.bouc, voix: H.voix, son: H.son, nomHote: H.nomHote }); }
 const maitreId = () => H.joueurs[H.maitre] && H.joueurs[H.maitre].id;
 
 /* L'état envoyé à tout le monde */
 function etatPublic() {
   const T = H.tour;
   return {
-    code: H.code, phase: H.phase, cible: H.cible, duree: H.duree, son: H.son, voix: H.voix, bouc: H.bouc,
+    code: H.code, phase: H.phase, boite: H.boite, cible: H.cible, duree: H.duree, son: H.son, voix: H.voix, bouc: H.bouc,
     joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, score: p.score, en_ligne: p.id === 'hote' || Date.now() - p.vu < 12000 })),
     maitre: maitreId(), numTour: H.numTour,
     tour: T ? { type: T.type, questions: T.questions, etape: T.etape, repondants: T.repondants, aChoisir: T.aChoisir, iQ: T.iQ,
@@ -396,7 +402,7 @@ function nouveauTour() {
   // une carte sur 6 est spéciale (si l'option est activée)
   let type = 'normale';
   if (H.special && Math.random() < 1 / 6) {
-    const possibles = SPECIALES.filter(s => !(s === 'cut' && !H.precedente) && !(s === 'duel' && H.joueurs.length < 3));
+    const possibles = SPECIALES.filter(s => !(s === 'cut' && !H.precedente) && !(s === 'duel' && H.joueurs.length < 3) && !(!PAQUETS[H.boite].adulte && (s === 'dsq' || s === 'choeur')));
     type = possibles[Math.floor(Math.random() * possibles.length)];
   }
   const T = { type, etape: 'carte', repondants: [], aChoisir: 0, reponses: {}, iQ: 0, debut: 0, resultat: null };
@@ -480,6 +486,7 @@ function recevoirJoueur(m) {
   if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
   J.versionDiff = false;
   const avant = J.E, E = m.etat; J.E = E; J.recuA = Date.now();
+  utiliserBoite(E.boite); // mêmes questions que l'hôte
   reagir(avant, E, J.id);
   rendre();
 }
@@ -613,7 +620,7 @@ function rendreFin(E, moi) {
 }
 /* ----- Accueil ----- */
 function ecranAccueil() {
-  document.documentElement.lang = LG;
+  document.documentElement.lang = LG; utiliserBoite('original');
   const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const aH = charger('jdk_hote', null), aJ = charger('jdk_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
   const nomTape = $('#in-nom') ? $('#in-nom').value : charger('jdk_prenom', '');
@@ -643,6 +650,8 @@ function rendreSalon() {
         <button class="btn creme petit" style="border:3px solid var(--nuit)" data-a="copierLien">${esc(t('copierLien'))}</button></div></div>
     <div class="bloc"><h3 id="titre-liste"></h3><div class="liste-j" id="liste-salon"></div>
       <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(H.nomHote)}"></div>
+    <div class="bloc"><h3>${esc(t('boite'))}</h3><div class="boites">${Object.keys(PAQUETS).map(b =>
+      `<button class="${H.boite === b ? 'on' : ''}" style="--c:${PAQUETS[b].couleur}" data-a="boite" data-b="${b}"><b>${esc(t('b_' + b))}</b><small>${esc(t('b_' + b + 'Aide'))}</small></button>`).join('')}</div></div>
     <div class="bloc"><h3>${esc(t('reglages'))}</h3>
       <span>${esc(t('tempsRep'))}</span><div class="seg">${[8, 10, 15, 20, 30, 45].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
       <span>${esc(t('cible'))}</span><div class="seg">${[5, 7, 10, 15].map(n => `<button class="${H.cible === n ? 'on' : ''}" data-a="reg" data-k="cible" data-n="${n}">${n}</button>`).join('')}</div>
@@ -730,6 +739,7 @@ const actions = {
   reprendreJoueur: () => { const a = charger('jdk_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
   inviter: () => inviter(),
   copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  boite: b => { H.boite = b.dataset.b; H.pile = []; utiliserBoite(H.boite); sauverReglages(); rendreSalon(); },
   reg: b => { H[b.dataset.k] = +b.dataset.n; sauverReglages(); rendreSalon(); },
   opt: b => { const k = b.dataset.k; H[k] = !H[k]; sauverReglages(); rendreSalon(); },
   exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },

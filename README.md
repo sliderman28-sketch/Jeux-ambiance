@@ -3,6 +3,18 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Osmooz en ligne (`osmooz-en-ligne/`)
+
+Jeu de couple pour 2 joueurs, sur un seul téléphone qu'on se passe ou chacun sur le sien (même à distance, avec un code).
+Quatre boîtes :
+- **Couples** : des questions pour se (re)découvrir, en 5 catégories (Révélations sur soi, Complicité, Nos projets, Olé olé, Défis) ;
+- **Hot** (18 ans et plus, case à cocher obligatoire) : 3 niveaux, avec des cartes « Bon pour » à garder dans une liste ;
+- **Défis à 2** : activités et idées de sorties sur des cartes à gratter du doigt, à garder dans une liste « Nos défis » ;
+- **Love Battle** : on se lance des défis à tour de rôle ; réussi = des points, refusé = un gage. Coups spéciaux
+  (Double, Vol, Joker, Contre-attaque, Bouclier, Défi commun). Premier à 7 points (réglable).
+Cartes écrites pour ce jeu (`cartes.js`, une ligne = une carte), traduites automatiquement dans la langue de chaque téléphone.
+Utilise la même connexion Supabase, les mêmes bibliothèques et les mêmes sons que Speed Bac.
+
 ## Juduku en ligne (`juduku-en-ligne/`)
 
 Chaque joueur sur son téléphone. À chaque tour, un joueur est « Maître du Juduku » : il lit la question,

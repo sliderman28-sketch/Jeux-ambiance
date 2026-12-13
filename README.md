@@ -1,0 +1,26 @@
+# Jeux d'ambiance
+
+Recréations maison de jeux d'ambiance, jouables sur téléphone.
+
+## Speed Bac en ligne (`speedbac-en-ligne/`)
+
+Chaque joueur ouvre le jeu sur **son propre téléphone** et ne voit que **ses lettres**.
+Le meneur crée la partie, affiche un code et un QR code, lit les thèmes et valide les réponses.
+
+### Mise en route
+1. Créer un projet gratuit sur [supabase.com](https://supabase.com) (aucune table à créer).
+2. Dans `speedbac-en-ligne/config.js`, renseigner :
+   - `SUPABASE_URL` : l'adresse du projet (`https://xxxx.supabase.co`)
+   - `SUPABASE_KEY` : la clé **anon / publishable** (publique par nature).
+   - ⚠️ Ne jamais mettre la clé `service_role` / secrète.
+3. Activer GitHub Pages : *Settings → Pages → Deploy from a branch → `main` / `(root)`*.
+4. Ouvrir `https://sliderman28-sketch.github.io/Jeux-ambiance/speedbac-en-ligne/`.
+
+Sans configuration Supabase, le jeu marche en **mode test** (entre onglets d'un même appareil).
+
+### Fichiers
+- `index.html` : le jeu (meneur + joueurs), code commenté en français.
+- `themes.js` : les thèmes des 3 boîtes (Classique, Le Carnage, Kids) — une ligne = un thème.
+- `config.js` : les réglages de connexion Supabase.
+- `lib/` : bibliothèques Supabase (2.119.2) et QR code (qrcode-generator 1.5.2).
+- `sons/` : buzzer, applaudissements, foule (banque de sons Pixabay, libre d'utilisation).

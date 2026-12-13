@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17121F">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Juduku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Couleurs du jeu : nuit, orange vif, rose, crème ===== */
+:root{--nuit:#17121F;--orange:#FF5A1F;--rose:#FF3D7F;--creme:#FFF4E0;--vert:#22b573;--violet:#6b5bd6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--nuit);color:var(--creme);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:800;overflow-x:clip;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.titre{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{font:inherit;font-size:16px;padding:12px;border:3px solid var(--nuit);border-radius:12px;background:#fff;color:var(--nuit);width:100%;-webkit-user-select:text;user-select:text}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.btn{display:block;width:100%;min-height:58px;padding:12px 18px;border-radius:16px;background:var(--orange);color:#fff;font-family:Anton,Impact,sans-serif;font-size:23px;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 6px 0 rgba(0,0,0,.45);text-align:center;text-decoration:none}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.creme{background:var(--creme);color:var(--nuit)}.btn.rose{background:var(--rose)}.btn.vert{background:var(--vert)}.btn.sombre{background:#2c2338;color:var(--creme)}
+.btn.petit{min-height:48px;font-size:18px}
+.bloc{background:var(--creme);color:var(--nuit);border-radius:20px;padding:14px;display:grid;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.bloc h3{font-size:21px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 0;min-height:46px;border-radius:12px;border:3px solid var(--nuit);background:#fff;color:var(--nuit);font-size:16px}
+.seg button.on{background:var(--nuit);color:#fff}
+.option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.option small{display:block;font-size:14px;opacity:.65;font-weight:700}
+.inter{width:62px;height:36px;border-radius:20px;background:#ccc;position:relative;flex:none;border:3px solid var(--nuit)}
+.inter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--nuit);transition:left .15s}
+.inter.on{background:var(--vert)}.inter.on::after{left:27px}
+.note{font-size:14px;opacity:.75;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--rose);color:#fff;display:none}
+.bandeau.on{display:block}.bandeau.test{background:var(--violet)}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 56px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:3vh}
+.logo h1{font-size:clamp(76px,25vw,130px);line-height:.9;color:var(--orange);text-shadow:5px 5px 0 var(--rose)}
+.logo .chrono8{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;border:6px solid var(--creme);font-family:Anton;font-size:44px;margin-bottom:10px;animation:tic 1s steps(1) infinite}
+@keyframes tic{50%{border-color:var(--orange)}}
+.en-ligne{display:inline-block;background:var(--creme);color:var(--nuit);border-radius:20px;padding:2px 12px;font-size:15px;margin-top:10px}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:40px;min-width:48px;border-radius:10px;border:2px solid rgba(255,255,255,.3);font-size:14px;padding:0 8px}
+.langues button.on{background:var(--orange);border-color:var(--orange)}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:Anton;font-weight:400;font-size:64px;letter-spacing:.18em;line-height:1}
+.qr{background:#fff;border-radius:16px;padding:8px;width:180px;height:180px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:13px;word-break:break-all;opacity:.7}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:16px;padding:8px 4px}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:grid;gap:6px}
+.liste-j div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:6px 6px 6px 12px;min-height:48px}
+.liste-j span{flex:1}
+.liste-j .x{width:40px;height:40px;border-radius:10px;background:var(--rose);color:#fff;font-size:22px}
+.hors{opacity:.45}
+/* ----- Jeu ----- */
+.scores{display:flex;flex-wrap:wrap;gap:6px}
+.scores span{background:#2c2338;border-radius:10px;padding:3px 10px;font-size:14px}
+.scores span.maitre{background:var(--orange);color:#fff}
+.scores b{font-family:Anton;font-weight:400;margin-left:4px}
+.carte{background:var(--creme);color:var(--nuit);border-radius:24px;padding:18px 16px 14px;text-align:center;box-shadow:0 8px 0 var(--orange);display:grid;gap:10px}
+.carte .badge{justify-self:center;background:var(--nuit);color:var(--creme);border-radius:20px;padding:3px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.carte .badge.sp{background:var(--rose);color:#fff}
+.carte .q{margin:0;font-family:Anton;font-size:clamp(26px,7.5vw,38px);line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
+.carte .aide{font-size:14px;opacity:.7;margin:0}
+.carte .vo{font-size:13px;opacity:.55;margin:0}
+.relire{justify-self:center;background:#e9dcc4;border-radius:10px;min-height:36px;padding:0 12px;font-size:14px}
+.ligne-chrono{display:flex;align-items:center;gap:10px}
+.chrono{flex:1;height:12px;border-radius:6px;background:#e9dcc4;overflow:hidden}
+.chrono i{display:block;height:100%;background:var(--orange);transition:width .2s linear}
+.secondes{font-family:Anton;font-weight:400;font-size:34px;min-width:2ch;text-align:right;color:var(--orange)}
+.secondes.urgent{color:var(--rose);animation:pouls .5s ease-in-out infinite}
+@keyframes pouls{50%{transform:scale(1.25)}}
+.consigne{text-align:center;font-size:16px;margin:0}
+.choix{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.choix button{min-height:48px;padding:0 16px;border-radius:12px;border:3px solid var(--creme);font-size:16px}
+.choix button.on{background:var(--orange);border-color:var(--orange)}
+.reps{display:grid;gap:8px}
+.rep{background:#fff;color:var(--nuit);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.rep .qui{font-size:14px;opacity:.7}
+.rep .txt{font-family:Anton;font-size:24px;line-height:1.15;text-transform:uppercase;overflow-wrap:anywhere}
+.rep .txt.vide{opacity:.4;font-family:Nunito;font-size:16px;text-transform:none}
+.rep .trad{font-size:15px;color:var(--violet);font-weight:900;overflow-wrap:anywhere}
+.rep .sous{font-size:13px;opacity:.6}
+.rep.gagne{background:var(--vert);color:#fff}.rep.gagne .trad{color:#fff}
+.rep button{min-height:44px;border-radius:10px;background:var(--orange);color:#fff;font-size:15px;padding:0 14px;justify-self:start}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.resultat{text-align:center;display:grid;gap:6px;justify-items:center}
+.resultat .gros{font-family:Anton;font-size:clamp(34px,10vw,52px);line-height:1.05;text-transform:uppercase;color:var(--orange)}
+/* ----- Fenêtre de réponse ----- */
+.saisie{position:fixed;inset:0;background:rgba(10,6,16,.85);z-index:45;display:none;align-items:flex-end;justify-content:center;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.saisie.on{display:flex}
+.saisie form{background:var(--creme);color:var(--nuit);border-radius:24px;padding:16px;width:100%;max-width:520px;display:grid;gap:10px;animation:monte .2s ease-out}
+@keyframes monte{from{transform:translateY(40px);opacity:0}}
+.saisie .q{font-family:Anton;font-size:22px;line-height:1.15;text-transform:uppercase;text-align:center}
+.saisie textarea{min-height:76px;resize:none;font-size:18px}
+.saisie .ligne-chrono .chrono{background:#e9dcc4}
+.saisie .duo{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+/* ----- Classement ----- */
+.classement{background:var(--creme);color:var(--nuit);border-radius:20px;padding:14px;display:grid;gap:6px}
+.classement h3{font-size:20px}
+.rang{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 4px;border-bottom:2px solid #eadfca}
+.rang:last-child{border:0}
+.rang .num{font-family:Anton;font-size:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eadfca}
+.rang.or .num{background:#FFC23D}.rang.argent .num{background:#cfd6e4}.rang.bronze .num{background:#e8a56b}
+.rang.or{background:#fff1cf;border-radius:12px}
+.rang .qui{display:grid;gap:4px}
+.jauge{display:block;height:6px;border-radius:3px;background:#eadfca;overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--orange)}
+.rang b{font-family:Anton;font-weight:400;font-size:22px}
+.victoire{text-align:center;display:grid;gap:8px;padding-top:3vh}
+.victoire h2{font-size:clamp(48px,14vw,80px);color:var(--orange)}
+.voile{position:fixed;inset:0;background:rgba(10,6,16,.85);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--creme);color:var(--nuit);border-radius:24px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+
+<!-- Fenêtre pour écrire sa réponse : en dehors de l'écran principal pour ne pas être effacée pendant qu'on écrit -->
+<div class="saisie" id="saisie">
+  <form id="form-saisie" autocomplete="off">
+    <p class="q" id="saisie-q"></p>
+    <div class="ligne-chrono"><div class="chrono"><i id="saisie-barre"></i></div><b class="secondes" id="saisie-sec"></b></div>
+    <textarea id="saisie-texte" maxlength="120" enterkeyhint="send"></textarea>
+    <div class="duo"><button type="button" class="btn creme petit" style="border:3px solid var(--nuit)" id="saisie-annuler"></button><button type="submit" class="btn vert petit" id="saisie-envoyer"></button></div>
+  </form>
+</div>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script src="questions.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   JUDUKU EN LIGNE
+   Chaque joueur sur son téléphone. Le créateur de la partie (l'« hôte ») garde
+   l'état de la partie et le renvoie à tout le monde. À chaque tour, un joueur est
+   « Maître du Juduku » : il lit la question, lance le chrono et juge les réponses.
+   Le rôle de Maître passe ensuite au joueur suivant.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('jdk_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+
+/* ===== 1. La traduction automatique (questions et réponses) =====
+   Google Traduction d'abord, MyMemory en secours. Les résultats sont gardés en mémoire. */
+const traductions = {}; // « fr|es|texte » → traduction (null = en cours, '' = échec)
+async function traduire(texte, depuis, vers) {
+  const delai = ms => new Promise((_, ko) => setTimeout(() => ko(new Error('délai')), ms));
+  try {
+    const r = await Promise.race([fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + depuis + '&tl=' + vers + '&q=' + encodeURIComponent(texte)), delai(5000)]);
+    const d = await r.json(); const tr = d && d[0] && d[0].map(x => x[0]).join('');
+    if (tr) return nettoyer(tr);
+  } catch (e) {}
+  try {
+    const r = await Promise.race([fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(texte) + '&langpair=' + depuis + '|' + vers), delai(5000)]);
+    const d = await r.json(); const tr = d && d.responseData && d.responseData.translatedText;
+    if (tr && !/MYMEMORY|QUERY LENGTH|INVALID/i.test(tr)) return nettoyer(tr);
+  } catch (e) {}
+  return '';
+}
+const nettoyer = s => String(s).replace(/<[^>]*>/g, '').trim().slice(0, 200);
+/* Renvoie la traduction si on l'a déjà ; sinon la demande, et réaffiche l'écran quand elle arrive */
+function traduction(texte, depuis) {
+  if (!texte || !depuis || depuis === LG) return texte;
+  const cle = depuis + '|' + LG + '|' + texte;
+  if (cle in traductions) return traductions[cle];
+  traductions[cle] = null;
+  traduire(texte, depuis, LG).then(r => { traductions[cle] = r || ''; rendre(); majSaisie(); });
+  return null;
+}
+/* Le texte d'une question dans la langue du téléphone (le français en attendant la traduction) */
+function texteQuestion(idx) {
+  const fr = QUESTIONS[idx] || '';
+  if (LG === 'fr') return fr;
+  const tr = traduction(fr, 'fr');
+  return tr || fr;
+}
+
+/* ===== 2. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir) {
+  fermerCanal();
+  const nom = 'juduku-' + code;
+  // un message venu du réseau ne peut jamais se faire passer pour l'hôte
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons, voix, confettis ===== */
+let AC = null;
+const SONS = { buzzer: '../speedbac-en-ligne/sons/buzzer.mp3', bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+const reglageSon = () => { const E = etatCourant(); return E ? E.son !== false : true; };
+function jouer(nom, vol = 1, duree = 0) {
+  if (!reglageSon()) return; const a = audio(); const s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .12, type = 'square', vol = .15) {
+  if (!reglageSon()) return; const a = audio(); if (!a) return;
+  const tt = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d);
+  o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02);
+}
+const ding = () => { bip(880, .25, 'sine', .25); setTimeout(() => bip(1320, .25, 'sine', .25), 90); };
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+function lire(texte) {
+  if (!window.speechSynthesis || !texte) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(texte)); u.lang = t('voix'); u.rate = 1.03;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(LG)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
+/* Lit une question : on attend (au plus 2,5 s) sa traduction pour la lire dans la bonne langue */
+async function lireQuestion(idx) {
+  const fr = QUESTIONS[idx]; if (!fr) return;
+  if (LG === 'fr') return lire(fr);
+  const cle = 'fr|' + LG + '|' + fr;
+  for (let i = 0; i < 10 && !traductions[cle]; i++) { traduction(fr, 'fr'); await new Promise(r => setTimeout(r, 250)); }
+  lire(traductions[cle] || fr);
+}
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 150) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#FF5A1F', '#FF3D7F', '#FFF4E0', '#FFC23D', '#6b5bd6'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (6 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. CÔTÉ HÔTE (le téléphone qui a créé la partie et qui garde l'état)
+   ===================================================================== */
+let H = null, J = null;
+const NB_MAX = 10;
+const SPECIALES = ['shotgun', 'duel', 'tournee', 'cut', 'choeur', 'dsq'];
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerPartie() {
+  const r = charger('jdk_reglages', {});
+  H = { code: nouveauCode(), phase: 'salon', maj: Date.now(), cible: r.cible || 7, duree: r.duree || 15, special: r.special !== false, bouc: !!r.bouc,
+        voix: r.voix !== false, son: r.son !== false, nomHote: r.nomHote || charger('jdk_prenom', '') || 'Hôte',
+        joueurs: [], pile: [], maitre: 0, tour: null, numTour: 0, precedente: null };
+  demarrerHote();
+}
+let H_battement = null, H_chrono = null;
+function demarrerHote() {
+  J = null; effacer('jdk_joueur'); fermerSaisie();
+  ouvrirCanal(H.code, recevoirHote);
+  canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); } }, 2000);
+  clearInterval(H_chrono); H_chrono = setInterval(tictac, 200);
+}
+function sauverHote() { H.maj = Date.now(); sauver('jdk_hote', H); }
+function sauverReglages() { sauver('jdk_reglages', { cible: H.cible, duree: H.duree, special: H.special, bouc: H.bouc, voix: H.voix, son: H.son, nomHote: H.nomHote }); }
+const maitreId = () => H.joueurs[H.maitre] && H.joueurs[H.maitre].id;
+
+/* L'état envoyé à tout le monde */
+function etatPublic() {
+  const T = H.tour;
+  return {
+    code: H.code, phase: H.phase, cible: H.cible, duree: H.duree, son: H.son, voix: H.voix, bouc: H.bouc,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, score: p.score, en_ligne: p.id === 'hote' || Date.now() - p.vu < 12000 })),
+    maitre: maitreId(), numTour: H.numTour,
+    tour: T ? { type: T.type, questions: T.questions, etape: T.etape, repondants: T.repondants, aChoisir: T.aChoisir, iQ: T.iQ,
+                restant: T.etape === 'reponse' ? Math.max(0, H.duree - (Date.now() - T.debut) / 1000) : 0,
+                reponses: T.reponses, resultat: T.resultat } : null
+  };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+
+/* Tous les messages arrivent ici (ceux des joueurs, et ceux de l'hôte lui-même avec l'id « hote ») */
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p) { p.vu = Date.now(); p.vieux = id !== 'hote' && m.v !== VERSION_JEU; }
+  // le Maître agit ; l'hôte peut le remplacer si le Maître n'est plus connecté
+  const M = H.joueurs.find(x => x.id === maitreId());
+  const maitreParti = M && M.id !== 'hote' && Date.now() - M.vu > 12000;
+  const T = H.tour, estMaitre = id === maitreId() || (id === 'hote' && maitreParti);
+  switch (m.type) {
+    case 'rejoindre': {
+      const nom = String(m.nom || '').trim().slice(0, 14) || 'Joueur';
+      if (p) p.nom = nom;
+      else { if (H.joueurs.length >= NB_MAX) return envoyer({ type: 'refus', id, raison: 'pleine' });
+             H.joueurs.push({ id, nom, score: 0, vu: Date.now() }); bip(990, .1, 'sine', .2); }
+      diffuser(); return H.phase === 'salon' ? majSalon() : rendre();
+    }
+    case 'quitter': if (p && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return;
+    case 'coucou': return;
+    // ----- actions du Maître -----
+    case 'choisir': if (estMaitre && T && T.etape === 'carte' && Array.isArray(m.ids)) { T.repondants = m.ids.filter(x => H.joueurs.some(p => p.id === x) && x !== maitreId()).slice(0, T.aChoisir || 1); maj(); } return;
+    case 'lancerChrono': if (estMaitre && T && T.etape === 'carte' && T.repondants.length) { T.etape = 'reponse'; T.debut = Date.now(); T.iQ = 0; maj(); } return;
+    case 'juger': if (estMaitre && T && T.etape === 'jugement') juger(Array.isArray(m.gagnants) ? m.gagnants : []); return;
+    case 'suivant': if ((estMaitre || id === 'hote') && T && (T.etape === 'resultat' || m.passer)) tourSuivant(); return;
+    // ----- un joueur envoie sa réponse -----
+    case 'reponse': {
+      if (!T || T.etape !== 'reponse' || !T.repondants.includes(id) || +m.iQ !== T.iQ) return;
+      const r = T.reponses[id] = T.reponses[id] || { textes: [], langue: 'fr' };
+      r.textes[T.iQ] = String(m.texte || '').trim().slice(0, 120); r.langue = LANGUES[m.langue] ? m.langue : 'fr';
+      bip(700, .08, 'triangle', .25);
+      if (T.repondants.every(x => T.reponses[x] && T.reponses[x].textes[T.iQ] !== undefined)) etapeSuivanteReponse();
+      return maj();
+    }
+  }
+}
+function maj() { rendre(); diffuser(); }
+
+/* ----- La partie ----- */
+function lancerPartie() {
+  H.joueurs = H.joueurs.filter(p => p.id !== 'hote');
+  H.joueurs.unshift({ id: 'hote', nom: H.nomHote || 'Hôte', score: 0, vu: Date.now() });
+  if (H.joueurs.length < 2) return;
+  H.joueurs.forEach(p => p.score = 0); H.maitre = 0; H.precedente = null; H.phase = 'jeu'; sauverReglages();
+  nouveauTour();
+}
+function piocheQuestion() { if (!H.pile.length) H.pile = melanger([...QUESTIONS.keys()]); return H.pile.pop(); }
+function voisin(k) { return H.joueurs[(H.maitre + k) % H.joueurs.length].id; } // le joueur « à gauche » du Maître
+function nouveauTour() {
+  H.numTour++;
+  // une carte sur 6 est spéciale (si l'option est activée)
+  let type = 'normale';
+  if (H.special && Math.random() < 1 / 6) {
+    const possibles = SPECIALES.filter(s => !(s === 'cut' && !H.precedente) && !(s === 'duel' && H.joueurs.length < 3));
+    type = possibles[Math.floor(Math.random() * possibles.length)];
+  }
+  const T = { type, etape: 'carte', repondants: [], aChoisir: 0, reponses: {}, iQ: 0, debut: 0, resultat: null };
+  T.questions = type === 'shotgun' ? [piocheQuestion(), piocheQuestion(), piocheQuestion()] : type === 'cut' ? [H.precedente.q] : [piocheQuestion()];
+  if (type === 'tournee') T.repondants = H.joueurs.filter(p => p.id !== maitreId()).map(p => p.id);
+  else if (type === 'duel') T.aChoisir = 2;
+  else if (H.bouc) T.aChoisir = 1;
+  else T.repondants = [voisin(1)];
+  H.tour = T; ding(); maj();
+  if (H.voix) lireQuestion(T.questions[0]);
+}
+/* Quand tout le monde a répondu (ou que le temps est écoulé) */
+function etapeSuivanteReponse() {
+  const T = H.tour;
+  if (T.type === 'shotgun' && T.iQ < 2 && T.repondants.every(x => T.reponses[x] && T.reponses[x].textes[T.iQ])) {
+    T.iQ++; T.debut = Date.now(); ding(); if (H.voix) setTimeout(() => lireQuestion(T.questions[T.iQ]), 200); return;
+  }
+  T.etape = 'jugement'; ding();
+  // personne n'a rien écrit : pas besoin de juger, personne ne marque
+  if (!T.repondants.some(x => T.reponses[x] && T.reponses[x].textes.some(Boolean))) setTimeout(() => { if (H && H.tour === T && T.etape === 'jugement') juger([]); }, 50);
+}
+let dernierBip = -1;
+function tictac() {
+  if (!H || H.phase !== 'jeu' || !H.tour || H.tour.etape !== 'reponse') return;
+  const T = H.tour, restant = H.duree - (Date.now() - T.debut) / 1000, sec = Math.ceil(restant);
+  if (sec <= 3 && sec > 0 && sec !== dernierBip) { dernierBip = sec; bip(sec === 1 ? 990 : 660); }
+  if (restant <= -1) { // 1 seconde de marge pour les réponses envoyées au dernier moment
+    jouer('buzzer', .6); dernierBip = -1;
+    if (T.type === 'shotgun' && T.repondants.some(x => T.reponses[x] && T.reponses[x].textes.some(Boolean))) T.etape = 'jugement'; // une question sans réponse = carte ratée, mais le Maître voit ce qui a été écrit
+    else { T.iQ = T.type === 'shotgun' ? 2 : T.iQ; etapeSuivanteReponse(); }
+    maj();
+  }
+}
+/* Le Maître a jugé : « gagnants » = liste des joueurs qui marquent (vide = personne) */
+function juger(gagnants) {
+  const T = H.tour; gagnants = gagnants.filter(id => T.repondants.includes(id)).slice(0, 1); // un seul gagnant par carte
+  const pts = T.type === 'shotgun' ? 3 : 1;
+  let vole = null;
+  gagnants.forEach(id => { const p = H.joueurs.find(x => x.id === id); if (p) p.score += pts; });
+  // « Retour en arrière » réussi : on vole la carte à celui qui l'avait gagnée au tour précédent
+  if (T.type === 'cut' && gagnants.length && H.precedente && H.precedente.gagnant && H.precedente.gagnant !== gagnants[0]) {
+    const v = H.joueurs.find(x => x.id === H.precedente.gagnant); if (v && v.score > 0) { v.score--; vole = v.id; }
+  }
+  T.resultat = { gagnants, pts, vole };
+  H.precedente = { q: T.questions[T.questions.length - 1], gagnant: gagnants[0] || null };
+  T.etape = 'resultat';
+  if (gagnants.length) { jouer('bravo', .7, 2); confettis(100); } else jouer('buzzer', .5);
+  if (H.joueurs.some(p => p.score >= H.cible)) { H.phase = 'fin'; setTimeout(() => { jouer('victoire'); confettis(300); }, 600); }
+  maj();
+}
+function tourSuivant() { H.maitre = (H.maitre + 1) % H.joueurs.length; nouveauTour(); }
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('jdk_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0, envoye: {} };
+  sauver('jdk_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('jdk_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte(t(m.raison === 'pleine' ? 'pleine' : 'verifCode')); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E, E = m.etat; J.E = E; J.recuA = Date.now();
+  reagir(avant, E, J.id);
+  rendre();
+}
+/* Sons, voix et vibrations quand quelque chose change (chez l'hôte comme chez les joueurs) */
+function reagir(avant, E, moi) {
+  const T = E.tour, A = avant && avant.tour;
+  if (!T) return;
+  const nouveauTour = !avant || avant.numTour !== E.numTour;
+  if (nouveauTour && avant && !H) { ding(); if (E.voix && T.questions) lireQuestion(T.questions[0]); }
+  if (T.etape === 'reponse' && (!A || A.etape !== 'reponse' || A.iQ !== T.iQ) && T.repondants.includes(moi)) { vibrer([80, 40, 80]); if (!H) bip(1200, .15, 'sine', .2); }
+  if (!H && A && T.type === 'shotgun' && T.etape === 'reponse' && A.iQ !== T.iQ && E.voix) lireQuestion(T.questions[T.iQ]);
+  if (!H && T.etape === 'resultat' && A && A.etape !== 'resultat') {
+    if (T.resultat.gagnants.includes(moi)) { jouer('bravo', .8, 2); confettis(120); vibrer([60, 40, 60]); } else if (T.resultat.gagnants.length) jouer('bravo', .4, 1.2); else jouer('buzzer', .5);
+  }
+  if (!H && E.phase === 'fin' && avant && avant.phase !== 'fin') { jouer('victoire'); confettis(300); }
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); fermerSaisie(); J = null; effacer('jdk_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+/* Une action (choisir, lancer, répondre, juger…) : l'hôte la traite lui-même, un joueur l'envoie */
+function agir(type, data) {
+  const m = Object.assign({ type }, data);
+  if (H) { m.id = 'hote'; m.v = VERSION_JEU; recevoirHote(m); }
+  else if (J) { m.id = J.id; envoyer(m); }
+}
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? (H.phase === 'salon' ? null : etatPublic()) : J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+
+/* =====================================================================
+   6. LES ÉCRANS
+   ===================================================================== */
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) { $('#app').innerHTML = `<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`; return; }
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    $('#app').innerHTML = `<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn creme petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`; return;
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  if (E.phase === 'salon') {
+    $('#app').innerHTML = `<div class="carte"><span class="badge">${esc(t('partie', { code: E.code }))}</span><p class="q">${esc(t('salut', { nom: J.nom }))}</p></div>
+      <div class="bloc"><h3>${esc(t('dansPartie'))}</h3><div class="liste-j">${E.joueurs.map(p => `<div><span>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}</span></div>`).join('')}</div></div>
+      <p class="consigne">${esc(t('attenteLancement'))}</p><button class="btn creme petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`; return;
+  }
+  if (!E.joueurs.some(p => p.id === moi)) { $('#app').innerHTML = `<div class="bloc">${esc(t('pasDansPartie'))}</div><button class="btn" data-a="quitterJoueur">${esc(t('retour'))}</button>`; return; }
+  if (E.phase === 'fin') return rendreFin(E, moi);
+  rendreTour(E, moi);
+  majSaisie();
+}
+
+/* ----- Écran d'un tour de jeu (le même pour tout le monde ; les boutons changent selon le rôle) ----- */
+function rendreTour(E, moi) {
+  const T = E.tour, jeSuisMaitre = E.maitre === moi, nomMaitre = nomDe(E, E.maitre);
+  const scores = `<div class="scores">${E.joueurs.map(p => `<span class="${p.id === E.maitre ? 'maitre' : ''} ${p.en_ligne ? '' : 'hors'}">${esc(p.nom)}<b>${p.score}</b></span>`).join('')}</div>`;
+  const badge = T.type === 'normale' ? `<span class="badge">${esc(jeSuisMaitre ? t('tuEsMaitre') : t('xEstMaitre', { nom: nomMaitre }))}</span>`
+    : `<span class="badge sp">${esc(t('sp_' + T.type))}</span><p class="aide">${esc(t('sp_' + T.type + 'Aide'))}</p>`;
+  const iQ = T.etape === 'reponse' ? T.iQ : T.questions.length - 1;
+  const restant = T.etape === 'reponse' ? (H ? T.restant : Math.max(0, T.restant - (Date.now() - J.recuA) / 1000)) : 0;
+  // la question ne s'affiche qu'au Maître tant que le chrono n'est pas lancé (comme une carte qu'on lit)
+  const montrerQ = jeSuisMaitre || T.etape !== 'carte';
+  const q = T.questions[iQ];
+  const carte = `<div class="carte">${badge}
+    ${T.type === 'cut' ? `<p class="aide">${esc(t('questionPrec'))}</p>` : ''}
+    ${T.type === 'shotgun' && T.etape !== 'carte' ? `<p class="aide">${esc(t('questionN', { i: iQ + 1, n: 3 }))}</p>` : ''}
+    <p class="q">${montrerQ ? esc(texteQuestion(q)) : '?'}</p>
+    ${montrerQ && LG !== 'fr' && texteQuestion(q) === QUESTIONS[q] ? '<p class="vo">FR</p>' : ''}
+    ${T.etape === 'reponse' ? `<div class="ligne-chrono"><div class="chrono"><i id="chrono-barre" style="width:${restant / E.duree * 100}%"></i></div><b id="chrono-sec" class="secondes">${Math.ceil(restant)}</b></div>` : ''}
+    ${montrerQ ? `<button class="relire" data-a="relire">${esc(t('relire'))}</button>` : ''}</div>`;
+  let bas = '';
+  const noms = ids => ids.map(id => nomDe(E, id)).join(', ');
+  if (T.etape === 'carte') {
+    if (jeSuisMaitre) {
+      if (T.aChoisir) {
+        const candidats = E.joueurs.filter(p => p.id !== E.maitre);
+        bas += `<p class="consigne">${esc(t(T.aChoisir === 2 ? 'choisis2' : 'choisis1'))}</p><div class="choix">${candidats.map(p => `<button class="${T.repondants.includes(p.id) ? 'on' : ''}" data-a="choisir" data-id="${esc(p.id)}">${esc(p.nom)}</button>`).join('')}</div>`;
+      } else bas += `<p class="consigne">${esc(t('pourQui', { nom: noms(T.repondants) }))}</p>`;
+      bas += `<p class="consigne" style="opacity:.7">${esc(t('lisCarte'))}</p><button class="btn" data-a="lancerChrono" ${T.repondants.length >= (T.aChoisir || 1) ? '' : 'disabled'}>${esc(t('lancerChrono'))}</button>`;
+    } else bas += `<p class="consigne">${esc(t('xLitCarte', { nom: nomMaitre }))}</p>${T.repondants.length ? `<p class="consigne">${esc(t('pourQui', { nom: noms(T.repondants) }))}</p>` : ''}`;
+  } else if (T.etape === 'reponse') {
+    const moiRepond = T.repondants.includes(moi), dejaRepondu = T.reponses[moi] && T.reponses[moi].textes[T.iQ] !== undefined;
+    if (moiRepond && dejaRepondu) bas += `<p class="consigne">${esc(t('reponseEnvoyee'))}</p>`;
+    else if (moiRepond) bas += `<button class="btn rose" data-a="ouvrirSaisie">${esc(t('aToi'))}</button>`;
+    else bas += `<p class="consigne">${esc(t('xRepond', { nom: noms(T.repondants) }))}</p>`;
+  } else if (T.etape === 'jugement') {
+    bas += reponsesHTML(E, T, jeSuisMaitre ? 'juger' : '');
+    if (jeSuisMaitre) {
+      if (T.repondants.length === 1) bas = `<h3 style="text-align:center">${esc(t('jugeTitre'))}</h3>` + bas + `<div class="duo"><button class="btn vert" data-a="juger" data-id="${esc(T.repondants[0])}">${esc(t('accepter'))}</button><button class="btn rose" data-a="juger" data-id="">${esc(t('refuser'))}</button></div>`;
+      else bas = `<h3 style="text-align:center">${esc(t('choisirGagnant'))}</h3>` + bas + `<button class="btn sombre petit" data-a="juger" data-id="">${esc(t('personne'))}</button>`;
+    } else bas = `<p class="consigne">${esc(t('attenteJugement', { nom: nomMaitre }))}</p>` + bas;
+  } else if (T.etape === 'resultat') {
+    const R = T.resultat;
+    bas += `<div class="resultat"><p class="gros">${esc(R.gagnants.length ? t('gagne', { nom: noms(R.gagnants), n: R.pts }) : t('personneGagne'))}</p>
+      ${R.vole ? `<p class="consigne">−1 : ${esc(nomDe(E, R.vole))}</p>` : ''}</div>` + reponsesHTML(E, T, '');
+    if (jeSuisMaitre || H) bas += `<button class="btn" data-a="suivant">${esc(t('tourSuivant'))}</button>`;
+  }
+  // l'hôte peut toujours passer un tour bloqué (joueur parti, etc.)
+  if (H && T.etape !== 'resultat') bas += `<button class="btn sombre petit" data-a="passer">${esc(t('passerTour'))}</button>`;
+  if (H) bas += `<button class="btn sombre petit" data-a="quitterHote" style="opacity:.7">${esc(confirmeQuitter ? t('sur') : t('arreter'))}</button>`;
+  $('#app').innerHTML = scores + carte + bas;
+}
+/* La liste des réponses (avec traduction si elles sont dans une autre langue) */
+function reponsesHTML(E, T, action) {
+  return `<div class="reps">${T.repondants.map(id => {
+    const r = T.reponses[id], gagne = T.resultat && T.resultat.gagnants.includes(id);
+    const lignes = (T.type === 'shotgun' ? [0, 1, 2] : [0]).map(i => {
+      const txt = r && r.textes[i];
+      let trad = '';
+      if (txt && r.langue && r.langue !== LG) { const tr = traduction(txt, r.langue); trad = `<span class="trad">${esc(r.langue.toUpperCase())} → ${tr === null ? '…' : tr ? esc(tr) : '?'}</span>`; }
+      const sousQ = T.type === 'shotgun' ? `<span class="sous">${i + 1}. ${esc(texteQuestion(T.questions[i]))}</span>` : '';
+      return sousQ + (txt ? `<span class="txt">${esc(txt)}</span>` : `<span class="txt vide">${esc(t('pasDeReponse'))}</span>`) + trad;
+    }).join('');
+    const bouton = action && T.repondants.length > 1 ? `<button data-a="juger" data-id="${esc(id)}">${esc(t('choisirGagnant').split(' ')[0])} ${esc(nomDe(E, id))}</button>` : '';
+    return `<div class="rep ${gagne ? 'gagne' : ''}"><span class="qui">${esc(nomDe(E, id))}</span>${lignes}${bouton}</div>`;
+  }).join('')}</div>`;
+}
+/* ----- Fin de partie : classement ----- */
+function rendreFin(E, moi) {
+  const tri = [...E.joueurs].sort((a, b) => b.score - a.score);
+  const rangs = tri.map((p, i) => i && p.score === tri[i - 1].score ? null : i + 1);
+  for (let i = 1; i < rangs.length; i++) if (rangs[i] === null) rangs[i] = rangs[i - 1];
+  const med = r => r === 1 ? 'or' : r === 2 ? 'argent' : r === 3 ? 'bronze' : '';
+  $('#app').innerHTML = `<div class="victoire"><p class="titre" style="font-size:24px">${esc(t('roi'))}</p><h2>${esc(tri.filter((p, i) => rangs[i] === 1).map(p => p.nom).join(' & '))}</h2></div>
+    <div class="classement"><h3>${esc(t('classement'))}</h3>${tri.map((p, i) => `<div class="rang ${med(rangs[i])}"><span class="num">${rangs[i]}</span>
+      <span class="qui">${esc(p.nom)}<i class="jauge"><i style="width:${Math.min(100, p.score / E.cible * 100)}%"></i></i></span><b>${p.score}</b></div>`).join('')}</div>
+    ${H ? `<button class="btn" data-a="revanche">${esc(t('revanche'))}</button><button class="btn creme petit" data-a="quitterHote">${esc(t('terminer'))}</button>`
+        : `<p class="note">${esc(t('createurRevanche'))}</p><button class="btn creme petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`}`;
+}
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG;
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('jdk_hote', null), aJ = charger('jdk_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('jdk_prenom', '');
+  $('#app').innerHTML = `<div class="logo"><span class="chrono8">8</span><h1>Juduku</h1><span class="en-ligne">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) && aH.phase !== 'fin' ? `<button class="btn creme" data-a="reprendreHote">${esc(t('reprendreHote', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn creme" data-a="reprendreJoueur">${esc(t('reprendreJoueur', { code: aJ.code }))}</button>` : ''}
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:Anton;font-size:26px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn creme" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`;
+}
+/* ----- Salon (écran de l'hôte avant le lancement) ----- */
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const opt = (k, titre, aide) => `<button class="option" data-a="opt" data-k="${k}" role="switch" aria-checked="${!!H[k]}"><span>${esc(t(titre))}<small>${esc(t(aide))}</small></span><i class="inter ${H[k] ? 'on' : ''}"></i></button>`;
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn vert" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn creme petit" style="border:3px solid var(--nuit)" data-a="copierLien">${esc(t('copierLien'))}</button></div></div>
+    <div class="bloc"><h3 id="titre-liste"></h3><div class="liste-j" id="liste-salon"></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(H.nomHote)}"></div>
+    <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      <span>${esc(t('tempsRep'))}</span><div class="seg">${[8, 10, 15, 20, 30, 45].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
+      <span>${esc(t('cible'))}</span><div class="seg">${[5, 7, 10, 15].map(n => `<button class="${H.cible === n ? 'on' : ''}" data-a="reg" data-k="cible" data-n="${n}">${n}</button>`).join('')}</div>
+      ${opt('special', 'special', 'specialAide')}${opt('bouc', 'bouc', 'boucAide')}${opt('voix', 'voixOpt', 'voixAide')}${opt('son', 'sons', 'sonsAide')}</div>
+    <button class="btn" id="bt-lancer" data-a="lancer"></button>
+    <button class="btn sombre petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('annulerPartie'))}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { H.nomHote = ih.value.trim().slice(0, 14) || 'Hôte'; sauverHote(); sauverReglages(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-salon'); if (!l) return;
+  $('#titre-liste').textContent = t('joueursCo', { n: H.joueurs.length });
+  l.innerHTML = H.joueurs.length ? H.joueurs.map(p => `<div class="${Date.now() - p.vu < 12000 ? '' : 'hors'}"><span>${esc(p.nom)}</span><button class="x" data-a="exclure" data-id="${esc(p.id)}" aria-label="×">×</button></div>`).join('') : `<p class="note" style="opacity:.6">${esc(t('attenteJoueurs'))}</p>`;
+  const total = H.joueurs.length + 1, b = $('#bt-lancer');
+  if (b) { b.disabled = total < 2; b.textContent = total < 2 ? t('ilFaut2') : t('lancer', { n: total }); }
+}
+
+/* =====================================================================
+   7. LA FENÊTRE DE RÉPONSE
+   Elle s'ouvre toute seule quand c'est à moi de répondre, et s'envoie toute seule
+   à la fin du chrono si j'ai commencé à écrire.
+   ===================================================================== */
+let saisieOuverte = null; // « numéro du tour - numéro de question » de la question en cours
+function majSaisie() {
+  const E = etatCourant(), moi = monId();
+  const T = E && E.tour;
+  const doitRepondre = E && E.phase === 'jeu' && T && T.etape === 'reponse' && T.repondants.includes(moi) && !(T.reponses[moi] && T.reponses[moi].textes[T.iQ] !== undefined);
+  if (!doitRepondre) { if (saisieOuverte) fermerSaisie(); return; }
+  const cle = E.numTour + '-' + T.iQ;
+  $('#saisie-q').textContent = texteQuestion(T.questions[T.iQ]);
+  if (saisieOuverte !== cle && !saisieFermeeA[cle]) ouvrirSaisie(cle);
+}
+const saisieFermeeA = {}; // si le joueur ferme la fenêtre, on ne la rouvre pas toute seule
+function ouvrirSaisie(cle) {
+  saisieOuverte = cle;
+  $('#saisie-annuler').textContent = t('annuler'); $('#saisie-envoyer').textContent = t('envoyer');
+  const c = $('#saisie-texte'); c.value = ''; c.placeholder = t('phReponse');
+  $('#saisie').classList.add('on'); c.focus();
+}
+function fermerSaisie() { saisieOuverte = null; $('#saisie').classList.remove('on'); $('#saisie-texte').blur(); }
+function envoyerReponse() {
+  const E = etatCourant(); if (!E || !E.tour) return;
+  const texte = $('#saisie-texte').value.trim();
+  agir('reponse', { texte, langue: LG, iQ: E.tour.iQ });
+  if (J) { // on note tout de suite la réponse chez le joueur, sans attendre l'hôte
+    const T = J.E.tour; T.reponses[J.id] = T.reponses[J.id] || { textes: [], langue: LG }; T.reponses[J.id].textes[T.iQ] = texte;
+  }
+  fermerSaisie(); rendre();
+}
+$('#form-saisie').addEventListener('submit', e => { e.preventDefault(); if ($('#saisie-texte').value.trim()) envoyerReponse(); });
+$('#saisie-texte').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (e.target.value.trim()) envoyerReponse(); } });
+$('#saisie-annuler').addEventListener('click', () => { if (saisieOuverte) saisieFermeeA[saisieOuverte] = true; fermerSaisie(); });
+
+/* Le chrono affiché (sur l'écran et dans la fenêtre de réponse), mis à jour 5 fois par seconde */
+setInterval(() => {
+  const E = etatCourant(); if (!E || E.phase !== 'jeu' || !E.tour || E.tour.etape !== 'reponse') return;
+  const restant = H ? E.tour.restant : Math.max(0, E.tour.restant - (Date.now() - J.recuA) / 1000), sec = Math.ceil(restant);
+  ['#chrono-barre', '#saisie-barre'].forEach(s => { const b = $(s); if (b) b.style.width = (restant / E.duree * 100) + '%'; });
+  ['#chrono-sec', '#saisie-sec'].forEach(s => { const b = $(s); if (b) { b.textContent = sec; b.classList.toggle('urgent', sec <= 3); } });
+  if (!H && sec <= 3 && sec > 0 && sec !== recevoirJoueur.bip) { recevoirJoueur.bip = sec; bip(sec === 1 ? 990 : 660, .1, 'square', .1); }
+  // temps écoulé : si j'avais commencé à écrire, on envoie ce qui est écrit
+  if (restant <= 0.15 && saisieOuverte && $('#saisie-texte').value.trim()) envoyerReponse();
+}, 200);
+
+/* ===== 8. Petits messages et boutons ===== */
+function alerte(texte) {
+  let a = $('#alerte'); if (!a) { a = document.createElement('div'); a.id = 'alerte'; a.setAttribute('role', 'status'); a.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#FFF4E0;color:#17121F;border-radius:14px;padding:14px;text-align:center;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.5)'; document.body.appendChild(a); }
+  a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 3000);
+}
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: 'Juduku', text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('jdk_langue', LG); ecranAccueil(); },
+  regles: () => { $('#fen').innerHTML = `<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p>
+      ${['shotgun', 'duel', 'tournee', 'cut', 'choeur', 'dsq'].map(s => `<p style="margin:0"><b>${esc(t('sp_' + s))}</b> : ${esc(t('sp_' + s + 'Aide'))}</p>`).join('')}
+      <button class="btn" data-a="fermerVoile">OK</button>`; $('#voile').classList.add('on'); },
+  fermerVoile: () => $('#voile').classList.remove('on'),
+  creer: creerPartie,
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('jdk_hote', null); if (H) demarrerHote(); },
+  reprendreJoueur: () => { const a = charger('jdk_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  reg: b => { H[b.dataset.k] = +b.dataset.n; sauverReglages(); rendreSalon(); },
+  opt: b => { const k = b.dataset.k; H[k] = !H[k]; sauverReglages(); rendreSalon(); },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  lancer: lancerPartie,
+  // actions de jeu (le Maître, ou le joueur qui répond)
+  choisir: b => { const E = etatCourant(), T = E.tour, id = b.dataset.id, max = T.aChoisir || 1;
+    let ids = T.repondants.includes(id) ? T.repondants.filter(x => x !== id) : [...T.repondants, id];
+    if (ids.length > max) ids = ids.slice(-max);
+    if (J) T.repondants = ids; agir('choisir', { ids }); rendre(); },
+  lancerChrono: () => agir('lancerChrono', {}),
+  ouvrirSaisie: () => { const E = etatCourant(); if (E && E.tour) { const cle = E.numTour + '-' + E.tour.iQ; delete saisieFermeeA[cle]; ouvrirSaisie(cle); $('#saisie-q').textContent = texteQuestion(E.tour.questions[E.tour.iQ]); } },
+  juger: b => agir('juger', { gagnants: b.dataset.id ? [b.dataset.id] : [] }),
+  suivant: () => agir('suivant', {}),
+  passer: () => agir('suivant', { passer: true }),
+  relire: () => { const E = etatCourant(); if (E && E.tour) lireQuestion(E.tour.questions[E.tour.etape === 'reponse' ? E.tour.iQ : E.tour.questions.length - 1]); },
+  revanche: () => { if (!H) return; H.joueurs.forEach(p => p.score = 0); H.maitre = 0; H.precedente = null; H.phase = 'jeu'; nouveauTour(); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; rendre(true); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; if (H) { H.phase = 'fin'; diffuser(); }
+    clearInterval(H_battement); clearInterval(H_chrono); effacer('jdk_hote'); fermerCanal(); fermerSaisie(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  audio(); // réveille le son au premier toucher (obligatoire sur iPhone)
+  const f = actions[b.dataset.a]; if (f) f(b);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+try { speechSynthesis && speechSynthesis.getVoices(); } catch (e) {}
+ecranAccueil();
+}
+</script>
+</body>
+</html>

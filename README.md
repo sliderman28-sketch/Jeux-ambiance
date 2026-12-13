@@ -3,6 +3,16 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Loup-Garou pour une Nuit en ligne (`loup-garou-en-ligne/`)
+
+De 3 à 10 joueurs, chacun sur son téléphone ; le téléphone du créateur fait le narrateur (voix de synthèse),
+ou tous les téléphones si l'on joue à distance. Le créateur choisit les cartes (joueurs + 3, composition conseillée
+automatique), chacun découvre sa carte en la retournant, puis la nuit se déroule toute seule, rôle par rôle :
+Doppelgänger, Loups-garous, Sbire, Francs-maçons, Voyante, Voleur, Noiseuse, Soûlard, Insomniaque. Le joueur réveillé
+fait son action sur son écran, les autres voient « ferme les yeux ». Le jour : débat minuté, vote simultané, puis
+révélation (morts, tir du Chasseur, équipes gagnantes, carte de départ et carte finale de chacun, cartes du centre).
+Les 12 cartes sont illustrées en SVG dans `cartes.js` (dessins faits pour ce jeu).
+
 ## Pigeon Pigeon en ligne (`pigeon-en-ligne/`)
 
 Jeu de bluff en 2 équipes, chacun sur son téléphone. À chaque tour, une équipe reçoit une question insolite

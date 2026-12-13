@@ -97,6 +97,8 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 .pose{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;min-height:56px;flex-wrap:wrap}
 .pose .qui{flex:1;font-size:17px;line-height:1.2}
 .pose .qui em{display:block;font-style:normal;font-family:Anton;font-size:24px;text-transform:uppercase;overflow-wrap:anywhere}
+.pose .trad{display:block;font-size:15px;color:#6b5bd6;font-weight:900;overflow-wrap:anywhere}
+.pose.ok .trad{color:#fff}
 .pose b{font-family:Anton;font-weight:400;font-size:30px;width:44px;height:48px;display:grid;place-items:center;background:var(--nuit);color:#fff;border-radius:10px;flex:none}
 .pose button{border-radius:10px;min-height:46px;padding:0 12px;font-size:15px;color:#fff;background:var(--rouge)}
 .pose button.oui{background:var(--vert)}
@@ -384,7 +386,7 @@ function etatPublic() {
   return {
     code: H.code, version: H.version, phase: H.phase, manche: H.manche, limite: H.limite, duree: H.duree, distance: H.distance,
     themeIdx: H.themeIdx, numTheme: H.numTheme, restant, tempsFini: !!H.tempsFini, pause: H.reponses.length >= 3 || enAttente(), son: H.son,
-    reponses: H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot || '', statut: r.statut })),
+    reponses: H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot || '', langue: r.langue || 'fr', statut: r.statut })),
     joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, score: p.score, main: p.main, en_ligne: p.id === 'hote' || Date.now() - p.vu < 12000 })),
     bilan: H.bilan || null, dernier: H.dernier || null, dernierRefus: H.dernierRefus || null
   };
@@ -411,7 +413,7 @@ function recevoirHote(m) {
   } else if (m.type === 'coucou' && p) {
     const etaitHors = Date.now() - p.vu > 12000; p.vu = Date.now(); if (etaitHors) rendreHote();
   } else if (m.type === 'poser' && p) {
-    poser(id, +m.carte, m.mot);
+    poser(id, +m.carte, m.mot, m.langue);
   } else if (m.type === 'quitter' && p && H.phase === 'salon') {
     H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon();
   }
@@ -471,14 +473,14 @@ function afficherChrono(restant, duree) {
 
 /* Un joueur pose une lettre (message reçu, ou le meneur qui joue lui-même).
    En partie à distance, le mot écrit est obligatoire et doit commencer par la lettre. */
-function poser(id, carteId, mot) {
+function poser(id, carteId, mot, langue) {
   if (!H || H.phase !== 'jeu' || H.tempsFini || H.reponses.length >= 3 || H.reponses.some(r => r.id === id)) return;
   const p = H.joueurs.find(x => x.id === id); if (!p) return;
   const k = p.main.findIndex(c => c.id === carteId); if (k < 0) return;
   mot = String(mot || '').trim().slice(0, 40);
   if (H.distance && (!mot || sansAccent(mot)[0] !== p.main[k].l)) return;
   const carte = p.main.splice(k, 1)[0];
-  H.reponses.push({ id, carte, mot, statut: 'attente', t: Date.now() }); // l'ordre d'arrivée = l'ordre de la liste
+  H.reponses.push({ id, carte, mot, langue: LANGUES[langue] ? langue : LG, statut: 'attente', t: Date.now() }); // l'ordre d'arrivée = l'ordre de la liste
   clac(); vibrer(40); rendreHote(); diffuser();
 }
 /* Bonne réponse : validée, on passe au thème suivant */
@@ -523,7 +525,7 @@ function rendreHote(complet) {
   $('#app').innerHTML = `
     <div class="barre"><span class="manche">${esc(t('manche', { n: H.manche }))} · ${esc(H.code)}</span><span class="pastilles">${[0, 1, 2].map(k => `<i class="${k < H.reponses.length ? 'p' : ''}"></i>`).join('')}</span></div>
     ${carteTheme(texteTheme(H.version, H.themeIdx), restant, H.duree, H.tempsFini, true)}
-    ${listeReponses(H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot, statut: r.statut })), H.joueurs, true)}
+    ${listeReponses(H.reponses.map(r => ({ id: r.id, l: r.carte.l, mot: r.mot, langue: r.langue, statut: r.statut })), H.joueurs, true)}
     <p class="consigne">${esc(enAttente() ? t(H.distance ? 'hoteJugeDist' : 'hoteJuge') : H.tempsFini ? t('tempsEcoule') : t('hoteAttente'))}</p>
     <div class="joueurs-mini">${H.joueurs.map(p => { const enLigne = p.id === 'hote' || Date.now() - p.vu < 12000;
       return `<span class="${enLigne ? '' : 'hors'}">${esc(p.nom)} · <b>${esc(nbLettres(p.main.length))}</b> · ${esc(t('pts', { n: p.score }))}${enLigne ? '' : ' ' + esc(t('horsLigne'))}</span>`; }).join('')}</div>
@@ -577,7 +579,13 @@ function carteTheme(theme, restant, duree, fini, relire) {
 function listeReponses(reponses, joueurs, estHote) {
   if (!reponses.length) return '';
   return `<div class="poses">${reponses.map(r => { const p = joueurs.find(x => x.id === r.id), nom = esc(p ? p.nom : '?');
-    const qui = `<span class="qui">${nom}${r.mot ? `<em>${esc(r.mot)}</em>` : ''}</span><b>${esc(r.l)}</b>`;
+    // si le mot est dans une autre langue que celle de ce téléphone, on affiche aussi sa traduction
+    let trad = '';
+    if (r.mot && r.langue && r.langue !== LG) {
+      const tr = traduction(r.mot, r.langue);
+      trad = `<span class="trad">${esc(r.langue.toUpperCase())} → ${tr === null ? '…' : tr ? esc(tr) : '?'}</span>`;
+    }
+    const qui = `<span class="qui">${nom}${r.mot ? `<em>${esc(r.mot)}</em>` : ''}${trad}</span><b>${esc(r.l)}</b>`;
     if (r.statut === 'ok') return `<div class="pose ok">${qui}<span>${esc(t('validee'))}</span></div>`;
     return `<div class="pose">${qui}${estHote ? `<button class="oui" data-a="valider" data-id="${esc(r.id)}">${esc(t('valider'))}</button><button data-a="refuser" data-id="${esc(r.id)}">${esc(t('refuser'))}</button>` : '<span>…</span>'}</div>`;
   }).join('')}</div>`;
@@ -602,6 +610,44 @@ function rendreBilan(E, estHote) {
     <p class="consigne">${esc(t('expliqueBilan', { n: E.limite }))}</p>
     ${estHote ? `<button class="btn" data-a="mancheSuivante">${esc(t('mancheSuivante'))}</button>` : `<p class="note">${esc(t('attenteManche'))}</p>`}`;
 }
+
+/* =====================================================================
+   4 bis. LA TRADUCTION AUTOMATIQUE DES RÉPONSES
+   Quand un joueur répond dans une autre langue (ex. « Manzana » en espagnol),
+   chaque téléphone affiche aussi la traduction dans SA langue (« pomme »).
+   On utilise deux services gratuits : MyMemory d'abord, puis Google Traduction
+   en secours. Les traductions déjà faites sont gardées en mémoire.
+   ===================================================================== */
+const traductions = {}; // « es|fr|manzana » → « pomme » (null = en cours, '' = échec)
+function traduction(mot, depuis) {
+  const cle = depuis + '|' + LG + '|' + mot.toLowerCase();
+  if (cle in traductions) return traductions[cle];
+  traductions[cle] = null; // en cours
+  traduire(mot, depuis, LG).then(res => {
+    traductions[cle] = res || '';
+    if (H) rendreHote(); else if (J) rendreJoueur(); // on réaffiche avec la traduction
+  });
+  return null;
+}
+async function traduire(mot, depuis, vers) {
+  const delai = ms => new Promise((_, ko) => setTimeout(() => ko(new Error('délai dépassé')), ms));
+  // 1er essai : MyMemory
+  try {
+    const r = await Promise.race([fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(mot) + '&langpair=' + depuis + '|' + vers), delai(5000)]);
+    const d = await r.json();
+    const tr = d && d.responseData && d.responseData.translatedText;
+    if (tr && !/MYMEMORY|QUERY LENGTH|INVALID/i.test(tr)) return nettoyer(tr);
+  } catch (e) {}
+  // 2e essai : Google Traduction
+  try {
+    const r = await Promise.race([fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + depuis + '&tl=' + vers + '&q=' + encodeURIComponent(mot)), delai(5000)]);
+    const d = await r.json();
+    const tr = d && d[0] && d[0].map(x => x[0]).join('');
+    if (tr) return nettoyer(tr);
+  } catch (e) {}
+  return '';
+}
+const nettoyer = s => String(s).replace(/<[^>]*>/g, '').trim().slice(0, 60);
 
 /* =====================================================================
    5. LA FENÊTRE « ÉCRIS TON MOT » (partie à distance)
@@ -766,7 +812,7 @@ const actions = {
     if (!J || !J.E || J.envoi) return;
     const envoyerLettre = (carteId, mot) => {
       J.envoi = carteId; clac(); vibrer(30);
-      envoyer({ type: 'poser', id: J.id, carte: carteId, mot });
+      envoyer({ type: 'poser', id: J.id, carte: carteId, mot, langue: LG }); // on envoie aussi la langue du mot
       setTimeout(() => { if (J && J.envoi) { J.envoi = null; rendreJoueur(); } }, 4000); // si le meneur n'a rien reçu, on débloque
       rendreJoueur();
     };

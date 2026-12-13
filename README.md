@@ -11,6 +11,8 @@ Le meneur crée la partie, affiche un code et un QR code, lit les thèmes et val
   et chaque téléphone lit le thème à voix haute. On peut jouer depuis des villes ou des pays différents.
 - **Multilingue** : le jeu s'affiche dans la langue du téléphone (français, anglais, espagnol, italien,
   allemand, portugais), thèmes compris. Chacun voit le même thème au même moment, dans sa langue.
+- **Traduction des réponses** : un mot écrit dans une autre langue s'affiche avec sa traduction
+  (ex. « Manzana · ES → pomme »), via MyMemory ou Google Traduction (gratuits, sans clé).
 
 ### Mise en route
 1. Créer un projet gratuit sur [supabase.com](https://supabase.com) (aucune table à créer).

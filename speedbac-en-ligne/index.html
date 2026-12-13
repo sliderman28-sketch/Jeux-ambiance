@@ -176,15 +176,15 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 <!-- Bibliothèques (connexion Supabase, QR code), réglages, textes et thèmes -->
 <script src="lib/supabase-2.119.2.js"></script>
 <script src="lib/qrcode-1.5.2.js"></script>
-<script src="config.js?v=7"></script>
-<script src="langues.js?v=7"></script>
-<script src="themes/base.js?v=7"></script>
-<script src="themes/fr.js?v=7"></script>
-<script src="themes/en.js?v=7"></script>
-<script src="themes/es.js?v=7"></script>
-<script src="themes/it.js?v=7"></script>
-<script src="themes/de.js?v=7"></script>
-<script src="themes/pt.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="langues.js?v=8"></script>
+<script src="themes/base.js?v=8"></script>
+<script src="themes/fr.js?v=8"></script>
+<script src="themes/en.js?v=8"></script>
+<script src="themes/es.js?v=8"></script>
+<script src="themes/it.js?v=8"></script>
+<script src="themes/de.js?v=8"></script>
+<script src="themes/pt.js?v=8"></script>
 <script>
 {
 /* =====================================================================
@@ -202,7 +202,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(e
 
 /* Numéro de version du jeu : s'il diffère entre le meneur et un joueur,
    le téléphone qui a l'ancienne version affiche « Mets le jeu à jour ». */
-const VERSION_JEU = 7;
+const VERSION_JEU = 8;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -385,7 +385,7 @@ function creerPartie() {
   H = {
     code: nouveauCode(), phase: 'salon', maj: Date.now(), compteur: 0,
     version: r.version || 'classique', limite: r.limite || 40, nbLettres: r.nbLettres || 5, duree: r.duree || 30,
-    voix: r.voix !== false, son: r.son !== false, distance: !!r.distance, piocheAbsents: r.piocheAbsents !== false,
+    voix: r.voix !== false, son: r.son !== false, distance: r.distance !== false, piocheAbsents: r.piocheAbsents !== false,
     meneurJoue: r.meneurJoue !== false, nomMeneur: r.nomMeneur || charger('sbl_prenom', '') || 'Meneur',
     joueurs: [], pile: [], reponses: [], manche: 0, numTheme: 0, themeIdx: 0
   };
@@ -735,7 +735,9 @@ function ouvrirSaisie(carteId, lettre, envoyerMot) {
   $('#saisie-envoyer').textContent = t('envoyer');
   const champ = $('#saisie-mot'); champ.value = lettre;
   $('#saisie').classList.add('on');
-  setTimeout(() => { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }, 60);
+  // curseur placé tout de suite (sinon l'iPhone n'ouvre pas le clavier), puis remis à la fin du mot
+  champ.focus();
+  setTimeout(() => { try { champ.setSelectionRange(champ.value.length, champ.value.length); } catch (e) {} }, 30);
 }
 function fermerSaisie() { saisieEnCours = null; const s = $('#saisie'); if (s) s.classList.remove('on'); const c = $('#saisie-mot'); if (c) c.blur(); }
 $('#saisie-annuler').addEventListener('click', fermerSaisie);
@@ -885,8 +887,8 @@ const actions = {
   // le meneur pose une de ses lettres (à distance : il écrit d'abord son mot)
   poserHote: b => {
     if (!H) return;
-    if (H.distance) ouvrirSaisie(+b.dataset.id, b.dataset.l, (id, mot) => poser('hote', id, mot));
-    else poser('hote', +b.dataset.id, '');
+    // le meneur écrit toujours son mot : les autres joueurs voient ainsi sa réponse
+    ouvrirSaisie(+b.dataset.id, b.dataset.l, (id, mot) => poser('hote', id, mot));
   },
   // un joueur pose une lettre (à distance : il écrit d'abord son mot)
   poserJoueur: b => {

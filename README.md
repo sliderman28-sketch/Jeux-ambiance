@@ -3,6 +3,14 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Time's Up en ligne (`timesup-en-ligne/`)
+
+En équipes (2 à 4), chacun sur son téléphone. Les mêmes cartes servent pour toutes les manches :
+1. décrire librement (interdit de passer), 2. un seul mot, 3. mime et bruitages. Seul le joueur qui fait deviner
+voit la carte ; les autres voient le chrono (30 s, réglable) et le compteur. Quatre boîtes, avec des listes écrites pour ce jeu
+(`cartes.js`) : Party (célébrités, personnages, lieux, œuvres), Family (objets, animaux, métiers), Kids (images, 2 manches)
+et Academy (savants, artistes, monuments, histoire). Cartes traduites automatiquement dans la langue de chaque téléphone.
+
 ## Skyjo en ligne (`skyjo-en-ligne/`)
 
 De 2 à 8 joueurs, chacun sur son téléphone. Le créateur garde le paquet de 150 cartes (−2 à 12) et n'envoie aux

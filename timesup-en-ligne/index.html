@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16122B">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Time's Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Couleurs : nuit violette, couleur de la boîte choisie (--c), et une couleur par équipe ===== */
+:root{--nuit:#16122B;--carte:#FFFDF6;--jaune:#FFD23F;--vert:#22C55E;--rouge:#EF4444;--c:#7B2FF7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--c) 45%,#16122B) 0%,var(--nuit) 70%) fixed;color:#fff;font:17px/1.4 Nunito,system-ui,sans-serif;font-weight:800;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh}
+h1,h2,h3{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;font-size:16px;padding:12px;border:3px solid var(--nuit);border-radius:12px;background:#fff;color:var(--nuit);width:100%;-webkit-user-select:text;user-select:text}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.btn{display:block;width:100%;min-height:54px;padding:10px 18px;border-radius:16px;background:var(--jaune);color:var(--nuit);font-family:'Bowlby One',sans-serif;font-size:20px;box-shadow:0 5px 0 #b38d10;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b38d10}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:#2a2450;color:#fff;box-shadow:0 5px 0 #120f24}.btn.vert{background:var(--vert);color:#fff;box-shadow:0 5px 0 #13803c}.btn.rouge{background:var(--rouge);color:#fff;box-shadow:0 5px 0 #9b1c1c}
+.btn.petit{min-height:44px;font-size:16px}
+.bloc{background:var(--carte);color:var(--nuit);border-radius:18px;padding:14px;display:grid;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.bloc h3{font-size:20px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 0;min-height:44px;border-radius:12px;border:3px solid var(--nuit);background:#fff;color:var(--nuit);font-size:16px}
+.seg button.on{background:var(--nuit);color:#fff}
+.option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.option small{display:block;font-size:14px;opacity:.65;font-weight:700}
+.inter{width:60px;height:34px;border-radius:20px;background:#bbb;position:relative;flex:none;border:3px solid var(--nuit)}
+.inter::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--nuit);transition:left .15s}
+.inter.on{background:var(--vert)}.inter.on::after{left:26px}
+.note{font-size:14px;opacity:.8;margin:0;text-align:center}
+.consigne{text-align:center;font-size:17px;margin:0}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--rouge);color:#fff;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 54px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:3vh}
+.logo .sablier{font-size:64px;display:inline-block;animation:tourne 3s ease-in-out infinite}
+@keyframes tourne{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.logo h1{font-size:clamp(56px,18vw,96px);color:var(--jaune);text-shadow:0 5px 0 #b38d10;letter-spacing:.01em}
+.sous{display:inline-block;margin-top:6px;font-size:15px;opacity:.9}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:40px;min-width:48px;border-radius:10px;border:2px solid rgba(255,255,255,.3);font-size:14px;padding:0 8px}
+.langues button.on{background:var(--jaune);border-color:var(--jaune);color:var(--nuit)}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Bowlby One',sans-serif;font-size:56px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:16px;padding:8px;width:170px;height:170px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:13px;word-break:break-all;opacity:.7}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;font-family:Nunito,sans-serif}
+.invites .wa{background:#25D366;color:#fff;box-shadow:none}.invites .sms{background:#34C759;color:#fff;box-shadow:none}
+.equipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.equipes > div{border-radius:14px;padding:8px;display:grid;gap:6px;align-content:start;border:3px solid var(--e)}
+.equipes h4{margin:0;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:16px;color:var(--e)}
+.equipes button{min-height:40px;border-radius:10px;background:var(--e);color:#fff;font-size:15px;padding:0 8px;overflow-wrap:anywhere}
+.equipes button[disabled]{cursor:default}
+.boites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.boites button{text-align:left;border-radius:14px;padding:10px 12px;background:#fff;border:3px solid var(--b);border-left-width:10px;color:var(--nuit);min-height:84px}
+.boites button b{font-family:'Bowlby One',sans-serif;font-weight:400;font-size:18px;display:block}
+.boites button small{display:block;font-size:12.5px;opacity:.7;line-height:1.25;margin-top:2px}
+.boites button.on{background:var(--b);color:#fff}.boites button.on small{opacity:.9}
+.hors{opacity:.45}
+/* ----- Jeu ----- */
+.scores{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.scores div{background:rgba(255,255,255,.08);border-radius:12px;padding:5px 8px;border-bottom:5px solid var(--e);text-align:center}
+.scores div.actif{background:var(--e)}
+.scores small{display:block;font-size:12px;opacity:.9}
+.scores b{font-family:'Bowlby One',sans-serif;font-weight:400;font-size:22px}
+.bandeau-manche{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 12px}
+.bandeau-manche .num{font-family:'Bowlby One',sans-serif;font-size:30px;color:var(--jaune);line-height:1}
+.bandeau-manche b{display:block;font-family:'Bowlby One',sans-serif;font-weight:400;font-size:17px}
+.bandeau-manche small{font-size:13px;opacity:.85}
+.grosse-carte{background:var(--carte);color:var(--nuit);border-radius:24px;min-height:42dvh;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:20px;
+  box-shadow:0 10px 0 var(--c),0 16px 30px rgba(0,0,0,.4);border-top:14px solid var(--c);animation:arrive .25s ease-out}
+@keyframes arrive{from{transform:translateX(40px) rotate(4deg);opacity:0}}
+.grosse-carte .emoji{font-size:min(28vw,130px);line-height:1}
+.grosse-carte .mot{font-family:'Bowlby One',sans-serif;font-size:clamp(28px,9vw,46px);line-height:1.1;overflow-wrap:anywhere}
+.grosse-carte .vo{font-size:13px;opacity:.5}
+.chrono{display:flex;align-items:center;gap:10px}
+.chrono .barre{flex:1;height:16px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+.chrono .barre i{display:block;height:100%;background:var(--jaune);transition:width .2s linear}
+.chrono .sec{font-family:'Bowlby One',sans-serif;font-size:34px;min-width:2ch;text-align:right;color:var(--jaune)}
+.chrono.urgent .barre i{background:var(--rouge)}.chrono.urgent .sec{color:var(--rouge);animation:pouls .5s infinite}
+@keyframes pouls{50%{transform:scale(1.2)}}
+.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.duo .btn{min-height:80px;font-size:24px}
+.attente{display:grid;place-items:center;gap:12px;text-align:center;min-height:40dvh;align-content:center}
+.attente .gros{font-family:'Bowlby One',sans-serif;font-size:clamp(26px,8vw,38px);line-height:1.1}
+.attente .compteur{font-family:'Bowlby One',sans-serif;font-size:72px;color:var(--jaune);line-height:1}
+.liste-trouvees{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.liste-trouvees span{background:var(--carte);color:var(--nuit);border-radius:20px;padding:4px 12px;font-size:15px}
+.tableau{background:var(--carte);color:var(--nuit);border-radius:16px;padding:12px;display:grid;gap:6px}
+.tableau table{width:100%;border-collapse:collapse;font-size:15px}
+.tableau th,.tableau td{padding:6px 4px;text-align:center;border-bottom:2px solid #eee}
+.tableau td:first-child,.tableau th:first-child{text-align:left}
+.tableau tr.premier td{background:#FFF3C4}
+.voile{position:fixed;inset:0;background:rgba(10,8,25,.88);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--carte);color:var(--nuit);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script src="cartes.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   TIME'S UP EN LIGNE
+   Chacun sur son téléphone, en équipes. Le créateur (l'« hôte ») garde la partie :
+   le paquet de cartes de la partie, les manches, les scores et le chronomètre.
+   Pendant un tour, SEUL le joueur qui fait deviner voit la carte ; les autres
+   voient le chrono et le nombre de cartes trouvées.
+   Étapes : salon → pret (« Go ! ») → tour (30 s) → finTour → … → finManche → … → fin.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+const COULEURS_EQ = ['#EF4444', '#3B82F6', '#22C55E', '#EAB308'];
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('tu_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+const nomEquipe = e => t('e' + e);
+
+/* ===== 1. Traduction automatique des cartes (écrites en français) =====
+   Google Traduction d'abord, MyMemory en secours. Chaque traduction est gardée en mémoire. */
+const traductions = {};
+async function traduire(texte, vers) {
+  const delai = ms => new Promise((_, ko) => setTimeout(() => ko(new Error('délai')), ms));
+  const propre = s => String(s).replace(/<[^>]*>/g, '').trim().slice(0, 120);
+  try {
+    const r = await Promise.race([fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=fr&tl=' + vers + '&q=' + encodeURIComponent(texte)), delai(4000)]);
+    const d = await r.json(); const tr = d && d[0] && d[0].map(x => x[0]).join('');
+    if (tr) return propre(tr);
+  } catch (e) {}
+  try {
+    const r = await Promise.race([fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(texte) + '&langpair=fr|' + vers), delai(4000)]);
+    const d = await r.json(); const tr = d && d.responseData && d.responseData.translatedText;
+    if (tr && !/MYMEMORY|QUERY LENGTH|INVALID/i.test(tr)) return propre(tr);
+  } catch (e) {}
+  return '';
+}
+function tr(fr) {
+  if (!fr || LG === 'fr') return fr;
+  const cle = LG + '|' + fr;
+  if (!(cle in traductions)) { traductions[cle] = null; traduire(fr, LG).then(r => { traductions[cle] = r || ''; rendre(); }); }
+  return traductions[cle] || fr;
+}
+
+/* ===== 2. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir) {
+  fermerCanal();
+  const nom = 'timesup-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); }; // personne ne peut se faire passer pour l'hôte
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null; // garde l'écran allumé pendant la partie
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons, voix et confettis ===== */
+let AC = null;
+const SONS = { buzzer: '../speedbac-en-ligne/sons/buzzer.mp3', bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() { // prépare le son (l'iPhone exige un premier toucher)
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+const reglage = k => { const E = etatCourant(); return E ? E[k] !== false : true; };
+function jouer(nom, vol = 1, duree = 0) {
+  if (!reglage('son')) return; const a = audio(); const s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .1, type = 'square', vol = .12) { if (!reglage('son')) return; const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+const ding = () => { bip(1046, .12, 'sine', .25); setTimeout(() => bip(1568, .2, 'sine', .25), 90); };
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+function lire(texte) {
+  if (!reglage('voix') || !window.speechSynthesis || !texte) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(texte)); u.lang = t('voix'); u.rate = 1.05;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(LG)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 150) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#FFD23F', '#EF4444', '#3B82F6', '#22C55E', '#ffffff'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. CÔTÉ HÔTE
+   ===================================================================== */
+let H = null, J = null;
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerPartie() {
+  const r = charger('tu_reglages', {});
+  H = { code: nouveauCode(), phase: 'salon', boite: BOITES[r.boite] ? r.boite : 'party', nbCartes: r.nbCartes || 40, duree: r.duree || 30, nbEquipes: r.nbEquipes || 2,
+        voix: r.voix !== false, son: r.son !== false,
+        joueurs: [{ id: 'hote', nom: r.nomHote || charger('tu_prenom', '') || '⏱️', equipe: 0, vu: Date.now() }], evt: { n: 0 }, dernierE: null };
+  demarrerHote();
+}
+let H_battement = null, H_horloge = null;
+function demarrerHote() {
+  J = null; effacer('tu_joueur');
+  ouvrirCanal(H.code, recevoirHote); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); } }, 2000);
+  clearInterval(H_horloge); H_horloge = setInterval(horloge, 200);
+}
+function sauverHote() { if (H) sauver('tu_hote', Object.assign({}, H, { dernierE: null, maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('tu_reglages', { boite: H.boite, nbCartes: H.nbCartes, duree: H.duree, nbEquipes: H.nbEquipes, voix: H.voix, son: H.son, nomHote: moi ? moi.nom : '' }); }
+const enLigne = p => p.id === 'hote' || Date.now() - p.vu < 12000;
+const evenement = (k, vals) => { H.evt = Object.assign({ n: H.evt.n + 1, k }, vals || {}); };
+
+/* L'état envoyé à tous les téléphones */
+function etatPublic() {
+  const T = H.tour;
+  return { code: H.code, phase: H.phase, boite: H.boite, nbEquipes: H.nbEquipes, duree: H.duree, voix: H.voix, son: H.son, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, equipe: p.equipe, en_ligne: enLigne(p) })),
+    manche: H.manche, nbManches: BOITES[H.boite].manches, scores: H.scores, actif: H.actif, equipeActive: H.eqTour, nbReste: H.reste ? H.reste.length : 0, nbCartes: H.cartes ? H.cartes.length : 0,
+    tour: T ? { carte: T.carte, trouves: T.trouves, restant: H.phase === 'tour' ? Math.max(0, (T.fin - Date.now()) / 1000) : 0 } : null, evt: H.evt };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() { const E = etatPublic(); reagir(H.dernierE, E, 'hote'); H.dernierE = JSON.parse(JSON.stringify(E)); rendre(); diffuser(); }
+
+/* Les messages reçus (ceux des joueurs, et les actions de ce téléphone avec l'id « hote ») */
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '⏱️';
+    if (p) p.nom = nom;
+    else { // le nouveau va dans l'équipe la moins nombreuse (même en cours de partie)
+      const tailles = Array.from({ length: H.nbEquipes }, (_, e) => H.joueurs.filter(x => x.equipe === e).length);
+      H.joueurs.push({ id, nom, equipe: tailles.indexOf(Math.min(...tailles)), vu: Date.now() }); ding();
+    }
+    diffuser(); return H.phase === 'salon' ? majSalon() : maj();
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return; }
+  if (m.type !== 'act' || !p) return;
+  // seul le joueur qui fait deviner agit (l'hôte peut lancer à sa place s'il ne répond plus)
+  const estActif = id === H.actif || (id === 'hote' && m.a === 'go');
+  if (!estActif && m.a !== 'suivant') return;
+  if (m.a === 'go' && H.phase === 'pret') {
+    H.phase = 'tour'; H.tour = { fin: Date.now() + H.duree * 1000, trouves: [], carte: H.reste.shift() };
+  } else if (m.a === 'trouve' && H.phase === 'tour') {
+    const T = H.tour; T.trouves.push(T.carte); H.scores[H.eqTour][H.manche - 1]++;
+    if (H.reste.length) T.carte = H.reste.shift(); else { T.carte = null; finTour(true); }
+  } else if (m.a === 'passer' && H.phase === 'tour' && H.manche > 1) {
+    const T = H.tour; H.reste.push(T.carte); T.carte = H.reste.shift(); // la carte passée repart sous le paquet
+  } else if (m.a === 'suivant' && H.phase === 'finTour') {
+    if (!H.reste.length) { H.phase = H.manche >= BOITES[H.boite].manches ? 'fin' : 'finManche'; evenement(H.phase); }
+    else joueurSuivant();
+  } else return;
+  maj();
+}
+
+/* ----- La partie ----- */
+function lancerPartie() {
+  const tailles = Array.from({ length: H.nbEquipes }, (_, e) => H.joueurs.filter(x => x.equipe === e).length);
+  if (tailles.some(n => n === 0)) return alerte(t('ilFaut'));
+  const toutes = BOITES[H.boite].cartes;
+  H.cartes = melanger([...toutes.keys()]).slice(0, Math.min(H.nbCartes, toutes.length)); // les cartes de la partie (les mêmes pour les 3 manches)
+  H.scores = Array.from({ length: H.nbEquipes }, () => Array(BOITES[H.boite].manches).fill(0));
+  H.rang = Array(H.nbEquipes).fill(0); H.eqTour = -1; H.manche = 0; sauverReglages();
+  nouvelleManche();
+}
+function nouvelleManche() {
+  H.manche++; H.reste = melanger([...H.cartes]); H.tour = null;
+  evenement('manche', { n: H.manche });
+  joueurSuivant(); maj();
+}
+/* L'équipe suivante, et dans cette équipe le joueur suivant */
+function joueurSuivant() {
+  H.eqTour = (H.eqTour + 1) % H.nbEquipes;
+  const membres = H.joueurs.filter(p => p.equipe === H.eqTour);
+  if (!membres.length) return joueurSuivant();
+  H.actif = membres[H.rang[H.eqTour] % membres.length].id; H.rang[H.eqTour]++;
+  H.phase = 'pret'; H.tour = null; evenement('pret', { qui: H.actif });
+}
+function finTour(toutTrouve) {
+  const T = H.tour;
+  if (!toutTrouve && T.carte !== null && T.carte !== undefined) { H.reste.push(T.carte); melanger(H.reste); } // la carte en cours retourne dans le paquet
+  T.carte = null; H.phase = 'finTour'; evenement(toutTrouve ? 'toutTrouve' : 'tempsEcoule');
+}
+/* Le chronomètre de l'hôte : 5 derniers bips, puis fin du tour */
+let dernierBip = -1;
+function horloge() {
+  if (!H || H.phase !== 'tour') return;
+  const restant = (H.tour.fin - Date.now()) / 1000, s = Math.ceil(restant);
+  if (restant <= 0) { finTour(false); maj(); }
+}
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('tu_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('tu_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement); // toutes les 3 secondes : « je suis toujours là »
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('tu_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object' || m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('tu_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); else if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? (H.phase === 'salon' ? null : etatPublic()) : J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+const equipeDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.equipe : -1; };
+const texteCarte = (E, i) => BOITES[E.boite].cartes[i] || '';
+// le nom de la consigne de la manche (Kids : la manche 2 est le mime)
+const cleManche = E => E.boite === 'kids' && E.manche === 2 ? 'k2' : 'm' + E.manche;
+
+/* Sons, voix, vibrations quand quelque chose change */
+function reagir(avant, E, moi) {
+  if (!E || !E.evt) return;
+  const A = avant || {};
+  if (!A.evt || A.evt.n !== E.evt.n) {
+    const k = E.evt.k;
+    if (k === 'manche') { jouer('bravo', .4, 1.2); lire(t('manche', { n: E.manche }) + '. ' + t(cleManche(E)) + ' ' + t(cleManche(E) + 'Aide')); }
+    if (k === 'pret') { if (E.evt.qui === moi) { vibrer([100, 60, 100]); ding(); } if (A.evt && A.evt.k !== 'manche') lire(t('prochain', { nom: nomDe(E, E.evt.qui), equipe: nomEquipe(equipeDe(E, E.evt.qui)) })); }
+    if (k === 'tempsEcoule') { jouer('buzzer', .6); vibrer(400); }
+    if (k === 'toutTrouve') { jouer('bravo', .7, 2); confettis(100); }
+    if (k === 'finManche') jouer('bravo', .6, 2);
+    if (k === 'fin') setTimeout(() => { jouer('victoire'); confettis(300); }, 300);
+  }
+  // une carte trouvée : un « ding » pour tout le monde
+  if (E.tour && A.tour && E.tour.trouves.length > A.tour.trouves.length) { ding(); if (E.actif === moi) vibrer(40); }
+}
+
+/* =====================================================================
+   6. LES ÉCRANS (l'écran n'est redessiné que s'il a changé)
+   ===================================================================== */
+let dernierHTML = '';
+function poser(html) { if (html !== dernierHTML) { $('#app').innerHTML = html; dernierHTML = html; } majChrono(); }
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  document.documentElement.style.setProperty('--c', BOITES[E.boite].couleur);
+  const quitter = `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  if (E.phase === 'salon') return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: E.code }))}</h3><p style="margin:0">${esc(t('attenteLancement', { nom: E.nomHote }))}</p>
+      <p class="note">${esc(t('b_' + E.boite))} · ${esc(t('b_' + E.boite + 'Aide'))}</p></div>${equipesHTML(E, false)}
+      <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>${quitter}`);
+  let html = scoresHTML(E) + bandeauManche(E);
+  if (E.phase === 'pret') html += ecranPret(E, moi);
+  else if (E.phase === 'tour') html += ecranTour(E, moi);
+  else if (E.phase === 'finTour') html += ecranFinTour(E, moi);
+  else html = ecranBilan(E, moi);
+  poser(html + quitter);
+}
+/* Les équipes (salon) */
+function equipesHTML(E, modifiable) {
+  return `<div class="bloc"><h3>${esc(t('equipes'))}</h3><div class="equipes">${Array.from({ length: E.nbEquipes }, (_, e) => `<div style="--e:${COULEURS_EQ[e]}"><h4>${esc(nomEquipe(e))}</h4>
+    ${E.joueurs.filter(p => p.equipe === e).map(p => `<button class="${p.en_ligne ? '' : 'hors'}" ${modifiable ? `data-a="equipe" data-id="${esc(p.id)}"` : 'disabled'}>${esc(p.nom)}${modifiable ? ' ⇄' : ''}</button>`).join('')}</div>`).join('')}</div>
+    ${modifiable ? `<p class="note">${esc(t('toucherChanger'))}</p>` : ''}</div>`;
+}
+/* Le score total de chaque équipe */
+const totalEq = (E, e) => E.scores[e].reduce((a, b) => a + b, 0);
+function scoresHTML(E) {
+  return `<div class="scores" style="--n:${E.nbEquipes}">${Array.from({ length: E.nbEquipes }, (_, e) => `<div class="${E.equipeActive === e && E.phase !== 'fin' ? 'actif' : ''}" style="--e:${COULEURS_EQ[e]}"><small>${esc(nomEquipe(e))}</small><b>${totalEq(E, e)}</b></div>`).join('')}</div>`;
+}
+function bandeauManche(E) {
+  const k = cleManche(E);
+  return `<div class="bandeau-manche"><span class="num">${E.manche}</span><div><b>${esc(t(k))}</b><small>${esc(t(k + 'Aide'))}</small></div></div>`;
+}
+/* Avant le tour : le joueur qui va faire deviner appuie sur « Go ! » */
+function ecranPret(E, moi) {
+  const eq = equipeDe(E, E.actif);
+  if (E.actif === moi) return `<div class="attente"><span class="gros">🎯 ${esc(t('aToi'))}</span><p class="consigne">${esc(t('faisDeviner', { equipe: nomEquipe(eq) }))}</p>
+      <p class="note">${esc(t('reste', { n: E.nbReste }))}</p></div><button class="btn vert" data-a="go" style="min-height:90px;font-size:32px">${esc(t('go'))}</button>`;
+  const html = `<div class="attente"><span class="gros" style="color:${COULEURS_EQ[eq]}">${esc(t('prochain', { nom: nomDe(E, E.actif), equipe: nomEquipe(eq) }))}</span>
+    ${equipeDe(E, moi) === eq ? `<p class="consigne">${esc(t('prepareToi'))}</p>` : ''}<p class="note">${esc(t('reste', { n: E.nbReste }))}</p></div>`;
+  // si le joueur ne répond plus, le créateur peut lancer le chrono à sa place
+  const actifHors = !(E.joueurs.find(p => p.id === E.actif) || {}).en_ligne;
+  return html + (H && actifHors ? `<button class="btn sombre petit" data-a="go">${esc(t('forcerGo'))}</button>` : '');
+}
+/* Pendant le tour */
+function ecranTour(E, moi) {
+  const T = E.tour, eq = equipeDe(E, E.actif);
+  const chrono = `<div class="chrono" id="chrono"><div class="barre"><i id="chrono-barre"></i></div><span class="sec" id="chrono-sec"></span></div>`;
+  if (E.actif === moi) {
+    const brut = texteCarte(E, T.carte), [emoji, motFr] = E.boite === 'kids' ? decouperKids(brut) : ['', brut];
+    return chrono + `<div class="grosse-carte">${emoji ? `<span class="emoji">${emoji}</span>` : ''}<span class="mot">${esc(tr(motFr))}</span>${LG !== 'fr' && tr(motFr) !== motFr ? `<span class="vo">FR : ${esc(motFr)}</span>` : ''}</div>
+      <div class="duo" ${E.manche > 1 ? '' : 'style="grid-template-columns:1fr"'}><button class="btn vert" data-a="trouve">✓ ${esc(t('trouve'))}</button>${E.manche > 1 ? `<button class="btn rouge" data-a="passer">${esc(t('passer'))}</button>` : ''}</div>
+      <p class="note">${esc(t('trouvees', { n: T.trouves.length }))} · ${esc(t('reste', { n: E.nbReste }))}</p>`;
+  }
+  const monEq = equipeDe(E, moi) === eq;
+  return chrono + `<div class="attente"><span class="gros" style="color:${COULEURS_EQ[eq]}">${esc(monEq ? t('devine', { nom: nomDe(E, E.actif) }) : t('regarde', { nom: nomDe(E, E.actif), equipe: nomEquipe(eq) }))}</span>
+    <span class="compteur">${T.trouves.length}</span><p class="consigne">${esc(t('trouvees', { n: T.trouves.length }))}</p><p class="note">${esc(t('reste', { n: E.nbReste }))}</p></div>`;
+}
+/* Fin d'un tour : les cartes trouvées */
+function ecranFinTour(E, moi) {
+  const T = E.tour, eq = equipeDe(E, E.actif);
+  const mots = T.trouves.map(i => { const b = texteCarte(E, i); return E.boite === 'kids' ? decouperKids(b).join(' ') : tr(b); });
+  return `<div class="attente" style="min-height:0"><span class="gros">${esc(E.nbReste ? '⏰ ' + t('tempsEcoule') : '🎉')}</span>
+    <p class="consigne" style="color:${COULEURS_EQ[eq]}">${esc(t('ceTour', { equipe: nomEquipe(eq), n: T.trouves.length }))}</p></div>
+    <div class="liste-trouvees">${mots.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+    ${E.actif === moi || H ? `<button class="btn" data-a="suivant">${esc(E.nbReste ? t('suivant') : t('finManche', { n: E.manche }))} →</button>` : `<p class="note">${esc(t('reste', { n: E.nbReste }))}</p>`}`;
+}
+/* Fin de manche ou de partie : le tableau des scores */
+function ecranBilan(E, moi) {
+  const totaux = Array.from({ length: E.nbEquipes }, (_, e) => totalEq(E, e)), max = Math.max(...totaux), gagnants = totaux.map((s, e) => s === max ? e : -1).filter(e => e >= 0);
+  const titre = E.phase === 'fin' ? (gagnants.length > 1 ? t('egalite') : '🏆 ' + t('gagne', { equipe: nomEquipe(gagnants[0]) })) : t('finManche', { n: E.manche });
+  let html = scoresHTML(E) + `<h2 style="text-align:center;color:var(--jaune);font-size:clamp(26px,8vw,36px)">${esc(titre)}</h2>
+    <div class="tableau"><table><tr><th></th>${E.scores[0].map((_, m) => `<th>${esc(t('manche', { n: m + 1 }))}</th>`).join('')}<th>${esc(t('total'))}</th></tr>
+    ${Array.from({ length: E.nbEquipes }, (_, e) => `<tr class="${E.phase === 'fin' && gagnants.includes(e) ? 'premier' : ''}"><td style="color:${COULEURS_EQ[e]}">● ${esc(nomEquipe(e))}</td>${E.scores[e].map((s, m) => `<td>${m < E.manche ? s : '–'}</td>`).join('')}<td><b>${totaux[e]}</b></td></tr>`).join('')}</table></div>`;
+  if (E.phase === 'finManche') {
+    const k = 'm' + (E.manche + 1), kk = E.boite === 'kids' && E.manche + 1 === 2 ? 'k2' : k;
+    html += `<div class="bandeau-manche"><span class="num">${E.manche + 1}</span><div><b>${esc(t(kk))}</b><small>${esc(t(kk + 'Aide'))}</small></div></div><p class="note">${esc(t('lesMemes'))}</p>`;
+    html += H ? `<button class="btn" data-a="mancheSuivante">${esc(t('mancheSuivante'))}</button>` : `<p class="note">${esc(t('createurSuite'))}</p>`;
+  } else html += H ? `<button class="btn" data-a="nouvelle">${esc(t('nouvellePartie'))}</button>` : `<p class="note">${esc(t('createurSuite'))}</p>`;
+  return html;
+}
+
+/* Le chrono affiché, mis à jour 5 fois par seconde (avec bips les 5 dernières secondes) */
+let bipDe = -1;
+function majChrono() {
+  const E = etatCourant(), el = $('#chrono'); if (!E || E.phase !== 'tour' || !el) return;
+  const restant = H ? E.tour.restant : Math.max(0, E.tour.restant - (Date.now() - J.recuA) / 1000), s = Math.ceil(restant);
+  $('#chrono-barre').style.width = (restant / E.duree * 100) + '%'; $('#chrono-sec').textContent = s;
+  el.classList.toggle('urgent', s <= 5);
+  if (s <= 5 && s > 0 && s !== bipDe) { bipDe = s; bip(s === 1 ? 990 : 660); }
+}
+setInterval(majChrono, 200);
+
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG; document.documentElement.style.setProperty('--c', '#7B2FF7');
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('tu_hote', null), aJ = charger('tu_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('tu_prenom', '');
+  dernierHTML = '';
+  poser(`<div class="logo"><span class="sablier">⏳</span><h1>Time's Up!</h1><span class="sous">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) && aH.phase !== 'salon' && aH.phase !== 'fin' ? `<button class="btn sombre" data-a="reprendreHote">${esc(t('reprendre', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">${esc(t('reprendre', { code: aJ.code }))}</button>` : ''}
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Bowlby One',sans-serif;font-size:26px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn sombre" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`);
+}
+
+/* ----- Salon (écran du créateur avant de lancer) ----- */
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+function rendreSalon() {
+  document.documentElement.style.setProperty('--c', BOITES[H.boite].couleur);
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const opt = (k, titre, aide) => `<button class="option" data-a="opt" data-k="${k}" role="switch" aria-checked="${!!H[k]}"><span>${esc(t(titre))}<small>${esc(t(aide))}</small></span><i class="inter ${H[k] ? 'on' : ''}"></i></button>`;
+  const moi = H.joueurs.find(p => p.id === 'hote'), maxC = BOITES[H.boite].cartes.length;
+  dernierHTML = '';
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn vert" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(moi.nom === '⏱️' ? '' : moi.nom)}"></div>
+    <div id="zone-equipes"></div>
+    <div class="bloc"><h3>${esc(t('boite'))}</h3><div class="boites">${Object.keys(BOITES).map(b =>
+      `<button class="${H.boite === b ? 'on' : ''}" style="--b:${BOITES[b].couleur}" data-a="boite" data-b="${b}"><b>${esc(t('b_' + b))}</b><small>${esc(t('b_' + b + 'Aide'))}</small></button>`).join('')}</div></div>
+    <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      <span>${esc(t('nbEquipes'))}</span><div class="seg">${[2, 3, 4].map(n => `<button class="${H.nbEquipes === n ? 'on' : ''}" data-a="reg" data-k="nbEquipes" data-n="${n}">${n}</button>`).join('')}</div>
+      <span>${esc(t('nbCartes'))}</span><div class="seg">${[30, 40, 50, 60].filter(n => n <= maxC).map(n => `<button class="${H.nbCartes === n ? 'on' : ''}" data-a="reg" data-k="nbCartes" data-n="${n}">${n}</button>`).join('')}</div>
+      <span>${esc(t('duree'))}</span><div class="seg">${[30, 45, 60].map(n => `<button class="${H.duree === n ? 'on' : ''}" data-a="reg" data-k="duree" data-n="${n}">${n} s</button>`).join('')}</div>
+      ${opt('voix', 'voixOpt', 'voixAide')}${opt('son', 'sons', 'sonsAide')}</div>
+    <button class="btn" id="bt-lancer" data-a="lancer">${esc(t('lancer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn sombre petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '⏱️'; sauver('tu_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const z = $('#zone-equipes'); if (!z) return;
+  const html = equipesHTML({ nbEquipes: H.nbEquipes, joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, equipe: p.equipe, en_ligne: enLigne(p) })) }, true);
+  if (z.innerHTML !== html) z.innerHTML = html;
+  const tailles = Array.from({ length: H.nbEquipes }, (_, e) => H.joueurs.filter(x => x.equipe === e).length);
+  $('#bt-lancer').disabled = tailles.some(n => n === 0);
+}
+
+/* ===== 7. Messages et boutons ===== */
+function alerte(texte) {
+  let a = $('#alerte'); if (!a) { a = document.createElement('div'); a.id = 'alerte'; a.setAttribute('role', 'status'); a.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#FFFDF6;color:#16122B;border-radius:14px;padding:14px;text-align:center;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.5)'; document.body.appendChild(a); }
+  a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 3000);
+}
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: "Time's Up", text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('tu_langue', LG); ecranAccueil(); },
+  regles: () => { $('#fen').innerHTML = `<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p><button class="btn" data-a="fermerVoile">OK</button>`; $('#voile').classList.add('on'); },
+  fermerVoile: () => $('#voile').classList.remove('on'),
+  creer: creerPartie,
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('tu_hote', null); if (H) { H.dernierE = null; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('tu_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  // salon
+  equipe: b => { const p = H.joueurs.find(x => x.id === b.dataset.id); if (p) { p.equipe = (p.equipe + 1) % H.nbEquipes; diffuser(); majSalon(); } },
+  boite: b => { H.boite = b.dataset.b; H.nbCartes = Math.min(H.nbCartes, BOITES[H.boite].cartes.length); sauverReglages(); diffuser(); rendreSalon(); },
+  reg: b => { const k = b.dataset.k; H[k] = +b.dataset.n; if (k === 'nbEquipes') H.joueurs.forEach((p, i) => { if (p.equipe >= H.nbEquipes) p.equipe = i % H.nbEquipes; }); sauverReglages(); diffuser(); rendreSalon(); },
+  opt: b => { const k = b.dataset.k; H[k] = !H[k]; sauverReglages(); rendreSalon(); },
+  lancer: lancerPartie,
+  // jeu
+  go: () => agir('go'),
+  trouve: () => agir('trouve'),
+  passer: () => agir('passer'),
+  suivant: () => agir('suivant'),
+  mancheSuivante: () => { if (H && H.phase === 'finManche') nouvelleManche(); },
+  nouvelle: () => { if (!H) return; H.phase = 'salon'; H.tour = null; H.scores = null; H.dernierE = null; diffuser(); rendre(true); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; dernierHTML = ''; if (H.phase === 'salon') rendreSalon(); else rendre(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false;
+    clearInterval(H_battement); clearInterval(H_horloge); effacer('tu_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); // réveille le son au premier toucher (obligatoire sur iPhone)
+  const f = actions[b.dataset.a]; if (f) f(b);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+try { speechSynthesis && speechSynthesis.getVoices(); } catch (e) {}
+ecranAccueil();
+}
+</script>
+</body>
+</html>

@@ -2,107 +2,131 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0B4A38">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1033">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>Mahjong solitaire</title>
+<title>Mahjong</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* ===== Le décor : un tapis de jeu (vert, bleu nuit ou bois) et des tuiles en ivoire ===== */
-:root{--tapis1:#137155;--tapis2:#0B4A38;--or:#E8C068;--creme:#FFF8E7}
-body.bleu{--tapis1:#1d4f8f;--tapis2:#0d2547}
-body.bois{--tapis1:#8a5a2e;--tapis2:#4a2c14}
+/* =====================================================================
+   LE STYLE : un fond d'écran illustré, une interface en « verre dépoli »,
+   et des tuiles en porcelaine blanche avec une épaisseur colorée.
+   Chaque thème change le fond (--fond) et la couleur de la tranche des tuiles (--dos).
+   ===================================================================== */
+:root{--dos:#6b4fa0;--dos2:#4a3478;--accent:#FFC96B;--verre:rgba(255,255,255,.14);--bord:rgba(255,255,255,.22);--texte:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:radial-gradient(120% 90% at 50% 40%,var(--tapis1) 0%,var(--tapis2) 75%) fixed;color:var(--creme);font:16px/1.4 Nunito,system-ui,sans-serif;font-weight:800;-webkit-user-select:none;user-select:none;overflow:hidden;
-  display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* la couleur du fond va jusque sous les barres de l'iPhone : plus de bandes blanches */
+html,body{margin:0;height:100%;background:#1b1033;overflow:hidden;overscroll-behavior:none}
+body{color:var(--texte);font:15px/1.4 Inter,system-ui,-apple-system,sans-serif;font-weight:600;-webkit-user-select:none;user-select:none}
+#fond{position:fixed;inset:0;background-size:cover;background-position:center bottom;transition:opacity .5s}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-/* barre du haut : titre, compteurs, chrono */
-.haut{display:flex;align-items:center;gap:10px;padding:8px 12px 4px}
-.haut h1{font-family:Cinzel,Georgia,serif;font-size:20px;margin:0;color:var(--or);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.compteurs{display:flex;gap:8px;font-size:13px}
-.compteurs span{background:rgba(0,0,0,.25);border-radius:10px;padding:3px 9px;white-space:nowrap}
-.compteurs b{font-size:15px}
-/* le plateau */
-#plateau{flex:1;position:relative;overflow:hidden}
-#tuiles{position:absolute;left:50%;top:50%}
-.tuile{position:absolute;border-radius:.13em;cursor:pointer;
-  background:linear-gradient(155deg,#fffdf6 0%,#f6edd5 55%,#e9dcb8 100%);
-  box-shadow:.045em .06em 0 #d9c697,.085em .11em 0 #b8a06a,.1em .13em 0 var(--dos,#1f7a5e),.11em .15em .12em rgba(0,0,0,.45);
-  transition:transform .12s,filter .12s}
-.tuile svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
-/* les étages du bas sont un peu plus sombres : on voit mieux l'empilement */
-.tuile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:calc(.13 - var(--z,0) * .035);pointer-events:none}
-.tuile.bloquee{filter:brightness(.86) saturate(.85)}
-.tuile.sel{transform:translate(-.03em,-.05em);background:linear-gradient(155deg,#fff6c2,#ffe27a 60%,#f2c84b);box-shadow:0 0 0 .04em #f0b400,.085em .11em 0 #b8a06a,.1em .13em 0 var(--dos,#1f7a5e),0 0 .35em .05em rgba(255,214,79,.85)}
-.tuile.indice{animation:indice 1s ease-in-out 3}
-@keyframes indice{50%{background:linear-gradient(155deg,#e1fbe7,#9be7b0);box-shadow:0 0 0 .05em #22c55e,.1em .13em 0 var(--dos,#1f7a5e),0 0 .4em .08em rgba(34,197,94,.9)}}
-.tuile.non{animation:non .3s}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.verre{background:var(--verre);border:1px solid var(--bord);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+/* ----- barre du haut ----- */
+.haut{display:flex;align-items:center;gap:8px;padding:8px 12px 6px}
+.haut h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:26px;margin:0;flex:1;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.pastille{display:flex;align-items:center;gap:5px;border-radius:999px;padding:6px 11px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pastille svg{width:15px;height:15px;opacity:.9}
+/* ----- le plateau ----- */
+#plateau{flex:1;position:relative;overflow:hidden;touch-action:none;isolation:isolate} /* isolation : les tuiles restent SOUS les fenêtres */
+#tuiles{position:absolute;left:50%;top:50%;transform-origin:50% 50%;will-change:transform}
+.tuile{position:absolute;border-radius:.15em;cursor:pointer;
+  background:linear-gradient(165deg,#ffffff 0%,#faf7f0 45%,#ece4d4 100%);
+  box-shadow:inset 0 0 0 .012em rgba(120,100,70,.25),inset .02em .02em 0 #fff,
+    .028em .045em 0 #dcd0b8,.05em .075em 0 var(--dos),.062em .095em 0 var(--dos2),.09em .16em .22em rgba(0,0,0,.35);
+  transition:transform .14s ease,box-shadow .14s ease}
+.tuile svg{position:absolute;left:3%;top:3%;width:94%;height:94%;pointer-events:none}
+/* les tuiles bloquées sont voilées, les étages du bas un peu plus sombres */
+.tuile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#2a2140;pointer-events:none;opacity:calc(.10 - var(--z,0) * .025)}
+body.aide .tuile.bloquee::after{opacity:.30}
+.tuile.sel{transform:translate(-.03em,-.07em);background:linear-gradient(165deg,#fffaf0,#ffe9b0 60%,#ffd77a);
+  box-shadow:0 0 0 .035em var(--accent),.028em .045em 0 #dcc28a,.05em .075em 0 var(--dos),.062em .095em 0 var(--dos2),0 0 .45em .08em rgba(255,201,107,.9)}
+.tuile.indice{animation:indice .9s ease-in-out 3}
+@keyframes indice{50%{background:linear-gradient(165deg,#effff4,#b6f0c8);box-shadow:0 0 0 .04em #34d399,.05em .075em 0 var(--dos),0 0 .5em .1em rgba(52,211,153,.9)}}
+.tuile.non{animation:non .28s}
 @keyframes non{25%{transform:translateX(-.05em)}75%{transform:translateX(.05em)}}
-.tuile.part{animation:part .35s ease-in forwards;pointer-events:none}
-@keyframes part{to{transform:translateY(-.4em) scale(1.15);opacity:0}}
-/* barre du bas : les boutons */
-.bas{display:flex;gap:6px;padding:6px 8px 10px;justify-content:center;flex-wrap:wrap}
-.bas button{min-width:58px;min-height:52px;border-radius:14px;background:rgba(0,0,0,.28);display:grid;place-items:center;font-size:12px;padding:4px 8px;line-height:1.1}
-.bas button i{font-style:normal;font-size:20px}
-.bas button:active{background:rgba(0,0,0,.45)}
-.bas button:disabled{opacity:.35}
-/* en mode paysage sur téléphone : les boutons passent sur le côté pour laisser toute la hauteur au plateau */
-@media (orientation:landscape) and (max-height:560px){
-  body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
-  .haut{grid-column:1/3;padding:4px 12px 0}.haut h1{font-size:17px}
-  #plateau{grid-row:2;grid-column:1}
-  .bas{grid-row:2;grid-column:2;flex-direction:column;flex-wrap:nowrap;justify-content:center;padding:4px 8px}
-  .bas button{min-height:44px;min-width:64px}
-}
-.message{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:20px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
-.message.on{opacity:1}
-/* fenêtres (menu, victoire, bloqué) */
-.voile{position:fixed;inset:0;background:rgba(0,10,6,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.tuile.part{animation:part .38s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none}
+@keyframes part{30%{transform:translateY(-.15em) scale(1.08)}100%{transform:translateY(-.6em) scale(.6);opacity:0}}
+/* ----- barre du bas ----- */
+.bas{display:flex;justify-content:center;padding:6px 10px 10px}
+.barre{display:flex;gap:2px;border-radius:22px;padding:5px}
+.barre button{width:62px;height:56px;border-radius:17px;display:grid;place-items:center;align-content:center;gap:3px;font-size:10.5px;font-weight:700;letter-spacing:.01em}
+.barre button svg{width:22px;height:22px}
+.barre button:active{background:rgba(255,255,255,.18)}
+.barre button:disabled{opacity:.35}
+.message{position:absolute;left:50%;bottom:14px;transform:translate(-50%,10px);border-radius:999px;padding:9px 16px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:.25s;z-index:5}
+.message.on{opacity:1;transform:translate(-50%,0)}
+/* ----- les fenêtres ----- */
+.voile{position:fixed;inset:0;background:rgba(10,6,25,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .voile.on{display:flex}
-.fen{background:var(--creme);color:#1b2a22;border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:90dvh;overflow:auto;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.fen h2{font-family:Cinzel,Georgia,serif;margin:0;font-size:24px;color:#0B4A38;text-align:center}
-.fen p{margin:0}
-.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:#0B4A38;color:#fff;font-size:17px;box-shadow:0 4px 0 #052a1f}
-.btn.or{background:var(--or);color:#3a2a00;box-shadow:0 4px 0 #a07c22}
-.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.choix button{border:3px solid #0B4A38;border-radius:14px;padding:8px;text-align:left;min-height:64px;background:#fff}
-.choix button b{display:block;font-size:16px}
-.choix button small{font-size:12px;opacity:.7}
-.choix button.on{background:#0B4A38;color:#fff}
-.seg{display:flex;gap:8px}
-.seg button{flex:1;min-height:44px;border-radius:12px;border:3px solid #0B4A38;background:#fff}
-.seg button.on{background:#0B4A38;color:#fff}
-.langues{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.langues button{min-height:38px;min-width:46px;border-radius:10px;border:2px solid #0B4A38;font-size:13px}
-.langues button.on{background:#0B4A38;color:#fff}
+.fen{background:rgba(255,255,255,.92);color:#1d1530;border-radius:28px;padding:20px;width:100%;max-width:430px;max-height:88dvh;overflow:auto;display:grid;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:monte .25s ease-out}
+@keyframes monte{from{transform:translateY(20px) scale(.97);opacity:0}}
+.fen h2{font-family:'Cormorant Garamond',Georgia,serif;margin:0;font-size:30px;text-align:center;line-height:1}
+.fen h4{margin:4px 0 -4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
+.fen p{margin:0;line-height:1.5}
+.btn{display:block;width:100%;min-height:52px;border-radius:16px;background:#1d1530;color:#fff;font-size:16px;font-weight:700}
+.btn.accent{background:linear-gradient(135deg,#ffcf7a,#ff9f6b);color:#3a1d00}
+.btn.leger{background:#efeaf5;color:#1d1530}
+.cartes-choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cartes-choix button{border-radius:16px;padding:10px 12px;text-align:left;background:#f3eff8;border:2px solid transparent;min-height:66px}
+.cartes-choix button b{display:block;font-size:15px}
+.cartes-choix button small{font-size:12px;opacity:.6;font-weight:600}
+.cartes-choix button.on{border-color:#1d1530;background:#fff}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.themes button{display:grid;gap:5px;justify-items:center;font-size:12px}
+.themes i{display:block;width:100%;aspect-ratio:3/4;border-radius:14px;background-size:cover;background-position:center bottom;border:3px solid transparent}
+.themes button.on i{border-color:#1d1530}
+.ligne-reglage{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.inter{width:50px;height:30px;border-radius:999px;background:#d6d0df;position:relative;flex:none;transition:.2s}
+.inter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.inter.on{background:#34c759}.inter.on::after{left:23px}
+.langues{display:flex;flex-wrap:wrap;gap:6px}
+.langues button{min-height:34px;min-width:42px;border-radius:999px;background:#f3eff8;font-size:12px;padding:0 10px}
+.langues button.on{background:#1d1530;color:#fff}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.stats div{background:#f0e6cc;border-radius:12px;padding:8px}
-.stats b{display:block;font-size:22px;color:#0B4A38}
-.stats small{font-size:12px}
-.tourner{font-size:13px;text-align:center;opacity:.75}
-#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+.stats div{background:#f3eff8;border-radius:16px;padding:10px 4px}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stats small{font-size:11px;opacity:.6}
+.mini-tuiles{display:flex;gap:6px;justify-content:center}
+.mini-tuiles svg{width:44px;height:58px;background:linear-gradient(165deg,#fff,#ece4d4);border-radius:7px;box-shadow:2px 3px 0 var(--dos)}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:200}
+/* en paysage sur téléphone : la barre d'outils passe sur le côté */
+@media (orientation:landscape) and (max-height:560px){
+  #app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .haut{grid-column:1/3;padding:4px 12px 0}.haut h1{font-size:21px}
+  #plateau{grid-row:2;grid-column:1}
+  .bas{grid-row:2;grid-column:2;align-items:center;padding:4px 8px}
+  .barre{flex-direction:column}.barre button{height:48px;width:58px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<div class="haut"><h1 id="titre">Mahjong</h1>
-  <div class="compteurs"><span>🀄 <b id="reste">0</b></span><span>🔗 <b id="coups">0</b></span><span>⏱ <b id="temps">0:00</b></span></div></div>
-<div id="plateau"><div id="tuiles"></div><div class="message" id="message"></div></div>
-<div class="bas">
-  <button data-a="menu" id="bt-menu"><i>☰</i><span></span></button>
-  <button data-a="indice" id="bt-indice"><i>💡</i><span></span></button>
-  <button data-a="annuler" id="bt-annuler"><i>↩️</i><span></span></button>
-  <button data-a="melanger" id="bt-melanger"><i>🔀</i><span></span></button>
-  <button data-a="nouvelle" id="bt-nouvelle"><i>✨</i><span></span></button>
+<body class="aide">
+<div id="fond"></div>
+<div id="app">
+  <div class="haut"><h1 id="titre">Mahjong</h1>
+    <span class="pastille verre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/></svg><b id="reste">0</b></span>
+    <span class="pastille verre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><b id="coups">0</b></span>
+    <span class="pastille verre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><b id="temps">0:00</b></span>
+  </div>
+  <div id="plateau"><div id="tuiles"></div><div class="message verre" id="message"></div></div>
+  <div class="bas"><div class="barre verre">
+    <button data-a="menu" id="bt-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span></span></button>
+    <button data-a="indice" id="bt-indice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span></span></button>
+    <button data-a="annuler" id="bt-annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span></span></button>
+    <button data-a="melanger" id="bt-melanger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span></span></button>
+    <button data-a="zoom" id="bt-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg><span></span></button>
+    <button data-a="nouvelle" id="bt-nouvelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span></span></button>
+  </div></div>
 </div>
 <div class="voile" id="voile"><div class="fen" id="fen"></div></div>
 <canvas id="confettis"></canvas>
 
-<script src="tuiles.js?v=1"></script>
+<script src="tuiles.js?v=2"></script>
 <script>
 {
 /* =====================================================================
@@ -158,6 +182,17 @@ const LANGUES = {
     l_tortue: 'Tartaruga', l_tortueAide: 'A clássica · 144 peças', l_pyramide: 'Pirâmide', l_pyramideAide: '120 peças · ideal na vertical', l_tour: 'Torre', l_tourAide: '106 peças · em altura', l_jardin: 'Jardinzinho', l_jardinAide: '56 peças · jogo rápido',
     texteRegles: 'Tira as peças aos pares iguais. Uma peça só pode ser tirada se estiver livre: nenhuma peça por cima e nenhuma encostada à esquerda ou à direita (basta um lado). As 4 flores combinam entre si, e as 4 estações também. Limpa a mesa para ganhar! 🔗 = pares jogáveis agora.' }
 };
+
+/* Les textes ajoutés avec le nouveau design (fonds d'écran, zoom…) */
+const PLUS = {
+  fr: { zoom: 'Zoom', fond: "Fond d'écran", crepuscule: 'Crépuscule', jade: 'Jade', nuit: 'Nuit', sakura: 'Sakura', aideLibres: 'Voiler les tuiles bloquées', debout: 'En portrait, la Tortue se met debout pour des tuiles plus grandes. Pince l\'écran à deux doigts pour zoomer.', langue: 'Langue', partie: 'Partie' },
+  en: { zoom: 'Zoom', fond: 'Wallpaper', crepuscule: 'Dusk', jade: 'Jade', nuit: 'Night', sakura: 'Sakura', aideLibres: 'Dim blocked tiles', debout: 'In portrait, the Turtle stands up for bigger tiles. Pinch with two fingers to zoom.', langue: 'Language', partie: 'Game' },
+  es: { zoom: 'Zoom', fond: 'Fondo', crepuscule: 'Atardecer', jade: 'Jade', nuit: 'Noche', sakura: 'Sakura', aideLibres: 'Oscurecer fichas bloqueadas', debout: 'En vertical, la Tortuga se pone de pie para fichas más grandes. Pellizca con dos dedos para hacer zoom.', langue: 'Idioma', partie: 'Partida' },
+  it: { zoom: 'Zoom', fond: 'Sfondo', crepuscule: 'Tramonto', jade: 'Giada', nuit: 'Notte', sakura: 'Sakura', aideLibres: 'Scurisci le tessere bloccate', debout: 'In verticale la Tartaruga si alza per tessere più grandi. Pizzica con due dita per lo zoom.', langue: 'Lingua', partie: 'Partita' },
+  de: { zoom: 'Zoom', fond: 'Hintergrund', crepuscule: 'Dämmerung', jade: 'Jade', nuit: 'Nacht', sakura: 'Sakura', aideLibres: 'Blockierte Steine abdunkeln', debout: 'Im Hochformat stellt sich die Schildkröte auf, für größere Steine. Mit zwei Fingern zoomen.', langue: 'Sprache', partie: 'Spiel' },
+  pt: { zoom: 'Zoom', fond: 'Fundo', crepuscule: 'Crepúsculo', jade: 'Jade', nuit: 'Noite', sakura: 'Sakura', aideLibres: 'Escurecer peças bloqueadas', debout: 'Na vertical, a Tartaruga põe-se de pé para peças maiores. Junta dois dedos para fazer zoom.', langue: 'Idioma', partie: 'Jogo' }
+};
+for (const l in PLUS) Object.assign(LANGUES[l], PLUS[l]);
 function langueDuTelephone() {
   const c = charger('mj_langue', null); if (c && LANGUES[c]) return c;
   for (const l of (navigator.languages || [navigator.language || 'fr'])) { const k = String(l).slice(0, 2).toLowerCase(); if (LANGUES[k]) return k; }
@@ -166,9 +201,43 @@ function langueDuTelephone() {
 let LG = langueDuTelephone();
 const t = cle => (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
 
-/* ===== 2. Les dispositions (positions des tuiles en demi-tuiles : [x, y, étage]) ===== */
-function rectangle(x0, x1, y0, y1, z, pas = 1) { // un bloc de tuiles, en unités « tuile » (x0..x1 inclus)
-  const r = []; for (let y = y0; y <= y1 + 1e-9; y += pas) for (let x = x0; x <= x1 + 1e-9; x += pas) r.push([Math.round(x * 2), Math.round(y * 2), z]); return r;
+/* ===== 2. Les fonds d'écran : de grands paysages dessinés en SVG ===== */
+const THEMES = {
+  // coucher de soleil violet et pêche, montagnes dans la brume
+  crepuscule: { dos: '#7a5aa8', dos2: '#523a80', fond: '#1b1033', svg: () => `
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1033"/><stop offset=".45" stop-color="#5b3b8c"/><stop offset=".75" stop-color="#e07a8f"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+    <rect width="400" height="800" fill="url(#c)"/>${etoiles(40, 300)}<circle cx="290" cy="520" r="70" fill="#ffd9a0" opacity=".85"/>
+    <path d="M0 600 L60 540 L110 575 L180 500 L250 560 L310 520 L400 580 V800 H0Z" fill="#7b4d8f" opacity=".75"/>
+    <path d="M0 660 L80 610 L150 650 L230 590 L320 650 L400 620 V800 H0Z" fill="#53336f" opacity=".9"/>
+    <path d="M0 720 L100 680 L200 715 L300 670 L400 705 V800 H0Z" fill="#2d1b45"/>` },
+  // vert jade et bambous
+  jade: { dos: '#1f8a6e', dos2: '#13604c', fond: '#06281f', svg: () => `
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062e26"/><stop offset=".6" stop-color="#0f6b55"/><stop offset="1" stop-color="#7fd1ae"/></linearGradient>
+    <rect width="400" height="800" fill="url(#c)"/><circle cx="200" cy="300" r="150" fill="#bff5dc" opacity=".12"/>
+    ${[20, 55, 340, 375].map((x, k) => `<g opacity="${k % 2 ? .35 : .55}" fill="#032019"><rect x="${x}" y="0" width="${k % 2 ? 9 : 13}" height="800"/>${[120, 260, 400, 540, 680].map(y => `<rect x="${x - 2}" y="${y}" width="${k % 2 ? 13 : 17}" height="5" rx="2"/><path d="M${x + 6} ${y} q${k < 2 ? 40 : -40} -20 ${k < 2 ? 70 : -70} -10 q${k < 2 ? -30 : 30} 4 ${k < 2 ? -70 : 70} 10z"/>`).join('')}</g>`).join('')}
+    <path d="M0 700 Q100 660 200 690 T400 680 V800 H0Z" fill="#04211a"/>` },
+  // nuit bleue étoilée, lune et pagode
+  nuit: { dos: '#3a5ba8', dos2: '#253d78', fond: '#070b1f', svg: () => `
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05081a"/><stop offset=".7" stop-color="#16245a"/><stop offset="1" stop-color="#2d4a8c"/></linearGradient>
+    <rect width="400" height="800" fill="url(#c)"/>${etoiles(120, 600)}<circle cx="300" cy="150" r="46" fill="#fff6d8"/><circle cx="318" cy="138" r="42" fill="#0b1230"/>
+    <path d="M0 690 L70 640 L140 680 L220 620 L300 670 L400 630 V800 H0Z" fill="#101a40"/>
+    <g fill="#060a1c"><rect x="80" y="610" width="40" height="90"/><path d="M60 615 H140 L125 600 H75Z M66 650 H134 L122 638 H78Z M98 575 L102 575 L104 600 H96Z"/></g>
+    <path d="M0 735 Q200 700 400 735 V800 H0Z" fill="#05081a"/>` },
+  // rose pâle et branche de cerisier en fleurs
+  sakura: { dos: '#d4708f', dos2: '#a94e6c', fond: '#3a1d2b', svg: () => `
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4ec"/><stop offset=".6" stop-color="#f7b6c8"/><stop offset="1" stop-color="#d98aa5"/></linearGradient>
+    <rect width="400" height="800" fill="url(#c)"/><circle cx="110" cy="330" r="80" fill="#fff" opacity=".45"/>
+    <path d="M400 60 Q300 90 240 170 Q200 220 150 230 M300 95 Q290 150 320 200 M240 170 Q230 230 260 270" stroke="#5a2e3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${Array.from({ length: 26 }, (_, k) => { const x = 150 + (k * 37) % 250, y = 60 + (k * 53) % 230, r = 7 + (k % 3) * 2; return `<g transform="translate(${x} ${y})" opacity=".9">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="${r * .55}" ry="${r}" cy="${-r * .8}" fill="${k % 2 ? '#ffffff' : '#ffc9d8'}" transform="rotate(${a})"/>`).join('')}<circle r="${r * .3}" fill="#e05a82"/></g>`; }).join('')}
+    ${Array.from({ length: 18 }, (_, k) => `<ellipse cx="${(k * 71) % 400}" cy="${330 + (k * 97) % 420}" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(${k * 40} ${(k * 71) % 400} ${330 + (k * 97) % 420})"/>`).join('')}
+    <path d="M0 740 Q200 700 400 745 V800 H0Z" fill="#c26e8c" opacity=".6"/>` }
+};
+function etoiles(n, hMax) { let s = ''; for (let k = 0; k < n; k++) { const x = (k * 97.3) % 400, y = (k * 53.7) % hMax, r = .6 + (k % 4) * .35; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fff" opacity="${.35 + (k % 5) * .12}"/>`; } return s; }
+const imageTheme = nom => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">${THEMES[nom].svg()}</svg>`)}")`;
+
+/* ===== 3. Les dispositions (positions des tuiles en demi-tuiles : [x, y, étage]) ===== */
+function rectangle(x0, x1, y0, y1, z) { // un bloc de tuiles, en unités « tuile » (x0..x1 inclus)
+  const r = []; for (let y = y0; y <= y1 + 1e-9; y++) for (let x = x0; x <= x1 + 1e-9; x++) r.push([Math.round(x * 2), Math.round(y * 2), z]); return r;
 }
 const DISPOSITIONS = {
   // la Tortue classique : 87 + 36 + 16 + 4 + 1 = 144 tuiles
@@ -177,17 +246,15 @@ const DISPOSITIONS = {
     ...rectangle(2, 11, 5, 5, 0), ...rectangle(3, 10, 6, 6, 0), ...rectangle(1, 12, 7, 7, 0),
     [0, 7, 0], [26, 7, 0], [28, 7, 0],
     ...rectangle(4, 9, 1, 6, 1), ...rectangle(5, 8, 2, 5, 2), ...rectangle(6, 7, 3, 4, 3), [13, 7, 4]],
-  // la Pyramide : 64 + 36 + 16 + 4 = 120 tuiles
   pyramide: () => [...rectangle(0, 7, 0, 7, 0), ...rectangle(1, 6, 1, 6, 1), ...rectangle(2, 5, 2, 5, 2), ...rectangle(3, 4, 3, 4, 3)],
-  // la Tour : 60 + 32 + 12 + 2 = 106 tuiles
   tour: () => [...rectangle(0, 5, 0, 9, 0), ...rectangle(1, 4, 1, 8, 1), ...rectangle(2, 3, 2, 7, 2), [5, 8, 3], [5, 10, 3]],
-  // le Petit jardin : 36 + 16 + 4 = 56 tuiles
   jardin: () => [...rectangle(0, 5, 0, 5, 0), ...rectangle(1, 4, 1, 4, 1), ...rectangle(2, 3, 2, 3, 2)]
 };
+// « debout » : on échange largeur et hauteur (utile pour la Tortue sur un téléphone tenu droit)
+const positions = (dispo, debout) => { const p = DISPOSITIONS[dispo](); return debout ? p.map(([x, y, z]) => [y, x, z]) : p; };
+const estPortrait = () => innerHeight > innerWidth;
 
-/* ===== 3. Qui est libre ? ===== */
-// recouvre : une tuile de l'étage au-dessus chevauche-t-elle celle-ci ?
-// libre : rien dessus, et pas de voisine collée à gauche OU pas de voisine collée à droite
+/* ===== 4. Qui est libre ? Rien dessus, et pas de voisine à gauche OU pas de voisine à droite ===== */
 function estLibre(i, pos, presentes) {
   const [x, y, z] = pos[i];
   let gauche = false, droite = false;
@@ -202,7 +269,7 @@ function estLibre(i, pos, presentes) {
 }
 const tuilesLibres = (pos, presentes) => [...presentes].filter(i => estLibre(i, pos, presentes));
 
-/* ===== 4. Fabriquer une partie toujours possible à finir =====
+/* ===== 5. Fabriquer une partie toujours possible à finir =====
    On part du plateau plein et on retire au hasard deux tuiles libres, encore et encore.
    L'ordre de ces retraits est une solution : on y place les paires de tuiles. */
 function fabriquer(pos, indices, paires) {
@@ -221,51 +288,60 @@ function fabriquer(pos, indices, paires) {
   return null;
 }
 
-/* ===== 5. L'état de la partie ===== */
-let P = null; // { dispo, pos, faces, presentes:Set, historique:[[a,b]...], debut, ecoule, indices }
-let selection = null, enPause = false;
-const reglages = Object.assign({ dispo: 'tortue', fond: 'vert', son: true }, charger('mj_reglages', {}));
+/* ===== 6. L'état de la partie ===== */
+let P = null, selection = null, enPause = false;
+const reglages = Object.assign({ dispo: 'tortue', theme: 'crepuscule', son: true, aide: true }, charger('mj_reglages2', {}));
 function nouvellePartie(dispo = reglages.dispo) {
-  const pos = DISPOSITIONS[dispo](), tous = pos.map((_, i) => i);
+  const debout = dispo === 'tortue' && estPortrait(); // la Tortue se met debout si le téléphone est tenu droit
+  const pos = positions(dispo, debout), tous = pos.map((_, i) => i);
   const paires = melanger(pairesCompletes()).slice(0, pos.length / 2);
   const faces = fabriquer(pos, tous, paires);
-  P = { dispo, pos, faces, depart: Object.assign({}, faces), presentes: new Set(tous), historique: [], debut: Date.now(), ecoule: 0, indices: 0 };
-  selection = null; sauverPartie(); dessiner();
+  P = { dispo, debout, pos, faces, depart: Object.assign({}, faces), presentes: new Set(tous), historique: [], debut: Date.now(), ecoule: 0, indices: 0 };
+  selection = null; enPause = false; zoom = 1; panX = panY = 0; sauverPartie(); dessiner();
 }
-function recommencer() { if (!P) return; P.faces = Object.assign({}, P.depart); P.presentes = new Set(P.pos.map((_, i) => i)); P.historique = []; P.debut = Date.now(); P.ecoule = 0; P.indices = 0; selection = null; sauverPartie(); dessiner(); }
-function sauverPartie() { if (P) sauver('mj_partie', Object.assign({}, P, { presentes: [...P.presentes], ecoule: tempsEcoule() })); }
+function recommencer() { if (!P) return; P.faces = Object.assign({}, P.depart); P.presentes = new Set(P.pos.map((_, i) => i)); P.historique = []; P.debut = Date.now(); P.ecoule = 0; P.indices = 0; selection = null; enPause = false; sauverPartie(); dessiner(); }
+function sauverPartie() { if (P) sauver('mj_partie2', Object.assign({}, P, { pos: undefined, presentes: [...P.presentes], ecoule: tempsEcoule(), debut: undefined })); }
 function tempsEcoule() { return P ? P.ecoule + (enPause ? 0 : Date.now() - P.debut) : 0; }
 function chargerPartie() {
-  const s = charger('mj_partie', null);
+  const s = charger('mj_partie2', null);
   if (!s || !DISPOSITIONS[s.dispo] || !s.presentes || !s.presentes.length) return false;
-  P = Object.assign(s, { pos: DISPOSITIONS[s.dispo](), presentes: new Set(s.presentes), debut: Date.now() });
+  P = Object.assign(s, { pos: positions(s.dispo, s.debout), presentes: new Set(s.presentes), debut: Date.now() });
   return true;
 }
 
-/* ===== 6. Le dessin du plateau ===== */
+/* ===== 7. Le dessin du plateau (et le zoom) ===== */
+let zoom = 1, panX = 0, panY = 0, base = { l: 0, h: 0 };
 function dessiner() {
   const zone = $('#tuiles'), pl = $('#plateau'), pos = P.pos;
   const xs = pos.map(p => p[0]), ys = pos.map(p => p[1]), zmax = Math.max(...pos.map(p => p[2]));
   const minX = Math.min(...xs), maxX = Math.max(...xs) + 2, minY = Math.min(...ys), maxY = Math.max(...ys) + 2;
-  // taille d'une tuile pour que tout le plateau tienne à l'écran
-  const W = Math.min((pl.clientWidth - 16) / ((maxX - minX) / 2 + zmax * .17 + .3), (pl.clientHeight - 16) / (((maxY - minY) / 2) * 1.3 + zmax * .17 + .3));
-  const Ht = W * 1.3, dz = W * .17; // dz = décalage de chaque étage (effet 3D)
-  zone.style.fontSize = W + 'px';
+  const R = 1.28, D = .14; // R : hauteur/largeur d'une tuile ; D : décalage de chaque étage (en largeur de tuile)
+  // la plus grande taille de tuile qui laisse tout le plateau visible
+  const W = Math.min((pl.clientWidth - 10) / ((maxX - minX) / 2 + zmax * D + .12), (pl.clientHeight - 14) / ((maxY - minY) / 2 * R + zmax * D + .16));
+  const Ht = W * R, dz = W * D;
   const largeur = (maxX - minX) / 2 * W + zmax * dz, hauteur = (maxY - minY) / 2 * Ht + zmax * dz;
-  zone.style.width = largeur + 'px'; zone.style.height = hauteur + 'px'; zone.style.marginLeft = (-largeur / 2) + 'px'; zone.style.marginTop = (-hauteur / 2) + 'px';
+  base = { l: largeur, h: hauteur };
+  Object.assign(zone.style, { fontSize: W + 'px', width: largeur + 'px', height: hauteur + 'px', marginLeft: -largeur / 2 + 'px', marginTop: -hauteur / 2 + 'px' });
+  appliquerZoom();
   const libres = new Set(tuilesLibres(pos, P.presentes));
-  zone.innerHTML = [...P.presentes].sort((a, b) => pos[a][2] - pos[b][2] || pos[a][1] - pos[b][1] || pos[a][0] - pos[b][0]).map(i => {
+  zone.innerHTML = [...P.presentes].map(i => {
     const [x, y, z] = pos[i];
-    const gauche = (x - minX) / 2 * W + zmax * dz - z * dz, haut = (y - minY) / 2 * Ht + zmax * dz - z * dz - (zmax ? dz * 0 : 0);
+    const gauche = (x - minX) / 2 * W + zmax * dz - z * dz, haut = (y - minY) / 2 * Ht + zmax * dz - z * dz;
     return `<div class="tuile ${libres.has(i) ? '' : 'bloquee'} ${selection === i ? 'sel' : ''}" data-i="${i}" role="button" aria-label="${esc(P.faces[i])}"
-      style="left:${gauche}px;top:${haut}px;width:${W}px;height:${Ht}px;z-index:${z * 2000 + y * 40 + x};--z:${z}"><svg viewBox="0 0 60 78">${faceTuile(P.faces[i])}</svg></div>`;
+      style="left:${gauche.toFixed(1)}px;top:${haut.toFixed(1)}px;width:${(W - 1).toFixed(1)}px;height:${(Ht - 1).toFixed(1)}px;z-index:${z * 2000 + y * 40 + x};--z:${z}"><svg viewBox="0 0 60 78">${faceTuile(P.faces[i])}</svg></div>`;
   }).join('');
   majCompteurs(libres);
-  const dos = { vert: '#1f7a5e', bleu: '#1f4f9a', bois: '#7a4a1f' }[reglages.fond]; document.body.style.setProperty('--dos', dos);
   if (!P.presentes.size) victoire();
-  else if (!pairesJouables(libres).length) setTimeout(bloque, 400);
+  else if (!pairesJouables(libres).length) setTimeout(bloque, 450);
 }
-/* Les paires jouables parmi les tuiles libres */
+function appliquerZoom() {
+  const pl = $('#plateau');
+  // on ne laisse pas le plateau sortir complètement de l'écran
+  const mx = Math.max(0, (base.l * zoom - pl.clientWidth) / 2 + 30), my = Math.max(0, (base.h * zoom - pl.clientHeight) / 2 + 30);
+  panX = Math.max(-mx, Math.min(mx, panX)); panY = Math.max(-my, Math.min(my, panY));
+  if (zoom <= 1.001) { panX = 0; panY = 0; }
+  $('#tuiles').style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
+}
 function pairesJouables(libres) {
   const l = [...(libres || tuilesLibres(P.pos, P.presentes))], r = [];
   for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) if (vontEnsemble(P.faces[l[a]], P.faces[l[b]])) r.push([l[a], l[b]]);
@@ -279,8 +355,28 @@ function majCompteurs(libres) {
 setInterval(() => { if (!P) return; const s = Math.floor(tempsEcoule() / 1000); $('#temps').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 500);
 addEventListener('resize', () => P && dessiner());
 
-/* ===== 7. Jouer : toucher deux tuiles libres qui vont ensemble ===== */
+/* ===== 8. Les doigts : toucher une tuile, glisser pour déplacer, pincer pour zoomer ===== */
+const doigts = new Map(); let glisse = false, pince = null, depart = null;
+const plateau = $('#plateau');
+plateau.addEventListener('pointerdown', e => {
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (doigts.size === 1) { glisse = false; depart = { x: e.clientX, y: e.clientY, px: panX, py: panY }; }
+  if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }; glisse = true; }
+});
+plateau.addEventListener('pointermove', e => {
+  if (!doigts.has(e.pointerId)) return;
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (doigts.size === 2 && pince) { const [a, b] = [...doigts.values()]; zoom = Math.max(1, Math.min(3, pince.z * Math.hypot(a.x - b.x, a.y - b.y) / pince.d)); appliquerZoom(); return; }
+  if (doigts.size === 1 && depart && zoom > 1) {
+    const dx = e.clientX - depart.x, dy = e.clientY - depart.y;
+    if (Math.hypot(dx, dy) > 8) glisse = true;
+    if (glisse) { panX = depart.px + dx; panY = depart.py + dy; appliquerZoom(); }
+  }
+});
+['pointerup', 'pointercancel'].forEach(ev => plateau.addEventListener(ev, e => { doigts.delete(e.pointerId); if (doigts.size < 2) pince = null; }));
+// toucher une tuile (si on n'était pas en train de glisser ou de pincer)
 $('#tuiles').addEventListener('click', e => {
+  if (glisse) { glisse = false; return; }
   const el = e.target.closest('.tuile'); if (!el) return;
   audio(); const i = +el.dataset.i;
   if (!estLibre(i, P.pos, P.presentes)) { el.classList.remove('non'); void el.offsetWidth; el.classList.add('non'); message(t('nonLibre')); son('non'); vibrer(30); return; }
@@ -288,10 +384,10 @@ $('#tuiles').addEventListener('click', e => {
   if (selection === i) { selection = null; el.classList.remove('sel'); return; }
   if (vontEnsemble(P.faces[selection], P.faces[i])) {
     const a = selection, b = i; selection = null;
-    [a, b].forEach(k => { const t = document.querySelector(`.tuile[data-i="${k}"]`); if (t) t.classList.add('part'); });
-    son('paire'); vibrer(20);
-    setTimeout(() => { P.presentes.delete(a); P.presentes.delete(b); P.historique.push([a, b]); sauverPartie(); dessiner(); }, 300);
-  } else { // pas la même : on sélectionne la nouvelle
+    [a, b].forEach(k => { const x = document.querySelector(`.tuile[data-i="${k}"]`); if (x) x.classList.add('part'); });
+    son('paire'); vibrer(18);
+    setTimeout(() => { P.presentes.delete(a); P.presentes.delete(b); P.historique.push([a, b]); sauverPartie(); dessiner(); }, 330);
+  } else { // pas la même tuile : on sélectionne la nouvelle
     document.querySelectorAll('.tuile.sel').forEach(x => x.classList.remove('sel'));
     selection = i; el.classList.add('sel'); son('clic');
   }
@@ -302,45 +398,43 @@ function indice() {
   [a, b].forEach(k => { const el = document.querySelector(`.tuile[data-i="${k}"]`); if (el) { el.classList.remove('indice'); void el.offsetWidth; el.classList.add('indice'); } });
   son('clic');
 }
-function annuler() {
-  const d = P.historique.pop(); if (!d) return;
-  d.forEach(k => P.presentes.add(k)); selection = null; sauverPartie(); dessiner(); son('clic');
-}
+function annuler() { const d = P.historique.pop(); if (!d) return; d.forEach(k => P.presentes.add(k)); selection = null; sauverPartie(); dessiner(); son('clic'); }
 /* Mélanger les tuiles restantes, en gardant une partie possible à finir */
 function melangerReste() {
   const restantes = [...P.presentes], faces = restantes.map(i => P.faces[i]);
-  // on refait des paires avec les faces restantes (fleurs entre elles, saisons entre elles, le reste à l'identique)
   const groupes = {}; faces.forEach(f => { const g = f[0] === 'f' || f[0] === 's' ? f[0] : f; (groupes[g] = groupes[g] || []).push(f); });
   const paires = []; Object.values(groupes).forEach(g => { for (let k = 0; k + 1 < g.length; k += 2) paires.push([g[k], g[k + 1]]); });
   const nouvelles = fabriquer(P.pos, restantes, paires); if (!nouvelles) return;
-  Object.assign(P.faces, nouvelles); selection = null; $('#voile').classList.remove('on'); sauverPartie(); dessiner(); son('melange');
+  Object.assign(P.faces, nouvelles); selection = null; fermer(); sauverPartie(); dessiner(); son('melange');
 }
+// le bouton loupe : 1× → 1,6× → 2,2× → 1×
+function changerZoom() { zoom = zoom < 1.5 ? 1.6 : zoom < 2.1 ? 2.2 : 1; appliquerZoom(); }
 
-/* ===== 8. Sons, vibrations, messages, confettis ===== */
+/* ===== 9. Sons, vibrations, messages, confettis ===== */
 let AC = null;
 function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
-/* le « clac » d'une tuile en ivoire : un bruit très court filtré + une petite note boisée */
+/* le « clac » d'une tuile : un bruit très court filtré */
 function claque(f = 2400, vol = .3) {
   const a = audio(); if (!a) return; const n = a.sampleRate * .05, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
   const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 2; g.gain.value = vol;
   s.connect(fl).connect(g).connect(a.destination); s.start();
 }
-function note(f, d = .25, vol = .12) { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+function note(f, d = .3, vol = .1) { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, tt); g.gain.exponentialRampToValueAtTime(vol, tt + .02); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
 function son(k) {
   if (!reglages.son) return;
-  if (k === 'clic') claque(2600, .25);
-  if (k === 'paire') { claque(1800, .35); setTimeout(() => claque(2200, .3), 70); note(880, .3, .08); setTimeout(() => note(1320, .35, .07), 90); }
-  if (k === 'non') note(180, .15, .12);
-  if (k === 'melange') for (let i = 0; i < 8; i++) setTimeout(() => claque(1500 + Math.random() * 1500, .2), i * 45);
-  if (k === 'victoire') [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => note(f, .5, .12), i * 130));
+  if (k === 'clic') claque(2600, .22);
+  if (k === 'paire') { claque(1800, .3); setTimeout(() => claque(2300, .25), 70); note(1046, .4, .06); setTimeout(() => note(1568, .5, .05), 90); }
+  if (k === 'non') note(196, .18, .1);
+  if (k === 'melange') for (let i = 0; i < 8; i++) setTimeout(() => claque(1500 + Math.random() * 1500, .18), i * 45);
+  if (k === 'victoire') [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => note(f, .7, .09), i * 130));
 }
 const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
 function message(txt) { const m = $('#message'); m.textContent = txt; m.classList.add('on'); clearTimeout(message.t); message.t = setTimeout(() => m.classList.remove('on'), 1600); }
 const toile = $('#confettis'), cx = toile.getContext('2d'); let morceaux = [], anim = false;
 function confettis(n = 220) {
   toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
-  const c = ['#E8C068', '#C21D1D', '#1F8A4C', '#1E5BB8', '#FFF8E7'];
+  const c = ['#FFC96B', '#ff9f6b', '#e07a8f', '#a78bfa', '#ffffff'];
   for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
   if (!anim) { anim = true; requestAnimationFrame(boucle); }
 }
@@ -351,55 +445,67 @@ function boucle() {
   if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; cx.clearRect(0, 0, toile.width, toile.height); }
 }
 
-/* ===== 9. Les fenêtres ===== */
+/* ===== 10. Les fenêtres ===== */
 function ouvrir(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
 const fmt = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const miniTuiles = codes => `<div class="mini-tuiles">${codes.map(c => `<svg viewBox="0 0 60 78">${faceTuile(c)}</svg>`).join('')}</div>`;
 function victoire() {
   const temps = tempsEcoule(); P.ecoule = temps; enPause = true;
   const records = charger('mj_records', {}), ancien = records[P.dispo], nouveau = !ancien || temps < ancien;
   if (nouveau) { records[P.dispo] = temps; sauver('mj_records', records); }
-  localStorage.removeItem('mj_partie');
+  localStorage.removeItem('mj_partie2');
   son('victoire'); confettis(); vibrer([80, 60, 80, 60, 200]);
-  ouvrir(`<h2>🀄 ${esc(t('bravo'))}</h2><p style="text-align:center">${esc(t('gagne'))}</p>
+  ouvrir(`${miniTuiles(['d1', 'd2', 'd3'])}<h2>${esc(t('bravo'))}</h2><p style="text-align:center">${esc(t('gagne'))}</p>
     <div class="stats"><div><b>${fmt(temps)}</b><small>${esc(t('temps'))}</small></div><div><b>${fmt(records[P.dispo])}</b><small>${esc(nouveau ? t('nouveauRecord') : t('record'))}</small></div><div><b>${P.indices}</b><small>${esc(t('coups'))}</small></div></div>
-    <button class="btn or" data-a="rejouer">${esc(t('rejouer'))}</button><button class="btn" data-a="menu">${esc(t('disposition'))}</button>`);
+    <button class="btn accent" data-a="rejouer">${esc(t('rejouer'))}</button><button class="btn leger" data-a="menu">${esc(t('disposition'))}</button>`);
 }
 function bloque() {
   if (!P.presentes.size || pairesJouables().length || $('#voile').classList.contains('on')) return;
-  ouvrir(`<h2>😕 ${esc(t('bloque'))}</h2><p style="text-align:center">${esc(t('bloqueAide'))}</p>
-    <button class="btn or" data-a="melanger">🔀 ${esc(t('melanger'))}</button><button class="btn" data-a="annuler">↩️ ${esc(t('annuler'))}</button>`);
+  ouvrir(`<h2>${esc(t('bloque'))}</h2><p style="text-align:center">${esc(t('bloqueAide'))}</p>
+    <button class="btn accent" data-a="melanger">${esc(t('melanger'))}</button><button class="btn leger" data-a="annuler">${esc(t('annuler'))}</button>`);
 }
 function menu() {
   const records = charger('mj_records', {});
-  ouvrir(`<h2>Mahjong</h2>
-    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nom)}">${l.toUpperCase()}</button>`).join('')}</div>
-    <b>${esc(t('disposition'))}</b><div class="choix">${Object.keys(DISPOSITIONS).map(d => `<button class="${reglages.dispo === d ? 'on' : ''}" data-a="dispo" data-d="${d}"><b>${esc(t('l_' + d))}</b><small>${esc(t('l_' + d + 'Aide'))}${records[d] ? ' · 🏆 ' + fmt(records[d]) : ''}</small></button>`).join('')}</div>
-    ${innerHeight > innerWidth ? `<p class="tourner">📱↻ ${esc(t('tourner'))}</p>` : ''}
-    <b>${esc(t('fond'))}</b><div class="seg">${['vert', 'bleu', 'bois'].map(f => `<button class="${reglages.fond === f ? 'on' : ''}" data-a="fond" data-f="${f}">${esc(t(f))}</button>`).join('')}</div>
-    <b>${esc(t('sons'))}</b><div class="seg">${[true, false].map(v => `<button class="${reglages.son === v ? 'on' : ''}" data-a="son" data-v="${v}">${esc(t(v ? 'oui' : 'non'))}</button>`).join('')}</div>
-    <button class="btn or" data-a="jouerDispo">${esc(t('jouer'))} · ${esc(t('l_' + reglages.dispo))}</button>
-    <button class="btn" data-a="recommencer">${esc(t('recommencer'))}</button>
-    <button class="btn" data-a="regles">${esc(t('regles'))}</button>
-    <button class="btn" data-a="fermer" style="background:#777;box-shadow:0 4px 0 #444">${esc(t('fermer'))}</button>`);
+  ouvrir(`<h2>Mahjong</h2>${miniTuiles(['c8', 'p5', 'b1', 'f1', 'v1'])}
+    <h4>${esc(t('disposition'))}</h4><div class="cartes-choix">${Object.keys(DISPOSITIONS).map(d => `<button class="${reglages.dispo === d ? 'on' : ''}" data-a="dispo" data-d="${d}"><b>${esc(t('l_' + d))}</b><small>${esc(t('l_' + d + 'Aide'))}${records[d] ? ' · 🏆 ' + fmt(records[d]) : ''}</small></button>`).join('')}</div>
+    ${reglages.dispo === 'tortue' && estPortrait() ? `<p style="font-size:13px;opacity:.65">${esc(t('debout'))}</p>` : ''}
+    <button class="btn accent" data-a="jouerDispo">${esc(t('jouer'))} · ${esc(t('l_' + reglages.dispo))}</button>
+    <h4>${esc(t('fond'))}</h4><div class="themes">${Object.keys(THEMES).map(n => `<button class="${reglages.theme === n ? 'on' : ''}" data-a="theme" data-n="${n}"><i style='background-image:${imageTheme(n)}'></i>${esc(t(n))}</button>`).join('')}</div>
+    <div class="ligne-reglage" data-a="aide" role="switch" aria-checked="${reglages.aide}"><span>${esc(t('aideLibres'))}</span><i class="inter ${reglages.aide ? 'on' : ''}"></i></div>
+    <div class="ligne-reglage" data-a="son" role="switch" aria-checked="${reglages.son}"><span>${esc(t('sons'))}</span><i class="inter ${reglages.son ? 'on' : ''}"></i></div>
+    <h4>${esc(t('langue'))}</h4><div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nom)}">${l.toUpperCase()}</button>`).join('')}</div>
+    <h4>${esc(t('partie'))}</h4><button class="btn leger" data-a="recommencer">${esc(t('recommencer'))}</button><button class="btn leger" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn" data-a="fermer">${esc(t('fermer'))}</button>`);
 }
-function appliquerReglages() { sauver('mj_reglages', reglages); document.body.className = reglages.fond === 'vert' ? '' : reglages.fond; }
-function libellesBoutons() { [['bt-menu', 'menu'], ['bt-indice', 'indice'], ['bt-annuler', 'annuler'], ['bt-melanger', 'melanger'], ['bt-nouvelle', 'nouvelle']].forEach(([id, k]) => { $('#' + id + ' span').textContent = t(k); }); document.documentElement.lang = LG; }
+/* Applique le thème : fond d'écran, couleur de la tranche des tuiles, couleur de la barre du téléphone */
+function appliquerReglages() {
+  sauver('mj_reglages2', reglages);
+  const T = THEMES[reglages.theme] || THEMES.crepuscule;
+  $('#fond').style.backgroundImage = imageTheme(reglages.theme);
+  document.documentElement.style.background = T.fond; document.body.style.background = T.fond;
+  document.documentElement.style.setProperty('--dos', T.dos); document.documentElement.style.setProperty('--dos2', T.dos2);
+  document.querySelector('meta[name=theme-color]').content = T.fond;
+  document.body.classList.toggle('aide', reglages.aide);
+}
+function libellesBoutons() { [['bt-menu', 'menu'], ['bt-indice', 'indice'], ['bt-annuler', 'annuler'], ['bt-melanger', 'melanger'], ['bt-zoom', 'zoom'], ['bt-nouvelle', 'nouvelle']].forEach(([id, k]) => { $('#' + id + ' span').textContent = t(k); }); document.documentElement.lang = LG; }
 const actions = {
-  menu, indice, annuler: () => { $('#voile').classList.remove('on'); annuler(); }, melanger: melangerReste,
-  nouvelle: () => { $('#voile').classList.remove('on'); enPause = false; nouvellePartie(); },
-  rejouer: () => { $('#voile').classList.remove('on'); enPause = false; nouvellePartie(); },
-  recommencer: () => { $('#voile').classList.remove('on'); enPause = false; recommencer(); },
-  fermer: () => $('#voile').classList.remove('on'),
-  regles: () => ouvrir(`<h2>${esc(t('regles'))}</h2><p>${esc(t('texteRegles'))}</p><div style="display:flex;gap:6px;justify-content:center">${['f1', 'f3', 's2', 's4'].map(c => `<svg viewBox="0 0 60 78" style="width:52px;height:68px;background:#fffdf4;border-radius:7px;box-shadow:2px 3px 0 #1f7a5e">${faceTuile(c)}</svg>`).join('')}</div><button class="btn" data-a="menu">OK</button>`),
-  langue: b => { LG = b.dataset.l; sauver('mj_langue', LG); libellesBoutons(); dessiner(); menu(); },
+  menu, indice, zoom: changerZoom, annuler: () => { fermer(); annuler(); }, melanger: melangerReste,
+  nouvelle: () => { fermer(); nouvellePartie(); }, rejouer: () => { fermer(); nouvellePartie(); },
+  recommencer: () => { fermer(); recommencer(); }, fermer,
+  regles: () => ouvrir(`<h2>${esc(t('regles'))}</h2><p>${esc(t('texteRegles'))}</p>${miniTuiles(['f1', 'f3', 's2', 's4'])}<button class="btn" data-a="menu">OK</button>`),
+  langue: b => { LG = b.dataset.l; sauver('mj_langue', LG); libellesBoutons(); majCompteurs(); menu(); },
   dispo: b => { reglages.dispo = b.dataset.d; appliquerReglages(); menu(); },
-  jouerDispo: () => { $('#voile').classList.remove('on'); enPause = false; nouvellePartie(reglages.dispo); },
-  fond: b => { reglages.fond = b.dataset.f; appliquerReglages(); dessiner(); menu(); },
-  son: b => { reglages.son = b.dataset.v === 'true'; appliquerReglages(); menu(); }
+  jouerDispo: () => { fermer(); nouvellePartie(reglages.dispo); },
+  theme: b => { reglages.theme = b.dataset.n; appliquerReglages(); menu(); },
+  aide: () => { reglages.aide = !reglages.aide; appliquerReglages(); menu(); },
+  son: () => { reglages.son = !reglages.son; appliquerReglages(); menu(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; audio(); const f = actions[b.dataset.a]; if (f) f(b); });
+// on ferme une fenêtre en touchant le fond flouté
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile' && !$('[data-a=rejouer]') && !$('#fen [data-a=melanger]')) fermer(); });
 // le chrono s'arrête quand l'appli passe en arrière-plan
-document.addEventListener('visibilitychange', () => { if (!P) return; if (document.hidden) { P.ecoule = tempsEcoule(); enPause = true; sauverPartie(); } else if (P.presentes.size) { P.debut = Date.now(); enPause = false; } });
+document.addEventListener('visibilitychange', () => { if (!P || !P.presentes.size) return; if (document.hidden) { P.ecoule = tempsEcoule(); enPause = true; sauverPartie(); } else { P.debut = Date.now(); enPause = false; } });
 
 /* ===== Démarrage : on reprend la partie en cours, ou on en commence une ===== */
 appliquerReglages(); libellesBoutons();

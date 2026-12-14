@@ -8,7 +8,8 @@ Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 Jeu en solo. Les 42 tuiles différentes (caractères, cercles, bambous, vents, dragons, fleurs, saisons) sont dessinées
 en SVG dans `tuiles.js`. Quatre dispositions : Tortue (144 tuiles, la classique), Pyramide (120), Tour (106), Petit jardin (56).
 Chaque partie est fabriquée en retirant des paires libres d'un plateau plein : elle a donc toujours une solution.
-Indice, annulation, mélange (qui garde une solution), chrono, record par disposition, 3 tapis, partie sauvegardée.
+Indice, annulation, mélange (qui garde une solution), zoom (bouton loupe ou deux doigts), chrono, record par disposition,
+4 fonds d'écran illustrés (Crépuscule, Jade, Nuit, Sakura), partie sauvegardée. En portrait, la Tortue se met debout.
 
 ## Time's Up en ligne (`timesup-en-ligne/`)
 

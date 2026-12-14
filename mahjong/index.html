@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B4A38">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Mahjong solitaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Le décor : un tapis de jeu (vert, bleu nuit ou bois) et des tuiles en ivoire ===== */
+:root{--tapis1:#137155;--tapis2:#0B4A38;--or:#E8C068;--creme:#FFF8E7}
+body.bleu{--tapis1:#1d4f8f;--tapis2:#0d2547}
+body.bois{--tapis1:#8a5a2e;--tapis2:#4a2c14}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 90% at 50% 40%,var(--tapis1) 0%,var(--tapis2) 75%) fixed;color:var(--creme);font:16px/1.4 Nunito,system-ui,sans-serif;font-weight:800;-webkit-user-select:none;user-select:none;overflow:hidden;
+  display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+/* barre du haut : titre, compteurs, chrono */
+.haut{display:flex;align-items:center;gap:10px;padding:8px 12px 4px}
+.haut h1{font-family:Cinzel,Georgia,serif;font-size:20px;margin:0;color:var(--or);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compteurs{display:flex;gap:8px;font-size:13px}
+.compteurs span{background:rgba(0,0,0,.25);border-radius:10px;padding:3px 9px;white-space:nowrap}
+.compteurs b{font-size:15px}
+/* le plateau */
+#plateau{flex:1;position:relative;overflow:hidden}
+#tuiles{position:absolute;left:50%;top:50%}
+.tuile{position:absolute;border-radius:.13em;cursor:pointer;
+  background:linear-gradient(155deg,#fffdf6 0%,#f6edd5 55%,#e9dcb8 100%);
+  box-shadow:.045em .06em 0 #d9c697,.085em .11em 0 #b8a06a,.1em .13em 0 var(--dos,#1f7a5e),.11em .15em .12em rgba(0,0,0,.45);
+  transition:transform .12s,filter .12s}
+.tuile svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
+/* les étages du bas sont un peu plus sombres : on voit mieux l'empilement */
+.tuile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:calc(.13 - var(--z,0) * .035);pointer-events:none}
+.tuile.bloquee{filter:brightness(.86) saturate(.85)}
+.tuile.sel{transform:translate(-.03em,-.05em);background:linear-gradient(155deg,#fff6c2,#ffe27a 60%,#f2c84b);box-shadow:0 0 0 .04em #f0b400,.085em .11em 0 #b8a06a,.1em .13em 0 var(--dos,#1f7a5e),0 0 .35em .05em rgba(255,214,79,.85)}
+.tuile.indice{animation:indice 1s ease-in-out 3}
+@keyframes indice{50%{background:linear-gradient(155deg,#e1fbe7,#9be7b0);box-shadow:0 0 0 .05em #22c55e,.1em .13em 0 var(--dos,#1f7a5e),0 0 .4em .08em rgba(34,197,94,.9)}}
+.tuile.non{animation:non .3s}
+@keyframes non{25%{transform:translateX(-.05em)}75%{transform:translateX(.05em)}}
+.tuile.part{animation:part .35s ease-in forwards;pointer-events:none}
+@keyframes part{to{transform:translateY(-.4em) scale(1.15);opacity:0}}
+/* barre du bas : les boutons */
+.bas{display:flex;gap:6px;padding:6px 8px 10px;justify-content:center;flex-wrap:wrap}
+.bas button{min-width:58px;min-height:52px;border-radius:14px;background:rgba(0,0,0,.28);display:grid;place-items:center;font-size:12px;padding:4px 8px;line-height:1.1}
+.bas button i{font-style:normal;font-size:20px}
+.bas button:active{background:rgba(0,0,0,.45)}
+.bas button:disabled{opacity:.35}
+/* en mode paysage sur téléphone : les boutons passent sur le côté pour laisser toute la hauteur au plateau */
+@media (orientation:landscape) and (max-height:560px){
+  body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .haut{grid-column:1/3;padding:4px 12px 0}.haut h1{font-size:17px}
+  #plateau{grid-row:2;grid-column:1}
+  .bas{grid-row:2;grid-column:2;flex-direction:column;flex-wrap:nowrap;justify-content:center;padding:4px 8px}
+  .bas button{min-height:44px;min-width:64px}
+}
+.message{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:20px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.message.on{opacity:1}
+/* fenêtres (menu, victoire, bloqué) */
+.voile{position:fixed;inset:0;background:rgba(0,10,6,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.voile.on{display:flex}
+.fen{background:var(--creme);color:#1b2a22;border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:90dvh;overflow:auto;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.fen h2{font-family:Cinzel,Georgia,serif;margin:0;font-size:24px;color:#0B4A38;text-align:center}
+.fen p{margin:0}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:#0B4A38;color:#fff;font-size:17px;box-shadow:0 4px 0 #052a1f}
+.btn.or{background:var(--or);color:#3a2a00;box-shadow:0 4px 0 #a07c22}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choix button{border:3px solid #0B4A38;border-radius:14px;padding:8px;text-align:left;min-height:64px;background:#fff}
+.choix button b{display:block;font-size:16px}
+.choix button small{font-size:12px;opacity:.7}
+.choix button.on{background:#0B4A38;color:#fff}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:3px solid #0B4A38;background:#fff}
+.seg button.on{background:#0B4A38;color:#fff}
+.langues{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.langues button{min-height:38px;min-width:46px;border-radius:10px;border:2px solid #0B4A38;font-size:13px}
+.langues button.on{background:#0B4A38;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:#f0e6cc;border-radius:12px;padding:8px}
+.stats b{display:block;font-size:22px;color:#0B4A38}
+.stats small{font-size:12px}
+.tourner{font-size:13px;text-align:center;opacity:.75}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="haut"><h1 id="titre">Mahjong</h1>
+  <div class="compteurs"><span>🀄 <b id="reste">0</b></span><span>🔗 <b id="coups">0</b></span><span>⏱ <b id="temps">0:00</b></span></div></div>
+<div id="plateau"><div id="tuiles"></div><div class="message" id="message"></div></div>
+<div class="bas">
+  <button data-a="menu" id="bt-menu"><i>☰</i><span></span></button>
+  <button data-a="indice" id="bt-indice"><i>💡</i><span></span></button>
+  <button data-a="annuler" id="bt-annuler"><i>↩️</i><span></span></button>
+  <button data-a="melanger" id="bt-melanger"><i>🔀</i><span></span></button>
+  <button data-a="nouvelle" id="bt-nouvelle"><i>✨</i><span></span></button>
+</div>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<canvas id="confettis"></canvas>
+
+<script src="tuiles.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   MAHJONG SOLITAIRE
+   Règle : on retire deux tuiles identiques (ou deux fleurs, ou deux saisons)
+   si elles sont LIBRES : rien posé dessus, et rien collé à gauche OU à droite.
+   Chaque partie est fabriquée « à l'envers » (on retire des paires libres d'un
+   plateau plein), donc elle a toujours au moins une solution.
+   Les positions sont comptées en demi-tuiles : une tuile occupe 2 × 2 cases.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+
+/* ===== 1. Les textes dans 6 langues (choisis selon le téléphone) ===== */
+const LANGUES = {
+  fr: { nom: 'Français', menu: 'Menu', indice: 'Indice', annuler: 'Annuler', melanger: 'Mélanger', nouvelle: 'Nouvelle', disposition: 'Disposition', fond: 'Tapis', vert: 'Vert', bleu: 'Bleu', bois: 'Bois',
+    sons: 'Sons', oui: 'Oui', non: 'Non', jouer: 'Jouer', fermer: 'Fermer', regles: 'Les règles', bravo: 'Bravo !', gagne: 'Tu as retiré toutes les tuiles !', temps: 'Temps', record: 'Record', coups: 'Indices',
+    rejouer: 'Rejouer', bloque: 'Plus aucune paire possible…', bloqueAide: 'Mélange les tuiles restantes (la partie reste possible à finir) ou annule tes derniers coups.', pasDIndice: 'Aucune paire libre : mélange !', nonLibre: 'Cette tuile est bloquée',
+    tourner: 'Astuce : tourne ton téléphone pour la Tortue', nouveauRecord: 'Nouveau record !', recommencer: 'Recommencer cette partie',
+    l_tortue: 'Tortue', l_tortueAide: 'La classique · 144 tuiles', l_pyramide: 'Pyramide', l_pyramideAide: '120 tuiles · idéale en portrait', l_tour: 'Tour', l_tourAide: '106 tuiles · en hauteur', l_jardin: 'Petit jardin', l_jardinAide: '56 tuiles · partie rapide',
+    texteRegles: "Retire les tuiles par paires identiques. Une tuile ne peut être prise que si elle est libre : aucune tuile posée dessus, et aucune tuile collée à sa gauche ou à sa droite (un côté suffit). Les 4 fleurs vont ensemble, les 4 saisons aussi. Vide tout le plateau pour gagner ! 🔗 = nombre de paires jouables en ce moment." },
+  en: { nom: 'English', menu: 'Menu', indice: 'Hint', annuler: 'Undo', melanger: 'Shuffle', nouvelle: 'New', disposition: 'Layout', fond: 'Table', vert: 'Green', bleu: 'Blue', bois: 'Wood',
+    sons: 'Sounds', oui: 'On', non: 'Off', jouer: 'Play', fermer: 'Close', regles: 'Rules', bravo: 'Well done!', gagne: 'You cleared every tile!', temps: 'Time', record: 'Best', coups: 'Hints',
+    rejouer: 'Play again', bloque: 'No more pairs…', bloqueAide: 'Shuffle the remaining tiles (the game stays solvable) or undo your last moves.', pasDIndice: 'No free pair: shuffle!', nonLibre: 'This tile is blocked',
+    tourner: 'Tip: turn your phone for the Turtle', nouveauRecord: 'New record!', recommencer: 'Restart this game',
+    l_tortue: 'Turtle', l_tortueAide: 'The classic · 144 tiles', l_pyramide: 'Pyramid', l_pyramideAide: '120 tiles · great in portrait', l_tour: 'Tower', l_tourAide: '106 tiles · tall', l_jardin: 'Little garden', l_jardinAide: '56 tiles · quick game',
+    texteRegles: 'Remove tiles in matching pairs. A tile can only be taken if it is free: no tile on top of it and no tile touching its left or right side (one side is enough). The 4 flowers match each other, and so do the 4 seasons. Clear the board to win! 🔗 = number of playable pairs right now.' },
+  es: { nom: 'Español', menu: 'Menú', indice: 'Pista', annuler: 'Deshacer', melanger: 'Mezclar', nouvelle: 'Nueva', disposition: 'Diseño', fond: 'Tapete', vert: 'Verde', bleu: 'Azul', bois: 'Madera',
+    sons: 'Sonidos', oui: 'Sí', non: 'No', jouer: 'Jugar', fermer: 'Cerrar', regles: 'Reglas', bravo: '¡Bravo!', gagne: '¡Has quitado todas las fichas!', temps: 'Tiempo', record: 'Récord', coups: 'Pistas',
+    rejouer: 'Jugar otra vez', bloque: 'No quedan parejas…', bloqueAide: 'Mezcla las fichas restantes (la partida sigue teniendo solución) o deshaz tus últimas jugadas.', pasDIndice: 'Ninguna pareja libre: ¡mezcla!', nonLibre: 'Esta ficha está bloqueada',
+    tourner: 'Consejo: gira el móvil para la Tortuga', nouveauRecord: '¡Nuevo récord!', recommencer: 'Reiniciar esta partida',
+    l_tortue: 'Tortuga', l_tortueAide: 'La clásica · 144 fichas', l_pyramide: 'Pirámide', l_pyramideAide: '120 fichas · ideal en vertical', l_tour: 'Torre', l_tourAide: '106 fichas · en altura', l_jardin: 'Jardincito', l_jardinAide: '56 fichas · partida rápida',
+    texteRegles: 'Quita las fichas por parejas iguales. Una ficha solo se puede coger si está libre: ninguna ficha encima y ninguna pegada a su izquierda o a su derecha (basta un lado). Las 4 flores van juntas, y las 4 estaciones también. ¡Vacía el tablero para ganar! 🔗 = parejas jugables ahora mismo.' },
+  it: { nom: 'Italiano', menu: 'Menu', indice: 'Aiuto', annuler: 'Annulla', melanger: 'Mescola', nouvelle: 'Nuova', disposition: 'Schema', fond: 'Tavolo', vert: 'Verde', bleu: 'Blu', bois: 'Legno',
+    sons: 'Suoni', oui: 'Sì', non: 'No', jouer: 'Gioca', fermer: 'Chiudi', regles: 'Regole', bravo: 'Bravo!', gagne: 'Hai tolto tutte le tessere!', temps: 'Tempo', record: 'Record', coups: 'Aiuti',
+    rejouer: 'Gioca ancora', bloque: 'Nessuna coppia possibile…', bloqueAide: 'Mescola le tessere rimaste (la partita resta risolvibile) o annulla le ultime mosse.', pasDIndice: 'Nessuna coppia libera: mescola!', nonLibre: 'Questa tessera è bloccata',
+    tourner: 'Consiglio: gira il telefono per la Tartaruga', nouveauRecord: 'Nuovo record!', recommencer: 'Ricomincia questa partita',
+    l_tortue: 'Tartaruga', l_tortueAide: 'La classica · 144 tessere', l_pyramide: 'Piramide', l_pyramideAide: '120 tessere · ideale in verticale', l_tour: 'Torre', l_tourAide: '106 tessere · in altezza', l_jardin: 'Giardinetto', l_jardinAide: '56 tessere · partita veloce',
+    texteRegles: 'Togli le tessere a coppie uguali. Una tessera si può prendere solo se è libera: nessuna tessera sopra e nessuna attaccata a sinistra o a destra (basta un lato). I 4 fiori vanno insieme, e anche le 4 stagioni. Svuota il tavolo per vincere! 🔗 = coppie giocabili adesso.' },
+  de: { nom: 'Deutsch', menu: 'Menü', indice: 'Tipp', annuler: 'Zurück', melanger: 'Mischen', nouvelle: 'Neu', disposition: 'Form', fond: 'Tisch', vert: 'Grün', bleu: 'Blau', bois: 'Holz',
+    sons: 'Töne', oui: 'An', non: 'Aus', jouer: 'Spielen', fermer: 'Schließen', regles: 'Regeln', bravo: 'Bravo!', gagne: 'Du hast alle Steine entfernt!', temps: 'Zeit', record: 'Rekord', coups: 'Tipps',
+    rejouer: 'Nochmal spielen', bloque: 'Keine Paare mehr…', bloqueAide: 'Mische die restlichen Steine (das Spiel bleibt lösbar) oder nimm deine letzten Züge zurück.', pasDIndice: 'Kein freies Paar: mischen!', nonLibre: 'Dieser Stein ist blockiert',
+    tourner: 'Tipp: Dreh dein Handy für die Schildkröte', nouveauRecord: 'Neuer Rekord!', recommencer: 'Dieses Spiel neu starten',
+    l_tortue: 'Schildkröte', l_tortueAide: 'Der Klassiker · 144 Steine', l_pyramide: 'Pyramide', l_pyramideAide: '120 Steine · ideal im Hochformat', l_tour: 'Turm', l_tourAide: '106 Steine · hoch', l_jardin: 'Gärtchen', l_jardinAide: '56 Steine · schnelles Spiel',
+    texteRegles: 'Entferne die Steine in gleichen Paaren. Ein Stein darf nur genommen werden, wenn er frei ist: kein Stein darauf und kein Stein direkt links oder rechts daneben (eine Seite genügt). Die 4 Blumen passen zueinander, ebenso die 4 Jahreszeiten. Räume den Tisch ab, um zu gewinnen! 🔗 = jetzt spielbare Paare.' },
+  pt: { nom: 'Português', menu: 'Menu', indice: 'Dica', annuler: 'Anular', melanger: 'Baralhar', nouvelle: 'Novo', disposition: 'Formato', fond: 'Mesa', vert: 'Verde', bleu: 'Azul', bois: 'Madeira',
+    sons: 'Sons', oui: 'Sim', non: 'Não', jouer: 'Jogar', fermer: 'Fechar', regles: 'Regras', bravo: 'Parabéns!', gagne: 'Tiraste todas as peças!', temps: 'Tempo', record: 'Recorde', coups: 'Dicas',
+    rejouer: 'Jogar outra vez', bloque: 'Já não há pares…', bloqueAide: 'Baralha as peças restantes (o jogo continua a ter solução) ou anula as últimas jogadas.', pasDIndice: 'Nenhum par livre: baralha!', nonLibre: 'Esta peça está bloqueada',
+    tourner: 'Dica: roda o telemóvel para a Tartaruga', nouveauRecord: 'Novo recorde!', recommencer: 'Recomeçar este jogo',
+    l_tortue: 'Tartaruga', l_tortueAide: 'A clássica · 144 peças', l_pyramide: 'Pirâmide', l_pyramideAide: '120 peças · ideal na vertical', l_tour: 'Torre', l_tourAide: '106 peças · em altura', l_jardin: 'Jardinzinho', l_jardinAide: '56 peças · jogo rápido',
+    texteRegles: 'Tira as peças aos pares iguais. Uma peça só pode ser tirada se estiver livre: nenhuma peça por cima e nenhuma encostada à esquerda ou à direita (basta um lado). As 4 flores combinam entre si, e as 4 estações também. Limpa a mesa para ganhar! 🔗 = pares jogáveis agora.' }
+};
+function langueDuTelephone() {
+  const c = charger('mj_langue', null); if (c && LANGUES[c]) return c;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const k = String(l).slice(0, 2).toLowerCase(); if (LANGUES[k]) return k; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+const t = cle => (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+
+/* ===== 2. Les dispositions (positions des tuiles en demi-tuiles : [x, y, étage]) ===== */
+function rectangle(x0, x1, y0, y1, z, pas = 1) { // un bloc de tuiles, en unités « tuile » (x0..x1 inclus)
+  const r = []; for (let y = y0; y <= y1 + 1e-9; y += pas) for (let x = x0; x <= x1 + 1e-9; x += pas) r.push([Math.round(x * 2), Math.round(y * 2), z]); return r;
+}
+const DISPOSITIONS = {
+  // la Tortue classique : 87 + 36 + 16 + 4 + 1 = 144 tuiles
+  tortue: () => [
+    ...rectangle(1, 12, 0, 0, 0), ...rectangle(3, 10, 1, 1, 0), ...rectangle(2, 11, 2, 2, 0), ...rectangle(1, 12, 3, 4, 0),
+    ...rectangle(2, 11, 5, 5, 0), ...rectangle(3, 10, 6, 6, 0), ...rectangle(1, 12, 7, 7, 0),
+    [0, 7, 0], [26, 7, 0], [28, 7, 0],
+    ...rectangle(4, 9, 1, 6, 1), ...rectangle(5, 8, 2, 5, 2), ...rectangle(6, 7, 3, 4, 3), [13, 7, 4]],
+  // la Pyramide : 64 + 36 + 16 + 4 = 120 tuiles
+  pyramide: () => [...rectangle(0, 7, 0, 7, 0), ...rectangle(1, 6, 1, 6, 1), ...rectangle(2, 5, 2, 5, 2), ...rectangle(3, 4, 3, 4, 3)],
+  // la Tour : 60 + 32 + 12 + 2 = 106 tuiles
+  tour: () => [...rectangle(0, 5, 0, 9, 0), ...rectangle(1, 4, 1, 8, 1), ...rectangle(2, 3, 2, 7, 2), [5, 8, 3], [5, 10, 3]],
+  // le Petit jardin : 36 + 16 + 4 = 56 tuiles
+  jardin: () => [...rectangle(0, 5, 0, 5, 0), ...rectangle(1, 4, 1, 4, 1), ...rectangle(2, 3, 2, 3, 2)]
+};
+
+/* ===== 3. Qui est libre ? ===== */
+// recouvre : une tuile de l'étage au-dessus chevauche-t-elle celle-ci ?
+// libre : rien dessus, et pas de voisine collée à gauche OU pas de voisine collée à droite
+function estLibre(i, pos, presentes) {
+  const [x, y, z] = pos[i];
+  let gauche = false, droite = false;
+  for (const j of presentes) {
+    if (j === i) continue;
+    const [a, b, c] = pos[j];
+    if (Math.abs(b - y) >= 2) continue;
+    if (c === z + 1 && Math.abs(a - x) < 2) return false; // une tuile posée dessus
+    if (c === z) { if (a - x === -2) gauche = true; if (a - x === 2) droite = true; }
+  }
+  return !(gauche && droite);
+}
+const tuilesLibres = (pos, presentes) => [...presentes].filter(i => estLibre(i, pos, presentes));
+
+/* ===== 4. Fabriquer une partie toujours possible à finir =====
+   On part du plateau plein et on retire au hasard deux tuiles libres, encore et encore.
+   L'ordre de ces retraits est une solution : on y place les paires de tuiles. */
+function fabriquer(pos, indices, paires) {
+  for (let essai = 0; essai < 300; essai++) {
+    const presentes = new Set(indices), ordre = [];
+    while (presentes.size) {
+      const libres = melanger(tuilesLibres(pos, presentes));
+      if (libres.length < 2) break;
+      ordre.push([libres[0], libres[1]]); presentes.delete(libres[0]); presentes.delete(libres[1]);
+    }
+    if (presentes.size) continue; // coincé : on réessaie
+    const faces = {}, p = melanger([...paires]);
+    ordre.forEach(([a, b], k) => { const [f1, f2] = melanger([...p[k]]); faces[a] = f1; faces[b] = f2; });
+    return faces;
+  }
+  return null;
+}
+
+/* ===== 5. L'état de la partie ===== */
+let P = null; // { dispo, pos, faces, presentes:Set, historique:[[a,b]...], debut, ecoule, indices }
+let selection = null, enPause = false;
+const reglages = Object.assign({ dispo: 'tortue', fond: 'vert', son: true }, charger('mj_reglages', {}));
+function nouvellePartie(dispo = reglages.dispo) {
+  const pos = DISPOSITIONS[dispo](), tous = pos.map((_, i) => i);
+  const paires = melanger(pairesCompletes()).slice(0, pos.length / 2);
+  const faces = fabriquer(pos, tous, paires);
+  P = { dispo, pos, faces, depart: Object.assign({}, faces), presentes: new Set(tous), historique: [], debut: Date.now(), ecoule: 0, indices: 0 };
+  selection = null; sauverPartie(); dessiner();
+}
+function recommencer() { if (!P) return; P.faces = Object.assign({}, P.depart); P.presentes = new Set(P.pos.map((_, i) => i)); P.historique = []; P.debut = Date.now(); P.ecoule = 0; P.indices = 0; selection = null; sauverPartie(); dessiner(); }
+function sauverPartie() { if (P) sauver('mj_partie', Object.assign({}, P, { presentes: [...P.presentes], ecoule: tempsEcoule() })); }
+function tempsEcoule() { return P ? P.ecoule + (enPause ? 0 : Date.now() - P.debut) : 0; }
+function chargerPartie() {
+  const s = charger('mj_partie', null);
+  if (!s || !DISPOSITIONS[s.dispo] || !s.presentes || !s.presentes.length) return false;
+  P = Object.assign(s, { pos: DISPOSITIONS[s.dispo](), presentes: new Set(s.presentes), debut: Date.now() });
+  return true;
+}
+
+/* ===== 6. Le dessin du plateau ===== */
+function dessiner() {
+  const zone = $('#tuiles'), pl = $('#plateau'), pos = P.pos;
+  const xs = pos.map(p => p[0]), ys = pos.map(p => p[1]), zmax = Math.max(...pos.map(p => p[2]));
+  const minX = Math.min(...xs), maxX = Math.max(...xs) + 2, minY = Math.min(...ys), maxY = Math.max(...ys) + 2;
+  // taille d'une tuile pour que tout le plateau tienne à l'écran
+  const W = Math.min((pl.clientWidth - 16) / ((maxX - minX) / 2 + zmax * .17 + .3), (pl.clientHeight - 16) / (((maxY - minY) / 2) * 1.3 + zmax * .17 + .3));
+  const Ht = W * 1.3, dz = W * .17; // dz = décalage de chaque étage (effet 3D)
+  zone.style.fontSize = W + 'px';
+  const largeur = (maxX - minX) / 2 * W + zmax * dz, hauteur = (maxY - minY) / 2 * Ht + zmax * dz;
+  zone.style.width = largeur + 'px'; zone.style.height = hauteur + 'px'; zone.style.marginLeft = (-largeur / 2) + 'px'; zone.style.marginTop = (-hauteur / 2) + 'px';
+  const libres = new Set(tuilesLibres(pos, P.presentes));
+  zone.innerHTML = [...P.presentes].sort((a, b) => pos[a][2] - pos[b][2] || pos[a][1] - pos[b][1] || pos[a][0] - pos[b][0]).map(i => {
+    const [x, y, z] = pos[i];
+    const gauche = (x - minX) / 2 * W + zmax * dz - z * dz, haut = (y - minY) / 2 * Ht + zmax * dz - z * dz - (zmax ? dz * 0 : 0);
+    return `<div class="tuile ${libres.has(i) ? '' : 'bloquee'} ${selection === i ? 'sel' : ''}" data-i="${i}" role="button" aria-label="${esc(P.faces[i])}"
+      style="left:${gauche}px;top:${haut}px;width:${W}px;height:${Ht}px;z-index:${z * 2000 + y * 40 + x};--z:${z}"><svg viewBox="0 0 60 78">${faceTuile(P.faces[i])}</svg></div>`;
+  }).join('');
+  majCompteurs(libres);
+  const dos = { vert: '#1f7a5e', bleu: '#1f4f9a', bois: '#7a4a1f' }[reglages.fond]; document.body.style.setProperty('--dos', dos);
+  if (!P.presentes.size) victoire();
+  else if (!pairesJouables(libres).length) setTimeout(bloque, 400);
+}
+/* Les paires jouables parmi les tuiles libres */
+function pairesJouables(libres) {
+  const l = [...(libres || tuilesLibres(P.pos, P.presentes))], r = [];
+  for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) if (vontEnsemble(P.faces[l[a]], P.faces[l[b]])) r.push([l[a], l[b]]);
+  return r;
+}
+function majCompteurs(libres) {
+  $('#reste').textContent = P.presentes.size; $('#coups').textContent = pairesJouables(libres).length;
+  $('#bt-annuler').disabled = !P.historique.length;
+  $('#titre').textContent = t('l_' + P.dispo);
+}
+setInterval(() => { if (!P) return; const s = Math.floor(tempsEcoule() / 1000); $('#temps').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 500);
+addEventListener('resize', () => P && dessiner());
+
+/* ===== 7. Jouer : toucher deux tuiles libres qui vont ensemble ===== */
+$('#tuiles').addEventListener('click', e => {
+  const el = e.target.closest('.tuile'); if (!el) return;
+  audio(); const i = +el.dataset.i;
+  if (!estLibre(i, P.pos, P.presentes)) { el.classList.remove('non'); void el.offsetWidth; el.classList.add('non'); message(t('nonLibre')); son('non'); vibrer(30); return; }
+  if (selection === null) { selection = i; el.classList.add('sel'); son('clic'); return; }
+  if (selection === i) { selection = null; el.classList.remove('sel'); return; }
+  if (vontEnsemble(P.faces[selection], P.faces[i])) {
+    const a = selection, b = i; selection = null;
+    [a, b].forEach(k => { const t = document.querySelector(`.tuile[data-i="${k}"]`); if (t) t.classList.add('part'); });
+    son('paire'); vibrer(20);
+    setTimeout(() => { P.presentes.delete(a); P.presentes.delete(b); P.historique.push([a, b]); sauverPartie(); dessiner(); }, 300);
+  } else { // pas la même : on sélectionne la nouvelle
+    document.querySelectorAll('.tuile.sel').forEach(x => x.classList.remove('sel'));
+    selection = i; el.classList.add('sel'); son('clic');
+  }
+});
+function indice() {
+  const p = pairesJouables(); if (!p.length) return message(t('pasDIndice'));
+  const [a, b] = p[Math.floor(Math.random() * p.length)]; P.indices++;
+  [a, b].forEach(k => { const el = document.querySelector(`.tuile[data-i="${k}"]`); if (el) { el.classList.remove('indice'); void el.offsetWidth; el.classList.add('indice'); } });
+  son('clic');
+}
+function annuler() {
+  const d = P.historique.pop(); if (!d) return;
+  d.forEach(k => P.presentes.add(k)); selection = null; sauverPartie(); dessiner(); son('clic');
+}
+/* Mélanger les tuiles restantes, en gardant une partie possible à finir */
+function melangerReste() {
+  const restantes = [...P.presentes], faces = restantes.map(i => P.faces[i]);
+  // on refait des paires avec les faces restantes (fleurs entre elles, saisons entre elles, le reste à l'identique)
+  const groupes = {}; faces.forEach(f => { const g = f[0] === 'f' || f[0] === 's' ? f[0] : f; (groupes[g] = groupes[g] || []).push(f); });
+  const paires = []; Object.values(groupes).forEach(g => { for (let k = 0; k + 1 < g.length; k += 2) paires.push([g[k], g[k + 1]]); });
+  const nouvelles = fabriquer(P.pos, restantes, paires); if (!nouvelles) return;
+  Object.assign(P.faces, nouvelles); selection = null; $('#voile').classList.remove('on'); sauverPartie(); dessiner(); son('melange');
+}
+
+/* ===== 8. Sons, vibrations, messages, confettis ===== */
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+/* le « clac » d'une tuile en ivoire : un bruit très court filtré + une petite note boisée */
+function claque(f = 2400, vol = .3) {
+  const a = audio(); if (!a) return; const n = a.sampleRate * .05, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 2; g.gain.value = vol;
+  s.connect(fl).connect(g).connect(a.destination); s.start();
+}
+function note(f, d = .25, vol = .12) { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+function son(k) {
+  if (!reglages.son) return;
+  if (k === 'clic') claque(2600, .25);
+  if (k === 'paire') { claque(1800, .35); setTimeout(() => claque(2200, .3), 70); note(880, .3, .08); setTimeout(() => note(1320, .35, .07), 90); }
+  if (k === 'non') note(180, .15, .12);
+  if (k === 'melange') for (let i = 0; i < 8; i++) setTimeout(() => claque(1500 + Math.random() * 1500, .2), i * 45);
+  if (k === 'victoire') [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => note(f, .5, .12), i * 130));
+}
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+function message(txt) { const m = $('#message'); m.textContent = txt; m.classList.add('on'); clearTimeout(message.t); message.t = setTimeout(() => m.classList.remove('on'), 1600); }
+const toile = $('#confettis'), cx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 220) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#E8C068', '#C21D1D', '#1F8A4C', '#1E5BB8', '#FFF8E7'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  cx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; cx.save(); cx.translate(m.x, m.y); cx.rotate(m.r); cx.fillStyle = m.c; cx.fillRect(-m.t / 2, -m.t / 3, m.t, m.t * .66); cx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; cx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ===== 9. Les fenêtres ===== */
+function ouvrir(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+const fmt = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function victoire() {
+  const temps = tempsEcoule(); P.ecoule = temps; enPause = true;
+  const records = charger('mj_records', {}), ancien = records[P.dispo], nouveau = !ancien || temps < ancien;
+  if (nouveau) { records[P.dispo] = temps; sauver('mj_records', records); }
+  localStorage.removeItem('mj_partie');
+  son('victoire'); confettis(); vibrer([80, 60, 80, 60, 200]);
+  ouvrir(`<h2>🀄 ${esc(t('bravo'))}</h2><p style="text-align:center">${esc(t('gagne'))}</p>
+    <div class="stats"><div><b>${fmt(temps)}</b><small>${esc(t('temps'))}</small></div><div><b>${fmt(records[P.dispo])}</b><small>${esc(nouveau ? t('nouveauRecord') : t('record'))}</small></div><div><b>${P.indices}</b><small>${esc(t('coups'))}</small></div></div>
+    <button class="btn or" data-a="rejouer">${esc(t('rejouer'))}</button><button class="btn" data-a="menu">${esc(t('disposition'))}</button>`);
+}
+function bloque() {
+  if (!P.presentes.size || pairesJouables().length || $('#voile').classList.contains('on')) return;
+  ouvrir(`<h2>😕 ${esc(t('bloque'))}</h2><p style="text-align:center">${esc(t('bloqueAide'))}</p>
+    <button class="btn or" data-a="melanger">🔀 ${esc(t('melanger'))}</button><button class="btn" data-a="annuler">↩️ ${esc(t('annuler'))}</button>`);
+}
+function menu() {
+  const records = charger('mj_records', {});
+  ouvrir(`<h2>Mahjong</h2>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nom)}">${l.toUpperCase()}</button>`).join('')}</div>
+    <b>${esc(t('disposition'))}</b><div class="choix">${Object.keys(DISPOSITIONS).map(d => `<button class="${reglages.dispo === d ? 'on' : ''}" data-a="dispo" data-d="${d}"><b>${esc(t('l_' + d))}</b><small>${esc(t('l_' + d + 'Aide'))}${records[d] ? ' · 🏆 ' + fmt(records[d]) : ''}</small></button>`).join('')}</div>
+    ${innerHeight > innerWidth ? `<p class="tourner">📱↻ ${esc(t('tourner'))}</p>` : ''}
+    <b>${esc(t('fond'))}</b><div class="seg">${['vert', 'bleu', 'bois'].map(f => `<button class="${reglages.fond === f ? 'on' : ''}" data-a="fond" data-f="${f}">${esc(t(f))}</button>`).join('')}</div>
+    <b>${esc(t('sons'))}</b><div class="seg">${[true, false].map(v => `<button class="${reglages.son === v ? 'on' : ''}" data-a="son" data-v="${v}">${esc(t(v ? 'oui' : 'non'))}</button>`).join('')}</div>
+    <button class="btn or" data-a="jouerDispo">${esc(t('jouer'))} · ${esc(t('l_' + reglages.dispo))}</button>
+    <button class="btn" data-a="recommencer">${esc(t('recommencer'))}</button>
+    <button class="btn" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn" data-a="fermer" style="background:#777;box-shadow:0 4px 0 #444">${esc(t('fermer'))}</button>`);
+}
+function appliquerReglages() { sauver('mj_reglages', reglages); document.body.className = reglages.fond === 'vert' ? '' : reglages.fond; }
+function libellesBoutons() { [['bt-menu', 'menu'], ['bt-indice', 'indice'], ['bt-annuler', 'annuler'], ['bt-melanger', 'melanger'], ['bt-nouvelle', 'nouvelle']].forEach(([id, k]) => { $('#' + id + ' span').textContent = t(k); }); document.documentElement.lang = LG; }
+const actions = {
+  menu, indice, annuler: () => { $('#voile').classList.remove('on'); annuler(); }, melanger: melangerReste,
+  nouvelle: () => { $('#voile').classList.remove('on'); enPause = false; nouvellePartie(); },
+  rejouer: () => { $('#voile').classList.remove('on'); enPause = false; nouvellePartie(); },
+  recommencer: () => { $('#voile').classList.remove('on'); enPause = false; recommencer(); },
+  fermer: () => $('#voile').classList.remove('on'),
+  regles: () => ouvrir(`<h2>${esc(t('regles'))}</h2><p>${esc(t('texteRegles'))}</p><div style="display:flex;gap:6px;justify-content:center">${['f1', 'f3', 's2', 's4'].map(c => `<svg viewBox="0 0 60 78" style="width:52px;height:68px;background:#fffdf4;border-radius:7px;box-shadow:2px 3px 0 #1f7a5e">${faceTuile(c)}</svg>`).join('')}</div><button class="btn" data-a="menu">OK</button>`),
+  langue: b => { LG = b.dataset.l; sauver('mj_langue', LG); libellesBoutons(); dessiner(); menu(); },
+  dispo: b => { reglages.dispo = b.dataset.d; appliquerReglages(); menu(); },
+  jouerDispo: () => { $('#voile').classList.remove('on'); enPause = false; nouvellePartie(reglages.dispo); },
+  fond: b => { reglages.fond = b.dataset.f; appliquerReglages(); dessiner(); menu(); },
+  son: b => { reglages.son = b.dataset.v === 'true'; appliquerReglages(); menu(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; audio(); const f = actions[b.dataset.a]; if (f) f(b); });
+// le chrono s'arrête quand l'appli passe en arrière-plan
+document.addEventListener('visibilitychange', () => { if (!P) return; if (document.hidden) { P.ecoule = tempsEcoule(); enPause = true; sauverPartie(); } else if (P.presentes.size) { P.debut = Date.now(); enPause = false; } });
+
+/* ===== Démarrage : on reprend la partie en cours, ou on en commence une ===== */
+appliquerReglages(); libellesBoutons();
+if (chargerPartie()) dessiner(); else nouvellePartie();
+}
+</script>
+</body>
+</html>

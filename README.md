@@ -3,6 +3,13 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Mahjong solitaire (`mahjong/`)
+
+Jeu en solo. Les 42 tuiles différentes (caractères, cercles, bambous, vents, dragons, fleurs, saisons) sont dessinées
+en SVG dans `tuiles.js`. Quatre dispositions : Tortue (144 tuiles, la classique), Pyramide (120), Tour (106), Petit jardin (56).
+Chaque partie est fabriquée en retirant des paires libres d'un plateau plein : elle a donc toujours une solution.
+Indice, annulation, mélange (qui garde une solution), chrono, record par disposition, 3 tapis, partie sauvegardée.
+
 ## Time's Up en ligne (`timesup-en-ligne/`)
 
 En équipes (2 à 4), chacun sur son téléphone. Les mêmes cartes servent pour toutes les manches :

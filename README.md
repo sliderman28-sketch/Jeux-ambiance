@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Yams 3D (`yams-en-ligne/`)
+Yams avec de vrais dés en 3D (three.js, réduit dans `lib/trois.js`), seul ou de 2 à 8 joueurs en ligne, avec des robots.
+- Touchez un dé pour le garder ; secouez le téléphone pour lancer (option).
+- Versions : Classique (13 cases) ou 3 colonnes (↓ descendante, libre, ↑ montante).
+- Couleur des dés au choix pour chaque joueur, record solo, 6 langues.
+
 ## Couleurs Folles en ligne (`couleurs-en-ligne/`)
 Jeu de cartes de défausse de 2 à 10 joueurs, chacun sur son téléphone, avec des robots pour compléter la table. Cartes dessinées en SVG dans `cartes.js`.
 - 4 versions : Classique (108 cartes), Recto-Verso (cartes Jour/Nuit, carte Retourne), Tout Joker, Sans Pitié (+6, +10, roulette, élimination à 25 cartes).

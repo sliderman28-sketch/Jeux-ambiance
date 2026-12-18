@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1a16">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Yams 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : salle de jeu sombre, tapis vert, touches dorées ===== */
+:root{--fond:#0f1a16;--carteUI:#18261f;--bord:rgba(255,255,255,.12);--or:#F5B42A;--vert:#1f8a55}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond)}
+body{color:#f2f5f3;font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(80% 45% at 50% 0%,rgba(31,138,85,.35),transparent 70%),var(--fond) fixed}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--bord);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-family:Inter,sans-serif;font-size:16px;letter-spacing:normal;text-transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.btn{display:block;width:100%;min-height:52px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#f5b42a,#e8892a);color:#2a1700;font-family:'Archivo Black',sans-serif;font-size:17px;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(245,180,42,.3)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:var(--carteUI);border:1px solid var(--bord);box-shadow:none;color:#f2f5f3;font-family:Inter,sans-serif;font-weight:700}
+.btn.vert{background:linear-gradient(135deg,#2bb673,#16804f);color:#fff}
+.btn.petit{min-height:44px;font-size:15px}
+.bloc{background:rgba(24,38,31,.9);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:16px}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c8102e;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:2vh;display:grid;justify-items:center;gap:8px}
+.logo h1{font-size:clamp(40px,13vw,60px);background:linear-gradient(180deg,#fff,#f5b42a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.petitsdes{display:flex;gap:10px;justify-content:center}
+.petitsdes svg{width:46px;height:46px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45));animation:sauter 1.8s ease-in-out infinite}
+.petitsdes svg:nth-child(2){animation-delay:.15s}.petitsdes svg:nth-child(3){animation-delay:.3s}.petitsdes svg:nth-child(4){animation-delay:.45s}.petitsdes svg:nth-child(5){animation-delay:.6s}
+@keyframes sauter{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-14px) rotate(14deg)}}
+.sous{font-size:15px;opacity:.85;max-width:330px}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:38px;min-width:46px;border-radius:99px;border:1px solid var(--bord);font-size:13px;padding:0 10px}
+.langues button.on{background:#fff;color:#111}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Archivo Black',sans-serif;font-size:52px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;font-family:Inter,sans-serif;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:#c8102e;font-size:14px;line-height:1}
+.pastille{width:14px;height:14px;border-radius:4px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);flex:none}
+.hors{opacity:.45}
+.themes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.themes button{width:46px;height:46px;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.4);position:relative}
+.themes button.on{outline:3px solid var(--or);outline-offset:3px}
+.themes button i{position:absolute;width:9px;height:9px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.versions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.versions button{border-radius:14px;padding:12px 10px;background:rgba(255,255,255,.04);border:2px solid var(--bord);display:grid;gap:4px;text-align:center}
+.versions button small{font-size:12px;font-weight:500;opacity:.7;line-height:1.3}
+.versions button.on{border-color:var(--or);background:rgba(245,180,42,.12)}
+/* ----- Jeu ----- */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{font-size:18px;flex:1}
+.badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.12)}
+.rond{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:17px;flex:none}
+.scores{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.scores::-webkit-scrollbar{display:none}
+.sj{flex:none;display:flex;align-items:center;gap:8px;background:rgba(24,38,31,.9);border:2px solid var(--bord);border-radius:14px;padding:6px 10px;min-height:44px}
+.sj.courant{border-color:var(--or);box-shadow:0 0 14px rgba(245,180,42,.35)}
+.sj.vue{background:rgba(245,180,42,.14)}
+.sj b{font-size:14px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sj span{font-family:'Archivo Black',sans-serif;font-size:16px}
+.info{text-align:center;margin:0;font-size:15px;min-height:21px}
+.info.moi{color:var(--or);font-family:'Archivo Black',sans-serif;font-size:17px}
+#zone3d{position:relative;margin:0 -14px;display:flex;justify-content:center}
+.toile3d{display:block;touch-action:manipulation}
+.lancers{position:absolute;top:10px;right:24px;display:flex;gap:5px}
+.lancers i{width:11px;height:11px;border-radius:50%;background:var(--or);box-shadow:0 0 8px rgba(245,180,42,.7)}
+.lancers i.vide{background:rgba(255,255,255,.18);box-shadow:none}
+.plateau2d{display:flex;gap:10px;justify-content:center;padding:30px 10px;background:radial-gradient(circle,#1f8a55,#0b4a2c);border:10px solid #6b3a1e;border-radius:18px;width:100%}
+.plateau2d button{width:56px;height:56px;transition:transform .2s}
+.plateau2d button.garde{transform:translateY(14px)}
+.plateau2d button.roule{animation:roule .6s}
+@keyframes roule{0%{transform:rotate(0) translateY(-30px)}100%{transform:rotate(720deg)}}
+.commandes{display:flex;gap:8px}
+.commandes .btn{flex:1}
+.commandes .btn.sombre{flex:0 0 auto;width:auto;padding:0 14px}
+.confirmer{display:flex;gap:8px;align-items:center;background:rgba(245,180,42,.15);border:2px solid var(--or);border-radius:16px;padding:8px;animation:monte .2s}
+.confirmer .btn{flex:1;min-height:46px;font-size:15px}
+.confirmer .btn.sombre{flex:0 0 auto;width:auto;padding:0 14px}
+@keyframes monte{from{transform:translateY(16px);opacity:0}}
+.feuille{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:15px}
+.feuille th{font-size:12px;opacity:.75;font-weight:800;padding:2px 4px}
+.feuille td{padding:0}
+.feuille td.lib{padding:6px 10px;background:rgba(24,38,31,.9);border-radius:10px 0 0 10px;white-space:nowrap}
+.feuille td.lib i{font-style:normal;font-size:19px;margin-right:6px;vertical-align:-2px}
+.feuille .val{display:grid;place-items:center;height:38px;min-width:54px;background:rgba(24,38,31,.9);font-family:'Archivo Black',sans-serif;font-size:16px;width:100%}
+.feuille td:last-child .val{border-radius:0 10px 10px 0}
+.feuille .val.zero{color:rgba(255,255,255,.35);text-decoration:line-through}
+.feuille .val.pot{color:var(--or);background:rgba(245,180,42,.1);font-family:Inter,sans-serif;font-weight:800;box-shadow:inset 0 0 0 1px rgba(245,180,42,.35)}
+.feuille .val.pot.nul{color:rgba(255,255,255,.45);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.feuille .val.sel{background:var(--or);color:#2a1700}
+.feuille .val.bloque{opacity:.35}
+.feuille .val.dernier{animation:eclat 1.2s}
+@keyframes eclat{0%{background:var(--or);color:#2a1700}}
+.feuille tr.st td.lib,.feuille tr.st .val{background:rgba(255,255,255,.06);font-size:13px}
+.feuille2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
+.feuille2 .feuille{font-size:13px;border-spacing:0 2px}
+.feuille2 .feuille td.lib{padding:4px 6px;white-space:normal;line-height:1.1;height:32px}
+.feuille2 .feuille td.lib i{font-size:16px;margin-right:3px}
+.feuille2 .feuille .val{height:32px;min-width:38px;font-size:15px}
+.feuille .val small{font-size:10px;opacity:.6;margin-left:1px}
+.feuille .val{grid-auto-flow:column;align-items:baseline;justify-content:center;align-content:center}
+.feuille tr.tot td.lib,.feuille tr.tot .val{background:rgba(245,180,42,.18);font-family:'Archivo Black',sans-serif}
+.yams-flash{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:'Archivo Black',sans-serif;font-size:clamp(48px,16vw,84px);color:#fff;text-shadow:0 0 30px #f5b42a,0 6px 0 #b67a07;z-index:65;pointer-events:none;animation:yams 2s forwards}
+@keyframes yams{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* ----- Fin ----- */
+.podium{text-align:center;display:grid;gap:8px;justify-items:center;padding:2vh 0 0}
+.podium .gros{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,8vw,36px);line-height:1.1}
+.classement{display:grid;gap:8px}
+.classement div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(24,38,31,.9);border:1px solid var(--bord);border-radius:14px;padding:12px}
+.classement div.premier{border-color:var(--or);background:rgba(245,180,42,.14)}
+.classement b{font-family:'Archivo Black',sans-serif;font-size:20px}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--carteUI);border:1px solid var(--bord);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px;animation:monte .25s ease-out}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 60px);background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script type="module">
+/* =====================================================================
+   YAMS 3D — EN LIGNE
+   Chacun joue sur son téléphone. Le créateur (l'« hôte ») garde la partie :
+   les dés, les feuilles de score, à qui c'est le tour, et fait jouer les robots.
+   Les dés en 3D sont dessinés par des3d.js.
+   ===================================================================== */
+import { creerPlateau, THEMES } from './des3d.js?v=1';
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+const de6 = () => 1 + Math.floor(Math.random() * 6);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('ym_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+
+/* ===== 1. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir, solo) {
+  fermerCanal();
+  if (solo) { canal = { envoyer: () => {}, fermer: () => {} }; return; } // en solo, personne à prévenir
+  const nom = 'yams-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); }; // personne ne peut se faire passer pour l'hôte
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null; // garde l'écran allumé pendant la partie
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 2. Sons et confettis ===== */
+let AC = null;
+const SONS = { bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+function jouer(nom, vol = 1) { const a = audio(), s = tampons[nom]; if (!a || !s || s === 'en cours') return; const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination); l.start(); }
+function bip(f, d = .12, vol = .12) { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+/* « toc » : un dé qui cogne le tapis ou un autre dé */
+function toc(force = 1) {
+  const a = audio(); if (!a) return;
+  const d = .045, n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1800; f.Q.value = 1.2; g.gain.value = .55 * force;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+/* le bruit des dés secoués dans la main avant de les lancer */
+function secouerSon() { for (let k = 0; k < 7; k++) setTimeout(() => toc(.25 + Math.random() * .25), k * 38 + Math.random() * 20); }
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#f5b42a', '#ffffff', '#2bb673', '#c8102e', '#1f4fd1'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   3. LES RÈGLES DU YAMS (calcul des points)
+   ===================================================================== */
+const CASES = ['1', '2', '3', '4', '5', '6', 'brelan', 'carre', 'full', 'petite', 'grande', 'yams', 'chance'];
+const HAUT = CASES.slice(0, 6), BAS = CASES.slice(6);
+const ICONES = { 1: '⚀', 2: '⚁', 3: '⚂', 4: '⚃', 5: '⚄', 6: '⚅' };
+const colonnesDe = version => version === 'triple' ? ['D', 'L', 'M'] : ['L'];
+/* Combien rapporte la case c avec ces 5 dés */
+function scorer(d, c) {
+  const n = [0, 0, 0, 0, 0, 0, 0]; d.forEach(v => n[v]++);
+  const somme = d.reduce((a, b) => a + b, 0);
+  if (/^[1-6]$/.test(c)) return n[+c] * +c;
+  if (c === 'brelan') { for (let v = 6; v >= 1; v--) if (n[v] >= 3) return 3 * v; return 0; }
+  if (c === 'carre') { for (let v = 6; v >= 1; v--) if (n[v] >= 4) return 4 * v; return 0; }
+  if (c === 'full') return n.includes(3) && n.includes(2) ? 25 : 0;
+  const suite = k => { for (let a = 1; a <= 7 - k; a++) { let ok = true; for (let v = a; v < a + k; v++) if (!n[v]) ok = false; if (ok) return true; } return false; };
+  if (c === 'petite') return suite(4) ? 30 : 0;
+  if (c === 'grande') return suite(5) ? 40 : 0;
+  if (c === 'yams') return n.includes(5) ? 50 : 0;
+  if (c === 'chance') return somme;
+  return 0;
+}
+const estYams = d => d.every(v => v === d[0]);
+/* Les cases qu'on a le droit de remplir dans une colonne (↓ dans l'ordre, ↑ à l'envers, libre partout) */
+function casesPermises(feuille, col) {
+  const vides = CASES.filter(c => feuille.cols[col][c] == null);
+  if (col === 'D') return vides.slice(0, 1);
+  if (col === 'M') return vides.slice(-1);
+  return vides;
+}
+/* Les totaux d'une colonne */
+function totaux(feuille, col) {
+  const k = feuille.cols[col], haut = HAUT.reduce((s, c) => s + (k[c] || 0), 0), bas = BAS.reduce((s, c) => s + (k[c] || 0), 0);
+  const bonus = haut >= 63 ? 35 : 0, by = (feuille.by[col] || 0) * 100;
+  return { haut, bonus, bas, by, total: haut + bonus + bas + by };
+}
+const totalJoueur = (f, version) => colonnesDe(version).reduce((s, col) => s + totaux(f, col).total, 0);
+const feuillePleine = (f, version) => colonnesDe(version).every(col => CASES.every(c => f.cols[col][c] != null));
+
+/* =====================================================================
+   4. CÔTÉ HÔTE : il garde la partie et arbitre
+   ===================================================================== */
+let H = null, J = null;
+const NOMS_ROBOTS = ['Robo', 'Bip', 'Pixel', 'Nova', 'Turbo', 'Zorg', 'Gadget', 'Kiwi'];
+const LISTE_THEMES = Object.keys(THEMES);
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+const themeLibre = () => LISTE_THEMES.find(th => !H.joueurs.some(p => p.theme === th)) || LISTE_THEMES[H.joueurs.length % LISTE_THEMES.length];
+function creerPartie(solo) {
+  const r = charger('ym_reglages', {});
+  H = { code: nouveauCode(), solo: !!solo, phase: 'salon', version: r.version === 'triple' ? 'triple' : 'classique',
+        joueurs: [{ id: 'hote', nom: r.nomHote || charger('ym_prenom', '') || '🎲', vu: Date.now(), theme: THEMES[r.theme] ? r.theme : 'ivoire' }],
+        des: [1, 2, 3, 4, 5], gardes: [false, false, false, false, false], lancers: 0, lancerN: 0, graine: 7, evt: { n: 0 }, evts: [], remplace: {} };
+  demarrerHote();
+  if (solo) lancerPartie();
+}
+let H_battement = null;
+function demarrerHote() {
+  J = null; effacer('ym_joueur');
+  ouvrirCanal(H.code, recevoirHote, H.solo); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); else { rendre(); piloter(); } } }, 2000);
+  piloter();
+}
+function sauverHote() { if (H) sauver('ym_hote', Object.assign({}, H, { dernierE: null, maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('ym_reglages', { version: H.version, nomHote: moi ? moi.nom : '', theme: moi ? moi.theme : 'ivoire' }); }
+const enLigne = p => p.bot || p.id === 'hote' || Date.now() - p.vu < 12000;
+const evenement = (k, vals) => { H.evts.push(Object.assign({ k }, vals || {})); };
+function etatPublic() {
+  return { code: H.code, solo: H.solo, phase: H.phase, version: H.version, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, bot: !!p.bot, theme: p.theme, en_ligne: enLigne(p) })),
+    ordre: H.ordre || [], tour: H.tour || 0, des: H.des, gardes: H.gardes, lancers: H.lancers, lancerN: H.lancerN, graine: H.graine,
+    feuilles: H.feuilles || {}, dernier: H.dernier || null, remplace: H.remplace, evt: H.evt };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() {
+  if (H.evts.length) { H.evt = { n: H.evt.n + 1, l: H.evts }; H.evts = []; }
+  const E = etatPublic(); reagir(H.dernierE, E, 'hote'); H.dernierE = JSON.parse(JSON.stringify(E));
+  rendre(); diffuser(); piloter();
+}
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p && !p.bot) { p.vu = Date.now(); if (!m.robot && H.remplace[id] && m.type === 'act') delete H.remplace[id]; }
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '🎲';
+    if (p) p.nom = nom;
+    else { if (H.phase !== 'salon' || H.joueurs.length >= 8) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now(), theme: themeLibre() }); bip(660, .15); }
+    diffuser(); H.phase === 'salon' ? majSalon() : maj(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return true; }
+  if (m.type !== 'act' || !p) return false;
+  const d = m.d && typeof m.d === 'object' ? m.d : {};
+  const aLui = H.phase === 'jeu' && H.ordre[H.tour] === id;
+  let ok = false;
+  switch (m.a) {
+    case 'lancer': // relancer les dés non gardés
+      if (!aLui || H.lancers >= 3 || H.gardes.every(Boolean)) break;
+      H.des = H.des.map((v, i) => H.gardes[i] ? v : de6());
+      H.lancers++; H.lancerN++; H.graine = 1 + Math.floor(Math.random() * 2e9);
+      evenement('lancer', { qui: id, yams: estYams(H.des) }); ok = true; break;
+    case 'garder': // garder ou libérer un dé
+      if (!aLui || H.lancers < 1 || H.lancers >= 3) break;
+      { const i = +d.i; if (!(i >= 0 && i < 5)) break; H.gardes[i] = !H.gardes[i]; ok = true; } break;
+    case 'gardes': // les robots choisissent tous leurs dés d'un coup
+      if (!aLui || H.lancers < 1 || H.lancers >= 3 || !Array.isArray(d.g)) break;
+      H.gardes = [0, 1, 2, 3, 4].map(i => !!d.g[i]); ok = true; break;
+    case 'inscrire': ok = aLui && inscrire(id, d.col, d.c); break;
+    case 'theme': if (THEMES[d.t]) { p.theme = d.t; if (id === 'hote') sauverReglages(); ok = true; if (H.phase === 'salon') { diffuser(); rendreSalon(); return true; } } break;
+    case 'remplacer': if (id === 'hote' && H.phase === 'jeu') { H.remplace[d.id] = true; ok = true; } break;
+    case 'nouvelle': if (id === 'hote' && H.phase === 'fin') { H.phase = 'salon'; H.dernierE = null; diffuser(); rendre(true); return true; } break;
+  }
+  if (ok) maj();
+  return ok;
+}
+function lancerPartie() {
+  H.ordre = H.joueurs.map(p => p.id); H.tour = 0;
+  H.feuilles = {};
+  for (const id of H.ordre) { H.feuilles[id] = { cols: {}, by: {} }; colonnesDe(H.version).forEach(col => { H.feuilles[id].cols[col] = {}; H.feuilles[id].by[col] = 0; }); }
+  H.des = [1, 2, 3, 4, 5].map(de6); H.gardes = [false, false, false, false, false]; H.lancers = 0; H.lancerN = 0; H.graine = 1 + Math.floor(Math.random() * 1e6);
+  H.dernier = null; H.remplace = {}; H.phase = 'jeu';
+  if (!H.solo) sauverReglages();
+  evenement('debut'); maj();
+}
+/* Inscrire un score dans une case, puis passer au joueur suivant */
+function inscrire(id, col, c) {
+  const f = H.feuilles[id];
+  if (H.lancers < 1 || !f || !f.cols[col] || !casesPermises(f, col).includes(c)) return false;
+  const pts = scorer(H.des, c);
+  // un Yams de plus, alors que la case Yams vaut déjà 50 : +100
+  const bonusYams = estYams(H.des) && Object.keys(f.cols).some(k => f.cols[k].yams === 50);
+  if (bonusYams) f.by[col] = (f.by[col] || 0) + 1;
+  f.cols[col][c] = pts;
+  H.dernier = { qui: id, col, c, pts };
+  evenement('inscrit', { qui: id, col, c, pts, bonusYams });
+  // au suivant
+  H.gardes = [false, false, false, false, false]; H.lancers = 0;
+  if (H.ordre.every(x => feuillePleine(H.feuilles[x], H.version))) { H.phase = 'fin'; evenement('fin'); return true; }
+  for (let k = 0; k < H.ordre.length; k++) { H.tour = (H.tour + 1) % H.ordre.length; if (!feuillePleine(H.feuilles[H.ordre[H.tour]], H.version)) break; }
+  return true;
+}
+
+/* ----- Les robots : ils essaient des centaines de lancers « dans leur tête » ----- */
+const BASE = { 1: 3, 2: 6, 3: 9, 4: 12, 5: 15, 6: 18, brelan: 15, carre: 8, full: 15, petite: 18, grande: 13, yams: 7, chance: 21 };
+function valeurCase(f, col, c, pts) {
+  if (/^[1-6]$/.test(c)) {
+    const haut = HAUT.reduce((s, k) => s + (f.cols[col][k] || 0), 0);
+    let v = (pts - 3 * +c) * 1.3;
+    if (haut < 63 && haut + pts >= 63) v += 22;
+    return v;
+  }
+  return pts - BASE[c];
+}
+function meilleureCase(id, des) {
+  const f = H.feuilles[id]; let best = null;
+  for (const col of colonnesDe(H.version)) for (const c of casesPermises(f, col)) {
+    const pts = scorer(des, c), v = valeurCase(f, col, c, pts) + (col === 'L' && H.version === 'triple' ? -1.5 : 0);
+    if (!best || v > best.v) best = { col, c, pts, v };
+  }
+  return best;
+}
+function garderGlouton(e) { // pour imaginer le lancer suivant : garder la plus grosse série ou un début de suite
+  const n = [0, 0, 0, 0, 0, 0, 0]; e.forEach(v => n[v]++);
+  for (const a of [2, 1, 3]) if (n[a] && n[a + 1] && n[a + 2] && n[a + 3]) { const vus = new Set(); return e.map(v => v >= a && v <= a + 3 && !vus.has(v) && vus.add(v)); }
+  let v = 6; for (let k = 6; k >= 1; k--) if (n[k] > n[v]) v = k;
+  return e.map(x => x === v);
+}
+function choisirGardes(id) {
+  const d = H.des, reste = 3 - H.lancers;
+  let best = { m: 31, v: meilleureCase(id, d).v };
+  for (let m = 0; m < 31; m++) {
+    let tot = 0; const N = 45;
+    for (let k = 0; k < N; k++) {
+      let e = d.map((v, i) => (m >> i) & 1 ? v : de6());
+      if (reste === 2) { const g = garderGlouton(e); e = e.map((v, i) => g[i] ? v : de6()); }
+      tot += meilleureCase(id, e).v;
+    }
+    if (tot / N > best.v) best = { m, v: tot / N };
+  }
+  return best.m;
+}
+let H_robot = null;
+function piloter() {
+  if (!H || H.phase !== 'jeu' || H_robot) return;
+  const cur = H.ordre[H.tour], p = H.joueurs.find(x => x.id === cur);
+  if (!p || !(p.bot || H.remplace[cur])) return;
+  H_robot = setTimeout(() => { H_robot = null; if (H && H.phase === 'jeu' && H.ordre[H.tour] === cur) etapeRobot(cur); }, H.lancers === 0 ? 900 : 1900);
+}
+function actRobot(id, a, d) { return recevoirHote({ type: 'act', id, a, d: d || {}, robot: true }); }
+function etapeRobot(id) {
+  if (H.lancers === 0) return actRobot(id, 'lancer');
+  const inscrireMieux = () => { const b = meilleureCase(id, H.des); actRobot(id, 'inscrire', { col: b.col, c: b.c }); };
+  if (H.lancers >= 3) return inscrireMieux();
+  const m = choisirGardes(id);
+  if (m === 31) return inscrireMieux();
+  const g = [0, 1, 2, 3, 4].map(i => !!((m >> i) & 1));
+  if (g.some((x, i) => x !== H.gardes[i])) {
+    H_robot = setTimeout(() => { H_robot = null; if (H && H.phase === 'jeu' && H.ordre[H.tour] === id) { if (!actRobot(id, 'lancer')) inscrireMieux(); } }, 750);
+    actRobot(id, 'gardes', { g });
+  } else if (!actRobot(id, 'lancer')) inscrireMieux();
+}
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('ym_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('ym_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('ym_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte(t('dejaCommencee')); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('ym_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? (H.phase === 'salon' ? null : etatPublic()) : J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+const themeDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p && THEMES[p.theme] ? p.theme : 'ivoire'; };
+const libelle = c => /^[1-6]$/.test(c) ? t('c_' + c) : t('c_' + c);
+
+/* Sons et petits messages quand il se passe quelque chose */
+function reagir(avant, E, moi) {
+  const A = avant || {};
+  const aMoi = S => S && S.phase === 'jeu' && S.ordre && S.ordre[S.tour] === moi;
+  if (aMoi(E) && !aMoi(A)) { vibrer(60); setTimeout(() => { bip(784, .12, .14); setTimeout(() => bip(1047, .18, .14), 110); }, 250); vueAuto = true; selection = null; }
+  if (!E || !E.evt || !E.evt.l || (A.evt && A.evt.n === E.evt.n)) return;
+  for (const ev of E.evt.l) {
+    if (ev.k === 'lancer') { secouerSon(); if (ev.yams) setTimeout(() => { flashYams(); jouer('bravo'); confettis(140); vibrer([100, 50, 100, 50, 200]); }, 1400); }
+    if (ev.k === 'inscrit') { bip(ev.pts ? 660 : 220, .12, .12); if (ev.bonusYams) setTimeout(() => jouer('bravo'), 200); selection = null; }
+    if (ev.k === 'fin') setTimeout(() => { jouer('victoire'); confettis(240); }, 300);
+  }
+}
+function flashYams() { const d = document.createElement('div'); d.className = 'yams-flash'; d.textContent = t('yams'); document.body.appendChild(d); setTimeout(() => d.remove(), 2100); }
+
+/* =====================================================================
+   6. LES ÉCRANS
+   ===================================================================== */
+let dernierHTML = '', plateau = null, vueAuto = true, vue = null, selection = null;
+let htmlHaut = '', htmlBas = '';
+function poser(html) { if (html === dernierHTML) return; $('#app').innerHTML = html; dernierHTML = html; htmlHaut = htmlBas = ''; }
+/* Un petit dé en dessin plat (accueil, salon) */
+const PTS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
+const deSVG = (v, th) => { const T = THEMES[th] || THEMES.ivoire; return `<svg viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="22" fill="${T.corps}"/>${PTS[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${v === 1 && T.un ? 13 : 9}" fill="${v === 1 && T.un ? T.un : T.point}"/>`).join('')}</svg>`; };
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  if (E.phase === 'salon') {
+    const mon = E.joueurs.find(p => p.id === moi);
+    return poser(`<div class="logo"><div class="petitsdes">${[6, 5, 4, 3, 2].map((v, i) => deSVG(v, (E.joueurs[i] || {}).theme || 'ivoire')).join('')}</div><h1>${esc(t('titre'))}</h1></div>
+      <div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: E.code }))} · ${esc(t('v_' + E.version))}</h3><p style="margin:0">${esc(t('attenteLancement', { nom: E.nomHote }))}</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span><i class="pastille" style="background:${THEMES[p.theme] ? THEMES[p.theme].corps : '#fff'}"></i>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}</span>`).join('')}</div></div>
+      ${mon ? `<div class="bloc"><h3>${esc(t('mesDes'))}</h3>${choixThemes(mon.theme)}</div>` : ''}
+      <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button><button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!E.feuilles || !E.feuilles[moi]) return poser(`<div class="bloc">${esc(t('dejaCommencee'))}</div><button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">${esc(t('quitter'))}</button>`);
+  if (E.phase === 'jeu') return rendreJeu(E, moi);
+  poser(ecranFin(E, moi));
+}
+const choixThemes = actuel => `<div class="themes">${LISTE_THEMES.map(th => `<button class="${th === actuel ? 'on' : ''}" data-a="theme" data-t="${th}" style="background:${THEMES[th].corps}" aria-label="${th}"><i style="background:${THEMES[th].un || THEMES[th].point}"></i></button>`).join('')}</div>`;
+
+/* ----- L'écran de jeu : le haut et le bas sont redessinés, le plateau 3D reste en place ----- */
+function rendreJeu(E, moi) {
+  if (!$('#zone3d')) {
+    $('#app').innerHTML = '<div id="jeuHaut"></div><div id="zone3d"></div><div id="jeuBas"></div>'; dernierHTML = ''; htmlHaut = htmlBas = '';
+    if (!plateau) { plateau = creerPlateau(); plateau.surRebond(f => toc(f)); plateau.surTouche(toucherDe); }
+    plateau.oublier(); plateau.monter($('#zone3d'));
+  }
+  const courant = E.ordre[E.tour], aMoi = courant === moi;
+  if (vueAuto || !E.feuilles[vue]) vue = courant;
+  // le haut : titre, scores, phrase d'info
+  let haut = `<div class="haut"><h2>🎲 ${esc(t('titre'))}</h2>${E.version === 'triple' ? `<span class="badge">${esc(t('v_triple'))}</span>` : ''}<button class="rond" data-a="regles" aria-label="${esc(t('regles'))}">?</button></div>
+    <div class="scores">${E.ordre.map(id => `<button class="sj ${id === courant ? 'courant' : ''} ${id === vue ? 'vue' : ''}" data-a="voir" data-id="${esc(id)}"><i class="pastille" style="background:${THEMES[themeDe(E, id)].corps}"></i><b>${esc(nomDe(E, id))}</b><span>${totalJoueur(E.feuilles[id], E.version)}</span></button>`).join('')}</div>`;
+  const info = aMoi ? (E.lancers === 0 ? t('aToi') : E.lancers >= 3 ? t('choisisCase') : t('toucheGarder')) : t('tourDe', { nom: nomDe(E, courant) });
+  haut += `<p class="info ${aMoi ? 'moi' : ''}">${esc(info)}</p>`;
+  if (haut !== htmlHaut) { $('#jeuHaut').innerHTML = haut; htmlHaut = haut; }
+  // les dés
+  plateau.afficher({ des: E.des, gardes: E.gardes, lancerN: E.lancerN, graine: E.graine, theme: themeDe(E, courant) });
+  let ind = $('#zone3d .lancers'); if (!ind) { ind = document.createElement('div'); ind.className = 'lancers'; $('#zone3d').appendChild(ind); }
+  const indHTML = [0, 1, 2].map(i => `<i class="${i < 3 - E.lancers ? '' : 'vide'}"></i>`).join('');
+  if (ind.innerHTML !== indHTML) ind.innerHTML = indHTML;
+  // le bas : boutons, confirmation, feuille de score
+  const peutLancer = aMoi && E.lancers < 3 && !E.gardes.every(Boolean);
+  let bas = `<div class="commandes"><button class="btn" data-a="lancer" ${peutLancer ? '' : 'disabled'}>${esc(E.lancers ? t('lancerReste', { n: 3 - E.lancers }) : t('lancerDes'))}</button>
+    ${'DeviceMotionEvent' in window ? `<button class="btn sombre" data-a="secouer" aria-label="${esc(t('secouer'))}">${secouerActif ? '📳✓' : '📳'}</button>` : ''}</div>`;
+  if (selection && aMoi && E.lancers >= 1) {
+    const pts = scorer(E.des, selection.c);
+    bas += `<div class="confirmer"><button class="btn" data-a="inscrire">${esc(pts ? t('inscrire', { n: pts, case: libelle(selection.c) }) : t('barrer', { case: libelle(selection.c) }))}</button><button class="btn sombre" data-a="annulerSel">✕</button></div>`;
+  } else selection = null;
+  bas += feuilleHTML(E, vue, moi);
+  bas += H && !E.solo ? remplacerHTML(E) : '';
+  bas += `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  if (bas !== htmlBas) { $('#jeuBas').innerHTML = bas; htmlBas = bas; }
+}
+function remplacerHTML(E) {
+  const cur = E.ordre[E.tour], p = E.joueurs.find(x => x.id === cur);
+  return p && !p.bot && !p.en_ligne && !E.remplace[cur] ? `<button class="btn sombre petit" data-a="remplacer" data-id="${esc(cur)}">${esc(t('remplacer', { nom: p.nom }))}</button>` : '';
+}
+/* La feuille de score d'un joueur (avec les points possibles si c'est son tour) */
+function feuilleHTML(E, id, moi) {
+  const f = E.feuilles[id], cols = colonnesDe(E.version), courant = E.ordre[E.tour];
+  const montrerPot = id === courant && E.lancers >= 1, cliquable = montrerPot && id === moi;
+  const tots = Object.fromEntries(cols.map(col => [col, totaux(f, col)]));
+  const permises = Object.fromEntries(cols.map(col => [col, casesPermises(f, col)]));
+  const ligne = c => `<tr><td class="lib">${/^[1-6]$/.test(c) ? `<i>${ICONES[c]}</i>` : ''}${esc(libelle(c))}</td>${cols.map(col => {
+    const v = f.cols[col][c], der = E.dernier && E.dernier.qui === id && E.dernier.col === col && E.dernier.c === c;
+    if (v != null) return `<td><span class="val ${v === 0 ? 'zero' : ''} ${der ? 'dernier' : ''}">${v}</span></td>`;
+    if (montrerPot && permises[col].includes(c)) {
+      const p = scorer(E.des, c), sel = selection && selection.col === col && selection.c === c;
+      return `<td>${cliquable ? `<button class="val pot ${p ? '' : 'nul'} ${sel ? 'sel' : ''}" data-a="case" data-col="${col}" data-c="${c}">${p}</button>` : `<span class="val pot ${p ? '' : 'nul'}">${p}</span>`}</td>`;
+    }
+    return `<td><span class="val ${montrerPot ? 'bloque' : ''}">&nbsp;</span></td>`;
+  }).join('')}</tr>`;
+  const sousTotal = (lib, fn, cls) => `<tr class="${cls}"><td class="lib">${esc(lib)}</td>${cols.map(col => `<td><span class="val">${fn(tots[col])}</span></td>`).join('')}</tr>`;
+  const yb = cols.some(col => tots[col].by) ? sousTotal(t('bonusYams'), x => x.by ? '+' + x.by : '—', 'st') : '';
+  if (cols.length === 1) // Classique : le haut et le bas de la feuille côte à côte, pour tout voir sans faire défiler
+    return `<div class="feuille2"><table class="feuille">${HAUT.map(ligne).join('')}${sousTotal(t('totalHaut'), x => `${x.haut}<small>/63</small>`, 'st')}${sousTotal(t('bonus'), x => x.bonus ? '+35' : '—', 'st')}</table>
+      <table class="feuille">${BAS.map(ligne).join('')}${yb}${sousTotal(t('total'), x => x.total, 'tot')}</table></div>`;
+  return `<table class="feuille"><tr><th></th>${cols.map(col => `<th>${esc(t('col_' + col))}</th>`).join('')}</tr>
+    ${HAUT.map(ligne).join('')}
+    ${sousTotal(t('totalHaut'), x => `${x.haut}<small>/63</small>`, 'st')}
+    ${sousTotal(t('bonus'), x => x.bonus ? '+35' : '—', 'st')}
+    ${BAS.map(ligne).join('')}${yb}
+    ${sousTotal(t('total'), x => x.total, 'tot')}</table>`;
+}
+/* Fin de partie */
+function ecranFin(E, moi) {
+  const liste = E.ordre.map(id => ({ id, tot: totalJoueur(E.feuilles[id], E.version) })).sort((a, b) => b.tot - a.tot);
+  const g = liste[0];
+  let titre = E.solo ? t('finSolo', { n: g.tot }) : g.id === moi ? t('tuGagnes') : t('gagne', { nom: nomDe(E, g.id) });
+  let record = '';
+  if (E.solo) {
+    const r = charger('ym_record', 0);
+    if (g.tot > r && !ecranFin.vu) { sauver('ym_record', g.tot); ecranFin.nouveau = true; }
+    ecranFin.vu = true;
+    record = ecranFin.nouveau ? `<span class="badge">${esc(t('nouveauRecord'))}</span>` : `<span class="note">${esc(t('record', { n: charger('ym_record', 0) }))}</span>`;
+  }
+  return `<div class="podium"><div class="petitsdes">${[6, 6, 6, 6, 6].map(v => deSVG(v, themeDe(E, g.id))).join('')}</div><span class="gros">${esc(titre)}</span>${record}</div>
+    <div class="classement">${liste.map((x, i) => `<div class="${i === 0 ? 'premier' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} <i class="pastille" style="background:${THEMES[themeDe(E, x.id)].corps}"></i> ${esc(nomDe(E, x.id))}${x.id === moi ? ' ' + esc(t('toi')) : ''}</span><b>${x.tot} ${esc(t('points'))}</b></div>`).join('')}</div>
+    ${feuilleHTML(E, moi, moi)}
+    ${H ? `<button class="btn" data-a="${E.solo ? 'rejouerSolo' : 'nouvelle'}">${esc(t('nouvellePartie'))}</button>` : `<p class="note">${esc(t('createurSuite'))}</p>`}
+    <button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">${esc(t('quitter'))}</button>`;
+}
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG;
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('ym_hote', null), aJ = charger('ym_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('ym_prenom', ''), rec = charger('ym_record', 0);
+  dernierHTML = '';
+  poser(`<div class="logo"><div class="petitsdes">${[['5', 'rubis'], ['3', 'ivoire'], ['6', 'saphir'], ['1', 'soleil'], ['4', 'jade']].map(([v, th]) => deSVG(+v, th)).join('')}</div><h1>${esc(t('titre'))}</h1><span class="sous">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) && aH.phase !== 'fin' ? `<button class="btn sombre" data-a="reprendreHote">${esc(t('reprendre', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">${esc(t('reprendre', { code: aJ.code }))}</button>` : ''}
+    <button class="btn" data-a="solo">🎲 ${esc(t('solo'))}</button>
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn vert" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn sombre" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}${rec ? '<br>' + esc(t('record', { n: rec })) : ''}</p>`);
+}
+/* ----- Salon (écran du créateur) ----- */
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  dernierHTML = ''; htmlHaut = htmlBas = '';
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(moi.nom === '🎲' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div><button class="btn sombre petit" data-a="robot">${esc(t('ajouterRobot'))}</button></div>
+    <div class="bloc"><h3>${esc(t('mesDes'))}</h3>${choixThemes(moi.theme)}</div>
+    <div class="bloc"><h3>${esc(t('version'))}</h3><div class="versions">${['classique', 'triple'].map(v => `<button class="${H.version === v ? 'on' : ''}" data-a="version" data-v="${v}"><b>${esc(t('v_' + v))}</b><small>${esc(t('dv_' + v))}</small></button>`).join('')}</div></div>
+    <button class="btn" id="bt-lancer" data-a="commencer">🎲 ${esc(t('lancer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn sombre petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '🎲'; sauver('ym_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = t('joueurs', { n: H.joueurs.length });
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}"><i class="pastille" style="background:${THEMES[p.theme].corps}"></i>${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="×">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+}
+
+/* ===== 7. Fenêtres, dés touchés, secouer, boutons ===== */
+function alerte(texte) { const a = $('#alerte'); a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2600); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: t('titre'), text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+function toucherDe(i) {
+  const E = etatCourant(); if (!E || E.phase !== 'jeu' || E.ordre[E.tour] !== monId() || E.lancers < 1 || E.lancers >= 3) return;
+  audio(); bip(E.gardes[i] ? 440 : 880, .07, .1); vibrer(15); agir('garder', { i });
+}
+/* Secouer le téléphone pour lancer */
+let secouerActif = false, dernierSecoue = 0;
+function surMouvement(e) {
+  const a = e.acceleration && e.acceleration.x != null ? e.acceleration : null, g = e.accelerationIncludingGravity;
+  const force = a ? Math.hypot(a.x, a.y, a.z) : g ? Math.abs(Math.hypot(g.x, g.y, g.z) - 9.8) : 0;
+  if (force < 14 || Date.now() - dernierSecoue < 1500) return;
+  const E = etatCourant();
+  if (E && E.phase === 'jeu' && E.ordre[E.tour] === monId() && E.lancers < 3 && !E.gardes.every(Boolean)) { dernierSecoue = Date.now(); agir('lancer'); }
+}
+async function basculerSecouer() {
+  if (secouerActif) { secouerActif = false; removeEventListener('devicemotion', surMouvement); htmlBas = ''; return rendre(); }
+  try { if (typeof DeviceMotionEvent.requestPermission === 'function' && (await DeviceMotionEvent.requestPermission()) !== 'granted') return; } catch (e) { return; }
+  secouerActif = true; addEventListener('devicemotion', surMouvement); alerte(t('secouerOn')); htmlBas = ''; rendre();
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('ym_langue', LG); ecranAccueil(); },
+  regles: () => { const E = etatCourant(); fenetre(`<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p><p style="margin:0;opacity:.85">${esc(t('r_triple'))}</p><button class="btn" data-a="fermer">OK</button>`); },
+  fermer,
+  creer: () => creerPartie(false),
+  solo: () => creerPartie(true),
+  rejouerSolo: () => { ecranFin.vu = false; ecranFin.nouveau = false; lancerPartie(); },
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('ym_hote', null); if (H) { H.dernierE = null; H.evts = []; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('ym_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  robot: () => {
+    if (H.joueurs.length >= 8) return;
+    const pris = H.joueurs.map(p => p.nom), nom = NOMS_ROBOTS.find(n => !pris.includes('🤖 ' + n)) || 'Robot';
+    H.joueurs.push({ id: 'bot' + idAuHasard(), nom: '🤖 ' + nom, bot: true, vu: Date.now(), theme: themeLibre() }); bip(880, .1); diffuser(); majSalon();
+  },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  version: b => { H.version = b.dataset.v; sauverReglages(); diffuser(); rendreSalon(); },
+  theme: b => agir('theme', { t: b.dataset.t }),
+  commencer: () => { ecranFin.vu = false; ecranFin.nouveau = false; lancerPartie(); },
+  // jeu
+  lancer: () => agir('lancer'),
+  secouer: () => basculerSecouer(),
+  voir: b => { vue = b.dataset.id; vueAuto = vue === etatCourant().ordre[etatCourant().tour]; htmlBas = htmlHaut = ''; rendre(); },
+  case: b => { selection = { col: b.dataset.col, c: b.dataset.c }; bip(700, .06, .08); htmlBas = ''; rendre(); },
+  annulerSel: () => { selection = null; htmlBas = ''; rendre(); },
+  inscrire: () => { if (selection) { const s = selection; selection = null; agir('inscrire', { col: s.col, c: s.c }); htmlBas = ''; rendre(); } },
+  remplacer: b => agir('remplacer', { id: b.dataset.id }),
+  nouvelle: () => agir('nouvelle'),
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin' && !H.solo) { confirmeQuitter = true; dernierHTML = htmlBas = ''; if (H.phase === 'salon') rendreSalon(); else rendre(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); clearTimeout(H_robot); H_robot = null; effacer('ym_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+ecranAccueil();
+/*TEST*/
+</script>
+</body>
+</html>

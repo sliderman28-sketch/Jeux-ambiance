@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Trou du Cul (`trouducul-en-ligne/`)
+Le jeu de cartes du Président (aussi appelé Trou du Cul), de 3 à 8 joueurs en ligne, avec des robots. Jeu de 52 cartes dessiné en SVG dans `cartes.js`.
+- Titres à chaque manche (Président, Vice-Président, Citoyen, Vice-Trou du Cul, Trou du Cul) et échange de cartes au début de la manche suivante.
+- Règles maison : « … ou rien », le 2 coupe, révolution, interdit de finir sur un 2, qui passe ne rejoue plus.
+- Classement général en points, 6 langues.
+
 ## Yams 3D (`yams-en-ligne/`)
 Yams avec de vrais dés en 3D (three.js, réduit dans `lib/trois.js`), seul ou de 2 à 8 joueurs en ligne, avec des robots.
 - Touchez un dé pour le garder ; secouez le téléphone pour lancer (option).

@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Les Infiltrés en ligne (`infiltres-en-ligne/`)
+Jeu de mots et de bluff, de 3 à 20 joueurs, chacun sur son téléphone. Les Civils ont tous le même mot secret, les Infiltrés un mot proche (sans le savoir), et l'Ombre n'a aucun mot. À chaque tour, chacun donne un indice (à voix haute ou par écrit), puis tout le monde vote pour éliminer un suspect. Si l'Ombre est éliminée, elle peut encore gagner en devinant le mot des Civils.
+- 3 paquets : Classique, Cuisine, Enfants (les paires sont dans `mots.js` ; pour en ajouter, ajoutez une ligne « mot | mot »).
+- 6 langues, mots traduits automatiquement.
+
 ## Blind test en ligne (`blindtest-en-ligne/`)
 
 De 2 à 12 joueurs, chacun sur son téléphone. Extraits officiels de 30 s via l'API publique de Deezer (Apple Music en secours),

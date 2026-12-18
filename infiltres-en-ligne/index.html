@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0c10">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Les Infiltrés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance « dossier secret » : noir, papier kraft, tampon rouge ===== */
+:root{--nuit:#0c0c10;--carte:#1a1a22;--papier:#efe3c8;--rouge:#e63946;--vert:#2a9d8f;--or:#f4c95d;--bord:rgba(255,255,255,.1);--c:#E63946}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--nuit)}
+body{color:#f2f2f2;font:16px/1.45 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(70% 45% at 50% 0%,rgba(230,57,70,.22),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 2px,transparent 2px 4px),var(--nuit) fixed}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--bord);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.btn{display:block;width:100%;min-height:54px;padding:12px 18px;border-radius:14px;background:var(--rouge);color:#fff;font-family:'Archivo Black',sans-serif;font-size:17px;letter-spacing:.02em;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(230,57,70,.35)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:var(--carte);border:1px solid var(--bord);box-shadow:none;font-family:Inter,sans-serif;font-weight:700}.btn.vert{background:var(--vert);box-shadow:0 6px 20px rgba(42,157,143,.35)}
+.btn.petit{min-height:44px;font-size:15px}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:16px;letter-spacing:.03em}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--bord);background:rgba(255,255,255,.03);font-size:15px}
+.seg button.on{background:#f2f2f2;color:#111}
+.option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.option small{display:block;font-size:13px;opacity:.6;font-weight:500}
+.inter{width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;flex:none}
+.inter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.inter.on{background:var(--vert)}.inter.on::after{left:23px}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.consigne{text-align:center;font-size:16px;margin:0}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--rouge);display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 54px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ----- Accueil : un dossier « TOP SECRET » ----- */
+.logo{text-align:center;padding-top:3vh;display:grid;justify-items:center;gap:10px}
+.loupe{font-size:56px;animation:cherche 3s ease-in-out infinite}
+@keyframes cherche{0%,100%{transform:translate(-10px,0) rotate(-8deg)}50%{transform:translate(10px,-4px) rotate(8deg)}}
+.logo h1{font-size:clamp(38px,12vw,58px);letter-spacing:.01em}
+.logo h1 span{color:var(--rouge)}
+.tampon{display:inline-block;border:3px solid var(--rouge);color:var(--rouge);font-family:'Archivo Black',sans-serif;padding:2px 10px;transform:rotate(-6deg);letter-spacing:.15em;font-size:14px;border-radius:4px}
+.sous{font-size:15px;opacity:.85;max-width:320px}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:38px;min-width:46px;border-radius:99px;border:1px solid var(--bord);font-size:13px;padding:0 10px}
+.langues button.on{background:#f2f2f2;color:#111}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Archivo Black',sans-serif;font-size:54px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:14px;padding:8px;width:160px;height:160px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;font-family:Inter,sans-serif}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px;font-size:14px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:var(--rouge);font-size:14px;margin-left:6px;line-height:1}
+.hors{opacity:.45}
+.paquets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.paquets button{border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.04);border:1px solid var(--bord);display:grid;justify-items:center;gap:4px;font-size:14px}
+.paquets button span{font-size:26px}
+.paquets button.on{background:var(--c);border-color:transparent}
+/* ----- La fiche secrète (le mot de chacun) ----- */
+.fiche{perspective:1000px;width:min(80vw,320px);margin:4px auto;cursor:pointer}
+.fiche-in{position:relative;transition:transform .55s;transform-style:preserve-3d;aspect-ratio:3/4}
+.fiche.ret .fiche-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:20px;
+  background:linear-gradient(160deg,#f3e8cf,#dccaa3);color:#3a2a14;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.face::before{content:"";position:absolute;top:-10px;left:22%;width:56%;height:24px;background:#cdb88d;border-radius:8px 8px 0 0}
+.face .tampon{font-size:18px;padding:4px 14px}
+.face .doigt{font-size:70px;opacity:.75}
+.face.av{transform:rotateY(180deg)}
+.face .mot{font-family:'Special Elite',monospace;font-size:clamp(28px,9vw,42px);line-height:1.1;overflow-wrap:anywhere;color:#1d1408}
+.face small{font-family:'Special Elite',monospace;font-size:14px;opacity:.7}
+.face .vo{font-size:12px;opacity:.55}
+/* ----- Jeu ----- */
+.entete{display:flex;justify-content:space-between;align-items:center}
+.entete h2{font-size:22px}
+.entete .mini-mot{font-family:'Special Elite',monospace;background:var(--papier);color:#1d1408;border-radius:8px;padding:4px 10px;font-size:15px;cursor:pointer}
+.ordre{display:grid;gap:6px}
+.ordre div{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:9px 12px}
+.ordre div.actuel{border-color:var(--or);background:rgba(244,201,93,.12)}
+.ordre div.fait{opacity:.65}
+.ordre .num{font-family:'Archivo Black',sans-serif;width:24px;opacity:.7}
+.ordre span{flex:1;overflow-wrap:anywhere}
+.ordre em{font-style:normal;font-family:'Special Elite',monospace;background:var(--papier);color:#1d1408;border-radius:6px;padding:2px 8px;font-size:14px;max-width:55%;overflow-wrap:anywhere}
+.historique{display:grid;gap:4px;font-size:13px;opacity:.75}
+.historique b{opacity:.9}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choix button{min-height:56px;border-radius:12px;background:var(--carte);border:1px solid var(--bord);font-size:16px;padding:6px;overflow-wrap:anywhere}
+.choix button.on{background:var(--rouge);border-color:var(--rouge)}
+.choix button small{display:block;font-size:11px;opacity:.7;font-family:'Special Elite',monospace}
+.revelation{text-align:center;display:grid;gap:10px;justify-items:center;padding:3vh 0}
+.revelation .gros{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,8vw,38px);line-height:1.1}
+.role{display:inline-block;font-family:'Archivo Black',sans-serif;padding:6px 16px;border-radius:6px;border:3px solid currentColor;transform:rotate(-4deg);font-size:22px;letter-spacing:.06em;text-transform:uppercase;animation:tamponne .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tamponne{from{transform:rotate(-4deg) scale(2.2);opacity:0}}
+.role.civil{color:#4ade80}.role.infiltre{color:var(--rouge)}.role.ombre{color:#a78bfa}
+.bilan{display:grid;gap:6px}
+.bilan div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:8px 12px}
+.bilan div.mort span:first-child{text-decoration:line-through;opacity:.6}
+.bilan small{display:block;font-family:'Special Elite',monospace;font-size:13px;opacity:.75}
+.bilan .r{font-family:'Archivo Black',sans-serif;font-size:13px;text-transform:uppercase}
+.r.civil{color:#4ade80}.r.infiltre{color:var(--rouge)}.r.ombre{color:#a78bfa}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--carte);border:1px solid var(--bord);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script src="mots.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   LES INFILTRÉS — EN LIGNE
+   Chacun sur son téléphone. Le créateur (l'« hôte ») garde la partie :
+   les rôles, les mots, les indices, les votes.
+   Rôles : Civil (le mot commun), Infiltré (un mot proche, sans le savoir),
+   Ombre (aucun mot). Chaque tour : indices → vote → un joueur éliminé.
+   Étapes : salon → mots → indices → vote → elimine (→ devine pour l'Ombre) → … → fin.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+// pour comparer la proposition de l'Ombre au mot des Civils (sans majuscules ni accents)
+const simplifier = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('inf_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+
+/* ===== 1. Traduction automatique des mots (écrits en français) ===== */
+const traductions = {};
+async function traduire(texte, vers) {
+  const delai = ms => new Promise((_, ko) => setTimeout(() => ko(new Error('délai')), ms));
+  try {
+    const r = await Promise.race([fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=fr&tl=' + vers + '&q=' + encodeURIComponent(texte)), delai(4000)]);
+    const d = await r.json(); const x = d && d[0] && d[0].map(y => y[0]).join(''); if (x) return x.trim().slice(0, 60);
+  } catch (e) {}
+  try {
+    const r = await Promise.race([fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(texte) + '&langpair=fr|' + vers), delai(4000)]);
+    const d = await r.json(); const x = d && d.responseData && d.responseData.translatedText; if (x && !/MYMEMORY|INVALID/i.test(x)) return x.trim().slice(0, 60);
+  } catch (e) {}
+  return '';
+}
+function tr(fr) {
+  if (!fr || LG === 'fr') return fr;
+  const cle = LG + '|' + fr;
+  if (!(cle in traductions)) { traductions[cle] = null; traduire(fr, LG).then(r => { traductions[cle] = r || ''; rendre(); }); }
+  return traductions[cle] || fr;
+}
+
+/* ===== 2. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir) {
+  fermerCanal();
+  const nom = 'infiltres-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); }; // personne ne peut se faire passer pour l'hôte
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null; // garde l'écran allumé pendant la partie
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons et confettis ===== */
+let AC = null;
+const SONS = { buzzer: '../speedbac-en-ligne/sons/buzzer.mp3', bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+const reglageSon = () => { const E = etatCourant(); return E ? E.son !== false : true; };
+function jouer(nom, vol = 1, duree = 0) {
+  if (!reglageSon()) return; const a = audio(); const s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .12, vol = .12) { if (!reglageSon()) return; const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+const tampon = () => { bip(90, .25, .4); bip(60, .3, .3); }; // le « boum » d'un tampon
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 150) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#e63946', '#f4c95d', '#2a9d8f', '#efe3c8', '#a78bfa'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. CÔTÉ HÔTE
+   ===================================================================== */
+let H = null, J = null;
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerPartie() {
+  const r = charger('inf_reglages', {});
+  H = { code: nouveauCode(), phase: 'salon', paquet: PAQUETS_MOTS[r.paquet] ? r.paquet : 'classique', nbInf: r.nbInf || 'auto', ombre: r.ombre !== false, ecrits: !!r.ecrits, son: r.son !== false,
+        joueurs: [{ id: 'hote', nom: r.nomHote || charger('inf_prenom', '') || '🕵️', vu: Date.now() }], evt: { n: 0 }, dernierE: null, dejaJoues: [] };
+  demarrerHote();
+}
+let H_battement = null;
+function demarrerHote() {
+  J = null; effacer('inf_joueur');
+  ouvrirCanal(H.code, recevoirHote); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); } }, 2000);
+}
+function sauverHote() { if (H) sauver('inf_hote', Object.assign({}, H, { dernierE: null, maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('inf_reglages', { paquet: H.paquet, nbInf: H.nbInf, ombre: H.ombre, ecrits: H.ecrits, son: H.son, nomHote: moi ? moi.nom : '' }); }
+const enLigne = p => p.id === 'hote' || Date.now() - p.vu < 12000;
+const evenement = (k, vals) => { H.evt = Object.assign({ n: H.evt.n + 1, k }, vals || {}); };
+/* Combien d'imposteurs selon le nombre de joueurs (il faut toujours plus de Civils que d'imposteurs) */
+function composition(n) {
+  let inf = H.nbInf === 'auto' ? (n <= 5 ? 1 : n <= 9 ? 2 : 3) : +H.nbInf;
+  let ombre = H.ombre && n >= 5 ? 1 : 0;
+  const max = Math.floor((n - 1) / 2); // les imposteurs doivent rester moins nombreux que les Civils
+  while (inf + ombre > max && inf > 1) inf--;
+  if (inf + ombre > max) ombre = 0;
+  return { inf: Math.max(1, inf), ombre };
+}
+
+/* L'état envoyé à tous. Chacun n'affiche que SON mot ; les rôles ne sont dévoilés qu'à l'élimination ou à la fin. */
+function etatPublic() {
+  const fin = H.phase === 'fin';
+  return { code: H.code, phase: H.phase, paquet: H.paquet, ecrits: H.ecrits, son: H.son, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, en_ligne: enLigne(p) })),
+    motDe: H.roles ? Object.fromEntries(Object.keys(H.roles).map(id => [id, H.roles[id] === 'civil' ? H.mots.civil : H.roles[id] === 'infiltre' ? H.mots.infiltre : null])) : null,
+    prets: H.prets, vivants: H.vivants, tour: H.tour, ordre: H.ordre, parleur: H.parleur, indices: H.indices, historique: H.historique,
+    votes: H.votes ? Object.fromEntries(Object.keys(H.votes).map(k => [k, 1])) : null, candidats: H.candidats, egalite: H.egalite,
+    elimine: H.elimine ? Object.assign({}, H.elimine, { mot: H.elimine.role === 'civil' ? H.mots.civil : H.elimine.role === 'infiltre' ? H.mots.infiltre : null }) : null,
+    guess: H.guess, gagnant: H.gagnant, roles: fin ? H.roles : null, mots: fin ? H.mots : null, nPartie: H.nPartie || 0, evt: H.evt };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() { const E = etatPublic(); reagir(H.dernierE, E, 'hote'); H.dernierE = JSON.parse(JSON.stringify(E)); rendre(); diffuser(); }
+
+/* Les messages reçus (ceux des joueurs, et les actions de ce téléphone avec l'id « hote ») */
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '🕵️';
+    if (p) p.nom = nom;
+    else { if (H.phase !== 'salon' || H.joueurs.length >= 20) return envoyer({ type: 'refus', id }); H.joueurs.push({ id, nom, vu: Date.now() }); bip(660, .15); }
+    diffuser(); return H.phase === 'salon' ? majSalon() : maj();
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return; }
+  if (m.type !== 'act' || !p) return;
+  const d = m.d || {}, vivant = H.vivants && H.vivants.includes(id);
+  switch (m.a) {
+    case 'pret': if (H.phase !== 'mots') return; H.prets[id] = true; break;
+    case 'commencer': if (id !== 'hote' || H.phase !== 'mots') return; nouveauTour(); break;
+    case 'indice': { // indices écrits : seulement celui dont c'est le tour
+      if (H.phase !== 'indices' || !H.ecrits || H.ordre[H.parleur] !== id) return;
+      const txt = String(d.txt || '').trim().slice(0, 60); if (!txt) return;
+      H.indices[id] = txt; H.parleur++;
+      if (H.parleur >= H.ordre.length) ouvrirVote(); break;
+    }
+    case 'passerVote': if (id !== 'hote' || H.phase !== 'indices') return; ouvrirVote(); break;
+    case 'voter': {
+      if (H.phase !== 'vote' || !vivant) return;
+      const ok = (H.candidats || H.vivants).includes(d.cible) && d.cible !== id; if (!ok) return;
+      H.votes[id] = d.cible;
+      if (H.vivants.every(v => H.votes[v])) return depouiller();
+      break;
+    }
+    case 'reveler': if (id !== 'hote' || H.phase !== 'vote' || !Object.keys(H.votes).length) return; return depouiller();
+    case 'deviner': { // l'Ombre éliminée tente sa chance
+      if (H.phase !== 'devine' || H.elimine.id !== id) return;
+      H.guess = String(d.mot || '').trim().slice(0, 40);
+      const trouve = simplifier(H.guess) === simplifier(H.mots.civil) || (d.traduit && simplifier(H.guess) === simplifier(d.traduit));
+      if (trouve) { H.gagnant = 'ombre'; H.phase = 'fin'; evenement('fin'); }
+      else { H.phase = 'elimine'; evenement('ombreRate'); verifierFin(); }
+      break;
+    }
+    case 'validerOmbre': if (id !== 'hote' || !H.guess || H.phase === 'fin') return; H.gagnant = 'ombre'; H.phase = 'fin'; evenement('fin'); break;
+    case 'suite': if (id !== 'hote' || H.phase !== 'elimine') return; nouveauTour(); break;
+    default: return;
+  }
+  maj();
+}
+
+/* ----- Distribuer les rôles et les mots ----- */
+function distribuer() {
+  const n = H.joueurs.length; if (n < 3) return alerte(t('ilFaut3'));
+  const { inf, ombre } = composition(n);
+  // une paire pas encore jouée dans cette soirée, inversée une fois sur deux
+  const paires = PAQUETS_MOTS[H.paquet].paires.filter(p => !H.dejaJoues.includes(p.join('|')));
+  const paire = (paires.length ? paires : PAQUETS_MOTS[H.paquet].paires)[Math.floor(Math.random() * (paires.length || PAQUETS_MOTS[H.paquet].paires.length))];
+  H.dejaJoues.push(paire.join('|'));
+  const [a, b] = Math.random() < .5 ? paire : [paire[1], paire[0]];
+  H.mots = { civil: a, infiltre: b };
+  const ids = melanger(H.joueurs.map(p => p.id)); H.roles = {};
+  ids.forEach((id, i) => { H.roles[id] = i < inf ? 'infiltre' : i < inf + ombre ? 'ombre' : 'civil'; });
+  H.vivants = H.joueurs.map(p => p.id); H.prets = {}; H.tour = 0; H.historique = []; H.elimine = null; H.guess = null; H.gagnant = null; H.votes = null; H.candidats = null;
+  H.nPartie = (H.nPartie || 0) + 1; H.phase = 'mots'; sauverReglages(); evenement('mots'); maj();
+}
+/* Un nouveau tour : nouvel ordre de parole (l'Ombre ne commence jamais) */
+function nouveauTour() {
+  H.tour++;
+  let ordre = melanger([...H.vivants]);
+  if (H.roles[ordre[0]] === 'ombre' && ordre.length > 1) ordre.push(ordre.shift());
+  H.ordre = ordre; H.parleur = 0; H.indices = {}; H.elimine = null; H.guess = null; H.votes = null; H.candidats = null; H.egalite = null;
+  H.phase = 'indices'; evenement('tour', { n: H.tour });
+}
+function ouvrirVote() {
+  if (H.ecrits) H.historique.push(H.ordre.filter(id => H.indices[id]).map(id => ({ id, txt: H.indices[id] })));
+  H.votes = {}; H.candidats = null; H.egalite = null; H.phase = 'vote'; evenement('vote');
+}
+/* Dépouiller les votes : le plus de voix est éliminé ; égalité → on revote entre les ex æquo (puis au hasard) */
+function depouiller() {
+  const compte = {}; Object.values(H.votes).forEach(c => compte[c] = (compte[c] || 0) + 1);
+  const max = Math.max(...Object.values(compte)), tete = Object.keys(compte).filter(k => compte[k] === max);
+  if (tete.length > 1 && !H.candidats) { H.candidats = tete; H.egalite = tete; H.votes = {}; evenement('egalite'); return maj(); }
+  const id = tete[Math.floor(Math.random() * tete.length)];
+  H.vivants = H.vivants.filter(v => v !== id);
+  H.elimine = { id, role: H.roles[id], voix: max };
+  evenement('elimine', { qui: id });
+  if (H.roles[id] === 'ombre') { H.phase = 'devine'; return maj(); }
+  H.phase = 'elimine'; verifierFin(); maj();
+}
+/* Qui a gagné ? */
+function verifierFin() {
+  const imposteurs = H.vivants.filter(v => H.roles[v] !== 'civil').length, civils = H.vivants.length - imposteurs;
+  if (!imposteurs) H.gagnant = 'civils';
+  else if (civils <= imposteurs) H.gagnant = 'imposteurs';
+  if (H.gagnant) { H.phase = 'fin'; evenement('fin'); }
+}
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('inf_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('inf_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement); // toutes les 3 secondes : « je suis toujours là »
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('inf_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte(t('dejaCommencee')); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('inf_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); else if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? (H.phase === 'salon' ? null : etatPublic()) : J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+
+/* Sons et vibrations */
+function reagir(avant, E, moi) {
+  if (!E || !E.evt) return;
+  const A = avant || {};
+  if (A.evt && A.evt.n === E.evt.n) return;
+  const k = E.evt.k;
+  if (k === 'mots') { ficheVue = false; monVote = null; vibrer(60); }
+  if (k === 'tour') { bip(523, .12); setTimeout(() => bip(784, .18), 120); monVote = null; }
+  if (k === 'vote' || k === 'egalite') { monVote = null; bip(440, .15); setTimeout(() => bip(440, .15), 200); vibrer([60, 40, 60]); }
+  if (k === 'elimine') { setTimeout(tampon, 200); vibrer(E.evt.qui === moi ? [200, 80, 200] : 80); }
+  if (k === 'ombreRate') jouer('buzzer', .5);
+  if (k === 'fin') setTimeout(() => { jouer('victoire'); confettis(250); }, 400);
+  if (E.phase === 'indices' && E.ecrits && E.ordre && E.ordre[E.parleur] === moi && !(A.ordre && A.ordre[A.parleur] === moi && A.phase === 'indices')) { vibrer([80, 40, 80]); bip(880, .2); }
+}
+
+/* =====================================================================
+   6. LES ÉCRANS (l'écran n'est redessiné que s'il a changé)
+   ===================================================================== */
+let dernierHTML = '', ficheVue = false, monVote = null;
+function poser(html) {
+  if (html === dernierHTML) return;
+  const champ = document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.id ? { id: document.activeElement.id, v: document.activeElement.value } : null;
+  $('#app').innerHTML = html; dernierHTML = html;
+  if (champ && $('#' + champ.id)) { $('#' + champ.id).value = champ.v; $('#' + champ.id).focus(); } // on ne perd pas ce qu'on était en train d'écrire
+}
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  document.documentElement.style.setProperty('--c', PAQUETS_MOTS[E.paquet].couleur);
+  const quitter = `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  if (E.phase === 'salon') return poser(`<div class="logo"><span class="loupe">🔍</span><span class="tampon">TOP SECRET</span></div><div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: E.code }))}</h3><p style="margin:0">${esc(t('attenteLancement', { nom: E.nomHote }))}</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}</span>`).join('')}</div></div>
+      <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>${quitter}`);
+  if (!E.motDe || !(moi in E.motDe)) return poser(`<div class="bloc">${esc(t('dejaCommencee'))}</div>${quitter}`);
+  if (E.phase === 'mots') return poser(ecranMots(E, moi) + quitter);
+  if (E.phase === 'fin') return poser(ecranFin(E, moi) + quitter);
+  poser(ecranTour(E, moi) + quitter);
+}
+/* La fiche secrète, qui se retourne quand on la touche */
+function fiche(E, moi) {
+  const mot = E.motDe[moi];
+  const dos = `<div class="face"><span class="doigt">🕵️</span><span class="tampon">TOP SECRET</span><small>${esc(t('toucherVoir'))}</small></div>`;
+  const av = mot ? `<div class="face av"><small>${esc(t('tonMot'))}</small><span class="mot">${esc(tr(mot))}</span>${LG !== 'fr' && tr(mot) !== mot ? `<span class="vo">FR : ${esc(mot)}</span>` : ''}</div>`
+    : `<div class="face av"><span class="doigt">👤</span><span class="mot" style="font-size:26px">${esc(t('pasDeMot'))}</span><small>${esc(t('tuEsOmbre'))}</small></div>`;
+  return `<div class="fiche ${ficheVue ? 'ret' : ''}" data-a="retourner" role="button" aria-label="${esc(t('tonMot'))}"><div class="fiche-in">${dos}${av}</div></div>`;
+}
+function ecranMots(E, moi) {
+  const n = Object.keys(E.prets || {}).length, total = E.joueurs.length;
+  return `<div class="entete"><h2>${esc(t('tonMot'))}</h2></div>${fiche(E, moi)}
+    ${E.prets[moi] ? `<p class="consigne">✅ ${esc(t('prets', { n, total }))}</p>` : `<button class="btn" data-a="pret">${esc(t('pret'))}</button><p class="note">${esc(t('prets', { n, total }))}</p>`}
+    ${H ? `<button class="btn ${n === total ? 'vert' : 'sombre'}" data-a="commencer">▶ ${esc(t('commencer'))}</button>` : ''}`;
+}
+/* Pendant un tour : indices, vote, élimination */
+function ecranTour(E, moi) {
+  const vivant = E.vivants.includes(moi), mot = E.motDe[moi];
+  let html = `<div class="entete"><h2>${esc(t('tour', { n: E.tour }))}</h2><span class="mini-mot" data-a="voirMot">${ficheVue ? esc(mot ? tr(mot) : '—') : '👁️ ' + esc(t('tonMot'))}</span></div>`;
+  if (!vivant && E.phase !== 'devine') html += `<p class="note">${esc(t('toiElimine'))}</p>`;
+  if (E.phase === 'indices') {
+    html += `<h3>${esc(E.ecrits ? t('ordre') : t('indiceOral'))}</h3><div class="ordre">${E.ordre.map((id, i) => {
+      const actuel = E.ecrits && i === E.parleur, fait = E.ecrits && i < E.parleur;
+      return `<div class="${actuel ? 'actuel' : ''} ${fait ? 'fait' : ''}"><span class="num">${i + 1}</span><span>${esc(nomDe(E, id))}${id === moi ? ' ' + esc(t('toi')) : ''}</span>${E.indices[id] ? `<em>${esc(E.indices[id])}</em>` : actuel ? '✍️' : ''}</div>`;
+    }).join('')}</div>`;
+    if (E.ecrits && E.ordre[E.parleur] === moi) html += `<p class="consigne" style="color:var(--or)">${esc(t('aToi'))}</p><form id="form-indice" style="display:grid;gap:8px"><input id="in-indice" maxlength="60" placeholder="${esc(t('tonIndice'))}" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit">${esc(t('envoyer'))}</button></form>`;
+    else if (E.ecrits) html += `<p class="note">${esc(t('parle', { nom: nomDe(E, E.ordre[E.parleur]) }))}</p>`;
+    if (H) html += `<button class="btn ${E.ecrits ? 'sombre petit' : ''}" data-a="passerVote">${esc(t('passerVote'))}</button>`;
+  } else if (E.phase === 'vote') {
+    const cand = E.candidats || E.vivants, nb = Object.keys(E.votes || {}).length;
+    if (E.egalite) html += `<p class="consigne" style="color:var(--or)">⚖️ ${esc(t('egalite', { noms: E.egalite.map(id => nomDe(E, id)).join(', ') }))}</p>`;
+    html += `<h3 style="text-align:center">${esc(t('vote'))}</h3><p class="note">${esc(t('aVote', { n: nb, total: E.vivants.length }))}</p>`;
+    if (vivant) html += `<div class="choix">${cand.filter(id => id !== moi).map(id => `<button class="${monVote === id ? 'on' : ''}" data-a="voter" data-c="${esc(id)}">${esc(nomDe(E, id))}${E.indices && E.indices[id] ? `<small>« ${esc(E.indices[id])} »</small>` : ''}</button>`).join('')}</div>`;
+    if (monVote && vivant) html += `<p class="consigne">🗳️ ${esc(t('tonVote', { nom: nomDe(E, monVote) }))}</p>`;
+    if (H) html += `<button class="btn sombre petit" data-a="reveler">${esc(t('reveler'))}</button>`;
+  } else if (E.phase === 'elimine' || E.phase === 'devine') {
+    const el = E.elimine;
+    html += `<div class="revelation"><span class="gros">${esc(t('elimine', { nom: nomDe(E, el.id) }))}</span><span>${esc(t('etait'))}</span>
+      <span class="role ${el.role}">${esc(t(el.role === 'ombre' ? 'l_ombre' : el.role))}</span>${el.mot ? `<span class="note" style="font-size:16px">${esc(t('sonMot', { mot: tr(el.mot) }))}</span>` : ''}</div>`;
+    if (E.phase === 'devine') {
+      if (el.id === moi) html += `<p class="consigne" style="color:#a78bfa">${esc(t('devine'))}</p><form id="form-devine" style="display:grid;gap:8px"><input id="in-devine" maxlength="40" placeholder="${esc(t('tonGuess'))}" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit">${esc(t('envoyer'))}</button></form>`;
+      else html += `<p class="consigne">🤔 ${esc(t('ombreDevine'))}</p>`;
+    } else {
+      if (E.guess) html += `<p class="consigne">${esc(t('ombreRate', { mot: E.guess }))}</p>${H ? `<button class="btn sombre petit" data-a="validerOmbre">✓ ${esc(t('ombreGagne', { mot: E.guess }))}</button>` : ''}`;
+      if (H) html += `<button class="btn" data-a="suite">${esc(t('suite'))} →</button>`;
+    }
+  }
+  // les indices des tours précédents (indices écrits)
+  if (E.historique && E.historique.length && E.phase !== 'indices') html += `<div class="historique">${E.historique.map((tr_, i) => `<div><b>${esc(t('tour', { n: i + 1 }))}</b> · ${tr_.map(x => `${esc(nomDe(E, x.id))} : « ${esc(x.txt)} »`).join(' · ')}</div>`).join('')}</div>`;
+  return html;
+}
+/* La fin : qui était qui, et qui a gagné */
+function ecranFin(E, moi) {
+  const g = E.gagnant, role = E.roles[moi];
+  const gagne = g === 'civils' ? role === 'civil' : g === 'imposteurs' ? role !== 'civil' : role === 'ombre';
+  const titre = g === 'ombre' ? t('g_ombre') : t('gagnent', { equipe: t(g === 'civils' ? 'g_civils' : 'g_imposteurs') });
+  return `<div class="revelation"><span class="tampon" style="font-size:18px">${esc(titre)}</span><span class="gros" style="color:${gagne ? '#4ade80' : 'var(--rouge)'}">${esc(gagne ? t('tuAsGagne') : t('tuAsPerdu'))}</span>
+      <p class="note" style="font-size:15px">${esc(t('lesMots', { a: tr(E.mots.civil), b: tr(E.mots.infiltre) }))}</p>${E.guess && g === 'ombre' ? `<p class="consigne">${esc(t('ombreGagne', { mot: E.guess }))}</p>` : ''}</div>
+    <div class="bilan">${E.joueurs.map(p => { const r = E.roles[p.id]; return `<div class="${E.vivants.includes(p.id) ? '' : 'mort'}"><span>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}<small>${r === 'ombre' ? '—' : esc(tr(r === 'civil' ? E.mots.civil : E.mots.infiltre))}</small></span><span class="r ${r}">${esc(t(r === 'ombre' ? 'l_ombre' : r))}</span></div>`; }).join('')}</div>
+    ${H ? `<button class="btn" data-a="nouvelle">${esc(t('nouvellePartie'))}</button>` : `<p class="note">${esc(t('createurSuite'))}</p>`}`;
+}
+
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG;
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('inf_hote', null), aJ = charger('inf_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('inf_prenom', '');
+  const [mot1, mot2] = t('titre').split(' ');
+  dernierHTML = '';
+  poser(`<div class="logo"><span class="loupe">🔍</span><h1>${esc(mot1)} <span>${esc(t('titre').slice(mot1.length + 1))}</span></h1><span class="tampon">TOP SECRET</span><span class="sous">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) && aH.phase !== 'fin' ? `<button class="btn sombre" data-a="reprendreHote">${esc(t('reprendre', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">${esc(t('reprendre', { code: aJ.code }))}</button>` : ''}
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn sombre" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`);
+}
+
+/* ----- Salon (écran du créateur) ----- */
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  const opt = (k, titre, aide) => `<button class="option" data-a="opt" data-k="${k}" role="switch" aria-checked="${!!H[k]}"><span>${esc(t(titre))}<small>${esc(t(aide))}</small></span><i class="inter ${H[k] ? 'on' : ''}"></i></button>`;
+  document.documentElement.style.setProperty('--c', PAQUETS_MOTS[H.paquet].couleur);
+  dernierHTML = '';
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(moi.nom === '🕵️' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div><p class="note" id="compo"></p></div>
+    <div class="bloc"><h3>${esc(t('paquet'))}</h3><div class="paquets">${Object.keys(PAQUETS_MOTS).map(k => `<button class="${H.paquet === k ? 'on' : ''}" style="--c:${PAQUETS_MOTS[k].couleur}" data-a="paquet" data-p="${k}"><span>${PAQUETS_MOTS[k].emoji}</span>${esc(t('p_' + k))}</button>`).join('')}</div></div>
+    <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      <span>${esc(t('nbInfiltres'))}</span><div class="seg">${['auto', 1, 2, 3].map(n => `<button class="${String(H.nbInf) === String(n) ? 'on' : ''}" data-a="nbInf" data-n="${n}">${n === 'auto' ? esc(t('auto')) : n}</button>`).join('')}</div>
+      ${opt('ombre', 'ombre', 'ombreAide')}${opt('ecrits', 'indicesEcrits', 'indicesEcritsAide')}</div>
+    <button class="btn" id="bt-lancer" data-a="distribuer">🕵️ ${esc(t('lancer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn sombre petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '🕵️'; sauver('inf_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+/* Met à jour la liste des joueurs et la composition (« 1 Infiltré + 1 Ombre ») */
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  const n = H.joueurs.length;
+  $('#titre-j').textContent = t('joueurs', { n });
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="×">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+  if (n >= 3) { const c = composition(n); $('#compo').textContent = `${n - c.inf - c.ombre} × ${t('civil')} · ${c.inf} × ${t('infiltre')}${c.ombre ? ' · 1 × ' + t('l_ombre') : ''}`; } else $('#compo').textContent = t('ilFaut3');
+  $('#bt-lancer').disabled = n < 3;
+}
+
+/* ===== 7. Messages et boutons ===== */
+function alerte(texte) {
+  let a = $('#alerte'); if (!a) { a = document.createElement('div'); a.id = 'alerte'; a.setAttribute('role', 'status'); a.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#efe3c8;color:#1d1408;border-radius:14px;padding:14px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:700'; document.body.appendChild(a); }
+  a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 3500);
+}
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: t('titre'), text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('inf_langue', LG); ecranAccueil(); },
+  regles: () => { $('#fen').innerHTML = `<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p><button class="btn" data-a="fermerVoile">OK</button>`; $('#voile').classList.add('on'); },
+  fermerVoile: () => $('#voile').classList.remove('on'),
+  creer: creerPartie,
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('inf_hote', null); if (H) { H.dernierE = null; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('inf_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  paquet: b => { H.paquet = b.dataset.p; sauverReglages(); diffuser(); rendreSalon(); },
+  nbInf: b => { H.nbInf = b.dataset.n === 'auto' ? 'auto' : +b.dataset.n; sauverReglages(); rendreSalon(); },
+  opt: b => { const k = b.dataset.k; H[k] = !H[k]; sauverReglages(); rendreSalon(); },
+  distribuer,
+  // jeu
+  retourner: () => { ficheVue = !ficheVue; dernierHTML = ''; rendre(); },
+  voirMot: () => { ficheVue = !ficheVue; dernierHTML = ''; rendre(); },
+  pret: () => { ficheVue = false; agir('pret'); },
+  commencer: () => agir('commencer'),
+  passerVote: () => agir('passerVote'),
+  voter: b => { monVote = b.dataset.c; agir('voter', { cible: monVote }); rendre(); },
+  reveler: () => agir('reveler'),
+  suite: () => agir('suite'),
+  validerOmbre: () => agir('validerOmbre'),
+  nouvelle: () => { if (!H) return; H.phase = 'salon'; H.roles = null; H.dernierE = null; diffuser(); rendre(true); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; dernierHTML = ''; if (H.phase === 'salon') rendreSalon(); else rendre(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); effacer('inf_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+// envoyer un indice, ou la proposition de l'Ombre
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'form-indice') { const champ = $('#in-indice'), v = champ.value.trim(); if (v) { champ.value = ''; agir('indice', { txt: v }); } }
+  if (e.target.id === 'form-devine') { const champ = $('#in-devine'), v = champ.value.trim(); if (v) { champ.value = ''; agir('deviner', { mot: v }); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+ecranAccueil();
+}
+</script>
+</body>
+</html>

@@ -3,6 +3,15 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Blind test en ligne (`blindtest-en-ligne/`)
+
+De 2 à 12 joueurs, chacun sur son téléphone. Extraits officiels de 30 s via l'API publique de Deezer (Apple Music en secours),
+sur le téléphone du créateur ou sur tous les téléphones (jeu à distance). On buzze, la musique s'arrête, on a 15 s pour écrire
+l'artiste et/ou le titre (1 point chacun, petites fautes acceptées ; le créateur peut valider à la main). Une erreur = plus de buzz sur ce morceau.
+Playlists : 9 thèmes (`morceaux.js`, une ligne = « Artiste | Titre »), grand mix, top du moment Deezer, une playlist Deezer publique,
+ou une playlist Spotify : connexion PKCE avec un Client ID créé une fois sur developer.spotify.com (le propriétaire doit avoir Premium,
+5 comptes maximum). Avec Premium, le morceau entier peut être joué par l'appli Spotify, pilotée par le jeu.
+
 ## Mahjong solitaire (`mahjong/`)
 
 Jeu en solo. Les 42 tuiles différentes (caractères, cercles, bambous, vents, dragons, fleurs, saisons) sont dessinées

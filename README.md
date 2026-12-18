@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Couleurs Folles en ligne (`couleurs-en-ligne/`)
+Jeu de cartes de défausse de 2 à 10 joueurs, chacun sur son téléphone, avec des robots pour compléter la table. Cartes dessinées en SVG dans `cartes.js`.
+- 4 versions : Classique (108 cartes), Recto-Verso (cartes Jour/Nuit, carte Retourne), Tout Joker, Sans Pitié (+6, +10, roulette, élimination à 25 cartes).
+- Règles maison : cumul des +, 7-0, intercepter, piocher jusqu'à pouvoir jouer, contester les Jokers +.
+- Partie en 1 manche, 200 ou 500 points. Bouton « Dernière ! » et « Contre ! ». 6 langues.
+
 ## Les Infiltrés en ligne (`infiltres-en-ligne/`)
 Jeu de mots et de bluff, de 3 à 20 joueurs, chacun sur son téléphone. Les Civils ont tous le même mot secret, les Infiltrés un mot proche (sans le savoir), et l'Ombre n'a aucun mot. À chaque tour, chacun donne un indice (à voix haute ou par écrit), puis tout le monde vote pour éliminer un suspect. Si l'Ombre est éliminée, elle peut encore gagner en devinant le mot des Civils.
 - 3 paquets : Classique, Cuisine, Enfants (les paires sont dans `mots.js` ; pour en ajouter, ajoutez une ligne « mot | mot »).

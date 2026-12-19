@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Loto (`loto-en-ligne/`)
+Le loto traditionnel des salles des fêtes, en ligne (jusqu'à 30 joueurs) ou seul contre des robots.
+- Cartons de 3 lignes × 9 colonnes, 5 numéros par ligne, une colonne par dizaine (1 à 90), 1 à 4 cartons par joueur.
+- Le meneur tire les boules automatiquement (4, 6 ou 10 s) ou à la main ; une voix annonce les numéros avec quelques surnoms traditionnels.
+- Les pions se posent tout seuls ; le meneur détecte la Quine, la Double quine puis le Carton plein (gains partagés si plusieurs gagnants sur la même boule) ; indication « en attente » quand il manque un numéro.
+
 ## Casino Étoile (`casino/`)
 Casino solo avec des **jetons virtuels uniquement** (1 000 au départ, +500 par jour, recharge gratuite si on n'en a plus ; rien ne s'achète ni ne se gagne en vrai).
 - `commun.js` : banque de jetons gardée dans le téléphone, cartes en SVG, jetons, sons, annonces.

@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Ludo (`ludo-en-ligne/`)
+Le jeu de plateau classique en croix, de 2 à 4 joueurs en ligne ou contre des robots (à 2, les couleurs se font face).
+- Plateau dessiné en SVG (15 × 15 cases), pions qui avancent case par case, dé en 3D (CSS) qu'on touche pour lancer.
+- Règles : un 6 pour sortir, on rejoue sur un 6, prise d'un pion adverse hors des cases étoilées, arrivée au centre au nombre exact.
+- Options : rejouer après une prise ou une arrivée, trois 6 de suite = tour perdu, départ rapide (un pion déjà sorti), jouer jusqu'au bout (classement complet).
+
 ## 421 (`421-en-ligne/`)
 Le jeu de dés des bars, de 2 à 8 joueurs en ligne ou contre des robots, avec les dés 3D du Yams (`../yams-en-ligne/des3d.js`, réglé sur 3 dés).
 - La charge (21 jetons au pot, un lancer chacun) puis la décharge (jusqu'à 3 lancers, le premier fixe le maximum).

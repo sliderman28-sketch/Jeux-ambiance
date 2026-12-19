@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14213d">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Mots coupés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@0,600;0,800;1,600&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance « papier découpé » : fond bleu encre, morceaux de papier crème ===== */
+:root{--fond:#14213d;--fond2:#1f3a5f;--papier:#fbf3e4;--papier2:#efe2c8;--encre:#2b2d42;--corail:#ef6351;--menthe:#2ec4b6;--or:#f6bd60;--bord:rgba(255,255,255,.13)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond)}
+body{color:#f4f1ea;font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(70% 40% at 15% 0%,rgba(239,99,81,.22),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(46,196,182,.18),transparent 70%),linear-gradient(180deg,var(--fond),var(--fond2)) fixed}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--bord);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-family:Inter,sans-serif;font-size:16px;letter-spacing:normal;text-transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;min-height:52px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#ff7a63,#e2483a);color:#fff;font-family:'Archivo Black',sans-serif;font-size:17px;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(239,99,81,.35)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:rgba(255,255,255,.07);border:1px solid var(--bord);box-shadow:none;color:#f4f1ea;font-family:Inter,sans-serif;font-weight:700}
+.btn.menthe{background:linear-gradient(135deg,#3fd9c9,#1f9e93);color:#06302c;box-shadow:0 6px 20px rgba(46,196,182,.3)}
+.btn.papier{background:var(--papier);color:var(--encre);box-shadow:0 4px 0 #d6c6a6,0 8px 18px rgba(0,0,0,.3)}
+.btn.petit{min-height:44px;font-size:15px}
+.bloc{background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:16px}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--corail);display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ----- Le logo : les mots coupés en deux par un pointillé ----- */
+.logo{text-align:center;padding-top:3vh;display:grid;justify-items:center;gap:4px}
+.logo svg{width:min(330px,88vw);height:auto;overflow:visible}
+.ciseaux{animation:coupe 3.2s ease-in-out infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes coupe{0%,100%{transform:translateX(-8px) rotate(-4deg)}50%{transform:translateX(8px) rotate(4deg)}}
+.sous{font-family:Fraunces,serif;font-style:italic;font-size:16px;opacity:.85;max-width:340px;text-align:center;align-self:center}
+.cartes-accueil{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.carte-mode{background:var(--papier);color:var(--encre);border-radius:18px;padding:14px 12px;text-align:left;display:grid;gap:4px;box-shadow:0 4px 0 #d6c6a6,0 10px 22px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.carte-mode::after{content:"";position:absolute;inset:6px;border:2px dashed rgba(43,45,66,.18);border-radius:13px;pointer-events:none}
+.carte-mode b{font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1.1}
+.carte-mode small{font-size:12.5px;opacity:.7;font-weight:600}
+.carte-mode .gros{font-size:30px;line-height:1}
+.carte-mode.fait{background:#e3f6ef}
+.carte-mode:active{transform:translateY(2px)}
+
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Archivo Black',sans-serif;font-size:52px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;font-family:Inter,sans-serif;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:var(--corail);font-size:14px;line-height:1}
+.hors{opacity:.45}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix > span{font-size:14px;width:100%;opacity:.8}
+.choix button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--bord);font-size:14px}
+.choix button.on{background:var(--papier);color:var(--encre);border-color:var(--papier)}
+
+/* ----- L'écran de jeu ----- */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{font-size:18px;flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rond{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:17px;flex:none}
+.chrono{font-family:'Archivo Black',sans-serif;font-size:16px;background:rgba(255,255,255,.08);border-radius:99px;padding:6px 12px;font-variant-numeric:tabular-nums;flex:none}
+.chrono.presse{background:var(--corail);animation:battre 1s infinite}
+@keyframes battre{50%{transform:scale(1.08)}}
+.scores{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.scores::-webkit-scrollbar{display:none}
+.sc{flex:none;background:rgba(255,255,255,.07);border-radius:12px;padding:5px 10px;font-size:13px;display:grid;gap:3px;min-width:84px}
+.sc.moi{background:rgba(246,189,96,.2);box-shadow:inset 0 0 0 1px var(--or)}
+.sc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.sc i{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.sc i em{display:block;height:100%;background:var(--menthe);border-radius:9px;transition:width .5s}
+/* la feuille des définitions, comme une page de magazine */
+.feuille{background:var(--papier);color:var(--encre);border-radius:18px;padding:6px 6px 8px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  background-image:repeating-linear-gradient(180deg,transparent 0 43px,rgba(43,45,66,.06) 43px 44px)}
+.feuille h4{margin:4px 8px 4px;font-family:Fraunces,serif;font-style:italic;font-weight:600;font-size:14px;opacity:.6;display:flex;justify-content:space-between}
+.def{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;align-items:center;width:100%;text-align:left;padding:5px 6px;border-radius:12px;transition:background .2s}
+.def .num{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:var(--encre);color:var(--papier);display:grid;place-items:center;font-size:12px;font-family:'Archivo Black',sans-serif}
+.def .txt{font-size:14.5px;line-height:1.2;font-weight:600}
+.def .cases{display:flex;gap:2px;flex-wrap:wrap}
+.def .cases span{width:15px;height:17px;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1px rgba(43,45,66,.22);font:12px/17px 'Archivo Black',sans-serif;text-align:center;color:var(--encre)}
+.def .cases span.ind{color:#b08a3a}
+.def .cases span.coupe{margin-left:4px}
+.def.focus{background:rgba(246,189,96,.28)}
+.def.focus .num{background:var(--corail)}
+.def.ok .num{background:var(--menthe)}
+.def.ok .txt{opacity:.5}
+.def.ok .cases span{background:var(--menthe);color:#fff;box-shadow:none}
+.def.flash{animation:flash 1s}
+@keyframes flash{0%{background:rgba(46,196,182,.6);transform:scale(1.02)}100%{background:transparent;transform:none}}
+.def.flash .cases span{animation:pop .45s backwards}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+/* la barre où l'on assemble les morceaux */
+.compo{min-height:58px;border-radius:16px;border:2px dashed rgba(255,255,255,.25);display:flex;align-items:center;gap:8px;padding:6px 8px}
+.compo .mot{flex:1;display:flex;flex-wrap:wrap;gap:0;align-items:center}
+.compo .vide{font-size:14px;opacity:.55;font-family:Fraunces,serif;font-style:italic}
+.compo .mot button{font-family:'Archivo Black',sans-serif;font-size:22px;color:var(--papier);padding:2px 3px;border-right:2px dashed rgba(255,255,255,.3);animation:arrive .18s}
+.compo .mot button:last-child{border-right:0}
+@keyframes arrive{from{transform:translateY(10px);opacity:0}}
+.compo.secoue{animation:secoue .4s;border-color:var(--corail)}
+@keyframes secoue{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.compo .x{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:16px;flex:none}
+/* les morceaux de papier à assembler */
+.tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:2px}
+.tuile{height:46px;border-radius:10px;background:var(--papier);color:var(--encre);font-family:'Archivo Black',sans-serif;font-size:19px;letter-spacing:.04em;position:relative;
+  box-shadow:0 3px 0 #d6c6a6,0 6px 12px rgba(0,0,0,.28);transform:rotate(var(--r));transition:transform .15s,opacity .25s,box-shadow .15s,background .15s}
+.tuile::before{content:"";position:absolute;inset:4px;border:1.5px dashed rgba(43,45,66,.2);border-radius:7px;pointer-events:none}
+.tuile:active{transform:rotate(var(--r)) scale(.94)}
+.tuile.pris{background:#ffd8cf;transform:rotate(0) translateY(3px);box-shadow:0 0 0 #d6c6a6,0 2px 4px rgba(0,0,0,.2);color:var(--corail)}
+.tuile.indice{box-shadow:0 0 0 3px var(--or),0 0 18px rgba(246,189,96,.8);animation:lueur 1.2s infinite}
+@keyframes lueur{50%{box-shadow:0 0 0 3px var(--or),0 0 4px rgba(246,189,96,.4)}}
+.tuile.use{opacity:0;transform:scale(.4) rotate(20deg);pointer-events:none}
+.outils{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* ----- Fin ----- */
+.voile{position:fixed;inset:0;background:rgba(5,10,25,.72);display:none;align-items:center;justify-content:center;z-index:46;padding:16px}
+.voile.on{display:flex}
+.voile .fen{background:var(--fond2);border:1px solid var(--bord);border-radius:22px;padding:20px;width:100%;max-width:460px;max-height:85dvh;overflow:auto;display:grid;gap:12px;animation:monte .3s}
+.fen.papier{background:var(--papier);color:var(--encre);text-align:center}
+.etoiles{font-size:44px;letter-spacing:6px}
+.etoiles span{display:inline-block;animation:pop .5s backwards}
+.etoiles span.eteinte{filter:grayscale(1);opacity:.25}
+.podium{text-align:center;display:grid;gap:8px;justify-items:center;padding:3vh 0 0}
+.podium .gros{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,8vw,36px);line-height:1.15}
+.classement{display:grid;gap:6px}
+.classement div{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:12px;padding:10px 12px}
+.classement div.premier{border-color:var(--or);background:rgba(246,189,96,.14)}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:14%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(12px);opacity:0}}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="mots.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   MOTS COUPÉS
+   Chaque grille cache 7 mots, découpés en morceaux de 2 à 4 lettres et mélangés.
+   En lisant les définitions, on touche les morceaux dans l'ordre pour recoller les mots.
+   Trois façons de jouer : les niveaux (seul), la grille du jour (la même pour tout le monde)
+   et le défi en ligne (les mêmes grilles pour tous, le premier qui a tout trouvé gagne).
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 1. Fabriquer une grille ===== */
+/* Un tirage au hasard « reproductible » : la même graine donne toujours la même grille */
+function hasard(graine) { let a = graine >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const DIFF = {
+  facile: { max: 8, min: 3, maxP: 4, nom: 'Facile' },       // mots courts, gros morceaux
+  normal: { max: 10, min: 2, maxP: 4, nom: 'Normal' },
+  difficile: { max: 99, min: 2, maxP: 3, nom: 'Difficile' } // tous les mots, petits morceaux
+};
+/* Couper un mot en morceaux (jamais une seule lettre toute seule) */
+function couper(mot, alea, d) {
+  const n = mot.length, res = []; let i = 0;
+  while (i < n) {
+    const reste = n - i; let s;
+    if (reste <= d.maxP) s = reste;
+    else { s = d.min + Math.floor(alea() * (d.maxP - d.min + 1)); if (reste - s < 2) s = reste - 2; if (reste - s < d.min && reste - d.min >= 2) s = reste - d.min; }
+    res.push(mot.slice(i, i + s)); i += s;
+  }
+  return res;
+}
+/* La grille : 7 mots d'un thème (ou de tous les thèmes mélangés), coupés puis mélangés */
+function fabriquerGrille(graine, theme, diff) {
+  const alea = hasard(graine), d = DIFF[diff];
+  const source = theme == null ? THEMES.flatMap(t => t.mots.map(m => m + '|' + t.ico)) : THEMES[theme].mots;
+  const tous = source.map(l => l.split('|'));
+  let candidats = tous.filter(([m]) => m.length <= d.max);
+  if (candidats.length < 7) candidats = tous.slice().sort((x, y) => x[0].length - y[0].length).slice(0, 8); // thème aux mots longs : on prend les plus courts
+  const mots = [];
+  while (mots.length < 7 && candidats.length) {
+    const [m, def, ico] = candidats.splice(Math.floor(alea() * candidats.length), 1)[0];
+    if (mots.some(x => x[0] === m)) continue;
+    mots.push(ico ? [m, def, ico] : [m, def]);
+  }
+  const decoupe = mots.map(([m]) => couper(m, alea, d));
+  const tuiles = decoupe.flat();
+  for (let i = tuiles.length - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [tuiles[i], tuiles[j]] = [tuiles[j], tuiles[i]]; }
+  const t = theme == null ? { nom: 'Grand mélange', ico: '🎲' } : THEMES[theme];
+  return { theme: t.nom, ico: t.ico, diff, mots, decoupe, tuiles };
+}
+/* La progression du joueur sur une grille */
+const nouvelleProg = G => ({ res: G.mots.map(() => false), util: [], compo: [], focus: -1, ind: G.mots.map(() => 0), indices: 0, debut: Date.now(), fin: 0, ordre: G.tuiles.map((_, i) => i) });
+/* Les niveaux : un thème différent à chaque fois, de plus en plus difficile */
+const ORDRE_THEMES = (() => { const a = THEMES.map((_, i) => i), r = hasard(2026); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+const diffNiveau = n => n <= 4 ? 'facile' : n <= 14 ? 'normal' : 'difficile';
+const grilleNiveau = n => fabriquerGrille(n * 7919 + 13, ORDRE_THEMES[(n - 1) % ORDRE_THEMES.length], diffNiveau(n));
+/* La grille du jour : la même pour tout le monde, d'après la date */
+const aujourdhui = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const grilleDuJour = () => fabriquerGrille(aujourdhui(), null, 'normal');
+
+/* ===== 2. Connexion entre téléphones (comme les autres jeux) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+const TEXTES_BANDEAU = { modeTest: 'Mode test : ça ne marche qu’entre onglets du même navigateur', connexionPerdue: 'Connexion perdue… on réessaie' };
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? TEXTES_BANDEAU[cle] : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir) {
+  fermerCanal();
+  const nom = 'motscoupes-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons et confettis ===== */
+let AC = null;
+const SONS = { bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+function jouer(nom, vol = 1, duree = 0) {
+  const a = audio(), s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .12, vol = .12, type = 'triangle') { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+/* Le petit bruit de papier quand on touche un morceau */
+function papier() {
+  const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * .06), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = .25;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#ef6351', '#2ec4b6', '#f6bd60', '#fbf3e4', '#8ecae6'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. LE PLATEAU DE JEU (commun à tous les modes)
+   « PARTIE » décrit ce qu'on est en train de jouer :
+   - G : la grille, P : la progression,
+   - mode : 'niveau', 'jour' ou 'ligne'.
+   ===================================================================== */
+let PARTIE = null, flash = -1, secoue = false;
+const texteMorceaux = (G, ids) => ids.map(i => G.tuiles[i]).join('');
+/* Quels morceaux faut-il faire briller pour les indices déjà demandés ? */
+function tuilesIndice(G, P) {
+  const pris = new Set(P.util), res = new Set();
+  G.mots.forEach((_, j) => {
+    if (P.res[j]) return;
+    for (let h = 0; h < P.ind[j]; h++) {
+      const texte = G.decoupe[j][h];
+      const i = G.tuiles.findIndex((t, k) => t === texte && !pris.has(k) && !res.has(k));
+      if (i >= 0) res.add(i);
+    }
+  });
+  return res;
+}
+function toucherTuile(i) {
+  const { G, P } = PARTIE;
+  if (P.util.includes(i) || P.compo.includes(i)) return;
+  P.compo.push(i); papier(); vibrer(8);
+  const s = texteMorceaux(G, P.compo);
+  const j = G.mots.findIndex((m, k) => !P.res[k] && m[0] === s);
+  if (j >= 0) return motTrouve(j);
+  // trop long pour être un des mots qui restent : on secoue et on vide
+  const plusLong = Math.max(...G.mots.filter((_, k) => !P.res[k]).map(m => m[0].length));
+  if (s.length >= plusLong) { secoue = true; bip(180, .25, .15, 'sawtooth'); vibrer([40, 40, 40]); setTimeout(() => { P.compo = []; sauverPartie(); dessinerJeu(); }, 450); }
+  sauverPartie(); dessinerJeu();
+}
+function motTrouve(j) {
+  const { G, P } = PARTIE;
+  // on range de côté les morceaux « officiels » du mot s'ils sont libres, pour que les autres mots restent faisables
+  const pris = new Set(P.util), choisis = [];
+  for (const texte of G.decoupe[j]) {
+    const k = [...P.compo, ...G.tuiles.keys()].find(i => G.tuiles[i] === texte && !pris.has(i) && !choisis.includes(i));
+    if (k === undefined) { choisis.length = 0; choisis.push(...P.compo); break; }
+    choisis.push(k);
+  }
+  P.res[j] = true; P.util.push(...choisis); P.compo = []; if (P.focus === j) P.focus = -1;
+  flash = j; vibrer(40);
+  [523, 659, 784].forEach((f, k) => setTimeout(() => bip(f, .14, .13), k * 70));
+  const enLigne = PARTIE.mode === 'ligne', g = PARTIE.g, fini = P.res.every(Boolean);
+  if (fini) { P.fin = Date.now(); grilleFinie(); } else setTimeout(() => jouer('bravo', .35, .9), 150);
+  sauverPartie(); dessinerJeu();
+  if (enLigne) agir('trouve', { g, j });
+}
+function demanderIndice() {
+  const { G, P } = PARTIE;
+  if (PARTIE.mode === 'ligne' && !etatCourant().opt.indices) return;
+  let j = P.focus >= 0 && !P.res[P.focus] ? P.focus : G.mots.findIndex((_, k) => !P.res[k] && P.ind[k] < G.decoupe[k].length - 1);
+  if (j < 0) j = G.mots.findIndex((_, k) => !P.res[k]);
+  if (j < 0) return;
+  if (P.ind[j] >= G.decoupe[j].length - 1) return alerte('Il ne reste qu’un morceau à trouver pour ce mot !');
+  P.ind[j]++; P.indices++; P.focus = j; P.compo = [];
+  bip(988, .1, .1); if (PARTIE.mode === 'ligne') agir('indice');
+  sauverPartie(); dessinerJeu();
+}
+function grilleFinie() {
+  const { P } = PARTIE;
+  setTimeout(() => { jouer('victoire', .8); confettis(PARTIE.mode === 'ligne' ? 90 : 180); }, 350);
+  if (PARTIE.mode === 'ligne') return setTimeout(() => grilleSuivanteEnLigne(), 1600);
+  const etoiles = P.indices === 0 ? 3 : P.indices <= 2 ? 2 : 1, duree = Math.round((P.fin - P.debut) / 1000);
+  if (PARTIE.mode === 'niveau') {
+    const S = charger('mc_solo', {}); S.niveau = Math.max(S.niveau || 1, PARTIE.n + 1); S.etoiles = S.etoiles || {}; S.etoiles[PARTIE.n] = Math.max(S.etoiles[PARTIE.n] || 0, etoiles); sauver('mc_solo', S);
+  } else { const S = charger('mc_solo', {}); S.jourFait = aujourdhui(); S.jourTemps = duree; S.jourEtoiles = etoiles; sauver('mc_solo', S); }
+  effacer('mc_partie');
+  setTimeout(() => fenetre(`<div class="etoiles">${[0, 1, 2].map(k => `<span class="${k < etoiles ? '' : 'eteinte'}" style="animation-delay:${k * .18}s">⭐</span>`).join('')}</div>
+      <h2 style="font-size:28px">${PARTIE.mode === 'jour' ? 'Grille du jour réussie !' : 'Niveau ' + PARTIE.n + ' réussi !'}</h2>
+      <p style="margin:0">⏱ ${duree >= 60 ? Math.floor(duree / 60) + ' min ' : ''}${duree % 60} s · 💡 ${P.indices} indice${P.indices > 1 ? 's' : ''}</p>
+      ${PARTIE.mode === 'niveau' ? `<button class="btn" data-a="niveauSuivant">Niveau ${PARTIE.n + 1} →</button>` : '<p class="note" style="opacity:.6">Une nouvelle grille t’attend demain !</p>'}
+      <button class="btn sombre petit" data-a="accueil" style="color:var(--encre);border-color:rgba(0,0,0,.15)">Accueil</button>`, true), 1300);
+}
+/* Sauvegarde automatique, pour reprendre si l'on ferme l'application */
+function sauverPartie() {
+  if (!PARTIE) return;
+  if (PARTIE.mode === 'ligne') { sauver('mc_prog_' + PARTIE.code, { cle: PARTIE.cle, g: PARTIE.g, P: PARTIE.P }); return; }
+  sauver('mc_partie', { mode: PARTIE.mode, n: PARTIE.n, jour: PARTIE.jour, P: PARTIE.P });
+}
+function lancerNiveau(n) { fermer(); PARTIE = { mode: 'niveau', n, G: grilleNiveau(n) }; PARTIE.P = nouvelleProg(PARTIE.G); sauverPartie(); dessinerJeu(true); }
+function lancerJour() {
+  fermer(); const G = grilleDuJour(), a = charger('mc_partie', null);
+  PARTIE = { mode: 'jour', jour: aujourdhui(), G, P: a && a.mode === 'jour' && a.jour === aujourdhui() ? a.P : nouvelleProg(G) };
+  sauverPartie(); dessinerJeu(true);
+}
+const formatTemps = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+/* Le dessin de l'écran de jeu */
+function dessinerJeu(complet) {
+  if (!PARTIE) return;
+  const { G, P } = PARTIE, enLigne = PARTIE.mode === 'ligne', E = enLigne ? etatCourant() : null;
+  if (complet || !$('#corps')) {
+    document.getElementById('app').innerHTML = `<div class="haut"><button class="rond" data-a="${enLigne ? (H ? 'quitterHote' : 'quitterJoueur') : 'accueil'}" aria-label="Retour">←</button>
+      <h2 id="titreJeu"></h2><span class="chrono" id="chrono">0:00</span><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
+      <div class="scores" id="scores"></div><div id="corps"></div><div id="pied"></div>`;
+    dernierCorps = '';
+  }
+  const titre = esc(enLigne ? `Grille ${PARTIE.g + 1}/${E.grilles.length}` : PARTIE.mode === 'jour' ? 'Grille du jour' : `Niveau ${PARTIE.n}`);
+  if ($('#titreJeu').innerHTML !== titre) $('#titreJeu').innerHTML = titre;
+  const brille = tuilesIndice(G, P), dansCompo = new Set(P.compo), utilises = new Set(P.util);
+  const restants = P.res.filter(x => !x).length;
+  const defs = G.mots.map(([m, def, ico], j) => {
+    let cases = '', pos = 0;
+    G.decoupe[j].forEach((morceau, h) => {
+      for (let k = 0; k < morceau.length; k++) {
+        const montre = P.res[j] || h < P.ind[j];
+        cases += `<span class="${!P.res[j] && h < P.ind[j] ? 'ind' : ''} ${k === 0 && h > 0 && (P.res[j] || h <= P.ind[j]) ? 'coupe' : ''}" ${P.res[j] && flash === j ? `style="animation-delay:${pos * .04}s"` : ''}>${montre ? morceau[k] : ''}</span>`;
+        pos++;
+      }
+    });
+    return `<button class="def ${P.res[j] ? 'ok' : ''} ${P.focus === j ? 'focus' : ''} ${flash === j ? 'flash' : ''}" data-a="focus" data-j="${j}"><span class="num">${P.res[j] ? '✓' : j + 1}</span><span class="txt">${ico ? ico + ' ' : ''}${esc(def)}</span><span class="cases">${cases}</span></button>`;
+  }).join('');
+  const compo = P.compo.length ? `<span class="mot">${P.compo.map(i => `<button data-a="retirer" data-i="${i}">${esc(G.tuiles[i])}</button>`).join('')}</span><button class="x" data-a="vider" aria-label="Effacer">⌫</button>`
+    : `<span class="mot"><span class="vide">✂️ Touche les morceaux dans l’ordre…</span></span>`;
+  const ordre = P.ordre && P.ordre.length === G.tuiles.length ? P.ordre : G.tuiles.map((_, i) => i);
+  const tuiles = ordre.filter(i => !utilises.has(i)).map(i => [G.tuiles[i], i]).map(([t, i]) => `<button class="tuile ${utilises.has(i) ? 'use' : ''} ${dansCompo.has(i) ? 'pris' : ''} ${brille.has(i) && !dansCompo.has(i) ? 'indice' : ''}" style="--r:${((i * 37) % 5 - 2) * .7}deg" data-a="tuile" data-i="${i}">${esc(t)}</button>`).join('');
+  const indicesOk = !enLigne || E.opt.indices;
+  const corps = `<div class="feuille"><h4><span>${G.ico} ${esc(G.theme)} · ${esc(DIFF[G.diff].nom)}</span><span>${restants ? restants + ' mot' + (restants > 1 ? 's' : '') + ' à trouver' : 'Grille complète ✓'}</span></h4>${defs}</div>
+    <div class="compo ${secoue ? 'secoue' : ''}">${compo}</div>
+    <div class="tuiles">${tuiles}</div>
+    <div class="outils">${indicesOk ? `<button class="btn sombre petit" data-a="indice" ${restants ? '' : 'disabled'}>💡 Indice${enLigne ? ' (−2)' : P.indices ? ' (' + P.indices + ')' : ''}</button>` : '<span></span>'}
+      <button class="btn sombre petit" data-a="melanger" ${restants ? '' : 'disabled'}>🔀 Mélanger</button></div>`;
+  if (corps !== dernierCorps) { $('#corps').innerHTML = corps; dernierCorps = corps; }
+  flash = -1; secoue = false;
+  if (enLigne) dessinerScores(E); else $('#scores').style.display = 'none';
+  majChrono();
+}
+let dernierCorps = '';
+function majChrono() {
+  const c = $('#chrono'); if (!c || !PARTIE) return;
+  if (PARTIE.mode === 'ligne') {
+    const E = etatCourant(); if (!E) return;
+    if (!E.opt.duree) c.textContent = formatTemps(Math.max(0, Math.floor((Date.now() - debutLocal) / 1000)));
+    const reste = E.opt.duree ? Math.max(0, Math.ceil((finLocale - Date.now()) / 1000)) : null;
+    if (reste != null) { c.textContent = formatTemps(reste); c.classList.toggle('presse', reste <= 20); }
+    return;
+  }
+  const P = PARTIE.P; c.textContent = formatTemps(Math.floor(((P.fin || Date.now()) - P.debut) / 1000));
+}
+setInterval(majChrono, 500);
+
+/* =====================================================================
+   5. LE DÉFI EN LIGNE — CÔTÉ HÔTE (celui qui crée la partie)
+   ===================================================================== */
+let H = null, J = null;
+const NOMS_ROBOTS = ['Robo', 'Bip', 'Pixel', 'Nova', 'Turbo', 'Zorg', 'Gizmo', 'Volt'];
+const OPT_DEFAUT = { grilles: 3, duree: 300, diff: 'normal', indices: true };
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function ajouterRobot() { const pris = H.joueurs.map(p => p.nom), nom = NOMS_ROBOTS.find(n => !pris.includes('🤖 ' + n)) || 'Robot'; H.joueurs.push({ id: 'bot' + idAuHasard(), nom: '🤖 ' + nom, bot: true, vu: Date.now() }); }
+function creerPartie() {
+  const r = charger('mc_reglages', {});
+  H = { code: nouveauCode(), phase: 'salon', opt: Object.assign({}, OPT_DEFAUT, r.opt || {}), joueurs: [{ id: 'hote', nom: r.nomHote || charger('mc_prenom', '') || '✂️', vu: Date.now() }], grilles: [], S: {}, manche: 0 };
+  demarrerHote();
+}
+let H_battement = null;
+function demarrerHote() {
+  J = null; effacer('mc_joueur');
+  ouvrirCanal(H.code, recevoirHote); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  if (H.phase === 'salon') rendreSalon(); else surEtat();
+  clearInterval(H_battement); H_battement = setInterval(battementHote, 1000);
+}
+let compteBattement = 0;
+function battementHote() {
+  if (!H) return;
+  compteBattement++;
+  if (H.phase === 'jeu') { robots(); verifierFin(); }
+  if (compteBattement % 2 === 0) { diffuser(); if (H.phase === 'salon') majSalon(); else surEtat(); }
+}
+function sauverHote() { if (H) sauver('mc_hote', Object.assign({}, H, { maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('mc_reglages', { opt: H.opt, nomHote: moi ? moi.nom : '' }); }
+const enLigneJ = p => p.bot || p.id === 'hote' || Date.now() - p.vu < 12000;
+/* Les points : 10 par mot trouvé, 5 de plus par grille complète, 2 de moins par indice */
+function points(s, grilles) {
+  if (!s) return 0;
+  let p = 0; s.trouve.forEach((l, g) => { p += l.length * 10; if (grilles[g] && l.length === grilles[g].mots.length) p += 5; });
+  return Math.max(0, p - s.indices * 2);
+}
+function etatPublic() {
+  const total = H.grilles.reduce((a, g) => a + g.mots.length, 0);
+  return { code: H.code, phase: H.phase, opt: H.opt, manche: H.manche, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => { const s = H.S[p.id]; return { id: p.id, nom: p.nom, bot: !!p.bot, en_ligne: enLigneJ(p), pts: points(s, H.grilles), mots: s ? s.trouve.reduce((a, l) => a + l.length, 0) : 0, fini: s ? s.fini : 0 }; }),
+    total, grilles: H.phase === 'salon' ? [] : H.grilles, restant: H.finA ? Math.max(0, H.finA - Date.now()) : 0, ecoule: H.debutA ? Date.now() - H.debutA : 0 };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function changement() { diffuser(); surEtat(); }
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p && !p.bot) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '✂️';
+    if (p) p.nom = nom;
+    else { if (H.joueurs.length >= 12) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now() }); bip(660, .15); }
+    diffuser(); H.phase === 'salon' ? majSalon() : surEtat(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return true; }
+  if (m.type !== 'act' || !p) return false;
+  const d = m.d && typeof m.d === 'object' ? m.d : {};
+  if (m.a === 'trouve' && H.phase === 'jeu') {
+    const g = d.g | 0, j = d.j | 0, G = H.grilles[g]; if (!G || j < 0 || j >= G.mots.length) return false;
+    const s = H.S[id] || (H.S[id] = { trouve: H.grilles.map(() => []), indices: 0, fini: 0 });
+    if (!s.trouve[g].includes(j)) s.trouve[g].push(j);
+    if (!s.fini && s.trouve.every((l, k) => l.length === H.grilles[k].mots.length)) s.fini = Date.now() - H.debutA;
+    verifierFin(); changement(); return true;
+  }
+  if (m.a === 'indice' && H.phase === 'jeu') { const s = H.S[id] || (H.S[id] = { trouve: H.grilles.map(() => []), indices: 0, fini: 0 }); s.indices++; changement(); return true; }
+  if (m.a === 'nouvelle' && id === 'hote' && H.phase === 'fin') { H.phase = 'salon'; H.finA = 0; diffuser(); rendreSalon(); return true; }
+  return false;
+}
+function lancerDefi() {
+  const themes = THEMES.map((_, i) => i).sort(() => Math.random() - .5);
+  H.grilles = Array.from({ length: H.opt.grilles }, (_, k) => fabriquerGrille(Math.floor(Math.random() * 1e9), themes[k % themes.length], H.opt.diff));
+  H.S = {}; H.joueurs.forEach(p => { H.S[p.id] = { trouve: H.grilles.map(() => []), indices: 0, fini: 0 }; if (p.bot) H.S[p.id].prochain = Date.now() + delaiRobot(); });
+  H.debutA = Date.now(); H.finA = H.opt.duree ? H.debutA + H.opt.duree * 1000 : 0; H.manche++;
+  H.phase = 'jeu'; sauverReglages(); changement();
+}
+/* Les robots trouvent un mot de temps en temps, plus lentement quand c'est difficile */
+const delaiRobot = () => ({ facile: 13000, normal: 19000, difficile: 26000 }[H.opt.diff]) * (.55 + Math.random() * .9);
+function robots() {
+  for (const p of H.joueurs) {
+    if (!p.bot) continue;
+    const s = H.S[p.id]; if (!s || s.fini || Date.now() < s.prochain) continue;
+    const g = s.trouve.findIndex((l, k) => l.length < H.grilles[k].mots.length); if (g < 0) continue;
+    const reste = H.grilles[g].mots.map((_, j) => j).filter(j => !s.trouve[g].includes(j));
+    s.prochain = Date.now() + delaiRobot();
+    recevoirHote({ type: 'act', id: p.id, a: 'trouve', d: { g, j: reste[Math.floor(Math.random() * reste.length)] } });
+  }
+}
+function verifierFin() {
+  if (H.phase !== 'jeu') return;
+  const tousFinis = H.joueurs.filter(p => p.bot || enLigneJ(p)).every(p => H.S[p.id] && H.S[p.id].fini);
+  if ((H.finA && Date.now() >= H.finA) || tousFinis) { H.phase = 'fin'; H.finA = 0; changement(); }
+}
+
+/* =====================================================================
+   6. LE DÉFI EN LIGNE — CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte('Le code fait 4 lettres'); if (!nom) return alerte('Entre ton prénom');
+  H = null; sauver('mc_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('mc_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('mc_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) surEtat();
+  }, 3000);
+  surEtat();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte('La partie est complète'); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return surEtat(); }
+  J.versionDiff = false; J.E = m.etat; J.recuA = Date.now(); surEtat();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; PARTIE = null; effacer('mc_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? etatPublic() : J && J.E; }
+let finLocale = 0, debutLocal = 0, mancheVue = -1;
+/* À chaque nouvel état reçu : on met l'écran à jour */
+function surEtat() {
+  if (H && H.phase === 'salon') return $('#salon') ? majSalon() : rendreSalon();
+  if (J && J.versionDiff) { PARTIE = null; return poser(`<div class="bloc" style="text-align:center"><h3>Nouvelle version du jeu</h3><p>Recharge la page pour jouer avec les autres.</p></div><button class="btn" data-a="recharger">Recharger</button>`); }
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    PARTIE = null;
+    return poser(`<div class="bloc" style="text-align:center"><h3>Partie ${esc(J.code)}</h3><p>${J.E ? 'Le créateur de la partie ne répond plus…' : 'Connexion au créateur de la partie…'}</p><p class="note">Vérifie le code et que le créateur a bien la page ouverte.</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">Quitter</button>`);
+  }
+  if (!H && !J) return;
+  const E = etatCourant(), moi = monId();
+  if (E.phase === 'salon') {
+    PARTIE = null;
+    return poser(`${logo()}<div class="bloc" style="text-align:center"><h3>Partie ${esc(E.code)}</h3><p style="margin:0">On attend que ${esc(E.nomHote)} lance le défi…</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span>${esc(p.nom)}${p.id === moi ? ' (toi)' : ''}</span>`).join('')}</div></div>
+      <button class="btn sombre petit" data-a="regles">Règles</button><button class="btn sombre petit" data-a="quitterJoueur">Quitter</button>`);
+  }
+  if (E.phase === 'fin') { PARTIE = null; return poser(ecranFin(E, moi)); }
+  // en jeu : on garde l'horloge locale alignée sur celle du créateur
+  if (E.opt.duree) finLocale = Date.now() + E.restant; else debutLocal = Date.now() - E.ecoule;
+  if (mancheVue !== E.manche || !PARTIE || PARTIE.mode !== 'ligne' || PARTIE.code !== E.code) {
+    mancheVue = E.manche;
+    const a = charger('mc_prog_' + E.code, null), cle = E.code + '-' + E.manche;
+    const reprise = a && a.cle === cle;
+    const g0 = reprise ? Math.min(a.g, E.grilles.length) : 0;
+    PARTIE = { mode: 'ligne', code: E.code, cle, g: g0, G: JSON.parse(JSON.stringify(E.grilles[Math.min(g0, E.grilles.length - 1)])) };
+    if (g0 >= E.grilles.length) return attenteFin(E, moi);
+    PARTIE.P = reprise ? a.P : nouvelleProg(PARTIE.G);
+    dessinerJeu(true); return;
+  }
+  const s = E.joueurs.find(p => p.id === moi);
+  if (PARTIE.g >= E.grilles.length) return attenteFin(E, moi);
+  dessinerJeu();
+}
+/* Grille terminée en ligne : on passe à la suivante (ou on attend les autres) */
+function grilleSuivanteEnLigne() {
+  const E = etatCourant(); if (!E || E.phase !== 'jeu' || !PARTIE) return;
+  PARTIE.g++;
+  if (PARTIE.g < E.grilles.length) { PARTIE.G = JSON.parse(JSON.stringify(E.grilles[PARTIE.g])); PARTIE.P = nouvelleProg(PARTIE.G); sauverPartie(); alerte('Grille ' + (PARTIE.g + 1) + ' !'); dessinerJeu(true); }
+  else { sauverPartie(); attenteFin(E, monId()); }
+}
+function attenteFin(E, moi) {
+  poser(`<div class="podium"><span style="font-size:64px">🎉</span><span class="gros">Toutes tes grilles sont faites !</span><p class="sous">On attend les autres…</p></div>
+    <div class="bloc"><h3>En direct</h3>${tableauScores(E, moi)}</div>`);
+}
+const tri = E => E.joueurs.slice().sort((a, b) => b.pts - a.pts || (a.fini || 1e12) - (b.fini || 1e12));
+function tableauScores(E, moi) {
+  return `<div class="classement">${tri(E).map((p, i) => `<div class="${i === 0 ? 'premier' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.nom)}${p.id === moi ? ' (toi)' : ''}${p.fini ? ' ✓' : ''}</span><b>${p.pts} pts</b></div>`).join('')}</div>`;
+}
+function dessinerScores(E) {
+  const moi = monId(), el = $('#scores'); if (!el) return;
+  const html = tri(E).map(p => `<div class="sc ${p.id === moi ? 'moi' : ''} ${p.en_ligne ? '' : 'hors'}"><b>${esc(p.nom)}</b><span>${p.pts} pts${p.fini ? ' ✓' : ''}</span><i><em style="width:${Math.round(100 * p.mots / Math.max(1, E.total))}%"></em></i></div>`).join('');
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+let finFetee = -1;
+function ecranFin(E, moi) {
+  const c = tri(E), g = c[0];
+  if (finFetee !== E.manche) { finFetee = E.manche; setTimeout(() => { jouer('victoire'); confettis(g.id === moi ? 260 : 140); }, 200); }
+  return `<div class="podium"><span style="font-size:72px">🏆</span><span class="gros">${esc(g.id === moi ? 'Tu gagnes !' : g.nom + ' gagne !')}</span></div>
+    <div class="bloc"><h3>Classement</h3>${tableauScores(E, moi)}</div>
+    ${H ? `<button class="btn" data-a="nouvelle">Nouveau défi</button>` : `<p class="note">Le créateur peut lancer un nouveau défi.</p>`}
+    <button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Quitter</button>`;
+}
+
+/* =====================================================================
+   7. LES AUTRES ÉCRANS
+   ===================================================================== */
+let dernierHTML = '';
+function poser(html) { if (html === dernierHTML && !$('#corps')) return; document.getElementById('app').innerHTML = html; dernierHTML = html; dernierCorps = ''; }
+/* Le logo : « MOTS COUPÉS » coupé en deux par un pointillé, avec des ciseaux */
+function logo() {
+  const txt = (y, fill) => `<text x="160" y="${y}" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="46" fill="${fill}">MOTS</text><text x="160" y="${y + 50}" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="46" fill="${fill}">COUPÉS</text>`;
+  return `<div class="logo"><svg viewBox="0 0 320 140" aria-label="Mots coupés">
+    <defs><clipPath id="haut"><rect x="0" y="0" width="320" height="38"/><rect x="0" y="70" width="320" height="18"/></clipPath><clipPath id="bas"><rect x="0" y="38" width="320" height="32"/><rect x="0" y="88" width="320" height="60"/></clipPath></defs>
+    <g clip-path="url(#haut)">${txt(56, '#fbf3e4')}</g>
+    <g clip-path="url(#bas)" transform="translate(5 3) rotate(1.2 160 70)">${txt(56, '#ef6351')}</g>
+    <path d="M44 38H320M44 88H320" stroke="#f6bd60" stroke-width="2" stroke-dasharray="7 6" opacity=".8"/>
+    <g transform="translate(10 20)"><g class="ciseaux"><circle cx="-6" cy="30" r="8" fill="none" stroke="#2ec4b6" stroke-width="4"/><circle cx="-6" cy="6" r="8" fill="none" stroke="#2ec4b6" stroke-width="4"/>
+      <path d="M1 26L30 14M1 10L30 22" stroke="#fbf3e4" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="18" r="2.4" fill="#14213d"/></g></g>
+  </svg></div>`;
+}
+function ecranAccueil() {
+  PARTIE = null; document.documentElement.lang = 'fr';
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const S = charger('mc_solo', {}), niveau = S.niveau || 1, jourFait = S.jourFait === aujourdhui();
+  const aH = charger('mc_hote', null), aJ = charger('mc_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('mc_prenom', '');
+  const nbEtoiles = Object.values(S.etoiles || {}).reduce((a, b) => a + b, 0);
+  dernierHTML = '';
+  poser(`${logo()}<span class="sous">Recolle les morceaux pour retrouver les mots cachés derrière chaque définition.</span>
+    ${recent(aH) && aH.phase !== 'fin' ? `<button class="btn sombre" data-a="reprendreHote">Reprendre la partie ${esc(aH.code)}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">Reprendre la partie ${esc(aJ.code)}</button>` : ''}
+    <div class="cartes-accueil">
+      <button class="carte-mode" data-a="niveau"><span class="gros">🧩</span><b>Niveau ${niveau}</b><small>${esc(THEMES[ORDRE_THEMES[(niveau - 1) % ORDRE_THEMES.length]].nom)} · ${esc(DIFF[diffNiveau(niveau)].nom)}${nbEtoiles ? ' · ⭐ ' + nbEtoiles : ''}</small></button>
+      <button class="carte-mode ${jourFait ? 'fait' : ''}" data-a="jour"><span class="gros">📅</span><b>Grille du jour</b><small>${jourFait ? '✓ Faite en ' + formatTemps(S.jourTemps || 0) + ' · ' + '⭐'.repeat(S.jourEtoiles || 0) : 'La même pour tout le monde'}</small></button>
+    </div>
+    <button class="btn" data-a="creer">⚔️ Défi en ligne entre amis</button>
+    <div class="bloc"><h3>Rejoindre un défi</h3>
+      <input id="in-code" placeholder="Code (4 lettres)" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="Ton prénom" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn menthe" data-a="rejoindre">Rejoindre</button></div>
+    <button class="btn sombre petit" data-a="regles">Comment jouer ?</button>
+    ${niveau > 1 ? '<button class="btn sombre petit" data-a="choisirNiveau">Rejouer un niveau</button>' : ''}`);
+}
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return `✂️ Viens jouer aux Mots coupés avec moi ! Code : ${H.code}`; }
+function rendreSalon() {
+  PARTIE = null;
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  const choix = (k, titre, vals) => `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${H.opt[k] === v ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  dernierHTML = ''; dernierCorps = '';
+  document.getElementById('app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>Code du défi</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">Inviter</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation() + '\n' + lienPartie())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation() + '\n' + lienPartie())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">Copier</button></div>
+      <input id="in-hote" maxlength="14" placeholder="Mon prénom" value="${esc(moi.nom === '✂️' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div><button class="btn sombre petit" data-a="robot">🤖 Ajouter un robot</button></div>
+    <div class="bloc"><h3>Réglages</h3>
+      ${choix('grilles', 'Nombre de grilles', [[1, '1'], [3, '3'], [5, '5']])}
+      ${choix('duree', 'Temps', [[180, '3 min'], [300, '5 min'], [480, '8 min'], [0, 'Sans limite']])}
+      ${choix('diff', 'Difficulté', [['facile', 'Facile'], ['normal', 'Normal'], ['difficile', 'Difficile']])}
+      ${choix('indices', 'Indices (−2 points chacun)', [[true, 'Autorisés'], [false, 'Interdits']])}
+    </div>
+    <button class="btn" id="bt-lancer" data-a="commencer">✂️ Lancer le défi</button>
+    <button class="btn sombre petit" data-a="regles">Règles</button>
+    <button class="btn sombre petit" data-a="quitterHote">${confirmeQuitter ? 'Sûr ? Touche encore pour quitter' : 'Quitter'}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '✂️'; sauver('mc_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = `Joueurs (${H.joueurs.length})`;
+  const html = H.joueurs.map(p => `<span class="${enLigneJ(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="Retirer">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+  document.querySelector('[data-a=robot]').disabled = H.joueurs.length >= 12;
+}
+const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
+  <p style="margin:0">Chaque grille cache <b>7 mots</b>. Ils ont été <b>coupés en morceaux</b> de 2 à 4 lettres, et tous les morceaux sont mélangés en bas de l’écran.</p>
+  <p style="margin:0">Lis une définition, puis <b>touche les morceaux dans l’ordre</b> pour recoller le mot. Dès que c’est le bon mot, il se range tout seul dans la grille. Le nombre de cases indique le nombre de lettres.</p>
+  <p style="margin:0">Touche un morceau dans la barre pour l’enlever, ou ⌫ pour tout effacer. Touche une définition pour la choisir : 💡 l’indice montrera alors le premier morceau de <i>ce</i> mot.</p>
+  <p style="margin:0"><b>⭐ Les étoiles</b> : 3 sans indice, 2 avec un ou deux indices, 1 au-delà.</p>
+  <p style="margin:0"><b>⚔️ Défi en ligne</b> : tout le monde a les mêmes grilles. 10 points par mot, 5 de bonus par grille complète, −2 par indice. Le plus de points à la fin du temps gagne ; à égalité, le plus rapide.</p>
+  <button class="btn" data-a="fermer">C’est parti !</button>`;
+
+/* ===== 8. Fenêtres et boutons ===== */
+function alerte(texte) { const a = $('#alerte'); a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2000); }
+function fenetre(html, papier) { const f = $('#fen'); f.className = 'fen' + (papier ? ' papier' : ''); f.innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvitation() + '\n' + lienPartie();
+  if (navigator.share) { try { await navigator.share({ title: 'Mots coupés', text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte('Lien copié !'); } catch (e) { alerte(lienPartie()); }
+}
+let confirmeQuitter = false;
+const actions = {
+  regles: () => fenetre(TEXTE_REGLES),
+  fermer,
+  accueil: () => { fermer(); ecranAccueil(); },
+  niveau: () => {
+    const S = charger('mc_solo', {}), n = S.niveau || 1, a = charger('mc_partie', null);
+    if (a && a.mode === 'niveau' && a.n === n) { PARTIE = { mode: 'niveau', n, G: grilleNiveau(n), P: a.P }; dessinerJeu(true); } else lancerNiveau(n);
+  },
+  niveauSuivant: () => lancerNiveau(PARTIE.n + 1),
+  choisirNiveau: () => {
+    const S = charger('mc_solo', {}), max = S.niveau || 1, et = S.etoiles || {};
+    fenetre(`<h3>Rejouer un niveau</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${Array.from({ length: max }, (_, k) => k + 1).map(n => `<button class="btn sombre petit" data-a="rejouer" data-n="${n}" style="padding:6px 2px;font-size:14px">${n}<br><small>${'⭐'.repeat(et[n] || 0) || '·'}</small></button>`).join('')}</div><button class="btn sombre petit" data-a="fermer">Fermer</button>`);
+  },
+  rejouer: b => lancerNiveau(+b.dataset.n),
+  jour: () => {
+    const S = charger('mc_solo', {});
+    if (S.jourFait === aujourdhui()) return alerte('Déjà faite aujourd’hui ! Reviens demain ✨');
+    lancerJour();
+  },
+  tuile: b => toucherTuile(+b.dataset.i),
+  retirer: b => { PARTIE.P.compo = PARTIE.P.compo.filter(i => i !== +b.dataset.i); papier(); sauverPartie(); dessinerJeu(); },
+  vider: () => { PARTIE.P.compo = []; sauverPartie(); dessinerJeu(); },
+  focus: b => { const j = +b.dataset.j; if (PARTIE.P.res[j]) return; PARTIE.P.focus = PARTIE.P.focus === j ? -1 : j; dessinerJeu(); },
+  indice: () => demanderIndice(),
+  melanger: () => { // on mélange l'ordre d'affichage des morceaux encore disponibles
+    const { G, P } = PARTIE, o = (P.ordre && P.ordre.length === G.tuiles.length ? P.ordre : G.tuiles.map((_, i) => i)).slice();
+    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    P.ordre = o; papier(); sauverPartie(); dessinerJeu();
+  },
+  creer: () => creerPartie(),
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('mc_hote', null); if (H) demarrerHote(); },
+  reprendreJoueur: () => { const a = charger('mc_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte('Lien copié !'), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  robot: () => { if (H.joueurs.length < 12) { ajouterRobot(); bip(880, .1); diffuser(); majSalon(); } },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  opt: b => { const k = b.dataset.k, v = b.dataset.v; H.opt[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; sauverReglages(); rendreSalon(); },
+  commencer: () => lancerDefi(),
+  nouvelle: () => agir('nouvelle'),
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; alerte('Touche encore pour quitter le défi'); if (H.phase === 'salon') rendreSalon(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); effacer('mc_hote'); fermerCanal(); H = null; PARTIE = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur: () => quitterJoueur(),
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+ecranAccueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

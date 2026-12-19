@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Mots coupés (`mots-coupes-en-ligne/`)
+Jeu de mots : chaque grille cache 7 mots coupés en morceaux de 2 à 4 lettres ; on les recolle grâce aux définitions.
+- `mots.js` : 18 thèmes, 220 mots avec des définitions écrites pour le jeu.
+- Solo : des niveaux de plus en plus difficiles (étoiles selon les indices) et une grille du jour identique pour tout le monde.
+- Défi en ligne : de 2 à 12 joueurs (ou robots), mêmes grilles pour tous, 10 points par mot, 5 de bonus par grille, −2 par indice.
+
 ## Ludo (`ludo-en-ligne/`)
 Le jeu de plateau classique en croix, de 2 à 4 joueurs en ligne ou contre des robots (à 2, les couleurs se font face).
 - Plateau dessiné en SVG (15 × 15 cases), pions qui avancent case par case, dé en 3D (CSS) qu'on touche pour lancer.

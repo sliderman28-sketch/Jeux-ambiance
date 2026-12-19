@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#11152b">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Grille de Lettres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : bleu nuit, dés couleur ivoire, touches dorées ===== */
+:root{--fond:#11152b;--carteUI:#1b2142;--bord:rgba(255,255,255,.12);--or:#F5B42A;--vert:#2bb673;--rouge:#e8344e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond)}
+body{color:#f2f3f8;font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(80% 45% at 50% 0%,rgba(47,123,235,.3),transparent 70%),var(--fond) fixed}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--bord);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-family:Inter,sans-serif;font-size:16px;letter-spacing:normal;text-transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;min-height:52px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#f5b42a,#e8892a);color:#2a1700;font-family:'Archivo Black',sans-serif;font-size:17px;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(245,180,42,.3)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:var(--carteUI);border:1px solid var(--bord);box-shadow:none;color:#f2f3f8;font-family:Inter,sans-serif;font-weight:700}
+.btn.bleu{background:linear-gradient(135deg,#4f8df5,#2457c5);color:#fff}
+.btn.petit{min-height:44px;font-size:15px}
+.bloc{background:rgba(27,33,66,.9);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-height:42px;border-radius:10px;border:1px solid var(--bord);background:rgba(255,255,255,.04);font-size:14px;min-width:44px}
+.seg button.on{background:#fff;color:#111}
+.option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.option small{display:block;font-size:13px;opacity:.6;font-weight:500}
+.inter{width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;flex:none}
+.inter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.inter.on{background:var(--vert)}.inter.on::after{left:23px}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--rouge);display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:2vh;display:grid;justify-items:center;gap:8px}
+.tuiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:330px}
+.tuile{width:42px;height:42px;border-radius:10px;background:radial-gradient(circle at 40% 35%,#fffaf0,#e3d4b6);color:#1d2433;font-family:'Archivo Black',sans-serif;font-size:24px;display:grid;place-items:center;box-shadow:0 4px 0 #b9a888,0 7px 12px rgba(0,0,0,.45);animation:saute 2s ease-in-out infinite}
+@keyframes saute{0%,70%,100%{transform:translateY(0)}35%{transform:translateY(-10px) rotate(6deg)}}
+.logo h1{font-size:clamp(34px,10.5vw,52px);color:#fff;text-shadow:0 4px 0 #2457c5,0 8px 20px rgba(0,0,0,.4)}
+.sous{font-size:15px;opacity:.85;max-width:330px}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:38px;min-width:46px;border-radius:99px;border:1px solid var(--bord);font-size:13px;padding:0 10px}
+.langues button.on{background:#fff;color:#111}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Archivo Black',sans-serif;font-size:52px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;font-family:Inter,sans-serif;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px;font-size:14px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:var(--rouge);font-size:14px;margin-left:6px;line-height:1}
+.hors{opacity:.45}
+/* ----- Jeu ----- */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{font-size:17px;flex:1}
+.badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.12)}
+.rond{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:17px;flex:none}
+.chrono{font-family:'Archivo Black',sans-serif;font-size:22px;min-width:76px;text-align:center;padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.1)}
+.chrono.urgent{background:var(--rouge);animation:pouls 1s infinite}
+@keyframes pouls{50%{transform:scale(1.08)}}
+.scores{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.scores::-webkit-scrollbar{display:none}
+.scores span{flex:none;background:rgba(27,33,66,.9);border:1px solid var(--bord);border-radius:99px;padding:4px 10px;font-size:13px}
+.scores span b{font-family:'Archivo Black',sans-serif;margin-left:4px}
+.motEnCours{min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:4px 10px;font-family:'Archivo Black',sans-serif;font-size:30px;letter-spacing:.08em;border-radius:14px;background:rgba(255,255,255,.05);transition:background .2s}
+.motEnCours.ok{background:rgba(43,182,115,.35)}.motEnCours.non{background:rgba(232,52,78,.35);animation:tremble .3s}.motEnCours.deja{background:rgba(255,139,36,.35)}
+.motEnCours small{font-family:Inter,sans-serif;font-size:14px;white-space:nowrap;font-weight:800;letter-spacing:0}
+@keyframes tremble{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#zone3d{position:relative;margin:0 -14px;display:flex;justify-content:center}
+.plateau3d{position:relative;width:100%}
+.toile3d{display:block}
+.calque{position:absolute;left:0;top:0;pointer-events:none}
+.plateau2d{display:grid;gap:8px;width:100%;padding:14px;background:#1b2340;border:10px solid #5b3218;border-radius:16px;touch-action:none}
+.plateau2d .d2{aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 40% 35%,#fffaf0,#e3d4b6);color:#1d2433;font-family:'Archivo Black',sans-serif;font-size:30px;display:grid;place-items:center;box-shadow:0 4px 0 #b9a888}
+.plateau2d .d2.sel{background:#f5b42a}.plateau2d .ec-ok{background:var(--vert)}.plateau2d .ec-non{background:var(--rouge)}.plateau2d .ec-deja{background:#ff8b24}
+.decompte{position:absolute;inset:0;display:grid;place-items:center;font-family:'Archivo Black',sans-serif;font-size:96px;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.6);pointer-events:none;animation:dec .9s ease-out}
+@keyframes dec{from{transform:scale(2);opacity:0}}
+.commandes{display:flex;gap:8px}
+.commandes .btn{flex:1;min-height:46px;font-size:15px}
+.mesmots{display:flex;flex-wrap:wrap;gap:6px}
+.mesmots span{background:rgba(255,255,255,.08);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:800;letter-spacing:.03em}
+.mesmots span i{font-style:normal;color:var(--or);margin-left:4px;font-size:11px}
+.mesmots span.nouveau{animation:pop .35s}
+@keyframes pop{from{transform:scale(0)}}
+.entete-mots{display:flex;justify-content:space-between;align-items:baseline}
+.entete-mots b{font-family:'Archivo Black',sans-serif;font-size:20px;color:var(--or)}
+/* ----- Résultats ----- */
+.podium{text-align:center;display:grid;gap:6px;justify-items:center;padding:1vh 0 0}
+.podium .gros{font-family:'Archivo Black',sans-serif;font-size:clamp(24px,7.5vw,32px);line-height:1.1}
+.mini{display:grid;gap:4px;width:200px;margin:0 auto}
+.mini div{aspect-ratio:1;border-radius:7px;background:#e9dcc2;color:#1d2433;font-family:'Archivo Black',sans-serif;font-size:17px;display:grid;place-items:center;position:relative}
+.mini div.on{background:var(--or)}
+.mini div i{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;opacity:.8}
+.classement{display:grid;gap:8px}
+.classement details{background:rgba(27,33,66,.9);border:1px solid var(--bord);border-radius:14px;padding:10px 12px}
+.classement details.premier{border-color:var(--or);background:rgba(245,180,42,.12)}
+.classement summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer}
+.classement summary::-webkit-details-marker{display:none}
+.classement summary b{font-family:'Archivo Black',sans-serif;font-size:18px}
+.classement .mesmots{margin-top:8px}
+.mesmots span.commun{text-decoration:line-through;opacity:.5}
+.mesmots button{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:800;letter-spacing:.03em}
+.mesmots button.trouve{background:rgba(43,182,115,.3)}
+.mesmots button.vu{outline:2px solid var(--or)}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--carteUI);border:1px solid var(--bord);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:30%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script type="module">
+/* =====================================================================
+   GRILLE DE LETTRES — EN LIGNE
+   Chacun joue sur son téléphone, sur la même grille de dés.
+   Le créateur (l'« hôte ») tire la grille, compte le temps et les points.
+   Chaque téléphone charge le dictionnaire et vérifie lui-même les mots, tout de suite.
+   ===================================================================== */
+import { creerPlateau } from './plateau3d.js?v=1';
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+const pause = ms => new Promise(r => setTimeout(r, ms));
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('gl_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+
+/* ===== 1. Les dictionnaires et la recherche de mots ===== */
+const DICOS = {}, enCours = {};
+/* Charger la liste de mots d'une langue (fichier compressé : chaque ligne reprend le début du mot précédent) */
+function chargerDico(lg) {
+  if (DICOS[lg]) return Promise.resolve(DICOS[lg]);
+  if (enCours[lg]) return enCours[lg];
+  return (enCours[lg] = fetch('mots/' + lg + '.dico?v=1').then(r => r.text()).then(txt => {
+    const lignes = txt.split('\n'), mots = new Array(lignes.length), freq = {};
+    let prec = '';
+    for (let i = 0; i < lignes.length; i++) { const l = lignes[i], m = prec.slice(0, parseInt(l[0], 16)) + l.slice(1); mots[i] = m; prec = m; }
+    for (let i = 0; i < mots.length; i += 3) for (const ch of mots[i]) freq[ch] = (freq[ch] || 0) + 1; // la fréquence des lettres (sur un mot sur trois, c'est assez)
+    DICOS[lg] = { mots, freq };
+    rendre();
+    return DICOS[lg];
+  }).catch(() => { delete enCours[lg]; }));
+}
+/* Le premier mot de la liste qui est ≥ p (recherche par dichotomie : la liste est triée) */
+function premierDes(mots, p) { let lo = 0, hi = mots.length; while (lo < hi) { const m = (lo + hi) >> 1; if (mots[m] < p) lo = m + 1; else hi = m; } return lo; }
+const voisinsDe = n => Array.from({ length: n * n }, (_, i) => { const r = Math.floor(i / n), c = i % n, v = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if ((dr || dc) && rr >= 0 && cc >= 0 && rr < n && cc < n) v.push(rr * n + cc); } return v; });
+/* Trouver TOUS les mots de la grille : on part de chaque dé et on avance tant que le début du mot existe dans le dictionnaire */
+function resoudre(grille, n, D, min) {
+  const res = new Map(), mots = D.mots, adj = voisinsDe(n), chemin = [];
+  const explorer = (i, debut, vus) => {
+    const p = debut + grille[i], k = premierDes(mots, p);
+    if (k >= mots.length || !mots[k].startsWith(p)) return;
+    chemin.push(i);
+    if (p.length >= min && mots[k] === p && !res.has(p)) res.set(p, chemin.slice());
+    for (const j of adj[i]) if (!((vus >> j) & 1)) explorer(j, p, vus | (1 << j));
+    chemin.pop();
+  };
+  for (let i = 0; i < n * n; i++) explorer(i, '', 1 << i);
+  return res;
+}
+/* Tirer des lettres au hasard, selon leur fréquence dans la langue, avec assez de voyelles */
+const VOYELLES = 'AEIOUY';
+function tirerLettres(nb, freq) {
+  const lettres = Object.keys(freq), total = lettres.reduce((s, l) => s + freq[l], 0);
+  const rares = new Set(lettres.filter(l => freq[l] / total < .012));
+  for (let essai = 0; essai < 200; essai++) {
+    const g = [];
+    while (g.length < nb) {
+      let x = Math.random() * total, l = lettres[0];
+      for (const k of lettres) { x -= freq[k]; if (x <= 0) { l = k; break; } }
+      if (rares.has(l) && g.includes(l === 'Q' ? 'QU' : l)) continue;
+      if (g.filter(y => y === l).length >= (nb > 16 ? 4 : 3)) continue;
+      g.push(l === 'Q' ? 'QU' : l);
+    }
+    const v = g.filter(l => VOYELLES.includes(l[0]) || l === 'QU').length / nb;
+    if (v >= .32 && v <= .5) return g;
+  }
+  return Array.from({ length: nb }, (_, i) => 'AEIRSTLNO'[i % 9]);
+}
+/* Tirer plusieurs grilles et garder la plus riche en mots */
+async function genererGrille(n, D, min) {
+  let best = null;
+  for (let k = 0; k < (n > 4 ? 14 : 22); k++) {
+    const g = tirerLettres(n * n, D.freq), nb = resoudre(g, n, D, min).size;
+    if (!best || nb > best.nb) best = { g, nb };
+    if (k % 4 === 3) await pause(0); // on laisse respirer l'écran
+  }
+  return best.g;
+}
+const POINTS = m => m.length <= 4 ? 1 : m.length === 5 ? 2 : m.length === 6 ? 3 : m.length === 7 ? 5 : 11;
+const minDe = taille => taille > 4 ? 4 : 3;
+
+/* ===== 2. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir, solo) {
+  fermerCanal();
+  if (solo) { canal = { envoyer: () => {}, fermer: () => {} }; return; }
+  const nom = 'lettres-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons et confettis ===== */
+let AC = null;
+const SONS = { buzzer: '../speedbac-en-ligne/sons/buzzer.mp3', bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+function jouer(nom, vol = 1, duree = 0) {
+  const a = audio(), s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .12, vol = .12) { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+function toc(force = 1) {
+  const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * .04), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 1600; f.Q.value = 1.2; g.gain.value = .3 * force;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#f5b42a', '#ffffff', '#2bb673', '#e8344e', '#4f8df5'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. CÔTÉ HÔTE : il tire la grille, compte le temps et les points
+   ===================================================================== */
+let H = null, J = null;
+const NOMS_ROBOTS = ['Robo', 'Bip', 'Pixel', 'Nova', 'Turbo', 'Zorg', 'Gadget', 'Kiwi', 'Byte'];
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerPartie(solo) {
+  const r = charger('gl_reglages', {});
+  H = { code: nouveauCode(), solo: !!solo, phase: 'salon', lg: LANGUES[r.lg] ? r.lg : LG, taille: r.taille === 5 ? 5 : 4, duree: [120, 180, 240].includes(r.duree) ? r.duree : 180,
+        nbManches: solo ? 1 : ([1, 3, 5].includes(r.nbManches) ? r.nbManches : 3), communs: r.communs !== false,
+        joueurs: [{ id: 'hote', nom: r.nomHote || charger('gl_prenom', '') || '🔠', vu: Date.now() }], scores: {}, nManche: 0, evt: { n: 0 }, evts: [], remplace: {} };
+  chargerDico(H.lg);
+  demarrerHote();
+  if (solo) lancerPartie();
+}
+let H_battement = null, H_chrono = null;
+function demarrerHote() {
+  J = null; effacer('gl_joueur');
+  ouvrirCanal(H.code, recevoirHote, H.solo); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); if (H.phase === 'salon') majSalon(); else rendre(); } }, 2000);
+  clearInterval(H_chrono); H_chrono = setInterval(horloge, 250);
+}
+function sauverHote() { if (H) sauver('gl_hote', Object.assign({}, H, { dernierE: null, maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('gl_reglages', { lg: H.lg, taille: H.taille, duree: H.duree, nbManches: H.nbManches, communs: H.communs, nomHote: moi ? moi.nom : '' }); }
+const enLigne = p => p.bot || p.id === 'hote' || Date.now() - p.vu < 12000;
+const evenement = (k, vals) => { H.evts.push(Object.assign({ k }, vals || {})); };
+function compteurs() { // combien de mots chacun a trouvés (les robots « trouvent » leurs mots petit à petit)
+  const c = {}, f = H.phase === 'jeu' ? Math.min(1, 1 - (H.finA - Date.now()) / (H.duree * 1000)) : 1;
+  H.joueurs.forEach(p => { c[p.id] = p.bot ? Math.floor((H.plans[p.id] || []).length * Math.pow(Math.max(0, f), .85)) : (H.mots[p.id] || []).length; });
+  return c;
+}
+function etatPublic() {
+  return { code: H.code, solo: H.solo, phase: H.phase, lg: H.lg, taille: H.taille, duree: H.duree, nbManches: H.nbManches, communs: H.communs, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, bot: !!p.bot, en_ligne: enLigne(p) })), nManche: H.nManche, scores: H.scores,
+    grille: H.grille || null, reste: H.phase === 'jeu' ? Math.max(0, H.finA - Date.now()) : H.phase === 'melange' ? Math.max(0, H.debutA - Date.now()) : 0,
+    compteurs: H.phase === 'jeu' || H.phase === 'melange' ? compteurs() : null, resultats: H.resultats || null, remplace: H.remplace, evt: H.evt };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() {
+  if (H.evts.length) { H.evt = { n: H.evt.n + 1, l: H.evts }; H.evts = []; }
+  const E = etatPublic(); reagir(H.dernierE, E, 'hote'); H.dernierE = JSON.parse(JSON.stringify(E));
+  rendre(); diffuser();
+}
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p && !p.bot) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '🔠';
+    if (p) p.nom = nom;
+    else { if (H.phase !== 'salon' || H.joueurs.length >= 10) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now() }); bip(660, .15); }
+    diffuser(); H.phase === 'salon' ? majSalon() : maj(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return true; }
+  if (m.type !== 'act' || !p) return false;
+  const d = m.d && typeof m.d === 'object' ? m.d : {};
+  switch (m.a) {
+    case 'mot': case 'mots': { // des mots trouvés : on les vérifie avec la liste de la grille
+      if (H.phase !== 'jeu' || Date.now() > H.finA + 2000 || !H.solutions) return false;
+      const liste = m.a === 'mot' ? [d.m] : (Array.isArray(d.l) ? d.l : []);
+      const mien = H.mots[id] = H.mots[id] || [];
+      let ajout = false;
+      for (const w of liste.slice(0, 500)) if (typeof w === 'string' && H.solutions.has(w) && !mien.includes(w)) { mien.push(w); ajout = true; }
+      return ajout;
+    }
+    case 'mancheSuivante': if (id === 'hote' && H.phase === 'resultats') { lancerManche(); return true; } break;
+    case 'nouvelle': if (id === 'hote' && (H.phase === 'fin' || H.phase === 'resultats')) { H.phase = 'salon'; H.grille = null; H.resultats = null; H.dernierE = null; diffuser(); rendre(true); return true; } break;
+  }
+  return false;
+}
+function lancerPartie() {
+  H.scores = {}; H.nManche = 0; if (!H.solo) sauverReglages();
+  lancerManche();
+}
+/* Une manche : on tire une grille riche, les dés sont secoués 3 secondes, puis le chrono démarre */
+async function lancerManche() {
+  H.phase = 'prepa'; rendre();
+  const D = await chargerDico(H.lg); if (!H || !D) return;
+  const min = minDe(H.taille);
+  H.grille = await genererGrille(H.taille, D, min);
+  H.solutions = resoudre(H.grille, H.taille, D, min);
+  H.nManche++; H.mots = {}; H.resultats = null;
+  // ce que les robots vont « trouver » : surtout des mots courts, un peu au hasard
+  H.plans = {};
+  const toutes = [...H.solutions.keys()];
+  H.joueurs.filter(p => p.bot).forEach(p => {
+    // un robot trouve environ 15 à 27 mots en 3 minutes, surtout des courts, comme un bon joueur
+    const cible = Math.round((15 + Math.random() * 12) * H.duree / 180 * (H.taille > 4 ? 1.2 : 1));
+    const pris = [];
+    for (const w of [...toutes].sort(() => Math.random() - .5)) {
+      if (pris.length >= cible) break;
+      if (Math.random() < (w.length <= 4 ? 1 : w.length === 5 ? .5 : w.length === 6 ? .25 : .08)) pris.push(w);
+    }
+    H.plans[p.id] = pris;
+  });
+  H.phase = 'melange'; H.debutA = Date.now() + 3200;
+  evenement('melange'); maj();
+}
+function horloge() {
+  if (!H) return;
+  if (H.phase === 'melange' && Date.now() >= H.debutA) { H.phase = 'jeu'; H.finA = Date.now() + H.duree * 1000; evenement('top'); maj(); }
+  else if (H.phase === 'jeu' && Date.now() >= H.finA + 1500) finirManche(); // on laisse 1,5 s pour les derniers mots en route
+}
+/* Fin de manche : un mot trouvé par plusieurs joueurs ne rapporte rien (si c'est réglé ainsi) */
+function finirManche() {
+  H.joueurs.filter(p => p.bot).forEach(p => { H.mots[p.id] = (H.plans[p.id] || []).slice(); });
+  const combien = {};
+  Object.values(H.mots).forEach(l => l.forEach(w => { combien[w] = (combien[w] || 0) + 1; }));
+  const par = {};
+  H.joueurs.forEach(p => {
+    const l = (H.mots[p.id] || []).map(w => { const commun = combien[w] > 1 && H.joueurs.length > 1; return { m: w, p: commun && H.communs ? 0 : POINTS(w), c: commun }; }).sort((a, b) => b.p - a.p || b.m.length - a.m.length);
+    const total = l.reduce((s, x) => s + x.p, 0);
+    par[p.id] = { mots: l, total }; H.scores[p.id] = (H.scores[p.id] || 0) + total;
+  });
+  const meilleurs = [...H.solutions.keys()].sort((a, b) => b.length - a.length || a.localeCompare(b));
+  H.resultats = { par, meilleurs: meilleurs.slice(0, 60), nPossibles: H.solutions.size };
+  H.phase = H.nManche >= H.nbManches ? 'fin' : 'resultats';
+  evenement('fin'); maj();
+}
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('gl_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('gl_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    if (J.E && J.E.phase === 'jeu' && mesMots.length) envoyer({ type: 'act', id: J.id, a: 'mots', d: { l: mesMots } }); // par sécurité, on renvoie toute la liste
+    sauver('gl_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte(t('dejaCommencee')); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  J.E.finLocale = Date.now() + (J.E.reste || 0); // l'heure de fin, d'après ce téléphone
+  chargerDico(J.E.lg);
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('gl_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() {
+  if (H) { if (H.phase === 'salon') return null; const E = etatPublic(); E.finLocale = H.phase === 'jeu' ? H.finA : H.debutA; return E; }
+  return J && J.E;
+}
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+
+/* Mes mots de la manche en cours (gardés dans le téléphone en cas de rechargement) */
+let mesMots = [], cleManche = '', solutionsLocales = null, cleSolutions = '';
+function prepManche(E) {
+  const cle = E.code + '-' + E.nManche + '-' + (E.grille || []).join('');
+  if (cle !== cleManche) { cleManche = cle; mesMots = charger('gl_mots_' + cle, []); }
+  // les mots possibles, calculés sur ce téléphone avec le même dictionnaire
+  if (E.grille && DICOS[E.lg] && cleSolutions !== cle) { cleSolutions = cle; solutionsLocales = resoudre(E.grille, E.taille, DICOS[E.lg], minDe(E.taille)); }
+}
+function reagir(avant, E, moi) {
+  const A = avant || {};
+  if (!E || !E.evt || !E.evt.l || (A.evt && A.evt.n === E.evt.n)) return;
+  for (const ev of E.evt.l) {
+    if (ev.k === 'melange') { selVue = null; vibrer(80); }
+    if (ev.k === 'top') { bip(880, .2, .16); vibrer(120); }
+    if (ev.k === 'fin') { jouer('buzzer', .5, .8); vibrer([200, 80, 200]); setTimeout(() => { jouer('victoire'); confettis(160); }, 700); }
+  }
+}
+
+/* =====================================================================
+   6. LES ÉCRANS
+   ===================================================================== */
+let dernierHTML = '', plateau = null, htmlHaut = '', htmlBas = '', grilleAffichee = '', etatMot = null, selVue = null;
+function poser(html) { if (html === dernierHTML) return; $('#app').innerHTML = html; dernierHTML = html; htmlHaut = htmlBas = ''; }
+const tuiles = mot => `<div class="tuiles">${[...mot].map((l, i) => `<span class="tuile" style="animation-delay:${i * .12}s">${l}</span>`).join('')}</div>`;
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  const quitter = `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  if (E.phase === 'salon' || E.phase === 'prepa') {
+    return poser(`<div class="logo">${tuiles('MOTS')}<h1>${esc(t('titre'))}</h1></div><div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: E.code }))}</h3>
+      <p style="margin:0">${esc(E.phase === 'prepa' ? t('melange') : t('attenteLancement', { nom: E.nomHote }))}</p>${DICOS[E.lg] ? '' : `<p class="note">${esc(t('chargement'))}</p>`}
+      ${E.solo ? '' : `<div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span>${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}</span>`).join('')}</div>`}</div>
+      <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>${quitter}`);
+  }
+  prepManche(E);
+  if (E.phase === 'melange' || E.phase === 'jeu') return rendreJeu(E, moi);
+  poser(ecranResultats(E, moi) + quitter);
+}
+function chronoTexte(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+/* ----- L'écran de jeu : le plateau 3D reste en place, le reste est redessiné ----- */
+function rendreJeu(E, moi) {
+  if (!$('#zone3d')) {
+    $('#app').innerHTML = '<div id="jeuHaut"></div><div id="zone3d"></div><div id="jeuBas"></div>'; dernierHTML = ''; htmlHaut = htmlBas = '';
+    if (!plateau) {
+      plateau = creerPlateau(); plateau.surRebond(f => toc(f));
+      plateau.surChange(ch => { etatMot = null; majMotEnCours(ch); if (ch.length) bip(500 + ch.length * 60, .05, .06); });
+      plateau.surMot(proposerMot);
+    }
+    plateau.oublier(); grilleAffichee = ''; plateau.monter($('#zone3d'));
+  }
+  const reste = Math.max(0, E.finLocale - Date.now()), enJeu = E.phase === 'jeu' && reste > 0;
+  // le haut
+  const compt = E.compteurs || {};
+  let haut = `<div class="haut"><h2>🔠 ${esc(t('titre'))}</h2>${E.nbManches > 1 ? `<span class="badge">${esc(t('manche', { n: E.nManche, total: E.nbManches }))}</span>` : ''}
+    <span class="chrono ${E.phase === 'jeu' && reste < 10500 ? 'urgent' : ''}" id="chrono">${E.phase === 'jeu' ? chronoTexte(reste) : '…'}</span></div>`;
+  if (!E.solo) haut += `<div class="scores">${E.joueurs.map(p => `<span>${esc(p.nom)}<b>${p.id === moi ? mesMots.length : compt[p.id] || 0}</b></span>`).join('')}</div>`;
+  haut += `<div class="motEnCours" id="motEnCours"></div>`;
+  if (haut !== htmlHaut) { $('#jeuHaut').innerHTML = haut; htmlHaut = haut; majMotEnCours([]); }
+  // les dés : secoués à chaque nouvelle grille
+  const cle = E.nManche + (E.grille || []).join('');
+  if (cle !== grilleAffichee) { grilleAffichee = cle; plateau.afficher(E.grille, E.taille, E.phase === 'melange'); }
+  plateau.actif(enJeu && !!solutionsLocales);
+  const dec = $('#zone3d .decompte'), n = Math.ceil(Math.max(0, E.finLocale - Date.now()) / 1000);
+  if (E.phase === 'melange') { if (!dec || dec.textContent !== String(n)) { dec && dec.remove(); const d = document.createElement('div'); d.className = 'decompte'; d.textContent = n || '🔠'; $('#zone3d').appendChild(d); } }
+  else if (dec) dec.remove();
+  // le bas : boutons, mes mots
+  const total = mesMots.reduce((s, w) => s + POINTS(w), 0);
+  let bas = `<div class="commandes"><button class="btn sombre" data-a="effacerMot">✕ ${esc(t('effacer'))}</button><button class="btn bleu" data-a="validerMot">✓ ${esc(t('valider'))}</button></div>`;
+  if (!solutionsLocales) bas += `<p class="note">${esc(t('chargement'))}</p>`;
+  bas += `<div class="entete-mots"><span>${esc(t('mesMots', { n: mesMots.length }))}</span><b>${total} ${esc(t('points'))}</b></div>
+    <div class="mesmots">${mesMots.slice().reverse().map((w, i) => `<span class="${i === 0 && dernierAjout === w ? 'nouveau' : ''}">${w}<i>+${POINTS(w)}</i></span>`).join('')}</div>`;
+  if (!E.solo) bas += `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  else bas += `<button class="btn sombre petit" data-a="quitterHote" style="opacity:.6">${esc(t('quitter'))}</button>`;
+  if (bas !== htmlBas) { $('#jeuBas').innerHTML = bas; htmlBas = bas; }
+}
+/* Le mot en train de se former, et le verdict quand on le propose */
+function majMotEnCours(ch) {
+  const el = $('#motEnCours'); if (!el) return;
+  const E = etatCourant(); if (!E || !E.grille) return;
+  if (etatMot) { el.className = 'motEnCours ' + etatMot.type; el.innerHTML = etatMot.html; return; }
+  el.className = 'motEnCours'; el.textContent = ch.map(i => E.grille[i]).join('') || '';
+  if (!ch.length && E.phase === 'jeu') el.innerHTML = `<small>${esc(t('glisse'))}</small>`;
+}
+let dernierAjout = null;
+function proposerMot(ch) {
+  const E = etatCourant(); if (!E || E.phase !== 'jeu' || Date.now() > E.finLocale || !solutionsLocales) return;
+  const w = ch.map(i => E.grille[i]).join(''), min = minDe(E.taille);
+  let type, html;
+  if (ch.length < 2 && w.length < min) return;
+  if (w.length < min) { type = 'non'; html = `${w} <small>${esc(t('trop_court', { n: min }))}</small>`; }
+  else if (mesMots.includes(w)) { type = 'deja'; html = `${w} <small>${esc(t('deja'))}</small>`; }
+  else if (!solutionsLocales.has(w)) { type = 'non'; html = `${w} <small>${esc(t('inconnu'))}</small>`; }
+  else {
+    type = 'ok'; html = `${w} <small>+${POINTS(w)}</small>`;
+    mesMots.push(w); dernierAjout = w; sauver('gl_mots_' + cleManche, mesMots);
+    agir('mot', { m: w });
+  }
+  plateau.eclairer(ch, type);
+  if (type === 'ok') { bip(660, .08, .12); setTimeout(() => bip(990, .12, .12), 70); vibrer(25); if (w.length >= 7) confettis(60); }
+  else if (type === 'deja') bip(440, .1, .1); else { bip(160, .15, .12); vibrer([40, 30, 40]); }
+  etatMot = { type, html }; majMotEnCours([]); clearTimeout(proposerMot.m); proposerMot.m = setTimeout(() => { etatMot = null; majMotEnCours([]); }, 1100);
+  htmlBas = ''; rendre();
+}
+/* Une petite grille 2D pour revoir les mots dans les résultats */
+function miniGrille(E, chemin) {
+  return `<div class="mini" style="grid-template-columns:repeat(${E.taille},1fr)">${E.grille.map((l, i) => { const k = chemin ? chemin.indexOf(i) : -1; return `<div class="${k >= 0 ? 'on' : ''}">${l === 'QU' ? 'Qu' : l}${k >= 0 ? `<i>${k + 1}</i>` : ''}</div>`; }).join('')}</div>`;
+}
+function ecranResultats(E, moi) {
+  const R = E.resultats; if (!R) return '';
+  const fin = E.phase === 'fin', liste = E.joueurs.map(p => p.id).sort((a, b) => fin ? (E.scores[b] || 0) - (E.scores[a] || 0) : (R.par[b] || {}).total - (R.par[a] || {}).total);
+  const premier = liste[0], ex = liste.length > 1 && (fin ? E.scores[liste[1]] === E.scores[premier] : R.par[liste[1]].total === R.par[premier].total);
+  let titre = E.solo ? `${R.par[moi].total} ${t('points')}` : ex ? t('egalite') : premier === moi ? t('tuGagnes') : fin ? t('gagnePartie', { nom: nomDe(E, premier) }) : t('gagneManche', { nom: nomDe(E, premier) });
+  let record = '';
+  if (E.solo) {
+    const cle = 'gl_record_' + E.lg + E.taille + '_' + E.duree, r = charger(cle, 0), pts = R.par[moi].total, cm = E.code + E.nManche;
+    if (pts > r && ecranResultats.vu !== cm) { sauver(cle, pts); ecranResultats.nouveau = cm; }
+    ecranResultats.vu = cm;
+    record = ecranResultats.nouveau === cm ? `<span class="badge">${esc(t('nouveauRecord'))}</span>` : `<span class="note">${esc(t('record', { taille: E.taille + '×' + E.taille, n: charger(cle, 0) }))}</span>`;
+  }
+  const chemin = selVue && solutionsLocales ? solutionsLocales.get(selVue) : null;
+  const trouves = new Set(Object.values(R.par).flatMap(x => x.mots.map(y => y.m)));
+  return `<div class="podium">${tuiles(E.solo ? 'FINI' : 'BRAVO')}<span class="gros">${esc(titre)}</span>${record}</div>
+    ${miniGrille(E, chemin)}<p class="note">${esc(t('touchePourVoir'))}</p>
+    <div class="classement">${liste.map((id, i) => { const x = R.par[id] || { mots: [], total: 0 }; return `<details ${id === moi ? 'open' : ''} class="${i === 0 && !ex ? 'premier' : ''}"><summary><span>${i === 0 && !ex && !E.solo ? '🏆 ' : ''}${esc(nomDe(E, id))}${id === moi ? ' ' + esc(t('toi')) : ''} · ${esc(t('mots', { n: x.mots.length }))}</span><b>${fin && !E.solo ? (E.scores[id] || 0) : x.total} ${esc(t('points'))}</b></summary>
+      <div class="mesmots">${x.mots.map(y => `<button class="${y.c ? 'commun' : ''} ${selVue === y.m ? 'vu' : ''}" data-a="voirMot" data-m="${y.m}" title="${y.c ? esc(t('commun')) : ''}" style="${y.c ? 'text-decoration:line-through;opacity:.55' : ''}">${y.m} +${y.p}</button>`).join('')}</div></details>`; }).join('')}</div>
+    <div class="bloc"><h3>${esc(t('motsPossibles', { n: R.nPossibles }))}</h3><div class="mesmots">${R.meilleurs.map(w => `<button class="${trouves.has(w) ? 'trouve' : ''} ${selVue === w ? 'vu' : ''}" data-a="voirMot" data-m="${w}">${w}</button>`).join('')}</div></div>
+    ${H ? (E.solo ? `<button class="btn" data-a="rejouerSolo">${esc(t('rejouer'))}</button>` : fin ? `<button class="btn" data-a="nouvelle">${esc(t('nouvellePartie'))}</button>` : `<button class="btn" data-a="mancheSuivante">${esc(t('mancheSuivante'))} →</button>`) : `<p class="note">${esc(t('createurSuite'))}</p>`}`;
+}
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG;
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('gl_hote', null), aJ = charger('gl_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('gl_prenom', '');
+  dernierHTML = '';
+  poser(`<div class="logo">${tuiles(LG === 'fr' ? 'LETTRES' : 'WORDS')}<h1>${esc(t('titre'))}</h1><span class="sous">${esc(t('sousTitre'))}</span></div>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) && !aH.solo && aH.phase !== 'fin' ? `<button class="btn sombre" data-a="reprendreHote">${esc(t('reprendre', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">${esc(t('reprendre', { code: aJ.code }))}</button>` : ''}
+    <button class="btn" data-a="solo">🔠 ${esc(t('solo'))}</button>
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn bleu" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn sombre" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`);
+}
+/* ----- Salon (écran du créateur) ----- */
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  const seg = (cle, valeurs, lib, titre) => `<span>${esc(t(titre || cle))}</span><div class="seg">${valeurs.map(v => `<button class="${H[cle === 'langueMots' ? 'lg' : cle] === v ? 'on' : ''}" data-a="regle" data-k="${cle}" data-v="${v}">${lib(v)}</button>`).join('')}</div>`;
+  dernierHTML = '';
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(moi.nom === '🔠' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div><button class="btn sombre petit" data-a="robot">${esc(t('ajouterRobot'))}</button></div>
+    <div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      ${seg('langueMots', Object.keys(LANGUES), v => v.toUpperCase())}
+      ${seg('taille', [4, 5], v => v + '×' + v)}
+      ${seg('duree', [120, 180, 240], v => v / 60 + ' min')}
+      ${seg('nbManches', [1, 3, 5], v => String(v), 'manches')}
+      <button class="option" data-a="communs" role="switch" aria-checked="${H.communs}"><span>${esc(t('communs'))}<small>${esc(t('communsAide'))}</small></span><i class="inter ${H.communs ? 'on' : ''}"></i></button></div>
+    <button class="btn" id="bt-lancer" data-a="commencer">🔠 ${esc(t('lancer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <button class="btn sombre petit" data-a="quitterHote">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '🔠'; sauver('gl_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = t('joueurs', { n: H.joueurs.length });
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="×">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+}
+
+/* ===== 7. Fenêtres et boutons ===== */
+function alerte(texte) { const a = $('#alerte'); a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2400); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: t('titre'), text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('gl_langue', LG); ecranAccueil(); },
+  regles: () => fenetre(`<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p><button class="btn" data-a="fermer">OK</button>`),
+  fermer,
+  creer: () => creerPartie(false),
+  solo: () => creerPartie(true),
+  rejouerSolo: () => { selVue = null; lancerManche(); },
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('gl_hote', null); if (H) { H.dernierE = null; H.evts = []; if (H.solutions) H.solutions = null; if (H.phase === 'jeu' || H.phase === 'melange' || H.phase === 'prepa') { H.phase = 'salon'; } demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('gl_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  robot: () => {
+    if (H.joueurs.length >= 10) return;
+    const pris = H.joueurs.map(p => p.nom), nom = NOMS_ROBOTS.find(n => !pris.includes('🤖 ' + n)) || 'Robot';
+    H.joueurs.push({ id: 'bot' + idAuHasard(), nom: '🤖 ' + nom, bot: true, vu: Date.now() }); bip(880, .1); diffuser(); majSalon();
+  },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  regle: b => {
+    const k = b.dataset.k, v = b.dataset.v;
+    if (k === 'langueMots') { H.lg = v; chargerDico(v); } else H[k] = +v;
+    sauverReglages(); diffuser(); rendreSalon();
+  },
+  communs: () => { H.communs = !H.communs; sauverReglages(); rendreSalon(); },
+  commencer: () => lancerPartie(),
+  validerMot: () => plateau && plateau.valider(),
+  effacerMot: () => plateau && plateau.effacer(),
+  voirMot: b => { selVue = selVue === b.dataset.m ? null : b.dataset.m; dernierHTML = ''; rendre(); },
+  mancheSuivante: () => agir('mancheSuivante'),
+  nouvelle: () => agir('nouvelle'),
+  quitterHote: () => {
+    if (!confirmeQuitter && H && !H.solo && H.phase !== 'fin') { confirmeQuitter = true; dernierHTML = htmlBas = ''; if (H.phase === 'salon') rendreSalon(); else rendre(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); clearInterval(H_chrono); effacer('gl_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+/* Le chrono défile en douceur (sans tout redessiner), avec un tic-tac les 10 dernières secondes */
+let dernierTic = 0;
+setInterval(() => {
+  const E = etatCourant(); if (!E) return;
+  const c = $('#chrono'), reste = Math.max(0, (E.finLocale || 0) - Date.now());
+  if (E.phase === 'jeu' && c) {
+    c.textContent = chronoTexte(reste); c.classList.toggle('urgent', reste < 10500);
+    const s = Math.ceil(reste / 1000); if (s <= 10 && s > 0 && s !== dernierTic) { dernierTic = s; bip(s <= 3 ? 1200 : 900, .05, .1); }
+    if (reste === 0 && plateau) plateau.actif(false);
+  }
+  if (E.phase === 'melange') rendre();
+}, 200);
+// la police des lettres doit être prête avant de dessiner les dés
+document.fonts && document.fonts.load("100px 'Archivo Black'").catch(() => {});
+ecranAccueil();
+/*TEST*/
+</script>
+</body>
+</html>

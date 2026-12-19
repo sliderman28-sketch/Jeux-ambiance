@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Grille de Lettres (`lettres-en-ligne/`)
+Jeu de mots avec des dés de lettres en 3D (grille 4×4 ou 5×5), seul ou de 2 à 10 joueurs en ligne, avec des robots.
+- On glisse le doigt sur des lettres voisines (diagonales comprises) ; chaque téléphone vérifie les mots tout de suite.
+- Dictionnaires dans `mots/` (fr, en, es, it, de, pt), issus des listes libres « an-array-of-…-words » (licence MIT), sans accents, compressés (chaque ligne reprend le début du mot précédent).
+- Chaque grille est tirée parmi plusieurs pour être riche en mots ; à la fin, la liste des meilleurs mots possibles.
+
 ## Trou du Cul (`trouducul-en-ligne/`)
 Le jeu de cartes du Président (aussi appelé Trou du Cul), de 3 à 8 joueurs en ligne, avec des robots. Jeu de 52 cartes dessiné en SVG dans `cartes.js`.
 - Titres à chaque manche (Président, Vice-Président, Citoyen, Vice-Trou du Cul, Trou du Cul) et échange de cartes au début de la manche suivante.

@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## 421 (`421-en-ligne/`)
+Le jeu de dés des bars, de 2 à 8 joueurs en ligne ou contre des robots, avec les dés 3D du Yams (`../yams-en-ligne/des3d.js`, réglé sur 3 dés).
+- La charge (21 jetons au pot, un lancer chacun) puis la décharge (jusqu'à 3 lancers, le premier fixe le maximum).
+- Combinaisons : 421 (10), trois as (7), fiches et brelans (valeur du dé), suites (2), points (1), nénette (2-2-1, 2 jetons). Barrage en cas d'égalité pour le plus mauvais.
+
 ## Agents Secrets (`agents-en-ligne/`)
 Jeu de mots en deux équipes (Rouge contre Bleue), de 4 à 12 joueurs en ligne. Le chef espion voit la carte secrète et donne un indice d'un mot et un nombre ; ses agents touchent les mots de la grille.
 - Paquets de mots Classique et Enfants (`mots.js`, écrits en français et en anglais ; les autres langues sont traduites automatiquement au début de la partie).

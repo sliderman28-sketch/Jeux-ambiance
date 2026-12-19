@@ -26,16 +26,18 @@ function hasard(graine) {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 /* Où se posent les 5 dés après un lancer (sans se chevaucher) */
-export function positionsDe(graine) {
+export function positionsDe(graine, nb = 5) {
   const r = hasard(graine || 1), pts = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < nb; i++) {
     let x = 0, z = 0;
     for (let k = 0; k < 300; k++) { x = -3.3 + r() * 6.6; z = -2.5 + r() * 3.6; if (pts.every(p => Math.hypot(p.x - x, p.z - z) > 1.5)) break; }
     pts.push({ x, z, yaw: r() * Math.PI * 2, axe: [r() - .5, r() - .5, r() - .5], tours: 3 + r() * 3, depart: -2 + r() * 4, duree: 1050 + r() * 450 });
   }
   return pts;
 }
-const PLACE_GARDE = i => ({ x: -2.9 + i * 1.45, z: 2.45 });
+// la place d'un dé gardé : en ligne devant le joueur, centrée (5 dés : de −2,9 à +2,9)
+let NB_DES = 5;
+const PLACE_GARDE = i => ({ x: (i - (NB_DES - 1) / 2) * 1.45, z: 2.45 });
 
 /* Dessiner une face de dé (une image 256×256 avec des points creusés) */
 const POINTS = { 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.27, .27], [.5, .5], [.73, .73]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.27, .27], [.73, .27], [.5, .5], [.27, .73], [.73, .73]], 6: [[.27, .25], [.73, .25], [.27, .5], [.73, .5], [.27, .75], [.73, .75]] };
@@ -101,7 +103,9 @@ function hauteur(t) {
    - surTouche(cb) : cb(i) quand on touche le dé i
    - surRebond(cb) : cb(force) à chaque choc (pour le bruit)
    ===================================================================== */
-export function creerPlateau() {
+/* nb = le nombre de dés (5 pour le Yams, 3 pour le 421) */
+export function creerPlateau(nb = 5) {
+  NB_DES = nb;
   let rendu;
   try {
     const essai = document.createElement('canvas');
@@ -141,7 +145,7 @@ export function creerPlateau() {
   const matsDe = nom => cacheMat[nom] || (cacheMat[nom] = VALEURS_FACES.map(v => new T.MeshStandardMaterial({ map: dessinerFace(v, THEMES[nom] || THEMES.ivoire), roughness: .32, metalness: 0 })));
   const anneauGeo = new T.RingGeometry(.6, .7, 48), anneauMat = new T.MeshBasicMaterial({ color: 0xf5b42a, transparent: true, opacity: .95 });
   const des = [], anneaux = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < nb; i++) {
     const m = new T.Mesh(geo, matsDe('ivoire')); m.castShadow = true; m.userData.i = i; scene.add(m); des.push(m);
     const a = new T.Mesh(anneauGeo, anneauMat); a.rotation.x = -Math.PI / 2; a.visible = false; scene.add(a); anneaux.push(a);
   }
@@ -187,14 +191,14 @@ export function creerPlateau() {
   /* etat = { des:[5 valeurs], gardes:[5 vrai/faux], lancerN, graine, theme } */
   function afficher(E) {
     if (E.theme !== themeActuel) { themeActuel = E.theme; const mats = matsDe(themeActuel); des.forEach(m => { m.material = mats; }); }
-    const pos = positionsDe(E.graine);
+    const pos = positionsDe(E.graine, nb);
     const cible = i => E.gardes[i] ? Object.assign({}, PLACE_GARDE(i), { yaw: 0 }) : pos[i];
     if (!dernier || (E.lancerN !== dernier.lancerN && E.lancerN === 0)) { // première fois : on pose tout sans animer
-      for (let i = 0; i < 5; i++) { const c = cible(i); poserDe(i, c.x, c.z, orientation(E.des[i], c.yaw)); anneaux[i].visible = !!E.gardes[i]; }
+      for (let i = 0; i < nb; i++) { const c = cible(i); poserDe(i, c.x, c.z, orientation(E.des[i], c.yaw)); anneaux[i].visible = !!E.gardes[i]; }
       anims = []; dessiner();
     } else if (E.lancerN !== dernier.lancerN) { // un nouveau lancer : les dés non gardés volent
       const t0 = performance.now();
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < nb; i++) {
         anneaux[i].visible = !!E.gardes[i];
         if (E.gardes[i]) { if (!dernier.gardes[i]) glisser(i, PLACE_GARDE(i), orientation(E.des[i], 0), t0); continue; }
         const p = pos[i];
@@ -205,7 +209,7 @@ export function creerPlateau() {
       lancerBoucle();
     } else { // des dés gardés ou libérés : ils glissent à leur place
       const t0 = performance.now();
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < nb; i++) {
         anneaux[i].visible = !!E.gardes[i];
         if (!!E.gardes[i] !== !!dernier.gardes[i] || E.des[i] !== dernier.des[i]) { const c = cible(i); glisser(i, c, orientation(E.des[i], c.yaw), t0); }
       }

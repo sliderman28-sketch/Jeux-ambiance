@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14161c">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Agents Secrets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : bureau d'espionnage, rouge contre bleu ===== */
+:root{--fond:#14161c;--carteUI:#1f232d;--bord:rgba(255,255,255,.12);--or:#F5B42A;--R:#e23b4a;--B:#2f7deb;--papier:#efe6d2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond)}
+body{color:#f2f3f6;font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(60% 40% at 0% 0%,rgba(226,59,74,.25),transparent 70%),radial-gradient(60% 40% at 100% 0%,rgba(47,125,235,.25),transparent 70%),var(--fond) fixed}
+body.tourR{background:radial-gradient(80% 45% at 50% 0%,rgba(226,59,74,.35),transparent 70%),var(--fond) fixed}
+body.tourB{background:radial-gradient(80% 45% at 50% 0%,rgba(47,125,235,.35),transparent 70%),var(--fond) fixed}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--bord);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-family:Inter,sans-serif;font-size:16px;letter-spacing:normal;text-transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#f5b42a,#e8892a);color:#2a1700;font-family:'Archivo Black',sans-serif;font-size:16px;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(245,180,42,.25)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:var(--carteUI);border:1px solid var(--bord);box-shadow:none;color:#f2f3f6;font-family:Inter,sans-serif;font-weight:700}
+.btn.R{background:linear-gradient(135deg,#f0505e,#b91d2c);color:#fff;box-shadow:none}
+.btn.B{background:linear-gradient(135deg,#4f95f5,#1c58c2);color:#fff;box-shadow:none}
+.btn.petit{min-height:42px;font-size:14px}
+.bloc{background:rgba(31,35,45,.92);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-height:40px;border-radius:10px;border:1px solid var(--bord);background:rgba(255,255,255,.04);font-size:14px;min-width:42px}
+.seg button.on{background:#fff;color:#111}
+.option{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.option small{display:block;font-size:13px;opacity:.6;font-weight:500}
+.inter{width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;flex:none}
+.inter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.inter.on{background:#2bb673}.inter.on::after{left:23px}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:var(--R);display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:2vh;display:grid;justify-items:center;gap:8px}
+.logo .figs{display:flex;gap:4px;align-items:flex-end}
+.logo .figs svg{width:62px;height:62px}
+.logo h1{font-size:clamp(36px,11vw,54px);letter-spacing:.02em}
+.logo h1 span{color:var(--R)}.logo h1 em{font-style:normal;color:var(--B)}
+.tampon{display:inline-block;border:3px solid var(--or);color:var(--or);font-family:'Special Elite',monospace;padding:2px 10px;transform:rotate(-5deg);font-size:15px;letter-spacing:.15em;border-radius:4px}
+.sous{font-size:15px;opacity:.85;max-width:330px}
+.langues{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.langues button{min-height:38px;min-width:46px;border-radius:99px;border:1px solid var(--bord);font-size:13px;padding:0 10px}
+.langues button.on{background:#fff;color:#111}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Archivo Black',sans-serif;font-size:52px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;font-family:Inter,sans-serif;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.equipes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eq{border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;min-height:120px}
+.eq.R{background:rgba(226,59,74,.16);border:2px solid rgba(226,59,74,.6)}
+.eq.B{background:rgba(47,125,235,.16);border:2px solid rgba(47,125,235,.6)}
+.eq h3{font-size:15px}
+.eq .m{display:flex;align-items:center;gap:6px;font-size:14px;background:rgba(0,0,0,.2);border-radius:8px;padding:4px 8px}
+.eq .m.chef{background:rgba(245,180,42,.25)}
+.eq .m.hors{opacity:.45}
+.sans{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.sans span{background:rgba(255,255,255,.08);border-radius:99px;padding:4px 10px}
+.mesBoutons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* ----- Jeu ----- */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{font-size:17px;flex:1}
+.rond{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:17px;flex:none}
+.tableau{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.cpt{border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;border:2px solid transparent;transition:all .3s}
+.cpt.R{background:rgba(226,59,74,.18)}.cpt.B{background:rgba(47,125,235,.18);flex-direction:row-reverse;text-align:right}
+.cpt.actif.R{border-color:var(--R);box-shadow:0 0 16px rgba(226,59,74,.5)}.cpt.actif.B{border-color:var(--B);box-shadow:0 0 16px rgba(47,125,235,.5)}
+.cpt b{font-family:'Archivo Black',sans-serif;font-size:28px;line-height:1}
+.cpt small{font-size:11px;opacity:.75;display:block}
+.chrono{font-family:'Archivo Black',sans-serif;font-size:16px;opacity:.85}
+.chrono.urgent{color:var(--R);animation:pouls 1s infinite}
+@keyframes pouls{50%{transform:scale(1.12)}}
+.role{text-align:center;font-size:13px;opacity:.85;margin:0}
+.indice{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;background:var(--papier);color:#1d160c;padding:6px 12px;font-family:'Special Elite',monospace;font-size:15px;text-align:center}
+.indice b{font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.04em}
+.indice .n{background:#1d160c;color:var(--papier);border-radius:10px;padding:2px 10px;font-family:'Archivo Black',sans-serif;font-size:22px}
+.indice.attente{background:rgba(255,255,255,.06);color:#f2f3f6;font-family:Inter,sans-serif}
+.indice.nouveau{animation:tombe .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tombe{from{transform:translateY(-30px) rotate(-4deg);opacity:0}}
+.grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.carte{position:relative;aspect-ratio:1.32;border-radius:9px;background:linear-gradient(170deg,#f6efdd,#e4d6b8);color:#1d160c;display:grid;place-items:center;padding:3px;box-shadow:0 3px 0 #b9a77f,0 5px 10px rgba(0,0,0,.35);overflow:hidden;transition:transform .15s}
+.carte .mot{font-family:'Archivo Black',sans-serif;line-height:1.05;text-align:center;white-space:nowrap;z-index:2;position:relative}
+.carte.jouable:active{transform:scale(.96)}
+.carte.marque{box-shadow:0 0 0 3px var(--or),0 5px 10px rgba(0,0,0,.35);transform:translateY(-2px)}
+.carte .marques{position:absolute;top:2px;left:2px;display:flex;gap:2px;z-index:3}
+.carte .marques i{font-style:normal;width:15px;height:15px;border-radius:50%;background:var(--or);color:#2a1700;font-size:9px;font-weight:800;display:grid;place-items:center}
+.carte .rev{position:absolute;left:3px;right:3px;bottom:3px;z-index:4;background:#1d160c;color:#fff;border-radius:7px;font-size:11px;font-weight:800;padding:4px 0;animation:pop .2s}
+@keyframes pop{from{transform:scale(.4)}}
+/* vue du chef : les couleurs sont visibles, discrètement */
+.carte.vue.kr{background:linear-gradient(170deg,#ffd6da,#f3a8b0);box-shadow:0 3px 0 #b9545f,0 5px 10px rgba(0,0,0,.35)}
+.carte.vue.kb{background:linear-gradient(170deg,#d4e4ff,#a3c3f5);box-shadow:0 3px 0 #4f74b5,0 5px 10px rgba(0,0,0,.35)}
+.carte.vue.kx{background:linear-gradient(170deg,#3b3b42,#1c1c22);color:#fff;box-shadow:0 3px 0 #000,0 5px 10px rgba(0,0,0,.35)}
+/* carte révélée : l'illustration prend toute la carte */
+.carte.ouverte{box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.carte.ouverte.kr{background:linear-gradient(160deg,#f0505e,#a8172a)}
+.carte.ouverte.kb{background:linear-gradient(160deg,#4f95f5,#1849a8)}
+.carte.ouverte.kn{background:linear-gradient(160deg,#d9cbae,#b5a27f)}
+.carte.ouverte.kx{background:radial-gradient(circle at 50% 40%,#3a0d12,#0b0b0e 75%)}
+.carte.ouverte svg{position:absolute;inset:0;width:100%;height:100%}
+.carte.ouverte .mot{position:absolute;bottom:2px;left:0;right:0;font-size:8px!important;color:#fff;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.carte.ouverte.kn .mot{color:#2d2416;text-shadow:none}
+.carte.ouverte.anim{animation:retourne .5s ease-out}
+@keyframes retourne{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.carte.fin.vue{opacity:.75}
+.saisie{display:grid;gap:8px;background:rgba(245,180,42,.1);border:2px solid var(--or);border-radius:16px;padding:10px}
+.nombres{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.nombres button{min-height:40px;border-radius:10px;background:rgba(255,255,255,.08);font-family:'Archivo Black',sans-serif;font-size:17px}
+.nombres button.on{background:var(--or);color:#2a1700}
+.histo{display:grid;gap:4px;font-size:13px}
+.histo div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.histo .pt{width:10px;height:10px;border-radius:50%;flex:none}
+.histo i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.1)}
+.histo i.kr{background:var(--R)}.histo i.kb{background:var(--B)}.histo i.kn{background:#b5a27f;color:#222}.histo i.kx{background:#000}
+.fin{text-align:center;display:grid;gap:6px;justify-items:center}
+.fin .gros{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,8vw,36px)}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--carteUI);border:1px solid var(--bord);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:32%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:pop .2s}
+#alerte.kr{background:var(--R);color:#fff}#alerte.kb{background:var(--B);color:#fff}#alerte.kx{background:#000;color:#ff5a5a;font-size:20px}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="langues.js?v=1"></script>
+<script src="mots.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   AGENTS SECRETS — EN LIGNE
+   Deux équipes (r = rouge, b = bleue). Le créateur (l'« hôte ») garde la partie :
+   la grille de 25 mots, la carte secrète (qui est qui), à qui c'est le tour.
+   Carte secrète : 'r' agent rouge, 'b' agent bleu, 'n' passant, 'x' assassin.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+const simplifier = s => String(s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+
+/* ===== 0. La langue du téléphone ===== */
+function langueDuTelephone() {
+  const choisie = charger('as_langue', null); if (choisie && LANGUES[choisie]) return choisie;
+  for (const l of (navigator.languages || [navigator.language || 'fr'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGUES[c]) return c; }
+  return 'en';
+}
+let LG = langueDuTelephone();
+function t(cle, vals) {
+  let s = (LANGUES[LG] && LANGUES[LG][cle]) ?? LANGUES.fr[cle] ?? cle;
+  if (vals) for (const k in vals) s = s.split('{' + k + '}').join(vals[k]);
+  return s;
+}
+const nomEq = e => t(e === 'r' ? 'rouge' : 'bleue');
+const autre = e => e === 'r' ? 'b' : 'r';
+
+/* ===== 1. Les illustrations des cartes révélées (dessinées ici) ===== */
+function figure(type) {
+  if (type === 'r' || type === 'b') { // un agent : chapeau, lunettes noires, imperméable à col relevé
+    const c = type === 'r' ? '#6e0d18' : '#0d2f6e';
+    return `<svg viewBox="0 0 100 76" aria-hidden="true"><path d="M26 76q2-22 24-24 22 2 24 24z" fill="${c}"/><path d="M36 54l14 12 14-12" fill="none" stroke="#f4e9d0" stroke-width="2.5"/>
+      <circle cx="50" cy="40" r="11" fill="#f1c9a5"/><rect x="40" y="37" width="20" height="5" rx="2.5" fill="#111"/>
+      <path d="M36 30l3-13h22l3 13z" fill="${c}"/><rect x="29" y="28" width="42" height="5" rx="2.5" fill="${c}"/><rect x="38" y="25" width="24" height="3" fill="#111" opacity=".5"/></svg>`;
+  }
+  if (type === 'n') return `<svg viewBox="0 0 100 76" aria-hidden="true"><path d="M30 76q2-20 20-22 18 2 20 22z" fill="#7d6a4b"/><circle cx="50" cy="40" r="11" fill="#e8c9a7"/><path d="M39 36q1-10 11-10 10 0 11 10-5-4-11-4-6 0-11 4z" fill="#5a4630"/><circle cx="46" cy="41" r="1.4" fill="#333"/><circle cx="54" cy="41" r="1.4" fill="#333"/><path d="M46 46q4 2 8 0" stroke="#333" stroke-width="1.4" fill="none"/></svg>`;
+  return `<svg viewBox="0 0 100 76" aria-hidden="true"><path d="M24 76q2-26 26-28 24 2 26 28z" fill="#050507"/><path d="M33 52q0-30 17-32 17 2 17 32-8-6-17-6-9 0-17 6z" fill="#111116"/>
+    <ellipse cx="50" cy="42" rx="10" ry="11" fill="#000"/><circle cx="45" cy="41" r="2.2" fill="#ff2a2a"/><circle cx="55" cy="41" r="2.2" fill="#ff2a2a"/>
+    <circle cx="45" cy="41" r="5" fill="#ff2a2a" opacity=".25"/><circle cx="55" cy="41" r="5" fill="#ff2a2a" opacity=".25"/></svg>`;
+}
+
+/* ===== 2. Connexion entre téléphones (Supabase, ou « mode test » entre onglets) ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? t(cle) : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir) {
+  fermerCanal();
+  const nom = 'agents-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons, voix et confettis ===== */
+let AC = null;
+const SONS = { buzzer: '../speedbac-en-ligne/sons/buzzer.mp3', bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+function jouer(nom, vol = 1, duree = 0) {
+  const a = audio(), s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .12, vol = .12) { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+const VOIX = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', it: 'it-IT', de: 'de-DE', pt: 'pt-PT' };
+function parler(txt, lg) { try { const u = new SpeechSynthesisUtterance(txt); u.lang = VOIX[lg] || 'fr-FR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160, cols) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = cols || ['#e23b4a', '#2f7deb', '#f5b42a', '#ffffff'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % c.length] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ===== 4. Traduire les 25 mots (pour l'espagnol, l'italien, l'allemand, le portugais) ===== */
+async function traduireMots(mots, vers) {
+  try {
+    const r = await Promise.race([fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=fr&tl=' + vers + '&q=' + encodeURIComponent(mots.join('\n'))), new Promise((_, ko) => setTimeout(() => ko(), 6000))]);
+    const d = await r.json(), txt = d[0].map(x => x[0]).join('');
+    const l = txt.split('\n').map(x => x.trim().toUpperCase());
+    if (l.length === mots.length && l.every(Boolean)) return l;
+  } catch (e) {}
+  return mots; // si la traduction échoue, on garde le français
+}
+
+/* =====================================================================
+   5. CÔTÉ HÔTE : il garde la partie et arbitre
+   ===================================================================== */
+let H = null, J = null;
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerPartie() {
+  const r = charger('as_reglages', {});
+  H = { code: nouveauCode(), phase: 'salon', lgMots: LANGUES[r.lgMots] ? r.lgMots : LG, paquet: PAQUETS_AGENTS[r.paquet] ? r.paquet : 'classique', chrono: r.chrono || 0, bonus: r.bonus !== false,
+        joueurs: [{ id: 'hote', nom: r.nomHote || charger('as_prenom', '') || '🕵️', vu: Date.now(), equipe: null, chef: false }], scores: { r: 0, b: 0 }, debut: Math.random() < .5 ? 'r' : 'b', evt: { n: 0 }, evts: [], deja: [] };
+  demarrerHote();
+}
+let H_battement = null, H_horloge = null;
+function demarrerHote() {
+  J = null; effacer('as_joueur');
+  ouvrirCanal(H.code, recevoirHote); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre();
+  clearInterval(H_battement); H_battement = setInterval(() => { if (H) { diffuser(); rendre(); } }, 2000);
+  clearInterval(H_horloge); H_horloge = setInterval(horloge, 500);
+}
+function sauverHote() { if (H) sauver('as_hote', Object.assign({}, H, { dernierE: null, maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('as_reglages', { lgMots: H.lgMots, paquet: H.paquet, chrono: H.chrono, bonus: H.bonus, nomHote: moi ? moi.nom : '' }); }
+const enLigne = p => p.id === 'hote' || Date.now() - p.vu < 12000;
+const evenement = (k, vals) => { H.evts.push(Object.assign({ k }, vals || {})); };
+function etatPublic() {
+  return { code: H.code, phase: H.phase, lgMots: H.lgMots, paquet: H.paquet, chrono: H.chrono, bonus: H.bonus, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, equipe: p.equipe, chef: !!p.chef, en_ligne: enLigne(p) })),
+    mots: H.mots || null, cle: H.cle || null, revele: H.revele || null, tour: H.tour || null, etape: H.etape || null, indice: H.indice || null, essais: H.essais || 0,
+    marques: H.marques || {}, historique: H.historique || [], gagnant: H.gagnant || null, raison: H.raison || null, scores: H.scores,
+    reste: H.phase === 'jeu' && H.chrono ? Math.max(0, H.finTour - Date.now()) : null, evt: H.evt };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() {
+  if (H.evts.length) { H.evt = { n: H.evt.n + 1, l: H.evts }; H.evts = []; }
+  const E = etatPublic(); reagir(H.dernierE, E, 'hote'); H.dernierE = JSON.parse(JSON.stringify(E));
+  rendre(); diffuser();
+}
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '🕵️';
+    if (p) p.nom = nom;
+    else { if (H.joueurs.length >= 16) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now(), equipe: null, chef: false }); bip(660, .15); }
+    maj(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); maj(); } return true; }
+  if (m.type !== 'act' || !p) return false;
+  const d = m.d && typeof m.d === 'object' ? m.d : {};
+  const agentDuTour = H.phase === 'jeu' && H.etape === 'devine' && p.equipe === H.tour && !p.chef;
+  let ok = false;
+  switch (m.a) {
+    case 'equipe': if (H.phase === 'salon' && (d.e === 'r' || d.e === 'b' || d.e === null)) { p.equipe = d.e; p.chef = false; ok = true; } break;
+    case 'chef': if (H.phase === 'salon' && p.equipe) { H.joueurs.forEach(x => { if (x.equipe === p.equipe) x.chef = false; }); p.chef = true; ok = true; } break;
+    case 'indice': ok = donnerIndice(p, d); break;
+    case 'marquer': {
+      const i = +d.i; if (!agentDuTour || !(i >= 0 && i < 25) || H.revele[i]) break;
+      const l = H.marques[i] = H.marques[i] || [];
+      if (l.includes(id)) H.marques[i] = l.filter(x => x !== id); else { Object.keys(H.marques).forEach(k => { H.marques[k] = H.marques[k].filter(x => x !== id); }); H.marques[i].push(id); }
+      ok = true; break;
+    }
+    case 'reveler': { const i = +d.i; if (agentDuTour && i >= 0 && i < 25 && !H.revele[i]) { reveler(i, id); ok = true; } break; }
+    case 'passer': if (agentDuTour) { changerTour(); ok = true; } break;
+  }
+  if (ok) maj();
+  return ok;
+}
+/* Une nouvelle grille : 25 mots, 9 pour l'équipe qui commence, 8 pour l'autre, 7 passants, 1 assassin */
+async function nouvelleMission() {
+  const lg = H.lgMots, source = PAQUETS_AGENTS[H.paquet][lg === 'en' ? 'en' : 'fr'];
+  let dispo = source.filter(w => !H.deja.includes(w)); if (dispo.length < 25) { H.deja = []; dispo = source.slice(); }
+  const choisis = melanger(dispo.slice()).slice(0, 25); H.deja.push(...choisis);
+  H.phase = 'prepa'; maj();
+  const mots = lg === 'fr' || lg === 'en' ? choisis : await traduireMots(choisis, lg);
+  if (!H) return;
+  const d = H.debut;
+  H.cle = melanger([...Array(9).fill(d), ...Array(8).fill(autre(d)), ...Array(7).fill('n'), 'x']);
+  H.mots = mots; H.revele = Array(25).fill(false); H.tour = d; H.etape = 'indice'; H.indice = null; H.essais = 0; H.marques = {}; H.historique = []; H.gagnant = null; H.raison = null;
+  H.finTour = Date.now() + H.chrono * 1000;
+  H.phase = 'jeu'; evenement('debut'); maj();
+}
+function donnerIndice(p, d) {
+  if (H.phase !== 'jeu' || H.etape !== 'indice' || !p.chef || p.equipe !== H.tour) return false;
+  const mot = String(d.mot || '').trim().slice(0, 24), n = parseInt(d.n, 10);
+  if (!mot || /\s/.test(mot) || !(n >= -1 && n <= 9)) return false;
+  if (H.mots.some((w, i) => !H.revele[i] && simplifier(w) === simplifier(mot))) return false; // interdit de donner un mot de la grille
+  H.indice = { mot: mot.toUpperCase(), n, e: H.tour };
+  H.essais = n <= 0 ? 99 : n + (H.bonus ? 1 : 0); // 0 ou ∞ : autant d'essais qu'on veut
+  H.historique.push({ e: H.tour, mot: H.indice.mot, n, trouves: [] });
+  H.etape = 'devine'; H.marques = {};
+  evenement('indice', { mot: H.indice.mot, n }); return true;
+}
+function reveler(i, qui) {
+  const type = H.cle[i];
+  H.revele[i] = true; H.marques[i] = [];
+  const h = H.historique[H.historique.length - 1]; if (h) h.trouves.push({ i, type });
+  evenement('revele', { i, type, qui, e: H.tour });
+  if (type === 'x') return finir(autre(H.tour), 'assassin');
+  for (const e of ['r', 'b']) if (H.cle.every((k, j) => k !== e || H.revele[j])) return finir(e, 'tous');
+  if (type === H.tour) { H.essais--; if (H.essais <= 0) changerTour(); }
+  else changerTour();
+}
+function changerTour() {
+  H.tour = autre(H.tour); H.etape = 'indice'; H.indice = null; H.essais = 0; H.marques = {};
+  H.finTour = Date.now() + H.chrono * 1000; evenement('tour', { e: H.tour });
+}
+function finir(gagnant, raison) {
+  H.gagnant = gagnant; H.raison = raison; H.scores[gagnant]++; H.phase = 'fin'; H.etape = null;
+  evenement('fin', { e: gagnant, raison });
+}
+function horloge() {
+  if (H && H.phase === 'jeu' && H.chrono && Date.now() > H.finTour) { evenement('temps'); changerTour(); maj(); }
+}
+/* Vérifier que les équipes sont prêtes : 2 joueurs et un chef dans chacune */
+function equipesPretes(J_) {
+  return ['r', 'b'].every(e => { const m = J_.filter(p => p.equipe === e); return m.length >= 2 && m.filter(p => p.chef).length === 1; });
+}
+function equipesAuHasard() {
+  const l = melanger(H.joueurs.slice());
+  l.forEach((p, i) => { p.equipe = i % 2 ? 'b' : 'r'; p.chef = false; });
+  ['r', 'b'].forEach(e => { const c = l.find(p => p.equipe === e); if (c) c.chef = true; });
+}
+function changerChefs() { // le chef passe au joueur suivant de son équipe
+  ['r', 'b'].forEach(e => {
+    const m = H.joueurs.filter(p => p.equipe === e); if (m.length < 2) return;
+    const i = m.findIndex(p => p.chef); m.forEach(p => { p.chef = false; }); m[(i + 1) % m.length].chef = true;
+  });
+}
+
+/* =====================================================================
+   6. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte(t('code4')); if (!nom) return alerte(t('entrePrenom'));
+  H = null; sauver('as_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('as_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('as_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre();
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte(t('dejaCommencee')); return quitterJoueur(); }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  if (J.E.reste != null) J.E.finLocale = Date.now() + J.E.reste;
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('as_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { if (H) { const E = etatPublic(); E.finLocale = H.finTour; return E; } return J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+
+/* Sons, voix et messages quand il se passe quelque chose */
+let derniereRevelee = null;
+function reagir(avant, E, moi) {
+  const A = avant || {};
+  if (!E || !E.evt || !E.evt.l || (A.evt && A.evt.n === E.evt.n)) return;
+  const monEq = (E.joueurs.find(p => p.id === moi) || {}).equipe;
+  for (const ev of E.evt.l) {
+    if (ev.k === 'debut') { bip(523, .12); setTimeout(() => bip(784, .2), 130); vibrer(80); nombreChoisi = null; }
+    if (ev.k === 'indice') { parler(`${ev.mot}. ${ev.n < 0 ? '∞' : ev.n}`, E.lgMots); bip(988, .12, .14); vibrer(60); }
+    if (ev.k === 'revele') {
+      derniereRevelee = ev.i;
+      if (ev.type === 'x') { jouer('buzzer', .7); vibrer([300, 100, 300, 100, 500]); alerte('💀 ' + t('r_assassin', { e: nomEq(ev.e) }), 'kx'); }
+      else if (ev.type === ev.e) { bip(784, .1, .14); setTimeout(() => bip(1175, .16, .14), 100); alerte(t('r_agent', { e: nomEq(ev.e) }), 'k' + ev.type); }
+      else if (ev.type === 'n') { bip(330, .18, .12); alerte(t('r_neutre')); }
+      else { jouer('buzzer', .4, .6); vibrer([80, 40, 80]); alerte(t('r_adverse'), 'k' + ev.type); }
+    }
+    if (ev.k === 'tour') { nombreChoisi = null; if (ev.e === monEq) { vibrer(60); bip(660, .1, .1); } }
+    if (ev.k === 'temps') { alerte('⏱️ ' + t('tempsEcoule')); jouer('buzzer', .4, .5); }
+    if (ev.k === 'fin') setTimeout(() => { jouer('victoire'); confettis(220, ev.e === 'r' ? ['#e23b4a', '#ff8a95', '#fff', '#f5b42a'] : ['#2f7deb', '#8ab8ff', '#fff', '#f5b42a']); }, ev.raison === 'assassin' ? 1200 : 300);
+  }
+}
+
+/* =====================================================================
+   7. LES ÉCRANS (on garde ce qui est tapé dans un champ quand l'écran se redessine)
+   ===================================================================== */
+let dernierHTML = '', nombreChoisi = null, texteIndice = ''; // le nombre et le mot que le chef est en train de préparer
+function poser(html) {
+  if (html === dernierHTML) return;
+  const a = document.activeElement, champ = a && a.tagName === 'INPUT' && a.id ? { id: a.id, v: a.value, s: a.selectionStart } : null;
+  $('#app').innerHTML = html; dernierHTML = html;
+  if (champ && $('#' + champ.id)) { const c = $('#' + champ.id); c.value = champ.v; c.focus(); try { c.setSelectionRange(champ.s, champ.s); } catch (e) {} }
+}
+function rendre() {
+  document.body.classList.remove('tourR', 'tourB');
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('majTitre'))}</h3><p>${esc(t('majTexte'))}</p></div><button class="btn" data-a="recharger">${esc(t('recharger'))}</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poser(`<div class="bloc" style="text-align:center"><h3>${esc(t('partie', { code: J.code }))}</h3><p>${esc(J.E ? t('meneurAbsent') : t('connexionMeneur'))}</p><p class="note">${esc(t('verifCode'))}</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">${esc(t('quitter'))}</button>`);
+  }
+  if (!H && !J) return ecranAccueil();
+  const E = etatCourant(), moi = monId();
+  const quitter = `<button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" style="opacity:.6">${esc(confirmeQuitter ? t('sur') : t('quitter'))}</button>`;
+  if (E.phase === 'salon' || E.phase === 'prepa') return poser(ecranSalon(E, moi) + quitter);
+  poser(ecranJeu(E, moi) + quitter);
+}
+const logo = () => `<div class="logo"><div class="figs">${figure('r')}${figure('x')}${figure('b')}</div><h1><span>${esc(t('titre').split(' ')[0])}</span> <em>${esc(t('titre').split(' ').slice(1).join(' '))}</em></h1><span class="tampon">TOP SECRET</span></div>`;
+/* ----- Le salon : les deux équipes ----- */
+function ecranSalon(E, moi) {
+  const mon = E.joueurs.find(p => p.id === moi) || {};
+  let html = '';
+  if (H) {
+    const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+    html += `<div class="bloc code"><h3>${esc(t('codePartie'))}</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">${esc(t('inviter'))}</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">${esc(t('copierLien'))}</button></div>
+      <input id="in-hote" maxlength="14" placeholder="${esc(t('monPrenom'))}" value="${esc(mon.nom === '🕵️' ? '' : mon.nom)}"></div>`;
+  } else html += logo() + `<p class="note">${esc(t('attenteLancement', { nom: E.nomHote }))}</p>`;
+  // les deux équipes
+  const colonne = e => `<div class="eq ${e.toUpperCase()}"><h3>${esc(t('equipe', { e: nomEq(e) }))}</h3>${E.joueurs.filter(p => p.equipe === e).sort((a, b) => b.chef - a.chef).map(p => `<span class="m ${p.chef ? 'chef' : ''} ${p.en_ligne ? '' : 'hors'}">${p.chef ? '🎩' : '🕵️'} ${esc(p.nom)}${p.id === moi ? ' ' + esc(t('toi')) : ''}</span>`).join('')}</div>`;
+  const sans = E.joueurs.filter(p => !p.equipe);
+  html += `<div class="bloc"><div class="equipes">${colonne('r')}${colonne('b')}</div>
+    ${sans.length ? `<div class="sans"><b style="font-size:13px;opacity:.7">${esc(t('sansEquipe'))} :</b>${sans.map(p => `<span>${esc(p.nom)}</span>`).join('')}</div>` : ''}
+    <div class="mesBoutons"><button class="btn R petit" data-a="equipe" data-e="r" ${mon.equipe === 'r' ? 'disabled' : ''}>${esc(t('rejoindreEquipe'))} 🟥</button><button class="btn B petit" data-a="equipe" data-e="b" ${mon.equipe === 'b' ? 'disabled' : ''}>${esc(t('rejoindreEquipe'))} 🟦</button></div>
+    ${mon.equipe ? `<button class="btn sombre petit" data-a="chef" ${mon.chef ? 'disabled' : ''}>🎩 ${esc(t('devenirChef'))}</button>` : ''}
+    ${H ? `<button class="btn sombre petit" data-a="hasard">${esc(t('hasard'))}</button>` : ''}</div>`;
+  if (H) {
+    const seg = (cle, valeurs, lib) => `<div class="seg">${valeurs.map(v => `<button class="${String(H[cle]) === String(v) ? 'on' : ''}" data-a="regle" data-k="${cle}" data-v="${v}">${lib(v)}</button>`).join('')}</div>`;
+    html += `<div class="bloc"><h3>${esc(t('reglages'))}</h3>
+      <span>${esc(t('paquet'))}</span>${seg('paquet', Object.keys(PAQUETS_AGENTS), v => PAQUETS_AGENTS[v].emoji + ' ' + esc(t('p_' + v)))}
+      ${seg('lgMots', Object.keys(LANGUES), v => v.toUpperCase())}
+      <span>${esc(t('chrono'))}</span>${seg('chrono', [0, 60, 90, 120], v => v ? v + ' s' : esc(t('aucun')))}
+      <button class="option" data-a="bonus" role="switch" aria-checked="${H.bonus}"><span>${esc(t('bonus'))}<small>${esc(t('bonusAide'))}</small></span><i class="inter ${H.bonus ? 'on' : ''}"></i></button></div>
+      ${E.phase === 'prepa' ? `<p class="note">${esc(t('traduction'))}</p>` : ''}
+      <button class="btn" data-a="lancer" ${equipesPretes(H.joueurs) && E.phase === 'salon' ? '' : 'disabled'}>🕵️ ${esc(t('lancer'))}</button>
+      ${equipesPretes(H.joueurs) ? '' : `<p class="note">${esc(t('ilFaut'))}</p>`}`;
+  }
+  return html + `<button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>`;
+}
+/* ----- La partie ----- */
+function ecranJeu(E, moi) {
+  const mon = E.joueurs.find(p => p.id === moi) || {}, fin = E.phase === 'fin';
+  const voitTout = fin || mon.chef, monTour = !fin && mon.equipe === E.tour;
+  const peutToucher = monTour && E.etape === 'devine' && !mon.chef;
+  if (!fin) document.body.classList.add(E.tour === 'r' ? 'tourR' : 'tourB');
+  const reste = e => E.cle.filter((k, i) => k === e && !E.revele[i]).length;
+  const chrono = !fin && E.chrono && E.finLocale ? Math.max(0, E.finLocale - Date.now()) : null;
+  let html = `<div class="haut"><h2>🕵️ ${esc(t('titre'))}</h2><button class="rond" data-a="regles" aria-label="${esc(t('regles'))}">?</button></div>
+    <div class="tableau"><div class="cpt R ${E.tour === 'r' && !fin ? 'actif' : ''}"><b>${reste('r')}</b><span>${esc(nomEq('r'))}<small>${esc(t('restants'))}</small></span></div>
+      <span class="chrono ${chrono != null && chrono < 10500 ? 'urgent' : ''}" id="chrono">${chrono != null ? Math.ceil(chrono / 1000) + 's' : `${E.scores.r}–${E.scores.b}`}</span>
+      <div class="cpt B ${E.tour === 'b' && !fin ? 'actif' : ''}"><b>${reste('b')}</b><span>${esc(nomEq('b'))}<small>${esc(t('restants'))}</small></span></div></div>`;
+  // qui suis-je ?
+  html += `<p class="role">${mon.equipe ? (mon.chef ? '🎩 ' + esc(t('tuEsChef', { e: nomEq(mon.equipe) })) : '🕵️ ' + esc(t('tuEsAgent', { e: nomEq(mon.equipe) }))) : '👀 ' + esc(t('spectateur'))}</p>`;
+  // fin de mission
+  if (fin) html += `<div class="fin"><span class="gros" style="color:${E.gagnant === 'r' ? 'var(--R)' : 'var(--B)'}">${esc(t('gagne', { e: nomEq(E.gagnant) }))}</span><span class="note">${esc(t(E.raison === 'assassin' ? 'parAssassin' : 'tousTrouves'))}</span></div>`;
+  // l'indice en cours
+  else if (E.indice) html += `<div class="indice nouveau-${E.historique.length}"><span>🔎</span><b>${esc(E.indice.mot)}</b><span class="n">${E.indice.n < 0 ? '∞' : E.indice.n}</span><span>${E.essais >= 99 ? esc(t('illimite')) : esc(t('essais', { n: E.essais }))}</span></div>`;
+  else { const chef = E.joueurs.find(p => p.equipe === E.tour && p.chef); html += `<div class="indice attente">${esc(t('attenteIndice', { nom: chef ? chef.nom : '?' }))}</div>`; }
+  // la grille
+  html += `<div class="grille">${E.mots.map((w, i) => {
+    const k = E.cle[i], ouvert = E.revele[i], marques = (E.marques[i] || []), moiMarque = marques.includes(moi);
+    const largeur = (Math.min(innerWidth, 560) - 44) / 5 - 8, taille = Math.max(7.5, Math.min(14, largeur / (w.length * .8))); // la taille du texte pour que le mot tienne sur une ligne
+    const cls = ['carte', 'k' + k, ouvert ? 'ouverte' : '', !ouvert && voitTout ? 'vue' : '', fin ? 'fin' : '', ouvert && i === derniereRevelee ? 'anim' : '', moiMarque ? 'marque' : '', peutToucher && !ouvert ? 'jouable' : ''].join(' ');
+    // on ne met la couleur dans la page que si ce joueur a le droit de la voir
+    const clsSur = voitTout || ouvert ? cls : cls.replace('k' + k, '');
+    return `<div class="${clsSur}" ${peutToucher && !ouvert ? `data-a="marquer" data-i="${i}" role="button"` : ''}>${ouvert ? figure(k) : ''}<span class="mot" style="font-size:${taille}px">${esc(w)}</span>
+      ${marques.length && !ouvert ? `<span class="marques">${marques.map(id => `<i>${esc([...nomDe(E, id)][0] || '?').toUpperCase()}</i>`).join('')}</span>` : ''}
+      ${moiMarque && peutToucher ? `<button class="rev" data-a="reveler" data-i="${i}">${esc(t('reveler'))} ✓</button>` : ''}</div>`;
+  }).join('')}</div>`;
+  // ce que je peux faire
+  if (!fin && monTour && mon.chef && E.etape === 'indice') {
+    html += `<div class="saisie"><span style="font-size:14px">${esc(t('donneIndice'))}</span><input id="in-indice" maxlength="24" value="${esc(texteIndice)}" placeholder="${esc(t('phIndice'))}" autocomplete="off" autocapitalize="characters" enterkeyhint="send">
+      <div class="nombres">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, -1].map(n => `<button class="${nombreChoisi === n ? 'on' : ''}" data-a="nombre" data-n="${n}">${n < 0 ? '∞' : n}</button>`).join('')}</div>
+      <button class="btn" data-a="envoyerIndice">${esc(t('envoyer'))}</button></div>`;
+  } else if (!fin && E.etape === 'devine') {
+    html += peutToucher ? `<p class="note">${esc(t('touche'))}</p><button class="btn sombre" data-a="passer">⏭️ ${esc(t('finTour'))}</button>` : `<p class="note">${esc(t('agentsDevinent', { e: nomEq(E.tour) }))}</p>`;
+  }
+  if (fin && H) html += `<button class="btn" data-a="nouvelle">🕵️ ${esc(t('nouvellePartie'))}</button><button class="btn sombre petit" data-a="nouvelleChefs">🎩 ${esc(t('changerChefs'))}</button><button class="btn sombre petit" data-a="salon">👥 ${esc(t('hasard').replace('🎲 ', ''))}</button>`;
+  else if (fin) html += `<p class="note">${esc(t('createurSuite'))}</p>`;
+  // l'historique des indices
+  if (E.historique.length) html += `<div class="bloc"><h3>${esc(t('historique'))} · ${esc(t('score'))} ${E.scores.r}–${E.scores.b}</h3><div class="histo">${E.historique.slice().reverse().map(h => `<div><span class="pt" style="background:var(--${h.e.toUpperCase()})"></span><b>${esc(h.mot)} ${h.n < 0 ? '∞' : h.n}</b>${h.trouves.map(x => `<i class="k${x.type}">${esc(E.mots[x.i])}</i>`).join('')}</div>`).join('')}</div></div>`;
+  return html;
+}
+/* ----- Accueil ----- */
+function ecranAccueil() {
+  document.documentElement.lang = LG; document.body.classList.remove('tourR', 'tourB');
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('as_hote', null), aJ = charger('as_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 6 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('as_prenom', '');
+  dernierHTML = '';
+  poser(`${logo()}<p class="note" style="font-size:15px">${esc(t('sousTitre'))}</p>
+    <div class="langues">${Object.keys(LANGUES).map(l => `<button class="${l === LG ? 'on' : ''}" data-a="langue" data-l="${l}" aria-label="${esc(LANGUES[l].nomLangue)}">${l.toUpperCase()}</button>`).join('')}</div>
+    ${recent(aH) ? `<button class="btn sombre" data-a="reprendreHote">${esc(t('reprendre', { code: aH.code }))}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">${esc(t('reprendre', { code: aJ.code }))}</button>` : ''}
+    <div class="bloc"><h3>${esc(t('rejoindreTitre'))}</h3>
+      <input id="in-code" placeholder="${esc(t('phCode'))}" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="${esc(t('phNom'))}" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn" data-a="rejoindre">${esc(t('rejoindre'))}</button></div>
+    <button class="btn sombre" data-a="creer">${esc(t('creer'))}</button>
+    <button class="btn sombre petit" data-a="regles">${esc(t('regles'))}</button>
+    <p class="note">${esc(t('noteAccueil'))}</p>`);
+}
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return t('messageInvit', { code: H.code }) + '\n' + lienPartie(); }
+
+/* ===== 8. Fenêtres et boutons ===== */
+function alerte(texte, cls) { const a = $('#alerte'); a.textContent = texte; a.className = cls || ''; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: t('titre'), text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte(t('lienCopie')); } catch (e) { alerte(lienPartie()); }
+}
+function envoyerIndice() {
+  const E = etatCourant(), champ = $('#in-indice'); if (!champ) return;
+  const mot = champ.value.trim();
+  if (!mot) return champ.focus();
+  if (/\s/.test(mot)) return alerte(t('unSeulMot'));
+  if (E.mots.some((w, i) => !E.revele[i] && simplifier(w) === simplifier(mot))) return alerte(t('motDeLaGrille'));
+  if (nombreChoisi == null) return alerte('1 · 2 · 3… ?');
+  agir('indice', { mot, n: nombreChoisi }); champ.value = ''; texteIndice = ''; nombreChoisi = null; dernierHTML = ''; rendre();
+}
+let confirmeQuitter = false;
+const actions = {
+  langue: b => { LG = b.dataset.l; sauver('as_langue', LG); ecranAccueil(); },
+  regles: () => fenetre(`<h3>${esc(t('regles'))}</h3><p style="margin:0">${esc(t('texteRegles'))}</p><button class="btn" data-a="fermer">OK</button>`),
+  fermer,
+  creer: creerPartie,
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('as_hote', null); if (H) { H.dernierE = null; H.evts = []; if (H.phase === 'prepa') H.phase = 'salon'; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('as_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte(t('lienCopie')), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  equipe: b => agir('equipe', { e: b.dataset.e }),
+  chef: () => agir('chef'),
+  hasard: () => { equipesAuHasard(); bip(880, .1); maj(); },
+  regle: b => { const k = b.dataset.k, v = b.dataset.v; H[k] = k === 'chrono' ? +v : v; sauverReglages(); maj(); },
+  bonus: () => { H.bonus = !H.bonus; sauverReglages(); maj(); },
+  lancer: () => { if (equipesPretes(H.joueurs)) { sauverReglages(); nouvelleMission(); } },
+  marquer: b => { bip(700, .05, .08); agir('marquer', { i: +b.dataset.i }); },
+  reveler: b => { agir('reveler', { i: +b.dataset.i }); },
+  passer: () => agir('passer'),
+  nombre: b => { nombreChoisi = +b.dataset.n; bip(600, .05, .08); dernierHTML = ''; rendre(); },
+  envoyerIndice,
+  nouvelle: () => { H.debut = autre(H.debut); nouvelleMission(); },
+  nouvelleChefs: () => { changerChefs(); H.debut = autre(H.debut); nouvelleMission(); },
+  salon: () => { H.phase = 'salon'; H.mots = null; maj(); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase !== 'fin') { confirmeQuitter = true; dernierHTML = ''; rendre(); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); clearInterval(H_horloge); effacer('as_hote'); fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur,
+  recharger: () => location.reload()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre();
+  if (e.key === 'Enter' && e.target.id === 'in-indice') envoyerIndice();
+});
+document.addEventListener('input', e => { if (e.target.id === 'in-indice') texteIndice = e.target.value; if (e.target.id === 'in-hote' && H) { const moi = H.joueurs.find(p => p.id === 'hote'); moi.nom = e.target.value.trim().slice(0, 14) || '🕵️'; sauver('as_prenom', moi.nom); sauverReglages(); diffuser(); } });
+/* Le chrono défile sans tout redessiner */
+setInterval(() => {
+  const E = etatCourant(), c = $('#chrono'); if (!E || !c || E.phase !== 'jeu' || !E.chrono || !E.finLocale) return;
+  const r = Math.max(0, E.finLocale - Date.now()); c.textContent = Math.ceil(r / 1000) + 's'; c.classList.toggle('urgent', r < 10500);
+}, 250);
+addEventListener('resize', () => { if (H || J) { dernierHTML = ''; rendre(); } });
+ecranAccueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

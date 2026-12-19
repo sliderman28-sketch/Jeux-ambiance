@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Agents Secrets (`agents-en-ligne/`)
+Jeu de mots en deux équipes (Rouge contre Bleue), de 4 à 12 joueurs en ligne. Le chef espion voit la carte secrète et donne un indice d'un mot et un nombre ; ses agents touchent les mots de la grille.
+- Paquets de mots Classique et Enfants (`mots.js`, écrits en français et en anglais ; les autres langues sont traduites automatiquement au début de la partie).
+- Chrono par tour (facultatif), essai bonus, chefs qui tournent d'une mission à l'autre, illustrations des agents, passants et assassin dessinées en SVG.
+
 ## Grille de Lettres (`lettres-en-ligne/`)
 Jeu de mots avec des dés de lettres en 3D (grille 4×4 ou 5×5), seul ou de 2 à 10 joueurs en ligne, avec des robots.
 - On glisse le doigt sur des lettres voisines (diagonales comprises) ; chaque téléphone vérifie les mots tout de suite.

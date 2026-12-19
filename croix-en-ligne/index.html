@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10302c">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Lettres en Croix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un tapis vert sapin, des lettres ivoire ===== */
+:root{--fond:#0d2a27;--fond2:#164a43;--ivoire:#fbf5e6;--ivoire2:#e8dcc0;--encre:#1f2a2e;--or:#f2b84b;--bord:rgba(255,255,255,.13);
+  --m3:#8e44ad;--m2:#ef8a5a;--l3:#1f8a9e;--l2:#9fd6dc;--case:#e9efe8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond)}
+body{color:#f1f5f2;font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(80% 45% at 50% 0%,rgba(242,184,75,.16),transparent 70%),linear-gradient(180deg,var(--fond),var(--fond2)) fixed}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--bord);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-family:Inter,sans-serif;font-size:16px;letter-spacing:normal;text-transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 12px);max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{display:block;width:100%;min-height:52px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#f6c463,#e0952f);color:#2a1700;font-family:'Archivo Black',sans-serif;font-size:17px;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(242,184,75,.3)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:rgba(255,255,255,.07);border:1px solid var(--bord);box-shadow:none;color:#f1f5f2;font-family:Inter,sans-serif;font-weight:700}
+.btn.vert{background:linear-gradient(135deg,#4cc38a,#1f8a5c);color:#04291a;box-shadow:0 6px 20px rgba(76,195,138,.3)}
+.btn.petit{min-height:44px;font-size:15px}
+.bloc{background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:16px}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c0392b;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ----- Accueil ----- */
+.logo{text-align:center;padding-top:3vh;display:grid;justify-items:center;gap:10px}
+.croix-logo{display:grid;grid-template-columns:repeat(7,44px);grid-template-rows:repeat(5,44px);gap:4px}
+.croix-logo .pion{width:44px;height:44px;font-size:24px;animation:tombe .6s backwards}
+.croix-logo .pion i{font-size:9px}
+@keyframes tombe{from{transform:translateY(-40px) rotate(-12deg);opacity:0}}
+.sous{font-size:15px;opacity:.85;max-width:340px;text-align:center;align-self:center}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix > span{font-size:14px;width:100%;opacity:.8}
+.choix button{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--bord);font-size:14px}
+.choix button.on{background:var(--ivoire);color:var(--encre);border-color:var(--ivoire)}
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Archivo Black',sans-serif;font-size:52px;letter-spacing:.16em;line-height:1}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;font-family:Inter,sans-serif;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:#c0392b;font-size:14px;line-height:1}
+.hors{opacity:.45}
+/* ----- En jeu ----- */
+.haut{display:flex;align-items:center;gap:6px}
+.haut h2{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rond{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:16px;flex:none}
+.rond.on{background:var(--or);color:#2a1700}
+.sac{font-size:14px;background:rgba(255,255,255,.08);border-radius:99px;padding:8px 11px;flex:none}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.sc{background:rgba(255,255,255,.07);border-radius:12px;padding:5px 8px;display:grid;border:2px solid transparent;transition:transform .2s}
+.sc b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc span{font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1.1}
+.sc small{font-size:10.5px;opacity:.65}
+.sc.courant{border-color:var(--or);transform:translateY(-2px);box-shadow:0 0 14px rgba(242,184,75,.35)}
+.sc.moi b::after{content:" (toi)";opacity:.6;font-weight:600}
+.info{font-size:13.5px;text-align:center;min-height:19px;margin:0;opacity:.92}
+.info b{color:var(--or)}
+.minuteur{font-variant-numeric:tabular-nums}
+.minuteur.presse{color:#ff7b6b}
+/* le plateau */
+#cadre{overflow:auto;border-radius:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-height:62vh}
+#cadre::-webkit-scrollbar{display:none}
+.plateau{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;padding:4px;background:#0a201d;border-radius:12px;width:100%;aspect-ratio:1;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:width .25s}
+.plateau.zoom{width:205%}
+.case{position:relative;border-radius:3px;background:var(--case);display:grid;place-items:center;font:800 7.5px/1 Inter,sans-serif;color:#fff;aspect-ratio:1}
+.plateau.zoom .case{font-size:12px;border-radius:5px}
+.case.b-M3{background:var(--m3)}.case.b-M2{background:var(--m2)}.case.b-L3{background:var(--l3)}.case.b-L2{background:var(--l2);color:#0b4d55}
+.case.centre{background:var(--m2);font-size:14px}
+.plateau.zoom .case.centre{font-size:22px}
+.case.cible{outline:2px solid var(--or);outline-offset:-2px}
+/* une lettre (sur le plateau ou sur le chevalet) */
+.pion{position:relative;width:100%;height:100%;border-radius:3px;background:linear-gradient(160deg,#fffaf0,var(--ivoire) 55%,var(--ivoire2));color:var(--encre);display:grid;place-items:center;
+  font:400 clamp(11px,3.6vw,19px)/1 'Archivo Black',sans-serif;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.35)}
+.plateau.zoom .pion{font-size:clamp(20px,7vw,34px);border-radius:5px}
+.pion i{position:absolute;right:1.5px;bottom:1px;font:800 6px/1 Inter,sans-serif;font-style:normal;opacity:.75}
+.plateau.zoom .pion i{font-size:10px;right:3px;bottom:2px}
+.pion.joker{color:#b5651d}
+.pion.brouillon{background:linear-gradient(160deg,#fff4cf,#ffe08a);box-shadow:0 0 0 2px var(--or),0 2px 6px rgba(0,0,0,.35);animation:pose .18s}
+.pion.brouillon.faux{box-shadow:0 0 0 2px #e74c3c,0 2px 6px rgba(0,0,0,.35)}
+@keyframes pose{from{transform:scale(1.4)}}
+.pion.dernier{box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 0 0 2px #4cc38a}
+.pion.arrive{animation:arrive .5s backwards}
+@keyframes arrive{from{transform:translateY(-14px) scale(1.3);opacity:0}}
+/* le chevalet */
+.chevalet{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:7px;border-radius:14px;background:linear-gradient(180deg,#6b4a2b,#4a321c);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 6px 14px rgba(0,0,0,.4)}
+.slot{aspect-ratio:1;max-height:56px;border-radius:7px;background:rgba(0,0,0,.25);touch-action:none}
+.slot .pion{border-radius:7px;font-size:clamp(20px,6.4vw,28px);cursor:grab}
+.slot .pion i{font-size:10px;right:4px;bottom:3px}
+.slot.sel .pion{transform:translateY(-7px);box-shadow:0 0 0 3px var(--or),0 8px 14px rgba(0,0,0,.4)}
+.slot.ech .pion{background:#ffd2c9;transform:translateY(-4px)}
+.fantome{position:fixed;z-index:80;width:52px;height:52px;pointer-events:none;transform:translate(-50%,-80%) scale(1.1);filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.fantome .pion{border-radius:8px;font-size:28px}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.actions .btn{min-height:44px;font-size:13px;padding:6px 2px;font-family:Inter,sans-serif;font-weight:700}
+.jouer{display:grid;gap:2px}
+.erreur{font-size:13px;color:#ffb3a8;text-align:center;margin:0;min-height:18px}
+/* ----- Fenêtres ----- */
+.voile{position:fixed;inset:0;background:rgba(0,10,8,.7);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.voile.on{display:flex}
+.voile .fen{background:var(--fond2);border:1px solid var(--bord);border-radius:22px;padding:18px;width:100%;max-width:520px;max-height:85dvh;overflow:auto;display:grid;gap:12px;animation:monte .25s}
+.lettres-joker{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lettres-joker button{aspect-ratio:1}
+.lettres-joker .pion{border-radius:7px;font-size:22px}
+.histo{display:grid;gap:4px;font-size:14px}
+.histo div{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px}
+.restantes{display:flex;flex-wrap:wrap;gap:5px}
+.restantes span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 8px;font-family:'Archivo Black',sans-serif;font-size:15px}
+.restantes span small{font-family:Inter;font-size:11px;opacity:.7;margin-left:3px}
+.legende{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px}
+.legende span{display:inline-flex;align-items:center;gap:5px}
+.legende i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.podium{text-align:center;display:grid;gap:8px;justify-items:center;padding:3vh 0 0}
+.podium .gros{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,8vw,36px);line-height:1.15}
+.classement{display:grid;gap:6px}
+.classement div{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:12px;padding:10px 12px}
+.classement div.premier{border-color:var(--or);background:rgba(242,184,75,.14)}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:14%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(12px);opacity:0}}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages, sons) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="moteur.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   LETTRES EN CROIX — en ligne
+   Chacun a 7 lettres. À son tour, on pose un mot sur le plateau, qui doit croiser ou toucher
+   les mots déjà posés. Les cases colorées multiplient les points. Le créateur de la partie
+   (l'« hôte ») garde le sac, vérifie les mots dans le dictionnaire et fait jouer les robots.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const { N, CENTRE, SACS, BONUS } = CROIX;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+const LANGUES = { fr: '🇫🇷 Français', en: '🇬🇧 English', es: '🇪🇸 Español', it: '🇮🇹 Italiano', de: '🇩🇪 Deutsch', pt: '🇵🇹 Português' };
+const NIVEAUX = { facile: 'Facile', moyen: 'Moyen', fort: 'Fort' };
+
+/* ===== 1. Le dictionnaire (le même que « Grille de Lettres ») ===== */
+const DICOS = {}, enCours = {};
+function chargerDico(lg) {
+  if (DICOS[lg]) return Promise.resolve(DICOS[lg]);
+  if (enCours[lg]) return enCours[lg];
+  return (enCours[lg] = fetch('../lettres-en-ligne/mots/' + lg + '.dico?v=1').then(r => r.text()).then(txt => {
+    // fichier compressé : chaque ligne reprend le début du mot précédent
+    const lignes = txt.split('\n'), mots = new Array(lignes.length); let prec = '';
+    for (let i = 0; i < lignes.length; i++) { const l = lignes[i], m = prec.slice(0, parseInt(l[0], 16)) + l.slice(1); mots[i] = m; prec = m; }
+    DICOS[lg] = CROIX.preparerDico(mots, lg);
+    rendre(); return DICOS[lg];
+  }).catch(() => { delete enCours[lg]; }));
+}
+
+/* ===== 2. Connexion entre téléphones ===== */
+const C = window.CONFIG || {};
+const MODE_TEST = !C.SUPABASE_URL || !C.SUPABASE_KEY;
+let client = null, canal = null;
+const TEXTES_BANDEAU = { modeTest: 'Mode test : ça ne marche qu’entre onglets du même navigateur', connexionPerdue: 'Connexion perdue… on réessaie' };
+function bandeau(cle, test) { const b = $('#bandeau'); b.textContent = cle ? TEXTES_BANDEAU[cle] : ''; b.classList.toggle('on', !!cle); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir, solo) {
+  fermerCanal();
+  if (solo) { canal = { envoyer: () => {}, fermer: () => {} }; return; }
+  const nom = 'croix-' + code;
+  const filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('modeTest', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('connexionPerdue');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrouEcran = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrouEcran) { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 3. Sons et confettis ===== */
+let AC = null;
+const SONS = { buzzer: '../speedbac-en-ligne/sons/buzzer.mp3', bravo: '../speedbac-en-ligne/sons/bravo.mp3', victoire: '../speedbac-en-ligne/sons/victoire.mp3' };
+const tampons = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC) Object.entries(SONS).forEach(([nom, f]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(f).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => AC.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
+  return AC;
+}
+function jouer(nom, vol = 1, duree = 0) {
+  const a = audio(), s = tampons[nom]; if (!a || !s || s === 'en cours') return;
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = vol; l.connect(g).connect(a.destination);
+  if (duree) { const tt = a.currentTime; g.gain.setValueAtTime(vol, tt + duree * .6); g.gain.linearRampToValueAtTime(.0001, tt + duree); l.start(tt, 0, duree); } else l.start();
+}
+function bip(f, d = .12, vol = .12, type = 'triangle') { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+/* Le petit « clac » d'une lettre en bois posée sur le plateau */
+function clac(force = 1) {
+  const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * .04), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 500; f.Q.value = 2; g.gain.value = .6 * force;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#8e44ad', '#ef8a5a', '#1f8a9e', '#9fd6dc', '#f2b84b', '#fbf5e6'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 6] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   4. CÔTÉ HÔTE : il garde la partie
+   ===================================================================== */
+let H = null, J = null;
+const NOMS_ROBOTS = ['Robo', 'Bip', 'Pixel', 'Nova'];
+const OPT_DEFAUT = { langue: 'fr', niveau: 'moyen', minuteur: 0 };
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function ajouterRobot() { const pris = H.joueurs.map(p => p.nom), nom = NOMS_ROBOTS.find(n => !pris.includes('🤖 ' + n)) || 'Robot'; H.joueurs.push({ id: 'bot' + idAuHasard(), nom: '🤖 ' + nom, bot: true, vu: Date.now() }); }
+function creerPartie(solo, nbRobots) {
+  const r = charger('cx_reglages', {});
+  H = { code: nouveauCode(), solo: !!solo, phase: 'salon', opt: Object.assign({}, OPT_DEFAUT, r.opt || {}), joueurs: [{ id: 'hote', nom: r.nomHote || charger('cx_prenom', '') || '🙂', vu: Date.now() }], remplace: {}, evt: { n: 0 } };
+  if (solo) for (let i = 0; i < nbRobots; i++) ajouterRobot();
+  chargerDico(H.opt.langue);
+  demarrerHote();
+  if (solo) chargerDico(H.opt.langue).then(() => lancerPartie());
+}
+let H_battement = null;
+function demarrerHote() {
+  J = null; effacer('cx_joueur');
+  ouvrirCanal(H.code, recevoirHote, H.solo); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  chargerDico(H.opt.langue);
+  rendre(true);
+  clearInterval(H_battement); H_battement = setInterval(() => {
+    if (!H) return;
+    if (H.phase === 'jeu' && H.limiteA && Date.now() > H.limiteA) { const s = H.ordre[H.tour]; evenement('tempsEcoule', { qui: s }); passerTour(s, 'passe'); maj(); }
+    diffuser(); if (H.phase === 'salon') majSalon(); else { rendre(); piloter(); }
+  }, 2000);
+  piloter();
+}
+function sauverHote() { if (H) sauver('cx_hote', Object.assign({}, H, { maj: Date.now() })); }
+function sauverReglages() { const moi = H.joueurs.find(p => p.id === 'hote'); sauver('cx_reglages', { opt: H.opt, nomHote: moi ? moi.nom : '' }); }
+const enLigne = p => p.bot || p.id === 'hote' || Date.now() - p.vu < 12000;
+const evenement = (k, vals) => { H.evts = H.evts || []; H.evts.push(Object.assign({ k }, vals || {})); };
+function etatPublic() {
+  return { code: H.code, solo: H.solo, phase: H.phase, opt: H.opt, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, bot: !!p.bot, en_ligne: enLigne(p) })),
+    ordre: H.ordre || [], plateau: H.plateau || '', sac: H.sac ? H.sac.length : 0, chevalets: H.chevalets || {}, scores: H.scores || {},
+    tour: H.tour || 0, dernier: H.dernier || null, histo: H.histo || [], restant: H.limiteA ? Math.max(0, H.limiteA - Date.now()) : 0,
+    remplace: H.remplace, evt: H.evt, nCoup: H.nCoup || 0 };
+}
+function diffuser() { if (H) { envoyer({ type: 'etat', etat: etatPublic() }); sauverHote(); } }
+function maj() {
+  if (H.evts && H.evts.length) { H.evt = { n: H.evt.n + 1, l: H.evts }; H.evts = []; }
+  const E = etatPublic(); reagir(dernierE, E, 'hote'); dernierE = JSON.parse(JSON.stringify(E));
+  rendre(); diffuser(); piloter();
+}
+let dernierE = null;
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p && !p.bot) { p.vu = Date.now(); if (!m.robot && H.remplace[id] && m.type === 'act') delete H.remplace[id]; }
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || '🙂';
+    if (p) p.nom = nom;
+    else { if (H.phase !== 'salon' || H.joueurs.length >= 4) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now() }); bip(660, .15); }
+    diffuser(); H.phase === 'salon' ? majSalon() : rendre(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return true; }
+  if (m.type !== 'act' || !p) return false;
+  const d = m.d && typeof m.d === 'object' ? m.d : {};
+  const aLui = H.phase === 'jeu' && H.ordre[H.tour] === id;
+  let ok = false;
+  switch (m.a) {
+    case 'jouer': if (aLui) ok = jouerCoup(id, d.poses); break;
+    case 'echanger': if (aLui) ok = echanger(id, String(d.lettres || '')); break;
+    case 'passer': if (aLui) { passerTour(id, 'passe'); ok = true; } break;
+    case 'remplacer': if (id === 'hote' && H.phase === 'jeu') { H.remplace[d.id] = true; ok = true; } break;
+    case 'nouvelle': if (id === 'hote' && H.phase === 'fin') { if (H.solo) lancerPartie(); else { H.phase = 'salon'; diffuser(); rendre(true); } return true; } break;
+  }
+  if (ok) maj();
+  return ok;
+}
+function refuser(id, texte) { if (id === 'hote') alerte(texte); else envoyer({ type: 'refusCoup', id, texte }); }
+function lancerPartie() {
+  if (!DICOS[H.opt.langue]) { alerte('Le dictionnaire se charge, encore un instant…'); return; }
+  H.ordre = H.joueurs.map(p => p.id).sort(() => Math.random() - .5);
+  H.sac = CROIX.nouveauSac(H.opt.langue); H.plateau = '.'.repeat(N * N);
+  H.chevalets = {}; H.scores = {}; H.ordre.forEach(id => { H.chevalets[id] = H.sac.splice(0, 7).join(''); H.scores[id] = 0; });
+  H.tour = 0; H.dernier = null; H.histo = []; H.passes = 0; H.remplace = {}; H.nCoup = 0;
+  H.phase = 'jeu'; if (!H.solo) sauverReglages();
+  debutTour(); evenement('debut'); maj();
+}
+function debutTour() { H.limiteA = H.opt.minuteur ? Date.now() + H.opt.minuteur * 1000 : 0; }
+/* Le chevalet contient-il bien ces lettres ? (renvoie le chevalet restant, ou null) */
+function retirer(chev, lettres) { let r = chev; for (const l of lettres) { const k = r.indexOf(l); if (k < 0) return null; r = r.slice(0, k) + r.slice(k + 1); } return r; }
+function jouerCoup(id, poses) {
+  if (!Array.isArray(poses) || !poses.length || poses.length > 7) return false;
+  poses = poses.map(p => ({ r: p.r | 0, c: p.c | 0, l: String(p.l || '').toUpperCase().slice(0, 1), j: !!p.j })).filter(p => /^[A-Z]$/.test(p.l));
+  const reste = retirer(H.chevalets[id], poses.map(p => p.j ? '?' : p.l));
+  if (reste === null) { refuser(id, 'Tu n’as pas ces lettres'); return false; }
+  const a = CROIX.analyser(H.plateau, poses, DICOS[H.opt.langue], H.opt.langue, true);
+  if (!a.ok) { refuser(id, a.err); return false; }
+  const pl = H.plateau.split(''); poses.forEach(p => { pl[p.r * N + p.c] = p.j ? p.l.toLowerCase() : p.l; });
+  H.plateau = pl.join(''); H.scores[id] += a.total;
+  let r = reste; while (r.length < 7 && H.sac.length) r += H.sac.pop(); H.chevalets[id] = r;
+  H.dernier = { id, type: 'coup', mots: a.mots.map(x => [x.m, x.pts]), total: a.total, cases: poses.map(p => p.r * N + p.c), bonus7: !!a.bonus7 };
+  H.histo.unshift({ id, mot: a.principal, total: a.total }); H.histo = H.histo.slice(0, 60);
+  H.passes = 0; H.nCoup++;
+  evenement('coup', { qui: id, total: a.total, bonus7: !!a.bonus7, mot: a.principal });
+  if (!r.length && !H.sac.length) return finPartie(id), true;
+  suivant(); return true;
+}
+function echanger(id, lettres) {
+  if (H.sac.length < 7 || !lettres.length) { refuser(id, 'Il faut au moins 7 lettres dans le sac pour échanger'); return false; }
+  const reste = retirer(H.chevalets[id], lettres.split(''));
+  if (reste === null) return false;
+  let r = reste; for (let i = 0; i < lettres.length; i++) r += H.sac.pop();
+  H.sac.push(...lettres.split('')); for (let i = H.sac.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [H.sac[i], H.sac[k]] = [H.sac[k], H.sac[i]]; }
+  H.chevalets[id] = r;
+  passerTour(id, 'echange', lettres.length); return true;
+}
+function passerTour(id, type, nb) {
+  H.dernier = { id, type, nb: nb || 0, cases: [] }; H.histo.unshift({ id, type, nb: nb || 0, total: 0 }); H.passes++; H.nCoup++;
+  evenement(type, { qui: id, nb });
+  if (H.passes >= 2 * H.ordre.length) return finPartie(null);
+  suivant();
+}
+function suivant() { H.tour = (H.tour + 1) % H.ordre.length; debutTour(); }
+/* Fin : chacun perd les points des lettres qui lui restent ; celui qui a tout posé les gagne */
+function finPartie(finisseur) {
+  let bonus = 0; H.finDetail = {};
+  H.ordre.forEach(id => { const v = [...H.chevalets[id]].reduce((s, l) => s + CROIX.pointsLettre(H.opt.langue, l), 0); H.scores[id] -= v; bonus += v; H.finDetail[id] = -v; });
+  if (finisseur) { H.scores[finisseur] += bonus; H.finDetail[finisseur] = bonus; }
+  H.phase = 'fin'; H.limiteA = 0; evenement('fin');
+}
+
+/* ----- Les robots ----- */
+let H_robot = null;
+function piloter() {
+  if (!H || H.phase !== 'jeu' || H_robot) return;
+  const id = H.ordre[H.tour], p = H.joueurs.find(x => x.id === id);
+  if (!p || !(p.bot || H.remplace[id])) return;
+  H_robot = setTimeout(() => {
+    H_robot = null; if (!H || H.phase !== 'jeu' || H.ordre[H.tour] !== id) return piloter();
+    const D = DICOS[H.opt.langue]; if (!D) return piloter();
+    const coups = CROIX.tousLesCoups(H.plateau, H.chevalets[id], D, H.opt.langue).sort((a, b) => b.total - a.total);
+    if (!coups.length) {
+      if (H.sac.length >= 7) recevoirHote({ type: 'act', id, a: 'echanger', d: { lettres: H.chevalets[id] }, robot: true });
+      else recevoirHote({ type: 'act', id, a: 'passer', robot: true });
+      return;
+    }
+    recevoirHote({ type: 'act', id, a: 'jouer', d: { poses: choisirCoup(coups, H.opt.niveau) }, robot: true });
+  }, 1400 + Math.random() * 900);
+}
+function choisirCoup(coups, niveau) {
+  if (niveau === 'fort') { // le meilleur, mais il garde ses jokers pour un vrai gros coup
+    const sansJoker = coups.find(c => !c.poses.some(p => p.j));
+    return (sansJoker && coups[0].poses.some(p => p.j) && coups[0].total - sansJoker.total < 20 ? sansJoker : coups[0]).poses;
+  }
+  const n = coups.length;
+  if (niveau === 'moyen') return coups[Math.floor(Math.random() * Math.min(n, Math.max(3, n * .12)))].poses;
+  return coups[Math.min(n - 1, Math.floor(n * (.35 + Math.random() * .45)))].poses; // facile : un coup ordinaire
+}
+
+/* =====================================================================
+   5. CÔTÉ JOUEUR
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte('Le code fait 4 lettres'); if (!nom) return alerte('Entre ton prénom');
+  H = null; sauver('cx_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, recuA: 0 };
+  sauver('cx_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('cx_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre(true);
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte('La partie est complète ou déjà commencée'); return quitterJoueur(); }
+  if (m.type === 'refusCoup' && m.id === J.id) { alerte(m.texte); return; }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false;
+  const avant = J.E; J.E = m.etat; J.recuA = Date.now();
+  if (J.E.opt && J.E.phase !== 'salon') chargerDico(J.E.opt.langue);
+  reagir(avant, J.E, J.id); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('cx_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? (H.phase === 'salon' ? null : etatPublic()) : J && J.E; }
+const nomDe = (E, id) => { const p = E.joueurs.find(x => x.id === id); return p ? p.nom : '?'; };
+
+/* Sons et messages quand il se passe quelque chose */
+let animerCases = new Set();
+function reagir(avant, E, moi) {
+  const A = avant || {};
+  const aMoi = S => S && S.phase === 'jeu' && S.ordre && S.ordre[S.tour] === moi;
+  if (aMoi(E) && !aMoi(A)) { vibrer(60); setTimeout(() => { bip(784, .1, .12); setTimeout(() => bip(1047, .15, .12), 100); }, 250); }
+  if (!E || !E.evt || !E.evt.l || (A.evt && A.evt.n === E.evt.n)) return;
+  for (const ev of E.evt.l) {
+    if (ev.k === 'debut') { brouillon = []; monOrdre = []; }
+    if (ev.k === 'coup') {
+      animerCases = new Set(E.dernier ? E.dernier.cases : []);
+      (E.dernier ? E.dernier.cases : []).forEach((_, k) => setTimeout(() => clac(.8), k * 70));
+      if (ev.bonus7) setTimeout(() => { alerte('🎉 ' + nomDe(E, ev.qui) + ' pose ses 7 lettres ! +50'); jouer('bravo', .8); confettis(90); }, 500);
+      else if (ev.total >= 40) setTimeout(() => { alerte('🔥 ' + ev.mot + ' : ' + ev.total + ' points !'); jouer('bravo', .5, 1.2); }, 400);
+    }
+    if (ev.k === 'tempsEcoule' && ev.qui === moi) { alerte('⏰ Temps écoulé : ton tour passe'); jouer('buzzer', .4, .6); }
+    if (ev.k === 'fin') setTimeout(() => { jouer('victoire'); confettis(200); }, 400);
+  }
+}
+
+/* =====================================================================
+   6. TON CHEVALET ET TES LETTRES EN ATTENTE
+   monOrdre : tes lettres dans l'ordre où tu les as rangées.
+   brouillon : les lettres posées sur le plateau mais pas encore jouées ({ r, c, k, l, j }).
+   ===================================================================== */
+let monOrdre = [], brouillon = [], sel = -1, zoom = false, echange = null;
+/* Garder ton rangement quand le chevalet change (nouvelles lettres piochées) */
+function syncChevalet(E) {
+  const r = [...(E.chevalets[monId()] || '')], reste = r.slice(), nouv = [];
+  monOrdre.forEach(l => { const k = reste.indexOf(l); if (k >= 0) { nouv.push(l); reste.splice(k, 1); } });
+  const change = nouv.length !== monOrdre.length || reste.length;
+  monOrdre = nouv.concat(reste);
+  if (change) { brouillon = brouillon.filter(b => b.k < monOrdre.length); }
+  // une lettre en attente sur une case qui vient d'être prise par un autre joueur : on la reprend
+  brouillon = brouillon.filter(b => E.plateau[b.r * N + b.c] === '.');
+  const vus = new Set(); brouillon = brouillon.filter(b => !vus.has(b.k) && vus.add(b.k) && monOrdre[b.k] === (b.j ? '?' : b.l));
+}
+const slotPose = k => brouillon.some(b => b.k === k);
+function poser(k, i, lettreJoker) {
+  const E = etatCourant(); if (!E || E.phase !== 'jeu' || E.plateau[i] !== '.' || brouillon.some(b => b.r * N + b.c === i)) return;
+  const l = monOrdre[k]; if (l === undefined || slotPose(k)) return;
+  if (l === '?' && !lettreJoker) return choisirJoker(k, i);
+  brouillon.push({ r: Math.floor(i / N), c: i % N, k, l: l === '?' ? lettreJoker : l, j: l === '?' });
+  sel = -1; clac(.6); vibrer(10); rendre();
+}
+function choisirJoker(k, i) {
+  const E = etatCourant(), lettres = Object.keys(SACS[E.opt.langue].pts).filter(l => l !== '?').sort();
+  fenetre(`<h3>🃏 Ton joker devient…</h3><div class="lettres-joker">${lettres.map(l => `<button data-a="joker" data-k="${k}" data-i="${i}" data-l="${l}"><div class="pion joker">${l}</div></button>`).join('')}</div>
+    <button class="btn sombre petit" data-a="fermer">Annuler</button>`);
+}
+function reprendre(i) { const n = brouillon.length; brouillon = brouillon.filter(b => b.r * N + b.c !== i); if (brouillon.length !== n) { clac(.3); rendre(); } }
+
+/* ----- Glisser-déposer avec le doigt (en plus du « toucher puis toucher ») ----- */
+let glisse = null, ignorerClic = false;
+document.addEventListener('pointerdown', e => {
+  const src = e.target.closest('[data-glisse]'); if (!src || echange) return;
+  glisse = { src: src.dataset.glisse, k: +src.dataset.k, i: +src.dataset.i, x0: e.clientX, y0: e.clientY, actif: false, el: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!glisse) return;
+  if (!glisse.actif) {
+    if (Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) < 9) return;
+    glisse.actif = true;
+    const b = glisse.src === 'plateau' ? brouillon.find(x => x.r * N + x.c === glisse.i) : null;
+    const k = b ? b.k : glisse.k, l = b ? b.l : monOrdre[k];
+    if (l === undefined) { glisse = null; return; }
+    glisse.k = k; glisse.el = document.createElement('div'); glisse.el.className = 'fantome';
+    glisse.el.innerHTML = tuile(l, b ? b.j : l === '?', ''); document.body.appendChild(glisse.el);
+  }
+  glisse.el.style.left = e.clientX + 'px'; glisse.el.style.top = e.clientY + 'px';
+  document.querySelectorAll('.case.cible').forEach(x => x.classList.remove('cible'));
+  const sous = document.elementFromPoint(e.clientX, e.clientY - 26), c = sous && sous.closest('.case');
+  if (c) c.classList.add('cible');
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener('pointerup', e => {
+  if (!glisse) return;
+  const g = glisse; glisse = null;
+  if (!g.actif) return;
+  ignorerClic = true; setTimeout(() => { ignorerClic = false; }, 60);
+  g.el.remove(); document.querySelectorAll('.case.cible').forEach(x => x.classList.remove('cible'));
+  const sous = document.elementFromPoint(e.clientX, e.clientY - 26);
+  const c = sous && sous.closest('.case'), s = sous && sous.closest('.slot');
+  // une lettre déjà posée qu'on déplace : on la retire de sa case (un joker garde sa lettre choisie)
+  const avant = g.src === 'plateau' ? brouillon.find(b => b.r * N + b.c === g.i) : null;
+  if (avant) brouillon = brouillon.filter(b => b !== avant);
+  if (c) return poser(g.k, +c.dataset.i, avant && avant.j ? avant.l : null);
+  if (s && g.src === 'chevalet') { const cible = +s.dataset.k; deplacerDansChevalet(g.k, cible); }
+  rendre();
+});
+document.addEventListener('pointercancel', () => { if (glisse && glisse.el) glisse.el.remove(); glisse = null; });
+function deplacerDansChevalet(de, vers) {
+  if (de === vers || brouillon.length) { if (brouillon.length && de !== vers) alerte('Reprends d’abord tes lettres posées'); return; }
+  const l = monOrdre.splice(de, 1)[0]; monOrdre.splice(vers, 0, l); clac(.3);
+}
+
+/* =====================================================================
+   7. LES ÉCRANS
+   ===================================================================== */
+const tuile = (l, joker, classe, pts) => `<div class="pion ${joker ? 'joker' : ''} ${classe || ''}">${l === '?' ? '' : esc(l)}${pts === false || l === '?' ? '' : `<i>${joker ? '' : (pts ?? '')}</i>`}</div>`;
+let dernierHTML = '', htmlJeu = {};
+function poserHTML(html) { if (html === dernierHTML && !$('#plateau')) return; $('#app').innerHTML = html; dernierHTML = html; htmlJeu = {}; }
+function logo() {
+  // LETTRES à l'horizontale, CROIX à la verticale (elles partagent le R), et EN qui part du E
+  const lettres = [[1, 0, 'L'], [1, 1, 'E'], [1, 2, 'T'], [1, 3, 'T'], [1, 4, 'R'], [1, 5, 'E'], [1, 6, 'S'], [0, 4, 'C'], [2, 4, 'O'], [3, 4, 'I'], [4, 4, 'X'], [2, 1, 'N']];
+  const P = SACS.fr.pts;
+  return `<div class="logo"><div class="croix-logo">${lettres.map(([r, c, l], k) => `<div style="grid-row:${r + 1};grid-column:${c + 1}">${tuile(l, false, '', P[l]).replace('class="pion', `style="animation-delay:${k * .05}s" class="pion`)}</div>`).join('')}</div>
+    <span class="sous">Pose tes lettres, croise les mots, vise les cases qui rapportent gros !</span></div>`;
+}
+function rendre(complet) {
+  if (H && H.phase === 'salon') return complet || !$('#salon') ? rendreSalon() : majSalon();
+  if (J && J.versionDiff) return poserHTML(`<div class="bloc" style="text-align:center"><h3>Nouvelle version du jeu</h3><p>Recharge la page pour jouer avec les autres.</p></div><button class="btn" data-a="recharger">Recharger</button>`);
+  if (J && (!J.E || Date.now() - J.recuA > 8000)) {
+    return poserHTML(`<div class="bloc" style="text-align:center"><h3>Partie ${esc(J.code)}</h3><p>${J.E ? 'Le créateur de la partie ne répond plus…' : 'Connexion au créateur de la partie…'}</p><p class="note">Vérifie le code et que le créateur a bien la page ouverte.</p></div>
+      <button class="btn sombre petit" data-a="quitterJoueur">Quitter</button>`);
+  }
+  if (!H && !J) return;
+  const E = etatCourant(), moi = monId();
+  if (!E) return;
+  if (E.phase === 'salon') return poserHTML(`${logo()}<div class="bloc" style="text-align:center"><h3>Partie ${esc(E.code)}</h3><p style="margin:0">On attend que ${esc(E.nomHote)} lance la partie…</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span>${esc(p.nom)}${p.id === moi ? ' (toi)' : ''}</span>`).join('')}</div></div>
+      <button class="btn sombre petit" data-a="regles">Règles</button><button class="btn sombre petit" data-a="quitterJoueur">Quitter</button>`);
+  if (!E.ordre.includes(moi)) return poserHTML(`<div class="bloc">La partie a commencé sans toi.</div><button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Quitter</button>`);
+  if (E.phase === 'fin') return poserHTML(ecranFin(E, moi));
+  rendreJeu(E, moi);
+}
+/* Mettre à jour un morceau d'écran seulement s'il a changé (pour ne pas perdre le zoom ou le défilement) */
+function zone(id, html) { if (htmlJeu[id] !== html) { const el = document.getElementById(id); if (el) el.innerHTML = html; htmlJeu[id] = html; } }
+function rendreJeu(E, moi) {
+  if (!$('#plateau')) {
+    $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" aria-label="Quitter">←</button><h2>Lettres en Croix</h2>
+        <button class="sac" data-a="restantes" id="sac"></button><button class="rond ${zoom ? 'on' : ''}" data-a="zoom" id="bt-zoom" aria-label="Zoom">🔍</button><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
+      <div class="scores" id="scores"></div><p class="info" id="info"></p>
+      <div id="cadre"><div class="plateau ${zoom ? 'zoom' : ''}" id="plateau"></div></div>
+      <div class="chevalet" id="chevalet"></div>
+      <div id="boutons"></div>`;
+    dernierHTML = ''; htmlJeu = {};
+  }
+  syncChevalet(E);
+  const D = DICOS[E.opt.langue], lg = E.opt.langue, P = SACS[lg].pts, aMoi = E.ordre[E.tour] === moi;
+  // les scores
+  zone('scores', E.ordre.map((id, k) => `<div class="sc ${k === E.tour ? 'courant' : ''} ${id === moi ? 'moi' : ''} ${(E.joueurs.find(p => p.id === id) || {}).en_ligne === false ? 'hors' : ''}"><b>${esc(nomDe(E, id))}</b><span>${E.scores[id]}</span><small>${k === E.tour ? (E.restant ? `<span class="minuteur ${E.restant < 20000 ? 'presse' : ''}" id="minuteur">⏱ ${Math.ceil(E.restant / 1000)} s</span>` : 'joue…') : (E.chevalets[id] || '').length + ' lettres'}</small></div>`).join(''));
+  $('#sac').textContent = '🎒 ' + E.sac;
+  // la ligne d'info : le dernier coup
+  const d = E.dernier;
+  let info = !d ? (aMoi ? '✨ À toi de commencer : ton mot doit passer par l’étoile' : `${esc(nomDe(E, E.ordre[E.tour]))} commence…`)
+    : d.type === 'coup' ? `${esc(nomDe(E, d.id))} : ${d.mots.map(([m, p]) => `<b>${esc(m)}</b> ${p}`).join(' + ')}${d.bonus7 ? ' + 50 🎉' : ''} = <b>${d.total} pts</b>`
+    : d.type === 'echange' ? `${esc(nomDe(E, d.id))} a échangé ${d.nb} lettre${d.nb > 1 ? 's' : ''}` : `${esc(nomDe(E, d.id))} a passé son tour`;
+  zone('info', info);
+  // le plateau
+  const enAttente = new Map(brouillon.map(b => [b.r * N + b.c, b]));
+  const analyse = brouillon.length && D ? CROIX.analyser(E.plateau, brouillon, D, lg, true) : null;
+  const faux = new Set(analyse && analyse.invalides ? analyse.mots.filter(x => analyse.invalides.includes(x.m)).flatMap(x => x.cases) : []);
+  const derniers = new Set(d && d.cases ? d.cases : []);
+  let pl = '';
+  for (let i = 0; i < N * N; i++) {
+    const x = E.plateau[i], b = enAttente.get(i), bo = BONUS[i];
+    let dedans = '';
+    if (x !== '.') { const j = x === x.toLowerCase(); dedans = tuile(x.toUpperCase(), j, (derniers.has(i) ? 'dernier ' : '') + (animerCases.has(i) ? 'arrive' : ''), j ? '' : P[x]); }
+    else if (b) dedans = `<div data-glisse="plateau" data-i="${i}" style="width:100%;height:100%">${tuile(b.l, b.j, 'brouillon' + (faux.has(i) ? ' faux' : ''), b.j ? '' : P[b.l])}</div>`;
+    else if (i === CENTRE) dedans = '★';
+    else if (bo) dedans = bo === 'M3' ? 'MOT<br>×3' : bo === 'M2' ? 'MOT<br>×2' : bo === 'L3' ? 'LET<br>×3' : 'LET<br>×2';
+    pl += `<div class="case ${bo ? 'b-' + bo : ''} ${i === CENTRE ? 'centre' : ''}" data-a="case" data-i="${i}" style="text-align:center">${dedans}</div>`;
+  }
+  zone('plateau', pl); animerCases = new Set();
+  // le chevalet
+  zone('chevalet', monOrdre.map((l, k) => `<div class="slot ${sel === k ? 'sel' : ''} ${echange && echange.has(k) ? 'ech' : ''}" data-a="slot" data-k="${k}">${slotPose(k) ? '' : `<div data-glisse="chevalet" data-k="${k}" style="width:100%;height:100%">${tuile(l, l === '?', '', l === '?' ? '' : P[l])}</div>`}</div>`).join('') + '<div></div>'.repeat(Math.max(0, 7 - monOrdre.length)));
+  // les boutons
+  let boutons;
+  if (echange) {
+    boutons = `<p class="erreur" style="color:#fff">Touche les lettres à remettre dans le sac</p><div class="actions" style="grid-template-columns:1fr 1fr">
+      <button class="btn sombre" data-a="annulerEchange">Annuler</button><button class="btn" data-a="validerEchange" ${echange.size ? '' : 'disabled'}>Échanger ${echange.size || ''}</button></div>`;
+  } else {
+    const texteJouer = !brouillon.length ? (aMoi ? 'Pose des lettres' : `Au tour de ${esc(nomDe(E, E.ordre[E.tour]))}`)
+      : analyse && analyse.ok ? `Jouer · ${analyse.total} pts${analyse.bonus7 ? ' 🎉' : ''}` : analyse ? 'Coup impossible' : 'Jouer';
+    boutons = `<div class="jouer"><p class="erreur">${analyse && !analyse.ok ? esc(analyse.err) : !aMoi && brouillon.length ? 'Tu peux préparer ton coup en attendant' : D ? '' : 'Chargement du dictionnaire…'}</p>
+      <button class="btn vert" data-a="jouer" ${aMoi && brouillon.length && (!analyse || analyse.ok) ? '' : 'disabled'}>${texteJouer}</button></div>
+      <div class="actions">
+        <button class="btn sombre" data-a="rappeler" ${brouillon.length ? '' : 'disabled'}>↩︎ Reprendre</button>
+        <button class="btn sombre" data-a="melanger">🔀 Mélanger</button>
+        <button class="btn sombre" data-a="echanger" ${aMoi && E.sac >= 7 ? '' : 'disabled'}>♻️ Échanger</button>
+        <button class="btn sombre" data-a="passer" ${aMoi ? '' : 'disabled'}>${confirmePasse ? 'Sûr ?' : '⏭ Passer'}</button></div>`;
+  }
+  const pc = E.joueurs.find(p => p.id === E.ordre[E.tour]);
+  if (H && !E.solo && pc && !pc.bot && !pc.en_ligne && !E.remplace[pc.id]) boutons += `<button class="btn sombre petit" data-a="remplacer" data-id="${esc(pc.id)}">🤖 Un robot joue pour ${esc(pc.nom)}</button>`;
+  zone('boutons', boutons);
+}
+setInterval(() => { const m = $('#minuteur'), E = etatCourant(); if (m && E && E.restant) { const reste = Math.max(0, Math.ceil((E.restant - (Date.now() - (J ? J.recuA : Date.now()))) / 1000)); m.textContent = '⏱ ' + reste + ' s'; } }, 1000);
+function ecranFin(E, moi) {
+  const tri = E.ordre.slice().sort((a, b) => E.scores[b] - E.scores[a]), g = tri[0];
+  const meilleur = E.histo.filter(h => h.mot).sort((a, b) => b.total - a.total)[0];
+  return `<div class="podium"><span style="font-size:72px">🏆</span><span class="gros">${esc(g === moi ? 'Tu gagnes !' : nomDe(E, g) + ' gagne !')}</span>
+      ${meilleur ? `<p class="sous">Meilleur coup : <b>${esc(meilleur.mot)}</b> (${meilleur.total} pts) par ${esc(nomDe(E, meilleur.id))}</p>` : ''}</div>
+    <div class="bloc"><h3>Classement</h3><div class="classement">${tri.map((id, i) => `<div class="${i === 0 ? 'premier' : ''}"><span>${['🥇', '🥈', '🥉', '4.'][i]} ${esc(nomDe(E, id))}${id === moi ? ' (toi)' : ''}</span><b>${E.scores[id]} pts</b></div>`).join('')}</div>
+      <p class="note">Les lettres restées sur les chevalets sont retirées des scores, et celui qui a tout posé les gagne.</p></div>
+    ${H ? `<button class="btn" data-a="nouvelle">Nouvelle partie</button>` : `<p class="note">Le créateur peut relancer une partie.</p>`}
+    <button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Quitter</button>`;
+}
+function ecranAccueil() {
+  document.documentElement.lang = 'fr';
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('cx_hote', null), aJ = charger('cx_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 24 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('cx_prenom', '');
+  dernierHTML = '';
+  poserHTML(`${logo()}
+    ${recent(aH) && aH.phase === 'jeu' ? `<button class="btn sombre" data-a="reprendreHote">Reprendre ${aH.solo ? 'la partie contre les robots' : 'la partie ' + esc(aH.code)}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">Reprendre la partie ${esc(aJ.code)}</button>` : ''}
+    <button class="btn" data-a="soloChoix">🤖 Jouer contre des robots</button>
+    <div class="bloc"><h3>Rejoindre une partie</h3>
+      <input id="in-code" placeholder="Code (4 lettres)" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="Ton prénom" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn vert" data-a="rejoindre">Rejoindre</button></div>
+    <button class="btn sombre" data-a="creer">Créer une partie en ligne (2 à 4)</button>
+    <button class="btn sombre petit" data-a="regles">Règles</button>
+    <p class="note">Chacun joue sur son téléphone. Les robots peuvent compléter la table.</p>`);
+}
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvitation() { return `🔤 Viens jouer à Lettres en Croix avec moi ! Code : ${H.code}\n${lienPartie()}`; }
+const choixHTML = (cle, titre, vals, opt) => `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${opt[cle] == v ? 'on' : ''}" data-a="opt" data-k="${cle}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const reglagesHTML = opt => choixHTML('langue', 'Langue du dictionnaire', Object.entries(LANGUES), opt) + choixHTML('niveau', 'Niveau des robots', Object.entries(NIVEAUX), opt) + choixHTML('minuteur', 'Temps par tour', [[0, 'Illimité'], [60, '1 min'], [120, '2 min'], [300, '5 min']], opt);
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  dernierHTML = ''; htmlJeu = {};
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>Code de la partie</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">Inviter</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvitation())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvitation())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">Copier</button></div>
+      <input id="in-hote" maxlength="14" placeholder="Mon prénom" value="${esc(moi.nom === '🙂' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div><button class="btn sombre petit" data-a="robot">🤖 Ajouter un robot</button></div>
+    <div class="bloc"><h3>Réglages</h3>${reglagesHTML(H.opt)}</div>
+    <button class="btn" id="bt-lancer" data-a="commencer">🔤 Lancer la partie</button>
+    <button class="btn sombre petit" data-a="regles">Règles</button>
+    <button class="btn sombre petit" data-a="quitterHote">Quitter</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || '🙂'; sauver('cx_prenom', moi.nom); sauverReglages(); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = `Joueurs (${H.joueurs.length}/4)`;
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="Retirer">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+  const b = $('#bt-lancer'); b.disabled = H.joueurs.length < 2 || !DICOS[H.opt.langue];
+  b.textContent = DICOS[H.opt.langue] ? '🔤 Lancer la partie' : '⏳ Chargement du dictionnaire…';
+  document.querySelector('[data-a=robot]').disabled = H.joueurs.length >= 4;
+}
+const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
+  <p style="margin:0">Chacun a <b>7 lettres</b>. À ton tour, pose un mot sur une seule ligne ou une seule colonne : le premier mot passe par l’étoile ★, les suivants doivent <b>toucher ou croiser</b> les lettres déjà posées. Tous les mots formés doivent exister.</p>
+  <p style="margin:0">Touche une lettre puis une case (ou fais-la glisser). Touche une lettre posée pour la reprendre. 🔍 agrandit le plateau.</p>
+  <div class="legende"><span><i style="background:var(--l2)"></i>Lettre ×2</span><span><i style="background:var(--l3)"></i>Lettre ×3</span><span><i style="background:var(--m2)"></i>Mot ×2</span><span><i style="background:var(--m3)"></i>Mot ×3</span></div>
+  <p style="margin:0">Les cases bonus ne comptent que pour les lettres qu’on vient de poser. Le 🃏 joker remplace n’importe quelle lettre mais vaut 0. Poser <b>tes 7 lettres d’un coup</b> rapporte <b>50 points</b> de plus !</p>
+  <p style="margin:0">Tu peux aussi échanger des lettres (s’il en reste au moins 7 dans le sac) ou passer. La partie s’arrête quand quelqu’un a tout posé et que le sac est vide, ou quand tout le monde passe deux fois de suite.</p>
+  <button class="btn" data-a="fermer">C’est parti !</button>`;
+
+/* ===== 8. Fenêtres et boutons ===== */
+function alerte(texte) { const a = $('#alerte'); a.textContent = texte; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2400); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvitation();
+  if (navigator.share) { try { await navigator.share({ title: 'Lettres en Croix', text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte('Lien copié !'); } catch (e) { alerte(lienPartie()); }
+}
+let confirmePasse = false, confirmeQuitter = false, reglagesSolo = null;
+const actions = {
+  regles: () => fenetre(TEXTE_REGLES),
+  fermer,
+  soloChoix: () => {
+    const r = charger('cx_reglages', {}); reglagesSolo = Object.assign({}, OPT_DEFAUT, r.opt || {}, { robots: r.robots || 1 });
+    dessinerSolo();
+  },
+  soloLancer: () => {
+    const r = charger('cx_reglages', {}); sauver('cx_reglages', Object.assign(r, { opt: { langue: reglagesSolo.langue, niveau: reglagesSolo.niveau, minuteur: reglagesSolo.minuteur }, robots: reglagesSolo.robots }));
+    const n = reglagesSolo.robots; reglagesSolo = null; fermer(); creerPartie(true, n);
+  },
+  creer: () => creerPartie(false),
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('cx_hote', null); if (H) { H.evts = []; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('cx_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte('Lien copié !'), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  robot: () => { if (H.joueurs.length < 4) { ajouterRobot(); bip(880, .1); diffuser(); majSalon(); } },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  opt: b => {
+    const k = b.dataset.k, v = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
+    if (reglagesSolo && $('#voile').classList.contains('on')) { reglagesSolo[k] = v; return dessinerSolo(); }
+    H.opt[k] = v; if (k === 'langue') chargerDico(v); sauverReglages(); rendreSalon();
+  },
+  robotsSolo: b => { reglagesSolo.robots = +b.dataset.v; dessinerSolo(); },
+  commencer: () => lancerPartie(),
+  case: b => {
+    if (ignorerClic) return;
+    const i = +b.dataset.i;
+    if (brouillon.some(x => x.r * N + x.c === i)) return reprendre(i);
+    if (sel >= 0) return poser(sel, i);
+    // sans lettre choisie : on pose la première lettre libre du chevalet
+    const E = etatCourant(); if (E && E.plateau && E.plateau[i] === '.') alerte('Touche d’abord une lettre de ton chevalet');
+  },
+  slot: b => {
+    if (ignorerClic) return;
+    const k = +b.dataset.k; if (k >= monOrdre.length || slotPose(k)) return;
+    if (echange) { echange.has(k) ? echange.delete(k) : echange.add(k); clac(.3); return rendre(); }
+    if (sel === k) sel = -1; else if (sel >= 0 && !brouillon.length) { deplacerDansChevalet(sel, k); sel = -1; } else sel = k;
+    clac(.25); rendre();
+  },
+  joker: b => { fermer(); poser(+b.dataset.k, +b.dataset.i, b.dataset.l); },
+  jouer: () => { if (!brouillon.length) return; agir('jouer', { poses: brouillon.map(({ r, c, l, j }) => ({ r, c, l, j })) }); brouillon = []; sel = -1; rendre(); },
+  rappeler: () => { brouillon = []; sel = -1; clac(.3); rendre(); },
+  melanger: () => { if (brouillon.length) brouillon = []; for (let i = monOrdre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [monOrdre[i], monOrdre[j]] = [monOrdre[j], monOrdre[i]]; } sel = -1; clac(.4); rendre(); },
+  echanger: () => { brouillon = []; sel = -1; echange = new Set(); rendre(); },
+  annulerEchange: () => { echange = null; rendre(); },
+  validerEchange: () => { const l = [...echange].map(k => monOrdre[k]).join(''); echange = null; agir('echanger', { lettres: l }); rendre(); },
+  passer: () => {
+    if (!confirmePasse) { confirmePasse = true; rendre(); setTimeout(() => { confirmePasse = false; rendre(); }, 3000); return; }
+    confirmePasse = false; brouillon = []; agir('passer'); rendre();
+  },
+  zoom: () => {
+    zoom = !zoom; $('#plateau').classList.toggle('zoom', zoom); $('#bt-zoom').classList.toggle('on', zoom);
+    if (zoom) { // on centre la vue sur les lettres posées (ou sur le milieu)
+      const cadre = $('#cadre'), cible = brouillon[0] ? brouillon[0].r * N + brouillon[0].c : (etatCourant().dernier && etatCourant().dernier.cases && etatCourant().dernier.cases[0]) || CENTRE;
+      requestAnimationFrame(() => setTimeout(() => { const el = $(`.case[data-i="${cible}"]`); if (el) cadre.scrollTo({ left: el.offsetLeft - cadre.clientWidth / 2, top: el.offsetTop - cadre.clientHeight / 2, behavior: 'smooth' }); }, 260));
+    }
+  },
+  restantes: () => { // les lettres que tu n'as pas encore vues (dans le sac ou chez les autres)
+    const E = etatCourant(); if (!E || !E.plateau) return;
+    const reste = Object.assign({}, SACS[E.opt.langue].nb);
+    for (const x of E.plateau) if (x !== '.') { const l = x === x.toLowerCase() ? '?' : x; reste[l]--; }
+    for (const l of E.chevalets[monId()] || '') reste[l]--;
+    const total = Object.values(reste).reduce((a, b) => a + b, 0);
+    fenetre(`<h3>🎒 Lettres pas encore vues (${total})</h3><p class="note" style="text-align:left">Celles du sac et des chevalets des autres joueurs.</p>
+      <div class="restantes">${Object.keys(reste).sort().filter(l => reste[l] > 0).map(l => `<span>${l === '?' ? '🃏' : l}<small>×${reste[l]}</small></span>`).join('')}</div>
+      <h3>Derniers coups</h3><div class="histo">${E.histo.slice(0, 12).map(h => `<div><span>${esc(nomDe(E, h.id))} · ${h.mot ? esc(h.mot) : h.type === 'echange' ? 'échange' : 'passe'}</span><b>${h.total}</b></div>`).join('') || '<span class="note">Aucun coup pour l’instant</span>'}</div>
+      <button class="btn sombre petit" data-a="fermer">Fermer</button>`);
+  },
+  remplacer: b => agir('remplacer', { id: b.dataset.id }),
+  nouvelle: () => { brouillon = []; monOrdre = []; agir('nouvelle'); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase === 'jeu' && !H.solo) { confirmeQuitter = true; alerte('Touche encore pour quitter (la partie s’arrête pour tout le monde)'); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); clearTimeout(H_robot); H_robot = null;
+    if (!(H && H.solo && H.phase === 'jeu')) effacer('cx_hote');
+    fermerCanal(); H = null; brouillon = []; monOrdre = []; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur: () => { brouillon = []; monOrdre = []; quitterJoueur(); },
+  recharger: () => location.reload()
+};
+function dessinerSolo() {
+  fenetre(`<h3>🤖 Contre les robots</h3>
+    <div class="choix"><span>Nombre de robots</span>${[1, 2, 3].map(n => `<button class="${reglagesSolo.robots === n ? 'on' : ''}" data-a="robotsSolo" data-v="${n}">${n}</button>`).join('')}</div>
+    ${reglagesHTML(reglagesSolo)}
+    <button class="btn" data-a="soloLancer">C’est parti !</button><button class="btn sombre petit" data-a="fermer">Annuler</button>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+ecranAccueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

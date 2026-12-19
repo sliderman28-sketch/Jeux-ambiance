@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Lettres en Croix (`croix-en-ligne/`)
+Jeu de lettres sur un plateau de 15 × 15, de 2 à 4 joueurs en ligne ou contre 1 à 3 robots (facile, moyen, fort).
+- `moteur.js` : sacs de lettres de 6 langues (quantités et points calculés d'après la fréquence des lettres), cases bonus propres au jeu, vérification des coups et des points, recherche de tous les coups possibles pour les robots.
+- Dictionnaires partagés avec Grille de Lettres (`../lettres-en-ligne/mots/`), complétés par les mots de 2 lettres.
+- 7 lettres posées d'un coup = +50 ; échange, passe, minuteur par tour en option ; à la fin, les lettres restantes sont retirées des scores.
+
 ## Mots coupés (`mots-coupes-en-ligne/`)
 Jeu de mots : chaque grille cache 7 mots coupés en morceaux de 2 à 4 lettres ; on les recolle grâce aux définitions.
 - `mots.js` : 18 thèmes, 220 mots avec des définitions écrites pour le jeu.

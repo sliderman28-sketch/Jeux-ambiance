@@ -138,6 +138,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(e
 <script src="jeux/machine.js?v=1"></script>
 <script src="jeux/holdem.js?v=1"></script>
 <script src="jeux/pokerligne.js?v=1"></script>
+<script src="jeux/strippoker.js?v=1"></script>
 <script src="jeux/videopoker.js?v=1"></script>
 <script src="jeux/craps.js?v=1"></script>
 <script src="jeux/baccarat.js?v=1"></script>
@@ -147,7 +148,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(e
    CASINO ÉTOILE — le hall d'entrée et l'aiguillage vers les jeux
    ===================================================================== */
 const { $, fmt } = C;
-const ORDRE = ['blackjack', 'roulette', 'machine', 'holdem', 'pokerligne', 'videopoker', 'craps', 'baccarat'];
+const ORDRE = ['blackjack', 'roulette', 'machine', 'holdem', 'pokerligne', 'strippoker', 'videopoker', 'craps', 'baccarat'];
 let jeuCourant = null;
 function hall() {
   if (jeuCourant && JEUX[jeuCourant].quitter) JEUX[jeuCourant].quitter();

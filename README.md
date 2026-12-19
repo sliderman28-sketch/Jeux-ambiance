@@ -7,6 +7,7 @@ Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 Casino solo avec des **jetons virtuels uniquement** (1 000 au départ, +500 par jour, recharge gratuite si on n'en a plus ; rien ne s'achète ni ne se gagne en vrai).
 - `commun.js` : banque de jetons gardée dans le téléphone, cartes en SVG, jetons, sons, annonces.
 - `jeux/pokerligne.js` : **Poker entre amis**, Texas Hold'em en ligne de 2 à 6 joueurs (même connexion Supabase que les autres jeux, canal `pokerligne-CODE`), robots pour compléter, robot de remplacement si un joueur décroche, temps de réflexion réglable ; chacun s'assoit avec une cave prise dans sa banque de jetons virtuels et la récupère en partant.
+- `jeux/strippoker.js` : **Strip poker** en version drôle et sans nudité : poker fermé à 5 cartes contre 1 à 3 robots ; la plus faible main perd un accessoire (chapeau, lunettes, écharpe, chaussures, veste, t-shirt), la plus forte en récupère un, on peut doubler l'enjeu ; tout le monde garde son maillot de bain, et celui qui devrait l'enlever est éliminé.
 - `jeux/` : Blackjack (sabot de 6 jeux, 3:2, doubler, séparer, assurance), Roulette européenne (la partage), Machine à sous (5×3, 10 lignes, joker, tours gratuits, ~95 % de retour mesuré par simulation), Texas Hold'em contre 3 ou 5 robots (pots séparés, robots qui estiment leurs chances par simulation), Vidéo poker Jacks or Better 9/6, Craps (passe, ne passe pas, cote, places, champ), Baccarat (règles officielles de la 3e carte).
 
 ## Mots fléchés & croisés (`fleches-croises/`)

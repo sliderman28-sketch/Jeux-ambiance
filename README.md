@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Mots fléchés & croisés (`fleches-croises/`)
+Jeu solo de grilles à thème, fabriquées automatiquement à partir de listes de mots et de définitions.
+- `generateur.js` : pose les mots en les croisant dans une grille qui tient sur un téléphone ; en mots fléchés, la case avant chaque mot reçoit sa définition (une ou deux par case) ; en mots croisés, les mots sont numérotés.
+- `contenu.js` : mots courts ajoutés aux 18 thèmes de Mots coupés (`../mots-coupes-en-ligne/mots.js`), et 8 thèmes en images pour les enfants (emoji + mot lu à voix haute).
+- 6 grilles par thème et par mode, une grille du jour, aides (lettre, mot, vérification, correction en direct), étoiles, progression gardée dans le téléphone, autocollants à collectionner pour les enfants.
+
 ## Lettres en Croix (`croix-en-ligne/`)
 Jeu de lettres sur un plateau de 15 × 15, de 2 à 4 joueurs en ligne ou contre 1 à 3 robots (facile, moyen, fort).
 - `moteur.js` : sacs de lettres de 6 langues (quantités et points calculés d'après la fréquence des lettres), cases bonus propres au jeu, vérification des coups et des points, recherche de tous les coups possibles pour les robots.

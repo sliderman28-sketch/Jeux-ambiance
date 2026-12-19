@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f1e6">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Mots fléchés & croisés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Inter:wght@500;600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un carnet de jeux, papier crème et encre ===== */
+:root{--papier:#f6f1e6;--papier2:#ece4d3;--encre:#1f2433;--doux:#6b6457;--trait:#d9cfbb;--blanc:#fffdf8;--accent:#e76f51;--accent-clair:#fbe1d8;--vert:#2a9d8f;--rouge:#d62828;--ombre:0 10px 30px rgba(60,45,20,.14)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--papier)}
+body{color:var(--encre);font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(circle at 1px 1px,rgba(120,100,60,.13) 1px,transparent 1.2px) 0 0/18px 18px,radial-gradient(90% 50% at 50% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),var(--papier)}
+body.enfant{font-family:Nunito,Inter,sans-serif;font-weight:800}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
+body.enfant h1,body.enfant h2,body.enfant h3{font-family:Nunito,sans-serif;font-weight:900}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+main.jeu{gap:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 6px);height:100dvh}
+.btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:16px;background:var(--encre);color:var(--papier);font-weight:800;font-size:16px;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.accent{background:var(--accent);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.clair{background:var(--blanc);color:var(--encre);box-shadow:0 2px 0 var(--trait)}
+.note{font-size:13px;color:var(--doux);margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ----- Accueil ----- */
+.titre{display:grid;gap:6px;padding:2vh 4px 0}
+.titre h1{font-size:clamp(38px,11vw,54px);letter-spacing:-.02em}
+.titre h1 em{font-style:italic;font-weight:600;color:var(--accent)}
+.titre p{margin:0;color:var(--doux);font-size:15px}
+.vitrine{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(230px,62vw);margin:6px auto 0;transform:rotate(-3deg);filter:drop-shadow(0 12px 20px rgba(60,45,20,.18))}
+.vitrine div{aspect-ratio:1;border-radius:5px;display:grid;place-items:center;font:900 clamp(13px,4vw,19px)/1 Inter,sans-serif;animation:apparait .5s backwards}
+.vitrine .l{background:var(--blanc);box-shadow:inset 0 0 0 1px var(--trait)}
+.vitrine .d{background:#ffd6c9;font-size:8px;font-weight:700;color:#7a3b26;padding:2px;text-align:center;line-height:1.1;position:relative}
+.vitrine .d::after{content:"▸";position:absolute;right:-1px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--accent)}
+.vitrine .d.bas::after{content:"▾";right:auto;top:auto;bottom:-3px;left:50%;transform:translateX(-50%)}
+@keyframes apparait{from{transform:scale(.4);opacity:0}}
+.jour{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;background:var(--encre);color:var(--papier);text-align:left;box-shadow:var(--ombre)}
+.jour .ico{width:54px;height:54px;border-radius:16px;background:var(--accent);display:grid;place-items:center;font-size:28px;flex:none}
+.jour b{display:block;font-family:Fraunces,serif;font-size:20px}
+.jour small{opacity:.75;font-size:13px}
+.modes{display:grid;gap:10px}
+.mode{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--blanc);text-align:left;box-shadow:var(--ombre);position:relative;overflow:hidden}
+.mode .ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px}
+.mode b{display:block;font-family:Fraunces,serif;font-size:21px;line-height:1.1}
+.mode small{color:var(--doux);font-size:13px}
+.mode .fl{font-size:22px;color:var(--doux)}
+.mode.enfants{background:linear-gradient(120deg,#fff3b0,#ffd6e0 50%,#c8f7dc);}
+.mode.enfants b{font-family:Nunito,sans-serif;font-weight:900}
+.stats{display:flex;justify-content:center;gap:16px;font-size:13px;color:var(--doux)}
+/* ----- Thèmes ----- */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{font-size:24px;flex:1}
+.rond{width:40px;height:40px;border-radius:50%;background:var(--blanc);display:grid;place-items:center;font-size:17px;flex:none;box-shadow:0 2px 0 var(--trait)}
+.rond.on{background:var(--accent);color:#fff;box-shadow:none}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme{border-radius:20px;padding:14px 12px 12px;text-align:left;color:#fff;display:grid;gap:4px;min-height:132px;align-content:end;position:relative;overflow:hidden;box-shadow:var(--ombre)}
+.theme .gros{position:absolute;right:-8px;top:-10px;font-size:64px;opacity:.95;transform:rotate(12deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+.theme b{font-family:Fraunces,serif;font-size:18px;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+body.enfant .theme b{font-family:Nunito,sans-serif;font-weight:900}
+.theme small{font-size:12px;opacity:.9}
+.barre{height:5px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}
+.barre i{display:block;height:100%;background:#fff;border-radius:9px}
+.grilles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grilles button{border-radius:16px;padding:12px 4px;background:var(--blanc);box-shadow:0 2px 0 var(--trait);display:grid;gap:2px;justify-items:center}
+.grilles button b{font-family:Fraunces,serif;font-size:22px}
+.grilles button small{font-size:12px;color:var(--doux)}
+.grilles button.fini{background:color-mix(in srgb,var(--accent) 14%,var(--blanc))}
+/* ----- Le jeu ----- */
+.entete{display:flex;align-items:center;gap:6px}
+.entete .titre-j{flex:1;display:grid;line-height:1.15}
+.entete .titre-j b{font-family:Fraunces,serif;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.enfant .entete .titre-j b{font-family:Nunito,sans-serif;font-weight:900}
+.entete .titre-j small{font-size:12px;color:var(--doux)}
+.chrono{font-variant-numeric:tabular-nums;font-size:14px;font-weight:800;background:var(--blanc);border-radius:99px;padding:8px 11px;box-shadow:0 2px 0 var(--trait)}
+.avance{height:4px;border-radius:9px;background:var(--papier2);overflow:hidden}
+.avance i{display:block;height:100%;background:var(--accent);transition:width .4s}
+#cadre{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:4px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#cadre::-webkit-scrollbar{display:none}
+.grille{display:grid;gap:2px;padding:6px;background:var(--trait);border-radius:14px;box-shadow:var(--ombre);margin:auto;flex:none}
+.c{position:relative;border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.c.vide{background:repeating-linear-gradient(45deg,var(--papier2) 0 4px,var(--papier) 4px 8px);border-radius:3px;opacity:.75}
+.c.lettre{background:var(--blanc);font-weight:900;color:var(--encre);transition:background .15s}
+body.enfant .c.lettre{font-family:Nunito,sans-serif;border-radius:8px}
+.c.lettre.mot{background:color-mix(in srgb,var(--accent) 22%,var(--blanc))}
+.c.lettre.cur{background:color-mix(in srgb,var(--accent) 55%,var(--blanc));box-shadow:inset 0 0 0 2px var(--accent)}
+.c.lettre.faux{color:var(--rouge)}
+.c.lettre.faux::after{content:"";position:absolute;left:15%;right:15%;top:50%;height:2px;background:var(--rouge);transform:rotate(-30deg);opacity:.75}
+.c.lettre.donne{color:#8a6d2b}
+.c.lettre.bon{animation:bon .6s}
+@keyframes bon{40%{background:#b8f0d8;transform:scale(1.08)}}
+.c.lettre.non{animation:non .35s}
+@keyframes non{25%,75%{transform:translateX(-4px);background:#ffd0d0}50%{transform:translateX(4px)}}
+.c.lettre .n{position:absolute;left:2px;top:1px;font:800 8px/1 Inter,sans-serif;color:var(--doux)}
+.c.def{background:color-mix(in srgb,var(--accent) 20%,#fff6ea);color:#3b2a1e;display:flex;flex-direction:column;align-items:stretch;padding:0;cursor:pointer}
+.c.def.actif{background:color-mix(in srgb,var(--accent) 42%,#fff6ea)}
+.c.def .moitie{flex:1;display:grid;place-items:center;text-align:center;font-family:Inter,sans-serif;font-weight:700;line-height:1.05;padding:1px 2px;position:relative;letter-spacing:-.01em}
+.c.def .moitie + .moitie{border-top:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.c.def .moitie.emoji{font-family:system-ui;line-height:1}
+.c.def .fl{position:absolute;color:var(--accent);font-size:9px;line-height:1}
+.c.def .fl.h{right:0;top:50%;transform:translateY(-50%)}
+.c.def .fl.v{bottom:-1px;left:50%;transform:translateX(-50%)}
+/* la barre de définition */
+.barre-def{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:6px;background:var(--encre);color:var(--papier);border-radius:16px;padding:6px;min-height:58px}
+.barre-def .txt{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.2;text-align:left;min-height:44px}
+.barre-def .txt .emo{font-size:34px;line-height:1}
+.barre-def .txt small{display:block;font-size:11px;opacity:.65;font-weight:700}
+.barre-def .nav{width:38px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);font-size:18px}
+.parler{width:40px;height:40px;border-radius:50%;background:var(--accent);font-size:19px;flex:none;margin-left:auto}
+/* le clavier */
+.clavier{display:grid;gap:6px;padding-top:2px}
+.rang{display:flex;gap:5px;justify-content:center}
+.touche{flex:1;max-width:44px;height:48px;border-radius:9px;background:var(--blanc);box-shadow:0 2px 0 var(--trait);font:800 19px/1 Inter,sans-serif;color:var(--encre)}
+.touche:active{background:var(--accent);color:#fff;transform:translateY(1px)}
+.touche.large{max-width:66px;flex:1.5;font-size:17px;background:var(--papier2)}
+body.enfant .touche{font-family:Nunito,sans-serif;font-weight:900;height:52px;font-size:22px;border-radius:12px}
+body.enfant .touche:nth-child(3n+1){background:#fff1b8}body.enfant .touche:nth-child(3n+2){background:#d8f3ff}body.enfant .touche:nth-child(3n){background:#ffe0ec}
+/* fenêtres */
+.voile{position:fixed;inset:0;background:rgba(31,36,51,.5);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);backdrop-filter:blur(3px)}
+.voile.on{display:flex}
+.fen{background:var(--papier);border-radius:24px;padding:18px;width:100%;max-width:520px;max-height:86dvh;overflow:auto;display:grid;gap:12px;animation:monte .28s;box-shadow:var(--ombre)}
+.fen h3{font-size:22px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--blanc);box-shadow:0 2px 0 var(--trait);text-align:left;font-weight:700}
+.menu button span{font-size:20px}
+.liste-defs{display:grid;gap:4px}
+.liste-defs h4{margin:8px 0 2px;font-family:Fraunces,serif;font-size:17px}
+.liste-defs button{display:flex;gap:8px;text-align:left;padding:7px 9px;border-radius:10px;font-weight:600;font-size:14.5px}
+.liste-defs button b{min-width:22px;color:var(--accent)}
+.liste-defs button.ok{opacity:.45;text-decoration:line-through}
+.liste-defs button.actif{background:color-mix(in srgb,var(--accent) 18%,var(--blanc))}
+.victoire{text-align:center;justify-items:center}
+.etoiles{font-size:44px;letter-spacing:6px}
+.etoiles span{display:inline-block;animation:pop .5s backwards}
+.etoiles span.eteinte{filter:grayscale(1);opacity:.25}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.autocollant{font-size:96px;line-height:1;animation:colle 1s cubic-bezier(.3,1.6,.5,1) backwards;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
+@keyframes colle{from{transform:scale(0) rotate(-180deg)}}
+.album{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.album span{aspect-ratio:1;border-radius:16px;background:var(--blanc);display:grid;place-items:center;font-size:34px;box-shadow:0 2px 0 var(--trait)}
+.album span.manque{filter:grayscale(1) opacity(.18)}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:12%;background:var(--encre);color:var(--papier);border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:var(--ombre);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(14px);opacity:0}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<script src="../mots-coupes-en-ligne/mots.js?v=1"></script>
+<script src="contenu.js?v=1"></script>
+<script src="generateur.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   MOTS FLÉCHÉS & MOTS CROISÉS
+   Trois coins : les mots fléchés, les mots croisés, et le coin des enfants (fléchés en images).
+   Chaque thème propose 6 grilles, fabriquées à partir des mots du thème.
+   La progression est gardée dans le téléphone.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+
+/* ===== 1. Les thèmes et les grilles ===== */
+const lire = (texte, sep = ';') => texte.split(sep).filter(Boolean);
+const THEMES_GRANDS = THEMES.map((t, i) => {
+  const mots = new Map();
+  t.mots.forEach(l => { const [m, d] = l.split('|'); mots.set(m, { m, d }); });
+  lire(MOTS_COURTS[t.nom] || '').forEach(l => { const [m, d] = l.split('|'); if (!mots.has(m)) mots.set(m, { m, d }); });
+  return { nom: t.nom, ico: t.ico, couleur: COULEURS_THEMES[i % COULEURS_THEMES.length], mots: [...mots.values()] };
+});
+const THEMES_PETITS = THEMES_ENFANTS.map(t => ({ nom: t.nom, ico: t.ico, couleur: t.couleur, mots: lire(t.mots).map(l => { const [m, e, d] = l.split('|'); return { m, e, d }; }) }));
+const MODES = {
+  fleches: { nom: 'Mots fléchés', ico: '➡️', fond: '#ffe1d6', desc: 'Les définitions sont dans la grille', themes: THEMES_GRANDS, taille: { type: 'fleches', largeur: 10, hauteur: 13, cible: 16 } },
+  croises: { nom: 'Mots croisés', ico: '✏️', fond: '#dcefff', desc: 'Grille numérotée, définitions à côté', themes: THEMES_GRANDS, taille: { type: 'croises', largeur: 11, hauteur: 12, cible: 16 } },
+  enfants: { nom: 'Le coin des enfants', ico: '🧸', fond: '#fff', desc: 'Des mots fléchés en images', themes: THEMES_PETITS, taille: { type: 'fleches', largeur: 8, hauteur: 9, cible: 10 } }
+};
+const NB_GRILLES = 6;
+const graineDe = (mode, ti, n) => ({ fleches: 11, croises: 23, enfants: 37 }[mode]) * 100003 + ti * 1009 + n * 97;
+const cache = {};
+function grille(mode, ti, n) {
+  const id = mode + '-' + ti + '-' + n;
+  if (!cache[id]) cache[id] = GRILLES.fabriquer(MODES[mode].themes[ti].mots, Object.assign({ graine: graineDe(mode, ti, n) }, MODES[mode].taille));
+  return cache[id];
+}
+/* La grille du jour : des mots fléchés, un thème qui change chaque jour */
+const aujourdhui = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function grilleDuJour() {
+  const j = aujourdhui(), ti = j % THEMES_GRANDS.length, id = 'jour-' + j;
+  if (!cache[id]) cache[id] = GRILLES.fabriquer(THEMES_GRANDS[ti].mots, Object.assign({ graine: j * 7 }, MODES.fleches.taille));
+  return { id, ti, G: cache[id] };
+}
+/* La progression : pour chaque grille, les lettres tapées et le résultat */
+let PROG = charger('fc_prog', {});
+const sauverProg = () => sauver('fc_prog', PROG);
+let AUTOCOLLANTS = charger('fc_autocollants', []);
+
+/* ===== 2. Sons, voix et confettis ===== */
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function bip(f, d = .1, vol = .08, type = 'triangle') { const a = audio(); if (!a) return; const tt = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d + .02); }
+function tic() { const a = audio(); if (!a) return; const n = Math.floor(a.sampleRate * .02), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .35; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const arpege = (notes, pas = 80) => notes.forEach((f, k) => setTimeout(() => bip(f, .18, .09), k * pas));
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+function dire(texte) { try { const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const c = ['#e76f51', '#2a9d8f', '#f4a261', '#264653', '#e9c46a', '#ef476f'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: c[i % 6] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+const couleur = c => document.documentElement.style.setProperty('--accent', c);
+
+/* ===== 3. Les écrans de choix ===== */
+let ecran = 'accueil', modeCourant = null;
+function accueil() {
+  ecran = 'accueil'; PARTIE = null; document.body.classList.remove('enfant'); couleur('#e76f51');
+  const J = grilleDuJour(), pj = PROG[J.id], t = THEMES_GRANDS[J.ti];
+  const finies = Object.values(PROG).filter(p => p.fini).length;
+  // une petite grille de vitrine, dessinée à la main
+  // une petite grille de vitrine : CHAT, LIEN à l'horizontale ; CIEL, AMIE à la verticale
+  const v = ['', 'd:Azur|b', '', 'd:Copine|b', '', 'd:Félin|', 'l:C', 'l:H', 'l:A', 'l:T', '', 'l:I', '', 'l:M', '', '', 'l:E', '', 'l:', '', 'd:Attache|', 'l:L', 'l:I', 'l:E', 'l:'];
+  $('#app').className = '';
+  $('#app').innerHTML = `
+    <div class="titre"><h1>Mots <em>fléchés</em><br>& croisés</h1><p>Des grilles à thème, pour les grands et pour les petits.</p></div>
+    <div class="vitrine">${v.map((x, k) => { if (!x) return '<div></div>'; const [t, r] = x.split(':'); if (t === 'l') return `<div class="l" style="animation-delay:${k * .02}s">${r}</div>`; const [txt, bas] = r.split('|'); return `<div class="d ${bas ? 'bas' : ''}" style="animation-delay:${k * .02}s">${txt}</div>`; }).join('')}</div>
+    <button class="jour" data-a="jour"><span class="ico">${t.ico}</span><span style="flex:1"><b>Grille du jour</b><small>${esc(t.nom)} · mots fléchés · ${pj && pj.fini ? '✓ terminée ' + '⭐'.repeat(pj.etoiles || 0) : pj ? 'en cours' : 'nouvelle chaque jour'}</small></span><span style="font-size:22px">→</span></button>
+    <div class="modes">${Object.entries(MODES).map(([k, m]) => {
+      const nb = Object.keys(PROG).filter(id => id.startsWith(k + '-') && PROG[id].fini).length, total = m.themes.length * NB_GRILLES;
+      return `<button class="mode ${k}" data-a="mode" data-m="${k}"><span class="ico" style="background:${m.fond}">${m.ico}</span><span><b>${m.nom}</b><small>${m.desc} · ${nb}/${total}</small></span><span class="fl">›</span></button>`;
+    }).join('')}</div>
+    <div class="stats"><span>🏁 ${finies} grille${finies > 1 ? 's' : ''} terminée${finies > 1 ? 's' : ''}</span>${AUTOCOLLANTS.length ? `<button data-a="album">🌟 ${AUTOCOLLANTS.length} autocollant${AUTOCOLLANTS.length > 1 ? 's' : ''}</button>` : ''}</div>`;
+}
+function ecranThemes(mode) {
+  ecran = 'themes'; modeCourant = mode; PARTIE = null; const M = MODES[mode];
+  document.body.classList.toggle('enfant', mode === 'enfants'); couleur(mode === 'enfants' ? '#ff8c42' : mode === 'croises' ? '#457b9d' : '#e76f51');
+  $('#app').className = '';
+  $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="accueil" aria-label="Retour">←</button><h2>${M.nom}</h2>${mode === 'enfants' ? '<button class="rond" data-a="album" aria-label="Autocollants">🌟</button>' : ''}</div>
+    <p class="note" style="text-align:left">${mode === 'enfants' ? 'Regarde l’image, puis écris le mot dans les cases ! Touche 🔊 pour l’entendre.' : 'Choisis un thème : chacun a ' + NB_GRILLES + ' grilles.'}</p>
+    <div class="themes">${M.themes.map((t, i) => {
+      const finies = Array.from({ length: NB_GRILLES }, (_, n) => PROG[mode + '-' + i + '-' + (n + 1)]).filter(p => p && p.fini).length;
+      return `<button class="theme" data-a="theme" data-t="${i}" style="background:linear-gradient(150deg,${t.couleur},color-mix(in srgb,${t.couleur} 70%,#000))"><span class="gros">${t.ico}</span><b>${esc(t.nom)}</b><small>${finies}/${NB_GRILLES} grilles</small><span class="barre"><i style="width:${finies / NB_GRILLES * 100}%"></i></span></button>`;
+    }).join('')}</div>`;
+}
+function choisirGrille(ti) {
+  const t = MODES[modeCourant].themes[ti];
+  fenetre(`<h3>${t.ico} ${esc(t.nom)}</h3><div class="grilles">${Array.from({ length: NB_GRILLES }, (_, k) => {
+    const n = k + 1, p = PROG[modeCourant + '-' + ti + '-' + n];
+    return `<button class="${p && p.fini ? 'fini' : ''}" data-a="jouer" data-t="${ti}" data-n="${n}"><b>${n}</b><small>${p && p.fini ? '⭐'.repeat(p.etoiles || 1) : p ? 'en cours' : 'nouvelle'}</small></button>`;
+  }).join('')}</div><button class="btn clair" data-a="fermer">Fermer</button>`);
+}
+function album() {
+  const tous = [...new Set(THEMES_PETITS.flatMap(t => t.mots.map(m => m.e)))];
+  fenetre(`<h3>🌟 Mes autocollants</h3><p class="note" style="text-align:left">Termine une grille du coin des enfants pour en gagner un nouveau ! (${AUTOCOLLANTS.length}/${tous.length})</p>
+    <div class="album">${tous.map(e => `<span class="${AUTOCOLLANTS.includes(e) ? '' : 'manque'}">${e}</span>`).join('')}</div><button class="btn" data-a="fermer">Fermer</button>`);
+}
+
+/* =====================================================================
+   4. LE JEU
+   PARTIE = { id, mode, ti, n, G (la grille), saisie (les lettres tapées), cur (case choisie), mot (n° du mot choisi) }
+   ===================================================================== */
+let PARTIE = null, auto = charger('fc_auto', false);
+function ouvrir(id, mode, ti, n, G) {
+  fermer();
+  const p = PROG[id] || { saisie: '', temps: 0, aides: 0, donnees: [] };
+  const saisie = p.saisie && p.saisie.length === G.cases.length ? p.saisie.split('') : G.cases.map(() => '.');
+  PARTIE = { id, mode, ti, n, G, saisie, donnees: new Set(p.donnees || []), aides: p.aides || 0, temps: p.temps || 0, debut: Date.now(), fini: !!p.fini, zoom: false, effet: {} };
+  const enfant = mode === 'enfants';
+  document.body.classList.toggle('enfant', enfant);
+  couleur((mode === 'jour' ? THEMES_GRANDS : MODES[mode].themes)[ti].couleur);
+  // option « première lettre donnée » pour les enfants : on la place d'office
+  if (enfant && !p.saisie) G.mots.forEach(w => { const i = w.y * G.largeur + w.x; PARTIE.saisie[i] = w.m[0]; PARTIE.donnees.add(i); });
+  ecran = 'jeu';
+  choisirMot(G.mots.findIndex((_, k) => !motComplet(k)) >= 0 ? G.mots.findIndex((_, k) => !motComplet(k)) : 0);
+  dessinerJeu(true);
+  if (enfant) setTimeout(() => lireMot(), 400);
+}
+const casesDu = (G, k) => { const w = G.mots[k], [dx, dy] = w.dir === 'h' ? [1, 0] : [0, 1]; return Array.from({ length: w.m.length }, (_, i) => (w.y + dy * i) * G.largeur + w.x + dx * i); };
+const motComplet = k => casesDu(PARTIE.G, k).every(i => PARTIE.saisie[i] !== '.');
+const motJuste = k => casesDu(PARTIE.G, k).every((i, j) => PARTIE.saisie[i] === PARTIE.G.mots[k].m[j]);
+function choisirMot(k, caseVoulue) {
+  PARTIE.mot = k; const cs = casesDu(PARTIE.G, k);
+  PARTIE.cur = caseVoulue !== undefined && cs.includes(caseVoulue) ? caseVoulue : (cs.find(i => PARTIE.saisie[i] === '.') ?? cs[0]);
+}
+/* L'ordre des mots pour ‹ et › : d'abord les horizontaux, puis les verticaux, dans l'ordre de lecture */
+const ordreMots = G => G.mots.map((w, k) => k).sort((a, b) => { const A = G.mots[a], B = G.mots[b]; return (A.dir === B.dir ? 0 : A.dir === 'h' ? -1 : 1) || (A.num || 0) - (B.num || 0) || A.y - B.y || A.x - B.x; });
+
+/* Faire tenir une définition dans une petite case : on cherche la plus grande taille de texte qui rentre */
+const mesure = document.createElement('canvas').getContext('2d'), cacheTexte = {};
+function ajuster(texte, w, h) {
+  const k = texte + '|' + w + '|' + h; if (cacheTexte[k]) return cacheTexte[k];
+  let res = null;
+  for (let fs = 11; fs >= 5; fs -= .5) {
+    mesure.font = `700 ${fs}px Inter, sans-serif`;
+    const lignes = []; let ligne = '';
+    for (const mot of texte.split(/\s+/)) {
+      const essai = ligne ? ligne + ' ' + mot : mot;
+      if (mesure.measureText(essai).width <= w) ligne = essai; else { if (ligne) lignes.push(ligne); ligne = mot; }
+    }
+    if (ligne) lignes.push(ligne);
+    const trop = lignes.some(l => mesure.measureText(l).width > w);
+    if (!trop && lignes.length * fs * 1.08 <= h) { res = { fs, html: lignes.map(esc).join('<br>') }; break; }
+    res = { fs, html: lignes.map(esc).join('<br>') };
+  }
+  return (cacheTexte[k] = res);
+}
+/* La taille des cases selon l'écran */
+function tailleCase(G) {
+  const largeurDispo = Math.min(innerWidth, 600) - 24 - 12 - (G.largeur - 1) * 2;
+  const max = PARTIE.mode === 'enfants' ? 60 : 48;
+  return Math.max(22, Math.min(max, Math.floor(largeurDispo / G.largeur))) * (PARTIE.zoom ? 1.55 : 1);
+}
+let dernierGrille = '';
+function dessinerJeu(complet) {
+  const P = PARTIE, G = P.G, enfant = P.mode === 'enfants', T = (P.mode === 'jour' ? THEMES_GRANDS : MODES[P.mode].themes)[P.ti];
+  if (complet || !$('#grille')) {
+    $('#app').className = 'jeu';
+    $('#app').innerHTML = `<div class="entete"><button class="rond" data-a="retour" aria-label="Retour">←</button>
+        <span class="titre-j"><b>${T.ico} ${esc(T.nom)}</b><small>${P.mode === 'jour' ? 'Grille du jour' : (MODES[P.mode].nom + ' · grille ' + P.n)}</small></span>
+        <span class="chrono" id="chrono">0:00</span>${G.type === 'croises' ? '<button class="rond" data-a="defs" aria-label="Définitions">📋</button>' : ''}
+        ${!enfant ? `<button class="rond ${P.zoom ? 'on' : ''}" data-a="zoom" aria-label="Zoom">🔍</button>` : ''}<button class="rond" data-a="aides" aria-label="Aides">💡</button></div>
+      <div class="avance"><i id="avance"></i></div>
+      <div id="cadre"><div class="grille" id="grille"></div></div>
+      <div class="barre-def" id="barre"></div>
+      <div class="clavier" id="clavier">${clavier(enfant)}</div>`;
+    dernierGrille = '';
+  }
+  const s = tailleCase(G), w = G.largeur;
+  const motCases = new Set(casesDu(G, P.mot)), cur = P.cur, mw = G.mots[P.mot];
+  const indiceActif = (() => { const [dx, dy] = mw.dir === 'h' ? [1, 0] : [0, 1]; return (mw.y - dy) * w + mw.x - dx; })();
+  let html = '';
+  G.cases.forEach((c, i) => {
+    if (!c) { html += '<div class="c vide"></div>'; return; }
+    if (c.indice) {
+      const parts = ['h', 'v'].filter(d => c.indice[d] !== undefined);
+      html += `<div class="c def ${G.type === 'fleches' && i === indiceActif ? 'actif' : ''}" data-a="indice" data-i="${i}">${parts.map(d => {
+        const m = G.mots[c.indice[d]], hh = (s - 2) / parts.length;
+        if (enfant) return `<span class="moitie emoji" style="font-size:${Math.min(s * .62, hh * .8)}px">${m.e}<span class="fl ${d}">${d === 'h' ? '▸' : '▾'}</span></span>`;
+        const a = ajuster(m.d, s - 5, hh - 3);
+        return `<span class="moitie" style="font-size:${a.fs}px">${a.html}<span class="fl ${d}">${d === 'h' ? '▸' : '▾'}</span></span>`;
+      }).join('')}</div>`;
+      return;
+    }
+    const l = P.saisie[i], faux = l !== '.' && (P.verif || auto || enfant) && l !== c.l && !P.donnees.has(i);
+    const num = G.type === 'croises' ? (G.mots.find(m => m.y * w + m.x === i) || {}).num : null;
+    html += `<div class="c lettre ${motCases.has(i) ? 'mot' : ''} ${i === cur ? 'cur' : ''} ${faux ? 'faux' : ''} ${P.donnees.has(i) ? 'donne' : ''} ${P.effet[i] || ''}" data-a="case" data-i="${i}" style="font-size:${Math.round(s * .58)}px">${num ? `<span class="n">${num}</span>` : ''}${l === '.' ? '' : l}</div>`;
+  });
+  const grilleEl = $('#grille');
+  grilleEl.style.gridTemplateColumns = `repeat(${w}, ${s}px)`; grilleEl.style.gridAutoRows = s + 'px';
+  if (html !== dernierGrille) { grilleEl.innerHTML = html; dernierGrille = html; }
+  P.effet = {};
+  // la barre avec la définition du mot choisi
+  const def = enfant ? `<span class="emo">${mw.e}</span><span>${mw.m.length} lettres<small>${mw.dir === 'h' ? '→ de gauche à droite' : '↓ de haut en bas'}</small></span><button class="parler" data-a="parler" aria-label="Écouter">🔊</button>`
+    : `<span><small>${G.type === 'croises' ? mw.num + (mw.dir === 'h' ? ' horizontal' : ' vertical') : (mw.dir === 'h' ? '→ horizontal' : '↓ vertical')} · ${mw.m.length} lettres</small>${esc(mw.d)}</span>`;
+  $('#barre').innerHTML = `<button class="nav" data-a="prec" aria-label="Mot précédent">‹</button><div class="txt">${def}</div><button class="nav" data-a="suiv" aria-label="Mot suivant">›</button>`;
+  // l'avancement
+  const lettres = G.cases.map((c, i) => c && c.l ? i : -1).filter(i => i >= 0), remplies = lettres.filter(i => P.saisie[i] !== '.').length;
+  $('#avance').style.width = (remplies / lettres.length * 100) + '%';
+  majChrono();
+  // garder la case choisie visible (surtout avec le zoom)
+  const el = $(`.c[data-i="${cur}"]`), cadre = $('#cadre');
+  if (el && cadre) { const r = el.getBoundingClientRect(), rc = cadre.getBoundingClientRect(); if (r.left < rc.left || r.right > rc.right || r.top < rc.top || r.bottom > rc.bottom) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+}
+function clavier(enfant) {
+  const rangs = enfant ? ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'] : ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
+  return rangs.map((r, k) => `<div class="rang">${[...r].map(l => `<button class="touche" data-a="touche" data-l="${l}">${l}</button>`).join('')}${k === 2 ? '<button class="touche large" data-a="efface" aria-label="Effacer">⌫</button>' : ''}</div>`).join('');
+}
+function majChrono() {
+  const c = $('#chrono'); if (!c || !PARTIE) return;
+  const t = PARTIE.temps + (PARTIE.fini ? 0 : Math.floor((Date.now() - PARTIE.debut) / 1000));
+  c.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+}
+setInterval(majChrono, 1000);
+function enregistrer() {
+  const P = PARTIE; if (!P) return;
+  const temps = P.temps + (P.fini ? 0 : Math.floor((Date.now() - P.debut) / 1000));
+  PROG[P.id] = Object.assign(PROG[P.id] || {}, { saisie: P.saisie.join(''), temps: P.fini ? PROG[P.id] && PROG[P.id].temps || temps : temps, aides: P.aides, donnees: [...P.donnees] });
+  sauverProg();
+}
+
+/* Taper une lettre */
+function taper(l) {
+  const P = PARTIE, G = P.G; if (!P || P.fini) return;
+  const i = P.cur, juste = G.cases[i].l;
+  if (P.donnees.has(i) && P.saisie[i] === juste) { avancer(); return dessinerJeu(); }
+  if (P.mode === 'enfants' && l !== juste) { // chez les petits, une mauvaise lettre ne reste pas
+    P.effet[i] = 'non'; bip(220, .15, .1, 'square'); vibrer(30); return dessinerJeu();
+  }
+  P.saisie[i] = l; tic(); P.verif = false;
+  const k = P.mot;
+  if (motComplet(k) && motJuste(k) && (auto || P.mode === 'enfants')) {
+    casesDu(G, k).forEach(c => { P.effet[c] = 'bon'; }); arpege([660, 880], 60);
+    if (P.mode === 'enfants') dire(G.mots[k].d);
+  }
+  avancer();
+  enregistrer(); verifierFin(); dessinerJeu();
+}
+/* Aller à la case suivante du mot, ou au prochain mot pas fini */
+function avancer() {
+  const P = PARTIE, cs = casesDu(P.G, P.mot), pos = cs.indexOf(P.cur);
+  const suivante = cs.slice(pos + 1).find(i => P.saisie[i] === '.');
+  if (suivante !== undefined) { P.cur = suivante; return; }
+  if (pos < cs.length - 1 && !motComplet(P.mot)) { P.cur = cs.find(i => P.saisie[i] === '.'); return; }
+  if (!motComplet(P.mot)) return;
+  // mot fini : on passe au prochain mot incomplet
+  const ordre = ordreMots(P.G), k = ordre.indexOf(P.mot);
+  for (let j = 1; j <= ordre.length; j++) { const m = ordre[(k + j) % ordre.length]; if (!motComplet(m)) { choisirMot(m); return; } }
+}
+function effacer() {
+  const P = PARTIE; if (!P || P.fini) return;
+  const cs = casesDu(P.G, P.mot), pos = cs.indexOf(P.cur);
+  if (P.saisie[P.cur] !== '.' && !P.donnees.has(P.cur)) P.saisie[P.cur] = '.';
+  else if (pos > 0) { P.cur = cs[pos - 1]; if (!P.donnees.has(P.cur)) P.saisie[P.cur] = '.'; }
+  tic(); enregistrer(); dessinerJeu();
+}
+function toucherCase(i) {
+  const P = PARTIE, c = P.G.cases[i], motAvant = P.mot;
+  const mots = ['h', 'v'].map(d => c[d]).filter(k => k !== undefined);
+  if (i === P.cur && mots.length > 1) { choisirMot(mots.find(k => k !== P.mot) ?? mots[0], i); }
+  else { const garde = mots.includes(P.mot) ? P.mot : mots.find(k => P.G.mots[k].dir === P.G.mots[P.mot].dir) ?? mots[0]; choisirMot(garde, i); }
+  tic(); dessinerJeu();
+  if (P.mode === 'enfants' && P.mot !== motAvant) lireMot();
+}
+function toucherIndice(i) {
+  const P = PARTIE, c = P.G.cases[i], mots = ['h', 'v'].map(d => c.indice[d]).filter(k => k !== undefined);
+  const k = mots.length > 1 && mots.includes(P.mot) ? mots.find(x => x !== P.mot) : mots[0];
+  choisirMot(k); tic(); dessinerJeu();
+  if (P.mode === 'enfants') lireMot();
+}
+function changerMot(sens) {
+  const P = PARTIE, ordre = ordreMots(P.G), k = ordre.indexOf(P.mot);
+  choisirMot(ordre[(k + sens + ordre.length) % ordre.length]); tic(); dessinerJeu();
+  if (P.mode === 'enfants') lireMot();
+}
+/* Pour les enfants : la voix dit le mot (« le chat ») et l'image */
+function lireMot() { const w = PARTIE.G.mots[PARTIE.mot]; if (w.d) dire(w.d); }
+
+/* La grille est-elle terminée ? */
+function verifierFin() {
+  const P = PARTIE, G = P.G;
+  const lettres = G.cases.map((c, i) => c && c.l ? i : -1).filter(i => i >= 0);
+  if (lettres.some(i => P.saisie[i] === '.')) return;
+  const fautes = lettres.filter(i => P.saisie[i] !== G.cases[i].l);
+  if (fautes.length) { P.verif = true; alerte(`Presque ! ${fautes.length} lettre${fautes.length > 1 ? 's' : ''} à corriger (en rouge)`); bip(300, .2, .1); return; }
+  P.fini = true; P.temps += Math.floor((Date.now() - P.debut) / 1000);
+  const etoiles = P.aides === 0 ? 3 : P.aides <= 3 ? 2 : 1;
+  PROG[P.id] = Object.assign(PROG[P.id] || {}, { saisie: P.saisie.join(''), fini: true, temps: P.temps, aides: P.aides, etoiles: Math.max(etoiles, (PROG[P.id] || {}).etoiles || 0), donnees: [...P.donnees] });
+  sauverProg();
+  setTimeout(() => victoire(etoiles), 500);
+}
+function victoire(etoiles) {
+  const P = PARTIE, enfant = P.mode === 'enfants';
+  arpege([523, 659, 784, 1047], 110); confettis(enfant ? 240 : 170); vibrer([60, 40, 60]);
+  let cadeau = '';
+  if (enfant) {
+    const T = MODES.enfants.themes[P.ti], dispo = T.mots.map(m => m.e).filter(e => !AUTOCOLLANTS.includes(e));
+    const tous = [...new Set(THEMES_PETITS.flatMap(t => t.mots.map(m => m.e)))].filter(e => !AUTOCOLLANTS.includes(e));
+    const e = dispo[Math.floor(Math.random() * dispo.length)] || tous[Math.floor(Math.random() * tous.length)];
+    if (e) { AUTOCOLLANTS.push(e); sauver('fc_autocollants', AUTOCOLLANTS); cadeau = `<div class="autocollant">${e}</div><p style="margin:0;font-size:18px">Tu gagnes un nouvel autocollant !</p>`; }
+    setTimeout(() => dire('Bravo ! Tu as réussi !'), 300);
+  }
+  const t = P.temps, suivante = P.mode !== 'jour' && P.n < NB_GRILLES;
+  fenetre(`<div class="victoire" style="display:grid;gap:10px">${cadeau ? '' : `<div class="etoiles">${[0, 1, 2].map(k => `<span class="${k < etoiles ? '' : 'eteinte'}" style="animation-delay:${k * .18}s">⭐</span>`).join('')}</div>`}
+    <h3>${enfant ? 'Bravo, champion !' : 'Grille terminée !'}</h3>${cadeau}
+    ${enfant ? '' : `<p style="margin:0;color:var(--doux)">⏱ ${Math.floor(t / 60)} min ${t % 60} s · 💡 ${P.aides} aide${P.aides > 1 ? 's' : ''}</p>`}
+    ${suivante ? `<button class="btn accent" data-a="suivante">Grille suivante →</button>` : ''}
+    <button class="btn clair" data-a="retour">${P.mode === 'jour' ? 'Accueil' : 'Autres thèmes'}</button></div>`);
+}
+function menuAides() {
+  const P = PARTIE, enfant = P.mode === 'enfants';
+  fenetre(`<h3>💡 Un coup de pouce ?</h3><div class="menu">
+    <button data-a="revelerLettre"><span>🔤</span>Montrer la lettre de la case choisie</button>
+    <button data-a="revelerMot"><span>📖</span>Montrer le mot choisi</button>
+    ${enfant ? '' : `<button data-a="verifier"><span>✅</span>Vérifier toute la grille</button>
+    <button data-a="auto"><span>${auto ? '🟢' : '⚪'}</span>Correction en direct : ${auto ? 'activée' : 'désactivée'}</button>`}
+    <button data-a="recommencer"><span>🧽</span>Tout effacer et recommencer</button></div>
+    <p class="note">Les aides comptent pour les étoiles (3 ⭐ sans aide, 2 ⭐ jusqu’à 3 aides).</p>
+    <button class="btn clair" data-a="fermer">Fermer</button>`);
+}
+
+/* ===== 5. Les boutons ===== */
+const actions = {
+  accueil, fermer,
+  mode: b => ecranThemes(b.dataset.m),
+  theme: b => choisirGrille(+b.dataset.t),
+  jouer: b => { const ti = +b.dataset.t, n = +b.dataset.n; ouvrir(modeCourant + '-' + ti + '-' + n, modeCourant, ti, n, grille(modeCourant, ti, n)); },
+  jour: () => { const J = grilleDuJour(); modeCourant = null; ouvrir(J.id, 'jour', J.ti, 0, J.G); },
+  album,
+  retour: () => { enregistrer(); fermer(); const m = PARTIE && PARTIE.mode; PARTIE = null; if (m && m !== 'jour') ecranThemes(m); else accueil(); },
+  suivante: () => { const P = PARTIE; ouvrir(P.mode + '-' + P.ti + '-' + (P.n + 1), P.mode, P.ti, P.n + 1, grille(P.mode, P.ti, P.n + 1)); },
+  case: b => toucherCase(+b.dataset.i),
+  indice: b => toucherIndice(+b.dataset.i),
+  touche: b => taper(b.dataset.l),
+  efface: () => effacer(),
+  prec: () => changerMot(-1), suiv: () => changerMot(1),
+  parler: () => lireMot(),
+  zoom: () => { PARTIE.zoom = !PARTIE.zoom; dessinerJeu(true); },
+  aides: () => menuAides(),
+  revelerLettre: () => { const P = PARTIE, i = P.cur; if (P.saisie[i] !== P.G.cases[i].l) { P.saisie[i] = P.G.cases[i].l; P.donnees.add(i); P.aides++; P.effet[i] = 'bon'; } fermer(); avancer(); enregistrer(); verifierFin(); dessinerJeu(); },
+  revelerMot: () => { const P = PARTIE; let change = false; casesDu(P.G, P.mot).forEach((i, j) => { if (P.saisie[i] !== P.G.mots[P.mot].m[j]) { P.saisie[i] = P.G.mots[P.mot].m[j]; P.donnees.add(i); P.effet[i] = 'bon'; change = true; } }); if (change) P.aides += 2; fermer(); avancer(); enregistrer(); verifierFin(); dessinerJeu(); },
+  verifier: () => { const P = PARTIE; P.verif = true; P.aides++; fermer(); const f = P.G.cases.filter((c, i) => c && c.l && P.saisie[i] !== '.' && P.saisie[i] !== c.l).length; alerte(f ? `${f} lettre${f > 1 ? 's' : ''} fausse${f > 1 ? 's' : ''} (en rouge)` : 'Aucune erreur pour l’instant 👏'); enregistrer(); dessinerJeu(); },
+  auto: () => { auto = !auto; sauver('fc_auto', auto); menuAides(); dessinerJeu(); },
+  recommencer: () => { const P = PARTIE; delete PROG[P.id]; sauverProg(); ouvrir(P.id, P.mode, P.ti, P.n, P.G); },
+  defs: () => {
+    const P = PARTIE, G = P.G;
+    const liste = d => G.mots.map((w, k) => [w, k]).filter(([w]) => w.dir === d).sort((a, b) => a[0].num - b[0].num)
+      .map(([w, k]) => `<button class="${motComplet(k) ? 'ok' : ''} ${k === P.mot ? 'actif' : ''}" data-a="allerMot" data-k="${k}"><b>${w.num}</b><span>${esc(w.d)} <small style="color:var(--doux)">(${w.m.length})</small></span></button>`).join('');
+    fenetre(`<h3>📋 Définitions</h3><div class="liste-defs"><h4>Horizontalement →</h4>${liste('h')}<h4>Verticalement ↓</h4>${liste('v')}</div><button class="btn clair" data-a="fermer">Fermer</button>`);
+  },
+  allerMot: b => { fermer(); choisirMot(+b.dataset.k); dessinerJeu(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; audio(); const f = actions[b.dataset.a]; if (f) f(b); });
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+// un vrai clavier marche aussi (tablette, ordinateur)
+document.addEventListener('keydown', e => {
+  if (ecran !== 'jeu' || !PARTIE || $('#voile').classList.contains('on')) return;
+  if (/^[a-zA-Z]$/.test(e.key)) { taper(e.key.toUpperCase()); e.preventDefault(); }
+  else if (e.key === 'Backspace') { effacer(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'Tab') { changerMot(1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { changerMot(-1); e.preventDefault(); }
+});
+addEventListener('resize', () => { if (ecran === 'jeu' && PARTIE) dessinerJeu(true); });
+// le chrono s'arrête quand on quitte l'application, et repart quand on revient
+document.addEventListener('visibilitychange', () => {
+  if (!PARTIE || PARTIE.fini) return;
+  if (document.visibilityState === 'hidden') { PARTIE.temps += Math.floor((Date.now() - PARTIE.debut) / 1000); PARTIE.debut = Date.now(); enregistrer(); }
+  else PARTIE.debut = Date.now();
+});
+accueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d12">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Casino Étoile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : velours noir, tapis vert, dorures ===== */
+:root{--noir:#0b0d12;--noir2:#151923;--or:#e9c46a;--or2:#b8892e;--tapis:#0f5132;--tapis2:#0a3a24;--rouge:#c1121f;--texte:#f5efe1;--bord:rgba(233,196,106,.25)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--noir)}
+body{color:var(--texte);font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(70% 40% at 50% 0%,rgba(233,196,106,.16),transparent 70%),radial-gradient(circle at 1px 1px,rgba(233,196,106,.07) 1px,transparent 1.4px) 0 0/16px 16px,var(--noir)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:900;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px);max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;min-height:50px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,#f4d58d,#d4a73c);color:#2a1a00;font-weight:900;font-size:16px;text-align:center;box-shadow:0 4px 0 #8a6416,0 10px 20px rgba(0,0,0,.35);letter-spacing:.01em}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6416}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:linear-gradient(180deg,#2a2f3d,#1b1f29);color:var(--texte);box-shadow:0 4px 0 #090b10,0 8px 16px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08)}
+.btn.rouge{background:linear-gradient(180deg,#e63946,#a4161a);color:#fff;box-shadow:0 4px 0 #640d14}
+.btn.vert{background:linear-gradient(180deg,#40c27a,#1e8a4f);color:#fff;box-shadow:0 4px 0 #0e4f2b}
+.btn.bleu{background:linear-gradient(180deg,#4f8df5,#2457c5);color:#fff;box-shadow:0 4px 0 #173a85}
+.btn.petit{min-height:44px;font-size:14px;padding:8px 6px}
+.ligne{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.note{font-size:12.5px;opacity:.6;margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ----- Hall d'entrée ----- */
+.enseigne{text-align:center;padding:2vh 0 0;display:grid;gap:4px;justify-items:center}
+.enseigne .etoile{font-size:34px;color:var(--or);text-shadow:0 0 20px rgba(233,196,106,.7);animation:brille 2.4s ease-in-out infinite}
+@keyframes brille{50%{opacity:.55;transform:scale(.92)}}
+.enseigne h1{font-size:clamp(40px,12vw,58px);background:linear-gradient(180deg,#fff3c4,#e9c46a 45%,#a8761d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px rgba(233,196,106,.25))}
+.enseigne p{margin:0;font-family:'Playfair Display',serif;font-style:italic;opacity:.8}
+.ampoules{display:flex;gap:9px;justify-content:center}
+.ampoules i{width:7px;height:7px;border-radius:50%;background:var(--or);box-shadow:0 0 8px var(--or);animation:clignote 1.2s infinite}
+.ampoules i:nth-child(2n){animation-delay:.6s}
+@keyframes clignote{50%{opacity:.25;box-shadow:none}}
+.porte-monnaie{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#1c2130,#10131b);border:1px solid var(--bord)}
+.porte-monnaie .montant{flex:1}
+.porte-monnaie small{display:block;opacity:.6;font-size:12px}
+.porte-monnaie b{font-family:'Playfair Display',serif;font-size:30px;color:var(--or)}
+.porte-monnaie .btn{width:auto;min-height:42px;font-size:13px;padding:8px 12px}
+.salles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.salle{position:relative;border-radius:20px;padding:14px 12px 12px;min-height:150px;text-align:left;display:grid;align-content:end;gap:3px;overflow:hidden;border:1px solid var(--bord);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.salle .deco{position:absolute;right:-6px;top:-8px;font-size:68px;transform:rotate(10deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.salle b{font-family:'Playfair Display',serif;font-size:21px;line-height:1.05;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.salle small{font-size:12px;opacity:.8}
+.salle.large{grid-column:span 2;min-height:120px}
+.salle:active{transform:scale(.98)}
+.avertissement{font-size:12px;opacity:.55;text-align:center;margin:4px 0 0;line-height:1.4}
+/* ----- En-tête des jeux ----- */
+.entete{display:flex;align-items:center;gap:8px}
+.entete h2{flex:1;font-size:22px;color:var(--or)}
+.rond{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:17px;flex:none;border:1px solid rgba(255,255,255,.08)}
+.solde-pill{background:linear-gradient(180deg,#232838,#151923);border:1px solid var(--bord);border-radius:99px;padding:7px 12px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--or)}
+#solde{display:inline-block;transition:transform .2s}
+#solde.monte{color:#7dffb0;transform:scale(1.12)}#solde.baisse{color:#ff9a9a}
+/* le tapis de jeu */
+.tapis{position:relative;border-radius:26px;padding:14px 10px;background:radial-gradient(120% 90% at 50% 20%,#17804f,var(--tapis) 45%,var(--tapis2));box-shadow:inset 0 0 0 3px #6b4a1a,inset 0 0 0 7px #3a2508,inset 0 10px 40px rgba(0,0,0,.4),0 16px 30px rgba(0,0,0,.5);display:grid;gap:10px;overflow:hidden}
+.tapis::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/5px 5px;pointer-events:none}
+.tapis.bleu{background:radial-gradient(120% 90% at 50% 20%,#1d4f91,#133a6b 45%,#0b2547)}
+.tapis.rouge{background:radial-gradient(120% 90% at 50% 20%,#8d1622,#6a0f19 45%,#3f0910)}
+.inscription{font-family:'Playfair Display',serif;font-style:italic;text-align:center;color:rgba(233,196,106,.7);font-size:13px;margin:0;letter-spacing:.04em}
+.zone{display:grid;justify-items:center;gap:6px;min-height:40px;position:relative}
+.zone h4{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.total{display:inline-block;min-width:34px;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.45);font-weight:900;font-size:14px;text-align:center}
+.total.bust{background:var(--rouge)}.total.bj{background:var(--or);color:#2a1a00}
+/* les cartes */
+.main{display:flex;justify-content:center;min-height:calc(var(--lc,62px)*1.4)}
+.main .carte + .carte{margin-left:calc(var(--lc,62px)*-.42)}
+.carte{width:var(--lc,62px);aspect-ratio:100/140;border-radius:7px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none;animation:distribue .35s cubic-bezier(.2,.9,.3,1.1) backwards;position:relative}
+.carte svg{width:100%;height:100%;display:block}
+.carte.dos{background:#7a0f1d}
+@keyframes distribue{from{transform:translate(40px,-120px) rotate(-25deg);opacity:0}}
+.carte.retourne{animation:retourne .45s backwards}
+@keyframes retourne{0%{transform:rotateY(90deg)}100%{transform:none}}
+.carte.gardee{transform:translateY(-12px);box-shadow:0 0 0 3px var(--or),0 8px 14px rgba(0,0,0,.5)}
+.carte.gagne{box-shadow:0 0 0 3px var(--or),0 0 16px rgba(233,196,106,.8)}
+.carte.terne{filter:brightness(.55)}
+/* les jetons */
+.jeton{--t:46px;width:var(--t);height:var(--t);border-radius:50%;display:grid;place-items:center;flex:none;position:relative;
+  background:radial-gradient(circle,var(--fond) 0 56%,transparent 57%),repeating-conic-gradient(var(--bord) 0 15deg,var(--fond) 15deg 45deg);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 3px 0 rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.4)}
+.jeton::before{content:"";position:absolute;inset:18%;border-radius:50%;border:1.5px dashed var(--bord);opacity:.8}
+.jeton b{font-size:calc(var(--t)*.3);font-weight:900;color:var(--bord);text-shadow:0 1px 0 rgba(0,0,0,.25);position:relative}
+.selecteur{display:flex;justify-content:center;gap:8px;padding:4px 0}
+.selecteur .jeton{cursor:pointer;transition:transform .15s}
+.selecteur .jeton.choisi{transform:translateY(-8px) scale(1.08);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 0 0 3px var(--or),0 10px 16px rgba(0,0,0,.5)}
+.pile{position:relative;display:inline-grid;justify-items:center;width:40px;height:44px}
+.pile .jeton{--t:34px;position:absolute;bottom:calc(var(--k)*4px);animation:tombe .25s backwards}
+.pile em{position:absolute;bottom:-17px;font-style:normal;font-size:11px;font-weight:900;background:rgba(0,0,0,.65);border-radius:99px;padding:1px 6px;white-space:nowrap}
+@keyframes tombe{from{transform:translateY(-30px);opacity:0}}
+/* l'annonce au centre */
+.annonce{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:55;text-align:center;display:grid;gap:2px;padding:16px 26px;border-radius:20px;background:rgba(11,13,18,.88);border:2px solid var(--or);box-shadow:0 0 40px rgba(233,196,106,.35);transition:all .25s cubic-bezier(.3,1.5,.5,1);width:max-content;max-width:88vw;min-width:220px}
+.annonce.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.annonce b{font-family:'Playfair Display',serif;font-size:28px;color:var(--or);line-height:1.1}
+.annonce span{font-size:15px;opacity:.9}
+.annonce.perte{border-color:#666;box-shadow:none}.annonce.perte b{color:#ddd}
+.annonce.jackpot b{font-size:40px;background:linear-gradient(180deg,#fff3c4,#e9c46a,#b8892e);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* fenêtres */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);backdrop-filter:blur(3px)}
+.voile.on{display:flex}
+.fen{background:linear-gradient(180deg,#1c2130,#10131b);border:1px solid var(--bord);border-radius:22px;padding:18px;width:100%;max-width:540px;max-height:86dvh;overflow:auto;display:grid;gap:12px;animation:monte .28s}
+.fen h3{color:var(--or);font-size:22px}
+.fen p{margin:0;font-size:14.5px;line-height:1.45;opacity:.92}
+.tableau{width:100%;border-collapse:collapse;font-size:14px}
+.tableau td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.07)}
+.tableau td:last-child{text-align:right;color:var(--or);font-weight:800}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:12%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(14px);opacity:0}}
+</style>
+<!-- les styles propres à chaque jeu sont dans leur fichier -->
+</head>
+<body>
+<main id="app"></main>
+<div class="annonce" id="annonce"></div>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+<script src="commun.js?v=1"></script>
+<script src="jeux/blackjack.js?v=1"></script>
+<script src="jeux/roulette.js?v=1"></script>
+<script src="jeux/machine.js?v=1"></script>
+<script src="jeux/holdem.js?v=1"></script>
+<script src="jeux/videopoker.js?v=1"></script>
+<script src="jeux/craps.js?v=1"></script>
+<script src="jeux/baccarat.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   CASINO ÉTOILE — le hall d'entrée et l'aiguillage vers les jeux
+   ===================================================================== */
+const { $, fmt } = C;
+const ORDRE = ['blackjack', 'roulette', 'machine', 'holdem', 'videopoker', 'craps', 'baccarat'];
+let jeuCourant = null;
+function hall() {
+  if (jeuCourant && JEUX[jeuCourant].quitter) JEUX[jeuCourant].quitter();
+  jeuCourant = null; window.JEU_ACTIF = null; history.replaceState(null, '', location.pathname);
+  const b = C.banque();
+  $('#app').innerHTML = `
+    <div class="enseigne"><div class="ampoules">${'<i></i>'.repeat(9)}</div><span class="etoile">★</span><h1>Casino Étoile</h1><p>Faites vos jeux !</p></div>
+    <div class="porte-monnaie"><span style="font-size:34px">🪙</span><span class="montant"><small>Tes jetons</small><b id="solde">${fmt(b.jetons)}</b></span>
+      ${C.bonusDispo() ? '<button class="btn" data-a="bonus">🎁 +500 du jour</button>' : b.jetons < 50 ? '<button class="btn" data-a="recharge">Recharger</button>' : ''}</div>
+    <div class="salles">${ORDRE.map((k, i) => { const J = JEUX[k]; return `<button class="salle ${i === 0 ? 'large' : ''}" data-a="jeu" data-j="${k}" style="background:${J.fond}"><span class="deco">${J.ico}</span><b>${J.titre}</b><small>${J.sous}</small></button>`; }).join('')}</div>
+    <p class="avertissement">🎲 Jetons virtuels uniquement : ils ne s’achètent pas et ne se gagnent pas en vrai.<br>Record : ${fmt(b.record)} jetons · plus gros gain : ${fmt(b.plusGrosGain)}</p>`;
+}
+function ouvrirJeu(k) { if (!JEUX[k]) return hall(); jeuCourant = k; window.JEU_ACTIF = k; history.replaceState(null, '', '#' + k); JEUX[k].ouvrir(); }
+window.allerAuHall = hall;
+const communes = {
+  lobby: hall, fermer: C.fermer,
+  jeu: b => ouvrirJeu(b.dataset.j),
+  choixJeton: b => C.choisirJeton(+b.dataset.v),
+  regles: () => jeuCourant && C.fenetre(`<h3>${JEUX[jeuCourant].titre}</h3>${JEUX[jeuCourant].regles}<button class="btn" data-a="fermer">Compris</button>`),
+  bonus: () => { const n = C.prendreBonus(); if (n) { C.annonce('+500', 'Bonus du jour', 'gain'); C.confettis(80); } hall(); },
+  recharge: () => { if (C.recharger()) C.annonce('1 000 jetons', 'C’est reparti !', 'gain'); hall(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  C.audio();
+  const a = b.dataset.a, J = jeuCourant && JEUX[jeuCourant];
+  if (J && J.actions && J.actions[a]) return J.actions[a](b);
+  if (communes[a]) communes[a](b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') C.fermer(); });
+/* Plus de jetons en plein jeu ? On propose de recharger */
+window.verifierFauche = () => { if (C.jetons() < 5) C.fenetre(`<h3>Plus de jetons !</h3><p>Pas de souci, ce ne sont que des jetons pour s’amuser.</p><button class="btn" data-a="recharge2">Recevoir 1 000 jetons</button>`); };
+communes.recharge2 = () => { C.recharger(); C.fermer(); C.annonce('1 000 jetons', 'C’est reparti !', 'gain'); };
+const depart = location.hash.slice(1);
+if (JEUX[depart]) ouvrirJeu(depart); else hall();
+/*TEST*/
+}
+</script>
+</body>
+</html>

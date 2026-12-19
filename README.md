@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Casino Étoile (`casino/`)
+Casino solo avec des **jetons virtuels uniquement** (1 000 au départ, +500 par jour, recharge gratuite si on n'en a plus ; rien ne s'achète ni ne se gagne en vrai).
+- `commun.js` : banque de jetons gardée dans le téléphone, cartes en SVG, jetons, sons, annonces.
+- `jeux/` : Blackjack (sabot de 6 jeux, 3:2, doubler, séparer, assurance), Roulette européenne (la partage), Machine à sous (5×3, 10 lignes, joker, tours gratuits, ~95 % de retour mesuré par simulation), Texas Hold'em contre 3 ou 5 robots (pots séparés, robots qui estiment leurs chances par simulation), Vidéo poker Jacks or Better 9/6, Craps (passe, ne passe pas, cote, places, champ), Baccarat (règles officielles de la 3e carte).
+
 ## Mots fléchés & croisés (`fleches-croises/`)
 Jeu solo de grilles à thème, fabriquées automatiquement à partir de listes de mots et de définitions.
 - `generateur.js` : pose les mots en les croisant dans une grille qui tient sur un téléphone ; en mots fléchés, la case avant chaque mot reçoit sa définition (une ou deux par case) ; en mots croisés, les mots sont numérotés.

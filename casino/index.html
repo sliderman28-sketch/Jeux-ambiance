@@ -128,11 +128,16 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(e
 <div class="voile" id="voile"><div class="fen" id="fen"></div></div>
 <div id="alerte" role="status"></div>
 <canvas id="confettis"></canvas>
+<!-- connexion en ligne (pour le poker entre amis), partagée avec les autres jeux du dépôt -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
 <script src="commun.js?v=1"></script>
 <script src="jeux/blackjack.js?v=1"></script>
 <script src="jeux/roulette.js?v=1"></script>
 <script src="jeux/machine.js?v=1"></script>
 <script src="jeux/holdem.js?v=1"></script>
+<script src="jeux/pokerligne.js?v=1"></script>
 <script src="jeux/videopoker.js?v=1"></script>
 <script src="jeux/craps.js?v=1"></script>
 <script src="jeux/baccarat.js?v=1"></script>
@@ -142,7 +147,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(e
    CASINO ÉTOILE — le hall d'entrée et l'aiguillage vers les jeux
    ===================================================================== */
 const { $, fmt } = C;
-const ORDRE = ['blackjack', 'roulette', 'machine', 'holdem', 'videopoker', 'craps', 'baccarat'];
+const ORDRE = ['blackjack', 'roulette', 'machine', 'holdem', 'pokerligne', 'videopoker', 'craps', 'baccarat'];
 let jeuCourant = null;
 function hall() {
   if (jeuCourant && JEUX[jeuCourant].quitter) JEUX[jeuCourant].quitter();
@@ -152,7 +157,7 @@ function hall() {
     <div class="enseigne"><div class="ampoules">${'<i></i>'.repeat(9)}</div><span class="etoile">★</span><h1>Casino Étoile</h1><p>Faites vos jeux !</p></div>
     <div class="porte-monnaie"><span style="font-size:34px">🪙</span><span class="montant"><small>Tes jetons</small><b id="solde">${fmt(b.jetons)}</b></span>
       ${C.bonusDispo() ? '<button class="btn" data-a="bonus">🎁 +500 du jour</button>' : b.jetons < 50 ? '<button class="btn" data-a="recharge">Recharger</button>' : ''}</div>
-    <div class="salles">${ORDRE.map((k, i) => { const J = JEUX[k]; return `<button class="salle ${i === 0 ? 'large' : ''}" data-a="jeu" data-j="${k}" style="background:${J.fond}"><span class="deco">${J.ico}</span><b>${J.titre}</b><small>${J.sous}</small></button>`; }).join('')}</div>
+    <div class="salles">${ORDRE.map((k, i) => { const J = JEUX[k]; return `<button class="salle ${i === 0 || (i === ORDRE.length - 1 && i % 2 === 1) ? 'large' : ''}" data-a="jeu" data-j="${k}" style="background:${J.fond}"><span class="deco">${J.ico}</span><b>${J.titre}</b><small>${J.sous}</small></button>`; }).join('')}</div>
     <p class="avertissement">🎲 Jetons virtuels uniquement : ils ne s’achètent pas et ne se gagnent pas en vrai.<br>Record : ${fmt(b.record)} jetons · plus gros gain : ${fmt(b.plusGrosGain)}</p>`;
 }
 function ouvrirJeu(k) { if (!JEUX[k]) return hall(); jeuCourant = k; window.JEU_ACTIF = k; history.replaceState(null, '', '#' + k); JEUX[k].ouvrir(); }
@@ -176,7 +181,8 @@ $('#voile').addEventListener('click', e => { if (e.target.id === 'voile') C.ferm
 /* Plus de jetons en plein jeu ? On propose de recharger */
 window.verifierFauche = () => { if (C.jetons() < 5) C.fenetre(`<h3>Plus de jetons !</h3><p>Pas de souci, ce ne sont que des jetons pour s’amuser.</p><button class="btn" data-a="recharge2">Recevoir 1 000 jetons</button>`); };
 communes.recharge2 = () => { C.recharger(); C.fermer(); C.annonce('1 000 jetons', 'C’est reparti !', 'gain'); };
-const depart = location.hash.slice(1);
+// un lien d'invitation au poker (…?poker=CODE) ouvre directement la salle du poker entre amis
+const depart = new URLSearchParams(location.search).get('poker') ? 'pokerligne' : location.hash.slice(1);
 if (JEUX[depart]) ouvrirJeu(depart); else hall();
 /*TEST*/
 }

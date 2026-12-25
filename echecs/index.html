@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d2a24">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Échecs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;600;700;800;900&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:12px 13px;border:1px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-size:16px;letter-spacing:normal;text-transform:none;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 12px);max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{display:block;width:100%;min-height:50px;padding:11px 14px;border-radius:14px;background:var(--btn,linear-gradient(180deg,#ffe08a,#f2b01e));color:var(--btn-txt,#2e1f00);font-weight:900;font-size:16px;text-align:center;box-shadow:0 4px 0 var(--btn-ombre,#9a6b0a),0 8px 18px rgba(0,0,0,.25);text-decoration:none}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--btn-ombre,#9a6b0a)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:rgba(255,255,255,.09);border:1px solid var(--bord);box-shadow:none;color:inherit}
+.btn.rouge{background:linear-gradient(180deg,#ff6b6b,#c1121f);color:#fff;box-shadow:0 4px 0 #7a0b14}
+.btn.vert{background:linear-gradient(180deg,#52d39a,#1f9e64);color:#04291a;box-shadow:0 4px 0 #0d5c39}
+.btn.petit{min-height:42px;font-size:14px;padding:6px 8px}
+.ligne{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.bloc{background:rgba(255,255,255,.07);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:24px;color:var(--or)}
+.note{font-size:13px;opacity:.75;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c1121f;color:#fff;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sous{font-size:15px;opacity:.88;max-width:360px;text-align:center;align-self:center}
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-size:54px;letter-spacing:.14em;line-height:1;color:var(--or);font-weight:900}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:#c1121f;color:#fff;font-size:14px;line-height:1}
+.hors{opacity:.45}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix > span{font-size:13px;width:100%;opacity:.8;font-weight:800}
+.choix button{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--bord);font-size:14px;font-weight:800}
+.choix button.on{background:var(--or);color:var(--sur-or,#2e1f00);border-color:var(--or)}
+.haut{display:flex;align-items:center;gap:6px}
+.haut h2{font-size:22px;flex:1;color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rond{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:16px;flex:none}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);backdrop-filter:blur(2px)}
+.voile.on{display:flex}
+.fen{background:var(--fen);color:inherit;border:1px solid var(--bord);border-radius:22px;padding:16px;width:100%;max-width:560px;max-height:90dvh;overflow:auto;display:grid;gap:10px;animation:monte .25s}
+.fen h3{font-size:28px;color:var(--or);margin:0}
+.fen p{margin:0}
+.journal{display:grid;gap:4px;font-size:13.5px}
+.journal div{background:rgba(255,255,255,.07);border-radius:8px;padding:6px 9px}
+.classement{display:grid;gap:6px}
+.classement div{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.classement div.premier{box-shadow:inset 0 0 0 2px var(--or)}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:12%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(14px);opacity:0}}
+h1,h2,h3{font-weight:400;line-height:1;margin:0}
+
+/* ===== Ambiance : un échiquier vert et crème, des pièces bien lisibles ===== */
+:root{--or:#e9c46a;--sur-or:#2e1f00;--bord:rgba(255,255,255,.16);--fen:linear-gradient(180deg,#2c4037,#111a16);--clair:#eeeed2;--fonce:#769656}
+body{color:#f1f5ef;background:radial-gradient(70% 45% at 50% 0%,rgba(233,196,106,.18),transparent 70%),linear-gradient(180deg,#1d2a24,#0b110e) fixed}
+h1,h2,h3{font-family:'Cinzel',serif;font-weight:900}
+.titre{display:grid;justify-items:center;gap:8px;padding-top:3vh}
+.mini-ech{display:grid;grid-template-columns:repeat(4,48px);border:6px solid #3b2a1a;border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.5);transform:rotate(-4deg)}
+.mini-ech span{width:48px;height:48px;display:grid;place-items:center}
+.titre h1{font-size:54px;color:var(--or);text-shadow:0 4px 0 #000}
+.pc{font-family:'Noto Sans Symbols 2','Segoe UI Symbol',serif;line-height:1;font-variant-emoji:text;pointer-events:none;user-select:none}
+.pc.b{color:#fff;-webkit-text-stroke:1.2px #1b1b1b;text-shadow:0 2px 2px rgba(0,0,0,.45)}
+.pc.n{color:#1b1b1b;-webkit-text-stroke:.6px #000;text-shadow:0 1px 1px rgba(255,255,255,.25)}
+.mini-ech .pc{font-size:34px}
+.joueurs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.vs{font-family:'Cinzel';font-size:18px;opacity:.5}
+.jc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:14px;padding:6px 8px}
+.jc .pc{font-size:26px}
+.jc b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jc .sc{font-family:'Cinzel';font-size:22px;color:var(--or)}
+.jc.courant{border-color:var(--or);box-shadow:0 0 14px rgba(233,196,106,.4)}
+.horloge{grid-column:1/-1;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;text-align:center;background:rgba(0,0,0,.35);border-radius:8px;padding:2px 0}
+.jc.courant .horloge{background:var(--or);color:#2e1f00}
+.horloge.urgent{background:#d64545!important;color:#fff!important;animation:clig 1s infinite}
+@keyframes clig{50%{opacity:.6}}
+.prises{grid-column:1/-1;font-size:15px;min-height:16px;letter-spacing:-2px;opacity:.9;white-space:nowrap;overflow:hidden}
+.echiquier{display:grid;grid-template-columns:repeat(8,1fr);border:7px solid #3b2a1a;border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.55);aspect-ratio:1;width:100%;max-width:520px;margin:0 auto;background:#3b2a1a}
+.cs{background:var(--clair);position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;padding:0}
+.cs.f{background:var(--fonce)}
+.cs.dern{background:#f6f669}.cs.f.dern{background:#baca2b}
+.cs.sel{background:#f4d35e!important}
+.cs.echec{background:radial-gradient(circle,#ff4d4d 20%,#c21f1f 55%,transparent 80%)!important}
+.cs .pc{font-size:clamp(26px,9.5vw,54px)}
+.cs.dest::after{content:"";width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.22);position:absolute}
+.cs.dest.prend::after{width:88%;height:88%;background:none;border:5px solid rgba(0,0,0,.25);box-sizing:border-box}
+.cs.arrive .pc{animation:pose .3s}
+@keyframes pose{from{transform:scale(1.25)}}
+.coord{position:absolute;font-size:10px;font-weight:800;opacity:.75;color:#3d5a2c;pointer-events:none}
+.cs.f .coord{color:#eeeed2}
+.coord.l{left:2px;top:1px}.coord.c{right:3px;bottom:0}
+.message{text-align:center;font-size:15px;min-height:22px}
+.message b{color:var(--or)}
+.bas{display:grid;gap:8px}
+.notation{font-size:13px;opacity:.85;max-height:64px;overflow:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 9px;line-height:1.6}
+.notation b{color:var(--or);font-weight:800}
+.promo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.promo button{background:var(--clair);border-radius:12px;border:3px solid var(--or);aspect-ratio:1;display:grid;place-items:center}
+.promo .pc{font-size:46px}
+.ligne2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="moteur.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   ÉCHECS — l'écran du jeu
+   Pour jouer : touche une de tes pièces (les cases où elle peut aller
+   s'affichent avec un rond), puis touche la case d'arrivée.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const TITRE_JEU = 'Échecs';
+const PF = 'ec_';
+const SOUS_TITRE = 'Le roi des jeux : contre l’ordinateur (3 niveaux), à deux sur un téléphone ou en ligne. Partie classique ou « 960 », avec ou sans pendule.';
+const INVITATION = '♞ Viens faire une partie d’échecs avec moi !';
+const NOMS_COULEURS = ['Blancs', 'Noirs'];
+const OPT_DEFAUT = { variante: 'classique', pendule: 0, increment: 0, manches: 1, niveau: 'moyen', premier: 'j1' };
+const NIVEAUX = { facile: '🐣 Débutant', moyen: '🧐 Club', difficile: '🧠 Expert' };
+const COULEURS_CONFETTIS = ['#e9c46a', '#ffffff', '#769656', '#1b1b1b'];
+
+// les dessins des pièces (le même dessin plein pour les deux camps : la couleur vient du style)
+const GLYPHE = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+const pieceHTML = p => p ? `<span class="pc ${p === p.toUpperCase() ? 'b' : 'n'}">${GLYPHE[p.toLowerCase()]}\uFE0E</span>` : '';
+const VALEUR = { q: 9, r: 5, b: 3, n: 3, p: 1, k: 0 };
+
+function logoHTML() {
+  const l = ['r', 'n', 'b', 'q', '', 'P', 'P', '', '', 'N', 'B', '', 'R', '', 'Q', 'K'];
+  return `<div class="titre"><div class="mini-ech">${l.map((p, i) => `<span style="background:${(Math.floor(i / 4) + i % 4) % 2 ? '#769656' : '#eeeed2'}">${pieceHTML(p)}</span>`).join('')}</div><h1>Échecs</h1></div>`;
+}
+function reglagesJeuHTML(o) {
+  return `${choixHTML(o, 'variante', 'Variante', [['classique', '♔ Classique'], ['fischer', '🎲 Échecs 960']])}
+    <p class="note" style="text-align:left">${o.variante === 'fischer' ? 'Échecs 960 (de Fischer) : les pièces de la dernière rangée sont placées au hasard (les mêmes pour les deux camps). Fini les ouvertures apprises par cœur !' : 'La partie d’échecs habituelle, avec toutes les règles officielles : roque, prise en passant, promotion, pat, répétition…'}</p>
+    ${choixHTML(o, 'pendule', 'Pendule (temps par joueur)', [[0, 'Sans'], [3, '3 min'], [5, '5 min'], [10, '10 min'], [15, '15 min']])}
+    ${+o.pendule ? choixHTML(o, 'increment', 'Secondes ajoutées à chaque coup', [[0, '+0'], [2, '+2 s'], [5, '+5 s']]) : ''}
+    <p class="note" style="text-align:left">Celui qui commence a les <b>blancs</b>.</p>`;
+}
+const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
+  <p>👆 Touche une de tes pièces : les ronds montrent où elle peut aller. Touche ensuite la case d’arrivée.</p>
+  <p>♟ <b>Pion</b> : avance tout droit d’une case (deux au premier coup), prend en diagonale. Arrivé au bout, il devient la pièce de ton choix. <b>Prise en passant</b> : un pion qui avance de deux cases à côté du tien peut être pris comme s’il n’avait avancé que d’une.</p>
+  <p>♞ <b>Cavalier</b> : saute en « L ». ♝ <b>Fou</b> : en diagonale. ♜ <b>Tour</b> : en ligne droite. ♛ <b>Dame</b> : dans toutes les directions. ♚ <b>Roi</b> : d’une case.</p>
+  <p>🏰 <b>Roque</b> : touche ton roi puis la case à deux pas de lui (vers la tour) ; la tour saute de l’autre côté. Interdit si le roi ou la tour a déjà bougé, si le roi est en échec ou s’il traverse une case attaquée.</p>
+  <p>🏆 <b>Échec et mat</b> : le roi adverse est attaqué et ne peut pas s’échapper. <b>Pat</b> (plus aucun coup mais pas d’échec), même position 3 fois, 50 coups sans prise ni pion bougé, ou pas assez de pièces pour mater : <b>partie nulle</b>.</p>
+  <p>⏱️ Avec la pendule, celui dont le temps tombe à zéro perd.</p>
+  <button class="btn" data-a="fermer">À vous de jouer !</button>`;
+
+let sel = -1, promoAttente = null;
+function surNouvelleManche() { sel = -1; promoAttente = null; }
+// le joueur qui regarde l'écran (pour savoir s'il faut retourner l'échiquier)
+const spectateur = () => moiJ || (S && S.mode === 'ordi' ? 1 : 0);
+// le temps restant d'un camp, en millisecondes
+function tempsRestant(G, coul) {
+  const P = G.pendule; if (!P) return 0;
+  let t = P.temps[coul];
+  if (G.phase !== 'fin' && P.depuis && X.couleurDe(G, G.tour) === coul) t -= Date.now() - P.depuis;
+  return Math.max(0, t);
+}
+const montrerTemps = ms => { const s = Math.ceil(ms / 1000); return s < 20 && ms > 0 ? (ms / 1000).toFixed(1) : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function rendre(complet) {
+  if (!S) { if (J) return poser(`<div class="bloc" style="margin-top:20vh;text-align:center"><h3>Connexion…</h3><p class="note">On cherche la partie ${esc(J.code)}.</p><button class="btn sombre" data-a="quitter">Annuler</button></div>`); return; }
+  if (S.attente) return ecranAttente();
+  const G = S.G;
+  if (complet || !$('#echiquier')) {
+    dernierHTML = ''; zones = {};
+    $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="quitter" aria-label="Quitter">✕</button><h2>♞ ${G.variante === 'fischer' ? 'Échecs 960' : 'Échecs'}</h2><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
+      <div class="joueurs" id="joueurs"></div><div class="echiquier" id="echiquier"></div><p class="message" id="message"></p><div class="notation" id="notation"></div><div class="bas" id="bas"></div>`;
+  }
+  reagir();
+  const vue = spectateur(), retourne = vue && X.couleurDe(G, vue) === 2;
+  const coulTrait = X.couleurDe(G, G.tour);
+  // les deux joueurs, avec leur pendule et les pièces qu'ils ont prises
+  const materiel = c => G.pris[c].reduce((s, p) => s + VALEUR[p.toLowerCase()], 0);
+  zone('joueurs', [1, 2].map(j => {
+    const c = X.couleurDe(G, j), ecart = materiel(c) - materiel(3 - c), ms = tempsRestant(G, c);
+    const prises = G.pris[c].slice().sort((a, b) => VALEUR[b.toLowerCase()] - VALEUR[a.toLowerCase()]).map(p => GLYPHE[p.toLowerCase()] + '\uFE0E').join('');
+    return `<div class="jc ${G.phase !== 'fin' && G.tour === j ? 'courant' : ''}">${pieceHTML(c === 1 ? 'K' : 'k')}<b>${esc(S.noms[j - 1])}</b><span class="sc">${S.scores[j - 1]}</span>
+      ${G.pendule ? `<div class="horloge ${ms < 20000 ? 'urgent' : ''}">⏱️ ${montrerTemps(ms)}</div>` : ''}<div class="prises pc">${prises}${ecart > 0 ? ` <small style="letter-spacing:0">+${ecart}</small>` : ''}</div></div>`;
+  }).join('<span class="vs">VS</span>'));
+  // l'échiquier, vu du côté du joueur
+  const coups = monTour() ? X.legaux(G) : [];
+  const dests = new Map(sel >= 0 ? coups.filter(m => m.de === sel).map(m => [m.a, m]) : []);
+  const D = G.dernier, roiEchec = G.phase !== 'fin' || G.raison === 'échec et mat' ? (X.enEchec(G.b, coulTrait) ? G.b.indexOf(coulTrait === 1 ? 'K' : 'k') : -1) : -1;
+  const ordre = Array.from({ length: 64 }, (_, k) => retourne ? 63 - k : k);
+  zone('echiquier', ordre.map((i, k) => {
+    const r = i >> 3, c = i & 7, f = (r + c) % 2 === 1, p = G.b[i];
+    const cl = ['cs', f ? 'f' : ''];
+    if (D && (i === D.de || i === D.a)) cl.push('dern');
+    if (D && i === D.a) cl.push('arrive');
+    if (i === sel) cl.push('sel');
+    if (dests.has(i)) { cl.push('dest'); if (p || dests.get(i).ep) cl.push('prend'); }
+    if (i === roiEchec) cl.push('echec');
+    const coord = (k % 8 === 0 ? `<i class="coord l">${8 - r}</i>` : '') + (k >= 56 ? `<i class="coord c">${'abcdefgh'[c]}</i>` : '');
+    return `<button class="${cl.join(' ')}" data-a="caseE" data-i="${i}">${coord}${pieceHTML(p)}</button>`;
+  }).join(''));
+  const nomTrait = esc(S.noms[G.tour - 1]);
+  const raisons = { 'échec et mat': '♚ Échec et mat !', 'au temps': '⏱️ Temps écoulé !', pat: '🤝 Pat : match nul !', 'triple répétition': '🔁 Même position 3 fois : match nul !', 'règle des 50 coups': '🔁 50 coups sans prise : match nul !', 'matériel insuffisant': '🤝 Plus assez de pièces pour mater : match nul !' };
+  zone('message', G.phase === 'fin' ? (G.gagnant === 3 ? raisons[G.raison] || '🤝 Match nul !' : `${G.abandon ? '🏳️ Abandon. ' : (raisons[G.raison] || '') + ' '}🏆 <b>${esc(S.noms[G.gagnant - 1])}</b> gagne !`)
+    : S.mode === 'ordi' && G.tour === 2 ? '🤖 L’ordinateur réfléchit…'
+    : (roiEchec >= 0 ? '⚠️ <b>Échec !</b> ' : '') + (monTour() ? `<b>${moiJ ? 'À toi' : nomTrait + ', à toi'}</b> (${coulTrait === 1 ? 'blancs' : 'noirs'})` : `Au tour de <b>${nomTrait}</b>`));
+  // la liste des coups joués : 1. e4 e5 2. Cf3 …
+  const n = G.notation;
+  let txt = ''; for (let k = 0; k < n.length; k += 2) txt += `<b>${k / 2 + 1}.</b> ${esc(n[k])} ${n[k + 1] ? esc(n[k + 1]) : ''} `;
+  const el = $('#notation'), avant = zones.notation; zone('notation', txt || '<span style="opacity:.6">Les coups joués s’afficheront ici.</span>'); if (el && zones.notation !== avant) el.scrollTop = el.scrollHeight;
+  zone('bas', promoAttente ? `<p class="note" style="margin:0">Ton pion devient :</p><div class="promo">${['q', 'r', 'b', 'n'].map(t => `<button data-a="promo" data-t="${t}">${pieceHTML(coulTrait === 1 ? t.toUpperCase() : t)}</button>`).join('')}</div><button class="btn sombre petit" data-a="annulerPromo">Annuler</button>`
+    : G.phase === 'fin' ? `<button class="btn vert" data-a="suivante">${vainqueurMatch() ? '🔁 Nouvelle partie' : '▶ Manche suivante'}</button>` : `<button class="btn sombre petit" data-a="abandonner">🏳️ Abandonner</button>${H ? `<p class="note">Code de la partie : ${esc(H.code)}</p>` : ''}`);
+}
+// les sons et vibrations des coups qui viennent d'être joués
+let lotVu = -1;
+function reagir() {
+  if (!S.lot || S.lot.n === lotVu) return; const premier = lotVu === -1; lotVu = S.lot.n; if (premier) return;
+  S.lot.l.forEach(e => {
+    if (e.k === 'coup') son.toc(); else if (e.k === 'prise') { son.prise(); vibrer(30); } else if (e.k === 'roque') { son.toc(); setTimeout(son.toc, 140); }
+    if (e.echec) setTimeout(son.echec, 150);
+    if (e.promo) setTimeout(son.promo, 250);
+    if (e.k === 'fin') setTimeout(() => { if (e.g === 3) son.nul(); else if (!moiJ || e.g === moiJ) { son.victoire(); confettis(); } else son.perdu(); }, 300);
+    if (e.k === 'tour' && moiJ && e.j === moiJ && S.mode === 'ligne') vibrer(50);
+  });
+}
+const son = {
+  toc: () => { bruit(.05, 500, .7); bip(180, .06, .05, 'sine'); },
+  prise: () => { bruit(.07, 900, .9); bip(260, .06, .06, 'square'); },
+  echec: () => { bip(988, .1, .07, 'triangle'); bip(1319, .14, .07, 'triangle', .1); },
+  promo: () => [659, 784, 988, 1319].forEach((f, k) => bip(f, .12, .08, 'triangle', k * .08)),
+  victoire: () => [523, 659, 784, 1047, 784, 1047].forEach((f, k) => bip(f, .2, .1, 'square', k * .12)),
+  perdu: () => [392, 330, 262].forEach((f, k) => bip(f, .25, .08, 'triangle', k * .15)),
+  nul: () => [440, 440].forEach((f, k) => bip(f, .2, .07, 'sine', k * .25))
+};
+const ACTIONS_JEU = {
+  caseE: b => {
+    if (!monTour()) return;
+    const G = S.G, i = +b.dataset.i, coups = X.legaux(G), coul = X.couleurDe(G, G.tour);
+    promoAttente = null;
+    if (sel >= 0) {
+      const vers = coups.filter(m => m.de === sel && m.a === i);
+      if (vers.length) {
+        if (vers[0].promo) { promoAttente = { de: sel, a: i }; bip(800, .05); return rendre(); }
+        const m = { de: sel, a: i }; sel = -1; jouerIci(m); return;
+      }
+    }
+    if (X.camp(G.b[i]) === coul && coups.some(m => m.de === i)) { sel = sel === i ? -1 : i; bip(800, .04); }
+    else { if (X.camp(G.b[i]) === coul) alerte(X.enEchec(G.b, coul) ? '⚠️ Ton roi est en échec : protège-le !' : 'Cette pièce ne peut pas bouger'); sel = -1; }
+    rendre();
+  },
+  promo: b => { if (!promoAttente) return; const m = Object.assign({ promo: b.dataset.t }, promoAttente); promoAttente = null; sel = -1; jouerIci(m); rendre(); },
+  annulerPromo: () => { promoAttente = null; sel = -1; rendre(); }
+};
+// la pendule : on rafraîchit l'affichage, et l'hôte vérifie si un temps est tombé
+setInterval(() => {
+  if (!S || !S.G || !S.G.pendule || S.G.phase === 'fin' || S.attente) return;
+  if (!J && X.verifierTemps(S.G)) {
+    S.lot = { n: S.lot.n + 1, l: S.G.evts }; S.G.evts = [];
+    if (S.G.gagnant === 1 || S.G.gagnant === 2) S.scores[S.G.gagnant - 1]++;
+    apresChangement(); return;
+  }
+  rendre();
+}, 250);
+
+/* =====================================================================
+   LE SOCLE COMMUN DES DUELS (jeux à deux : sur un téléphone, contre l'ordinateur, en ligne)
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+const X = MOTEUR;
+/* ===== 1. Connexion entre téléphones (comme les autres jeux en ligne) ===== */
+const CF = window.CONFIG || {};
+const MODE_TEST = !CF.SUPABASE_URL || !CF.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(texte, test) { const b = $('#bandeau'); b.textContent = texte || ''; b.classList.toggle('on', !!texte); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir, solo) {
+  fermerCanal();
+  if (solo) { canal = { envoyer: () => {}, fermer: () => {} }; return; }
+  const nom = 'echecs-' + code, filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('Mode test : ça ne marche qu’entre onglets du même navigateur', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(CF.SUPABASE_URL, CF.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('Connexion perdue… on réessaie');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrou = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrou) { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== Sons et confettis ===== */
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function bip(f, d = .12, vol = .1, type = 'triangle', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+function bruit(d, freq, vol, depart = 0) { const a = audio(); if (!a) return; const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.5; g.gain.value = vol; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + depart); }
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = COULEURS_CONFETTIS;
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 6] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+/* ===== La partie ===== */
+let S = null;          // la partie affichée
+let moiJ = 0;          // 0 = je joue les deux couleurs (même téléphone) ; 1 ou 2 = ma couleur
+let H = null, J = null; // en ligne : H = je suis l'hôte, J = je suis l'invité
+let reglages = Object.assign({}, OPT_DEFAUT, charger(PF + 'reglages', {}));
+function nouvellePartie(mode, noms) {
+  S = { mode, opt: Object.assign({}, reglages), noms, scores: [0, 0], manche: 0, G: null, lot: { n: 0, l: [] }, premier: 2 };
+  nouvelleManche();
+}
+function nouvelleManche() {
+  S.manche++;
+  const p = S.opt.premier === 'alterne' ? 3 - S.premier : S.opt.premier === 'hasard' ? 1 + Math.floor(Math.random() * 2) : 1;
+  S.premier = p; S.G = X.creer(S.opt, p); S.lot = { n: S.lot.n + 1, l: [{ k: 'manche' }] }; S.G.evts = [];
+  if (typeof surNouvelleManche === 'function') surNouvelleManche();
+  apresChangement(true);
+}
+// un coup joué par le joueur j (d'ici, de l'ordinateur ou reçu de l'invité)
+function coup(j, m) {
+  if (!S || !S.G) return 'Pas de partie';
+  const err = X.jouer(S.G, j, m); if (err) return err;
+  S.lot = { n: S.lot.n + 1, l: S.G.evts }; S.G.evts = [];
+  if (S.G.phase === 'fin') { if (S.G.gagnant === 1 || S.G.gagnant === 2) S.scores[S.G.gagnant - 1]++; }
+  apresChangement();
+}
+const vainqueurMatch = () => { const n = Math.ceil(S.opt.manches / 2); return S.scores[0] >= n ? 1 : S.scores[1] >= n ? 2 : 0; };
+function apresChangement(complet) {
+  if (H) diffuser();
+  rendre(complet);
+  // l'ordinateur joue (joueur 2), avec un petit temps de réflexion
+  if (S.mode === 'ordi' && S.G.phase !== 'fin' && S.G.tour === 2) {
+    clearTimeout(apresChangement.t);
+    apresChangement.t = setTimeout(() => { if (S && S.mode === 'ordi' && S.G.tour === 2 && S.G.phase !== 'fin') { const m = X.ordinateur(S.G, S.opt.niveau); if (m) coup(2, m); } }, 500 + Math.random() * 300);
+  }
+}
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function creerEnLigne() {
+  const nom = (charger(PF + 'prenom', '') || 'Joueur 1');
+  H = { code: nouveauCode(), invite: null, vu: 0 }; J = null; moiJ = 1;
+  S = { mode: 'ligne', opt: Object.assign({}, reglages), noms: [nom, '…'], scores: [0, 0], manche: 0, G: null, lot: { n: 0, l: [] }, premier: 2, attente: true };
+  ouvrirCanal(H.code, recevoirHote); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  clearInterval(H.batt); H.batt = setInterval(() => { diffuser(); if (S && S.attente) rendre(); }, 2000);
+  rendre(true);
+}
+function diffuser() { if (H && S) envoyer({ type: 'etat', S }); }
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object' || typeof m.id !== 'string') return;
+  if (m.type === 'rejoindre') {
+    if (H.invite && H.invite !== m.id) return envoyer({ type: 'refus', id: m.id });
+    H.invite = m.id; H.vu = Date.now(); S.noms[1] = String(m.nom || 'Joueur 2').trim().slice(0, 14) || 'Joueur 2';
+    if (S.attente) { S.attente = false; bip(660, .15); nouvelleManche(); } else diffuser();
+    return;
+  }
+  if (m.id !== H.invite) return;
+  H.vu = Date.now();
+  if (m.type === 'coup') { const e = coup(2, m.m || {}); if (e) envoyer({ type: 'refusAct', id: m.id, texte: e }); }
+  if (m.type === 'abandon' && S.G.phase !== 'fin') { abandon(2); }
+  if (m.type === 'suivante' && S.G.phase === 'fin') { if (vainqueurMatch()) { S.scores = [0, 0]; S.manche = 0; } nouvelleManche(); }
+}
+function abandon(j) { S.G.phase = 'fin'; S.G.gagnant = 3 - j; S.G.abandon = j; S.scores[2 - j]++; S.lot = { n: S.lot.n + 1, l: [{ k: 'fin', g: 3 - j }] }; apresChangement(); }
+function rejoindre(code, nom) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte('Le code fait 4 lettres'); if (!nom) return alerte('Entre ton prénom');
+  sauver(PF + 'prenom', nom); H = null; S = null; moiJ = 2;
+  J = { code, nom, id: charger(PF + 'id', null) || idAuHasard(), recuA: 0 }; sauver(PF + 'id', J.id);
+  ouvrirCanal(code, recevoirJoueur);
+  const bonjour = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  canal.surConnexion = bonjour; bonjour();
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J.batt); J.batt = setInterval(() => { if (!J) return; bonjour(); if (Date.now() - J.recuA > 8000) rendre(); }, 3000);
+  rendre(true);
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte('Cette partie a déjà deux joueurs'); return quitter(); }
+  if (m.type === 'refusAct' && m.id === J.id) return alerte(m.texte);
+  if (m.type !== 'etat' || !m.S || m.v !== VERSION_JEU) return;
+  J.recuA = Date.now(); S = m.S; rendre();
+}
+function quitter() {
+  clearTimeout(apresChangement.t);
+  if (H) clearInterval(H.batt); if (J) clearInterval(J.batt);
+  fermerCanal(); H = null; J = null; S = null; bandeau(''); history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function jouerIci(m) {
+  if (!S || !S.G || S.G.phase === 'fin') return;
+  const j = S.G.tour;
+  if (moiJ && j !== moiJ) return alerte('Ce n’est pas ton tour');
+  if (S.mode === 'ordi' && j === 2) return;
+  if (J) { envoyer({ type: 'coup', id: J.id, m }); return; }
+  const e = coup(j, m); if (e) alerte(e);
+}
+const monTour = () => S && S.G && S.G.phase !== 'fin' && (!moiJ || S.G.tour === moiJ) && !(S.mode === 'ordi' && S.G.tour === 2);
+
+/* ===== Accueil, attente, réglages ===== */
+let dernierHTML = '', zones = {};
+function poser(html) { if (html === dernierHTML) return; $('#app').innerHTML = html; dernierHTML = html; }
+function zone(id, html) { if (zones[id] !== html) { const el = document.getElementById(id); if (el) el.innerHTML = html; zones[id] = html; } }
+function ecranAccueil() {
+  dernierHTML = ''; zones = {}; if (typeof surAccueil === 'function') surAccueil();
+  const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  poser(`${logoHTML()}<span class="sous">${SOUS_TITRE}</span>
+    <button class="btn" data-a="reglagesOrdi">🤖 Contre l’ordinateur</button>
+    <button class="btn" data-a="reglagesLocal">👥 À deux sur ce téléphone</button>
+    <button class="btn sombre" data-a="reglagesLigne">🌍 Créer une partie en ligne</button>
+    <div class="bloc"><h3>Rejoindre un ami</h3>
+      <input id="in-code" placeholder="Code (4 lettres)" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(code)}" style="text-transform:uppercase;font-size:26px;font-weight:900;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="Ton prénom" maxlength="14" autocomplete="given-name" value="${esc(charger(PF + 'prenom', ''))}">
+      <button class="btn vert" data-a="rejoindre">Rejoindre</button></div>
+    <button class="btn sombre petit" data-a="regles">Règles</button>`);
+}
+function ecranAttente() {
+  const lien = location.origin + location.pathname + '?code=' + H.code, msg = `${INVITATION} Code : ${H.code}\n${lien}`;
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lien); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  dernierHTML = '';
+  poser(`<div class="bloc code"><h3>Code de la partie</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lien)}</span>
+    <button class="btn" data-a="inviter">Inviter</button>
+    <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn petit sms" href="sms:&body=${encodeURIComponent(msg)}">SMS</a><button class="btn sombre petit" data-a="copier">Copier</button></div>
+    <p class="note">⏳ On attend ton adversaire… La partie commence dès qu’il arrive.</p></div>
+    <button class="btn sombre petit" data-a="quitter">Annuler</button>`);
+}
+let modeChoisi = 'ordi';
+function choixHTML(o, k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(o[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function fenetreReglages() {
+  const o = reglages;
+  fenetre(`<h3>${modeChoisi === 'ordi' ? '🤖 Contre l’ordinateur' : modeChoisi === 'local' ? '👥 À deux sur ce téléphone' : '🌍 Partie en ligne'}</h3>
+    ${modeChoisi === 'local' ? `<div class="ligne"><input id="nom1" maxlength="12" placeholder="${esc(NOMS_COULEURS[0])}" value="${esc(charger(PF + 'noms', ['', ''])[0])}"><input id="nom2" maxlength="12" placeholder="${esc(NOMS_COULEURS[1])}" value="${esc(charger(PF + 'noms', ['', ''])[1])}"></div>` : modeChoisi === 'ligne' ? `<input id="nomL" maxlength="14" placeholder="Ton prénom" value="${esc(charger(PF + 'prenom', ''))}">` : ''}
+    ${reglagesJeuHTML(o, modeChoisi)}
+    ${modeChoisi === 'ordi' ? choixHTML(o, 'niveau', 'Niveau de l’ordinateur', Object.entries(NIVEAUX)) : ''}
+    ${choixHTML(o, 'manches', 'Partie en', [[1, '1 manche'], [3, '2 gagnantes'], [5, '3 gagnantes']])}
+    ${choixHTML(o, 'premier', 'Qui commence ?', [['alterne', 'Chacun son tour'], ['hasard', 'Au hasard'], ['j1', 'Toujours le joueur 1']])}
+    <button class="btn vert" data-a="go">${modeChoisi === 'ligne' ? '🌍 Créer la partie' : '▶ Jouer !'}</button><button class="btn sombre petit" data-a="fermer">Annuler</button>`);
+}
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+let confirmeQuitter = false, confirmeAbandon = false;
+const actions = {
+  regles: () => fenetre(TEXTE_REGLES), fermer,
+  reglagesOrdi: () => { modeChoisi = 'ordi'; fenetreReglages(); },
+  reglagesLocal: () => { modeChoisi = 'local'; fenetreReglages(); },
+  reglagesLigne: () => { modeChoisi = 'ligne'; fenetreReglages(); },
+  opt: b => {
+    const n1 = $('#nom1'), n2 = $('#nom2'), nl = $('#nomL');
+    if (n1) sauver(PF + 'noms', [n1.value, n2.value]); if (nl) sauver(PF + 'prenom', nl.value.trim());
+    const v0 = b.dataset.v; reglages[b.dataset.k] = v0 === 'true' ? true : v0 === 'false' ? false : isNaN(+v0) ? v0 : +v0; sauver(PF + 'reglages', reglages); bip(700, .05);
+    const sc = $('#fen').scrollTop; fenetreReglages(); $('#fen').scrollTop = sc;
+  },
+  go: () => {
+    sauver(PF + 'reglages', reglages); moiJ = modeChoisi === 'local' ? 0 : 1;
+    if (modeChoisi === 'ligne') { const n = ($('#nomL').value || '').trim(); if (!n) return alerte('Entre ton prénom'); sauver(PF + 'prenom', n); fermer(); creerEnLigne(); return; }
+    let noms;
+    if (modeChoisi === 'local') { noms = [($('#nom1').value || '').trim() || NOMS_COULEURS[0], ($('#nom2').value || '').trim() || NOMS_COULEURS[1]]; sauver(PF + 'noms', [$('#nom1').value, $('#nom2').value]); }
+    else noms = [charger(PF + 'prenom', '') || 'Toi', '🤖 Ordinateur'];
+    fermer(); nouvellePartie(modeChoisi, noms);
+  },
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  inviter: async () => {
+    const lien = location.origin + location.pathname + '?code=' + H.code, t = `${INVITATION} Code : ${H.code}\n${lien}`;
+    if (navigator.share) { try { await navigator.share({ title: TITRE_JEU, text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(t); alerte('Lien copié !'); } catch (e) { alerte(lien); }
+  },
+  copier: () => { const l = location.origin + location.pathname + '?code=' + H.code; try { navigator.clipboard.writeText(l).then(() => alerte('Lien copié !'), () => alerte(l)); } catch (e) { alerte(l); } },
+  suivante: () => {
+    if (J) { envoyer({ type: 'suivante', id: J.id }); return; }
+    if (vainqueurMatch()) { S.scores = [0, 0]; S.manche = 0; }
+    nouvelleManche();
+  },
+  abandonner: () => {
+    if (!S || !S.G || S.G.phase === 'fin') return;
+    if (!confirmeAbandon) { confirmeAbandon = true; alerte('Touche encore pour abandonner la manche'); setTimeout(() => { confirmeAbandon = false; }, 3500); return; }
+    confirmeAbandon = false;
+    if (J) { envoyer({ type: 'abandon', id: J.id }); return; }
+    abandon(moiJ || S.G.tour);
+  },
+  quitter: () => {
+    if (!confirmeQuitter && S && S.G && S.G.phase !== 'fin' && (H || J)) { confirmeQuitter = true; alerte('Touche encore pour quitter'); setTimeout(() => { confirmeQuitter = false; }, 3500); return; }
+    confirmeQuitter = false; quitter();
+  }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = ACTIONS_JEU[b.dataset.a] || actions[b.dataset.a]; if (f) f(b, e);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+
+ecranAccueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

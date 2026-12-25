@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Échecs (`echecs/`)
+
+- `moteur.js` contient toutes les règles officielles : roque (aussi aux échecs 960), prise en passant, promotion, échec et mat, pat, triple répétition, règle des 50 coups, matériel insuffisant, et la pendule avec incrément. Le générateur de coups est vérifié par des tests « perft » sur des positions de référence. L'ordinateur réfléchit de plus en plus loin, avec un temps de réflexion limité (3 niveaux).
+- `index.html` : on touche une pièce puis la case d'arrivée, et on choisit la pièce de promotion. On joue contre l'ordinateur, à deux ou en ligne ; en ligne, l'échiquier est retourné pour les noirs. L'écran montre la notation française, les pièces prises et la pendule.
+
 ## Dames (`dames/`)
 
 - `moteur.js` : 4 variantes (internationales 10 × 10, anglaises, brésiliennes, petit damier), prises obligatoires et rafles, prise majoritaire, dames volantes ou non, promotion, nulle après 25 coups de dames sans prise ; l'ordinateur (recherche minimax, 3 niveaux).

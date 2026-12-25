@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04030c">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Invasion galactique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : l'espace profond, des néons rétro ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none;touch-action:none;background:#04030c}
+body{color:#e8f6ff;font:14px/1.35 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+#ecran{position:fixed;left:50%;top:0;transform:translateX(-50%);touch-action:none;display:block}
+.haut{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:8px;right:8px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.rond{pointer-events:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:16px;color:inherit;text-decoration:none}
+.voile{position:fixed;inset:0;background:rgba(4,3,12,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.voile.on{display:flex}
+.fen{background:linear-gradient(180deg,#141038,#07051a);border:2px solid #39ff14;box-shadow:0 0 30px rgba(57,255,20,.3);border-radius:18px;padding:18px;width:100%;max-width:380px;max-height:88dvh;overflow:auto;display:grid;gap:12px;text-align:center}
+.fen h3{font-family:'Press Start 2P';font-size:18px;line-height:1.4;color:#39ff14;margin:0;text-shadow:0 0 10px #39ff14}
+.fen p{margin:0}
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;border-radius:12px;background:#39ff14;color:#052200;font-weight:900;font-size:16px;font-family:'Press Start 2P';font-size:13px}
+.btn.sec{background:rgba(255,255,255,.1);color:#fff;font-family:Inter;font-size:15px}
+.note{font-size:13px;opacity:.85;text-align:left}
+.choix{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.choix span{width:100%;font-size:13px;opacity:.75}
+.choix button{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-size:13px}
+.choix button.on{background:#39ff14;color:#052200}
+.bestiaire{display:flex;justify-content:center;gap:16px;font-size:11px}
+.bestiaire div{display:grid;justify-items:center;gap:4px}
+</style>
+</head>
+<body>
+<canvas id="ecran"></canvas>
+<div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><button class="rond" data-a="pause" aria-label="Pause">⏸</button></div>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<script>
+/* =====================================================================
+   INVASION GALACTIQUE — défends la Terre contre les vagues d'envahisseurs !
+   Garde le doigt sur l'écran : ton vaisseau suit ton doigt et tire tout seul.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let reglages = Object.assign({ difficulte: 'normal', son: true }, charger('ig_reglages', {}));
+const W = 360, Hh = 640; // la taille « virtuelle » de l'écran de jeu
+
+/* ----- les envahisseurs : des dessins en pixels (deux images chacun, pour l'animation) ----- */
+const SPRITES = {
+  meduse: { c: '#ff4fd8', pts: 30, i: [
+    ['...XX...', '..XXXX..', '.XX..XX.', '.XXXXXX.', '..XXXX..', '.X.XX.X.', 'X..X..X.', '.X....X.'],
+    ['...XX...', '..XXXX..', '.XX..XX.', '.XXXXXX.', '..XXXX..', '..X..X..', '.X.XX.X.', 'X......X']] },
+  oeil: { c: '#3ee0ff', pts: 20, i: [
+    ['..XXXXX..', '.XXXXXXX.', 'XXX...XXX', 'XX..X..XX', 'XXX...XXX', '.XXXXXXX.', '.X.X.X.X.', 'X.......X'],
+    ['..XXXXX..', '.XXXXXXX.', 'XXX...XXX', 'XX.X...XX', 'XXX...XXX', '.XXXXXXX.', 'X.X.X.X.X', '.X.....X.']] },
+  pieuvre: { c: '#ffd23f', pts: 10, i: [
+    ['...XXXX...', '.XXXXXXXX.', 'XX.XXXX.XX', 'XXXXXXXXXX', '.XX.XX.XX.', 'X..X..X..X', '.X..XX..X.', 'X........X'],
+    ['...XXXX...', '.XXXXXXXX.', 'XX.XXXX.XX', 'XXXXXXXXXX', '.XX.XX.XX.', '.X..XX..X.', 'X..X..X..X', '.X......X.']] },
+  soucoupe: { c: '#ff5d5d', i: [['....XXXXXX....', '..XXXXXXXXXX..', '.XX.XX.XX.XX.X', 'XXXXXXXXXXXXXX', '..XXX..XX..XXX', '...X......X...']] },
+  vaisseau: { c: '#39ff14', i: [['......X......', '.....XXX.....', '.....XXX.....', '.XXXXXXXXXXX.', 'XXXXXXXXXXXXX', 'XXXXXXXXXXXXX', 'XXX..XXX..XXX']] }
+};
+// chaque dessin est préparé une fois sur une petite image
+const IMAGES = {};
+function preparer() {
+  for (const [nom, s] of Object.entries(SPRITES)) IMAGES[nom] = s.i.map(lignes => {
+    const c = document.createElement('canvas'), px = 3; c.width = lignes[0].length * px; c.height = lignes.length * px;
+    const g = c.getContext('2d'); g.fillStyle = s.c; g.shadowColor = s.c; g.shadowBlur = 0;
+    lignes.forEach((l, y) => [...l].forEach((ch, x) => ch === 'X' && g.fillRect(x * px, y * px, px, px)));
+    return c;
+  });
+}
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .05, vol = .03, type = 'square', depart = 0, f2) { if (!reglages.son) return; const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+function boum(d = .3, vol = .2) { if (!reglages.son) return; const a = audio(); if (!a) return; const n = a.sampleRate * d, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = vol; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const son = { tir: () => bip(900, .08, .025, 'square', 0, 300), touche: () => boum(.15, .12), marche: n => bip([110, 98, 87, 82][n % 4], .07, .05, 'square'), mort: () => { boum(.8, .3); bip(400, .6, .05, 'sawtooth', 0, 50); }, soucoupe: () => bip(700, .08, .02, 'sine', 0, 900), bonus: () => [784, 988, 1175].forEach((f, k) => bip(f, .08, .04, 'triangle', k * .06)), vague: () => [523, 659, 784, 1047].forEach((f, k) => bip(f, .12, .05, 'square', k * .1)) };
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ----- la partie ----- */
+let G = null, enPause = true, etoiles = [];
+const DIFF = { facile: { tir: .6, vit: .8, vies: 5 }, normal: { tir: 1, vit: 1, vies: 3 }, difficile: { tir: 1.6, vit: 1.25, vies: 2 } };
+function nouvellePartie() {
+  fermer();
+  G = { score: 0, vies: DIFF[reglages.difficulte].vies, vague: 0, x: W / 2, tirs: [], bombes: [], eclats: [], bonus: [], double: 0, invincible: 0, soucoupe: null, prochaineSoucoupe: 15000, fini: false, rec: charger('ig_record', 0), cadence: 0 };
+  nouvelleVague(); enPause = false;
+}
+function nouvelleVague() {
+  G.vague++;
+  const rangs = ['meduse', 'oeil', 'oeil', 'pieuvre', 'pieuvre'], cols = 8;
+  G.aliens = [];
+  rangs.forEach((t, r) => { for (let c = 0; c < cols; c++) G.aliens.push({ t, x: 30 + c * 38, y: 110 + Math.min(G.vague - 1, 5) * 12 + r * 34, vivant: true }); });
+  G.dir = 1; G.pas = 0; G.pasAcc = 0; G.frame = 0;
+  // des abris en briques qu'on peut grignoter
+  G.abris = [];
+  for (let a = 0; a < 4; a++) { const ox = 30 + a * 85; for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) { if ((y === 0 && (x === 0 || x === 9)) || (y >= 4 && x >= 3 && x <= 6)) continue; G.abris.push({ x: ox + x * 4.5, y: 520 + y * 4.5, w: 4.5 }); } }
+  G.bombes = []; G.tirs = [];
+  if (G.vague > 1) { son.vague(); G.annonce = { t: `VAGUE ${G.vague}`, d: 1600 }; }
+}
+function tirer() {
+  if (G.cadence > 0) return;
+  G.cadence = G.double > 0 ? 260 : 380;
+  if (G.double > 0) { G.tirs.push({ x: G.x - 12, y: 575 }, { x: G.x + 12, y: 575 }); } else G.tirs.push({ x: G.x, y: 575 });
+  son.tir();
+}
+function exploser(x, y, c, n = 14) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 120; G.eclats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: .5 + Math.random() * .4, c }); } }
+function perdreVie() {
+  if (G.invincible > 0) return;
+  G.vies--; son.mort(); vibrer([100, 50, 150]); exploser(G.x, 595, '#39ff14', 40);
+  G.invincible = 2200; G.bombes = [];
+  if (G.vies <= 0) finPartie();
+}
+function finPartie() {
+  G.fini = true;
+  const record = G.score > G.rec; if (record) sauver('ig_record', G.score);
+  setTimeout(() => fenetre(`<h3>GAME OVER</h3><p>Score : <b>${G.score}</b> · vague ${G.vague}${record ? '<br>⭐ Nouveau record !' : `<br>Record : ${G.rec}`}</p><button class="btn" data-a="nouvelle">REJOUER</button><button class="btn sec" data-a="menu">Réglages</button>`), 1200);
+}
+
+/* ----- la boucle du jeu ----- */
+let dernier = 0, doigt = null;
+function boucle(t) {
+  requestAnimationFrame(boucle);
+  const dt = Math.min(50, t - (dernier || t)) / 1000; dernier = t;
+  etoiles.forEach(e => { e.y += e.v * dt; if (e.y > Hh) { e.y = 0; e.x = Math.random() * W; } });
+  if (G && !enPause && !G.fini) maj(dt);
+  dessiner();
+}
+function maj(dt) {
+  const D = DIFF[reglages.difficulte], ms = dt * 1000;
+  // le vaisseau suit le doigt et tire tant qu'on appuie
+  if (doigt !== null) { const cible = Math.max(20, Math.min(W - 20, doigt)); G.x += (cible - G.x) * Math.min(1, dt * 14); tirer(); }
+  if (clavier.g) G.x = Math.max(20, G.x - 260 * dt); if (clavier.d) G.x = Math.min(W - 20, G.x + 260 * dt); if (clavier.tir) tirer();
+  G.cadence -= ms; G.double -= ms; G.invincible -= ms;
+  // les envahisseurs avancent par petits pas, de plus en plus vite
+  const vivants = G.aliens.filter(a => a.vivant);
+  if (!vivants.length) return nouvelleVague();
+  const intervalle = Math.max(45, (40 + vivants.length * 14) / (D.vit * (1 + (G.vague - 1) * .1)));
+  G.pasAcc += ms;
+  if (G.pasAcc >= intervalle) {
+    G.pasAcc = 0; G.frame ^= 1; son.marche(G.pas++);
+    const minX = Math.min(...vivants.map(a => a.x)), maxX = Math.max(...vivants.map(a => a.x + 30));
+    if ((G.dir > 0 && maxX + 6 > W - 6) || (G.dir < 0 && minX - 6 < 6)) { G.dir *= -1; vivants.forEach(a => a.y += 14); }
+    else vivants.forEach(a => a.x += 6 * G.dir);
+    if (Math.max(...vivants.map(a => a.y)) > 560) { G.vies = 1; G.invincible = 0; perdreVie(); return; }
+  }
+  // les envahisseurs du bas lâchent des bombes
+  if (Math.random() < dt * (.8 + G.vague * .15) * D.tir) {
+    const parCol = {}; vivants.forEach(a => { const c = Math.round(a.x / 10); if (!parCol[c] || a.y > parCol[c].y) parCol[c] = a; });
+    const l = Object.values(parCol), a = l[Math.floor(Math.random() * l.length)];
+    G.bombes.push({ x: a.x + 14, y: a.y + 24, v: 150 + G.vague * 12, zig: Math.random() < .4 });
+  }
+  // la soucoupe mystère
+  G.prochaineSoucoupe -= ms;
+  if (!G.soucoupe && G.prochaineSoucoupe <= 0) { G.soucoupe = { x: Math.random() < .5 ? -45 : W + 5, y: 70 }; G.soucoupe.v = G.soucoupe.x < 0 ? 70 : -70; G.prochaineSoucoupe = 18000 + Math.random() * 12000; }
+  if (G.soucoupe) { G.soucoupe.x += G.soucoupe.v * dt; if (Math.random() < dt * 6) son.soucoupe(); if (G.soucoupe.x < -60 || G.soucoupe.x > W + 60) G.soucoupe = null; }
+  // nos tirs
+  G.tirs.forEach(s => s.y -= 520 * dt);
+  G.tirs = G.tirs.filter(s => {
+    if (s.y < 40) return false;
+    for (const a of vivants) if (a.vivant && s.x > a.x && s.x < a.x + 30 && s.y > a.y && s.y < a.y + 24) {
+      a.vivant = false; G.score += SPRITES[a.t].pts * G.vague; son.touche(); exploser(a.x + 15, a.y + 12, SPRITES[a.t].c);
+      if (Math.random() < .06) G.bonus.push({ x: a.x + 15, y: a.y + 12, t: Math.random() < .7 ? 'double' : 'vie' });
+      return false;
+    }
+    if (G.soucoupe && s.x > G.soucoupe.x && s.x < G.soucoupe.x + 42 && s.y > G.soucoupe.y && s.y < G.soucoupe.y + 18) {
+      const p = [50, 100, 150, 300][Math.floor(Math.random() * 4)] * G.vague; G.score += p; exploser(G.soucoupe.x + 21, G.soucoupe.y + 9, '#ff5d5d', 30); son.bonus(); G.annonce = { t: `+${p}`, d: 1000 }; G.soucoupe = null; return false;
+    }
+    const b = G.abris.findIndex(k => s.x > k.x && s.x < k.x + k.w && s.y > k.y && s.y < k.y + k.w);
+    if (b >= 0) { G.abris.splice(b, 1); return false; }
+    return true;
+  });
+  // les bombes ennemies
+  G.bombes.forEach(b => { b.y += b.v * dt; if (b.zig) b.x += Math.sin(b.y / 10) * 1.2; });
+  G.bombes = G.bombes.filter(b => {
+    if (b.y > Hh) return false;
+    const k = G.abris.findIndex(a => b.x > a.x - 1 && b.x < a.x + a.w + 1 && b.y > a.y && b.y < a.y + a.w);
+    if (k >= 0) { G.abris.splice(k, 1); const k2 = G.abris.findIndex(a => Math.abs(a.x - b.x) < 6 && Math.abs(a.y - b.y) < 6); if (k2 >= 0) G.abris.splice(k2, 1); return false; }
+    if (b.y > 578 && b.y < 600 && Math.abs(b.x - G.x) < 19) { perdreVie(); return false; }
+    return true;
+  });
+  // les bonus qui tombent
+  G.bonus.forEach(b => b.y += 90 * dt);
+  G.bonus = G.bonus.filter(b => {
+    if (b.y > Hh) return false;
+    if (b.y > 570 && Math.abs(b.x - G.x) < 22) { if (b.t === 'double') { G.double = 10000; G.annonce = { t: 'DOUBLE TIR !', d: 1200 }; } else { G.vies++; G.annonce = { t: '+1 VIE', d: 1200 }; } son.bonus(); vibrer(30); return false; }
+    return true;
+  });
+  G.eclats.forEach(e => { e.x += e.vx * dt; e.y += e.vy * dt; e.vie -= dt; });
+  G.eclats = G.eclats.filter(e => e.vie > 0);
+  if (G.annonce) { G.annonce.d -= ms; if (G.annonce.d <= 0) G.annonce = null; }
+}
+
+/* ----- le dessin ----- */
+const cv = $('#ecran'), ctx = cv.getContext('2d'); let E = 1;
+function tailles() {
+  const r = devicePixelRatio || 1; E = Math.min(innerWidth / W, innerHeight / Hh);
+  cv.width = W * E * r; cv.height = Hh * E * r; cv.style.width = W * E + 'px'; cv.style.height = Hh * E + 'px';
+  ctx.setTransform(E * r, 0, 0, E * r, 0, 0); ctx.imageSmoothingEnabled = false;
+}
+function texte(t, x, y, taille, couleur, align = 'center') { ctx.font = `${taille}px "Press Start 2P", monospace`; ctx.fillStyle = couleur; ctx.textAlign = align; ctx.fillText(t, x, y); }
+function dessiner() {
+  ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, Hh);
+  etoiles.forEach(e => { ctx.fillStyle = `rgba(255,255,255,${e.a})`; ctx.fillRect(e.x, e.y, e.t, e.t); });
+  if (!G) return;
+  texte(`SCORE ${G.score}`, 54, 58, 10, '#fff', 'left'); texte(`RECORD ${Math.max(G.rec, G.score)}`, W - 10, 58, 8, '#39ff14', 'right');
+  ctx.shadowBlur = 8;
+  G.aliens.forEach(a => { if (!a.vivant) return; ctx.shadowColor = SPRITES[a.t].c; const img = IMAGES[a.t][G.frame % 2]; ctx.drawImage(img, a.x + (30 - img.width) / 2, a.y); });
+  if (G.soucoupe) { ctx.shadowColor = '#ff5d5d'; ctx.drawImage(IMAGES.soucoupe[0], G.soucoupe.x, G.soucoupe.y); }
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#39ff14'; G.abris.forEach(a => ctx.fillRect(a.x, a.y, a.w, a.w));
+  // notre vaisseau (il clignote quand il est invincible)
+  if (!G.fini && (G.invincible <= 0 || Math.floor(G.invincible / 120) % 2)) { ctx.shadowColor = '#39ff14'; ctx.shadowBlur = 10; ctx.drawImage(IMAGES.vaisseau[0], G.x - 19, 578); ctx.shadowBlur = 0; if (G.double > 0) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(G.x - 20, 604, 40 * Math.min(1, G.double / 10000), 2); } }
+  ctx.fillStyle = '#fff'; G.tirs.forEach(s => ctx.fillRect(s.x - 1, s.y, 2, 10));
+  G.bombes.forEach(b => { ctx.fillStyle = '#ff5d5d'; ctx.fillRect(b.x - 1.5, b.y, 3, 9); });
+  G.bonus.forEach(b => { ctx.font = '18px system-ui'; ctx.textAlign = 'center'; ctx.fillText(b.t === 'double' ? '⚡' : '💚', b.x, b.y); });
+  G.eclats.forEach(e => { ctx.globalAlpha = Math.max(0, e.vie * 2); ctx.fillStyle = e.c; ctx.fillRect(e.x, e.y, 3, 3); }); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#39ff14'; ctx.fillRect(0, 618, W, 2);
+  for (let i = 0; i < Math.min(G.vies, 8); i++) ctx.drawImage(IMAGES.vaisseau[0], 10 + i * 30, 624, 26, 14);
+  texte(`VAGUE ${G.vague}`, W - 10, 636, 8, '#fff', 'right');
+  if (G.annonce) texte(G.annonce.t, W / 2, 330, 16, '#ffd23f');
+  if (enPause && !G.fini) texte('PAUSE', W / 2, 320, 20, '#39ff14');
+}
+
+/* ----- les commandes ----- */
+const versJeu = cx => (cx - cv.getBoundingClientRect().left) / E;
+cv.addEventListener('touchstart', e => { e.preventDefault(); audio(); doigt = versJeu(e.touches[0].clientX); }, { passive: false });
+cv.addEventListener('touchmove', e => { e.preventDefault(); doigt = versJeu(e.touches[0].clientX); }, { passive: false });
+cv.addEventListener('touchend', e => { if (!e.touches.length) doigt = null; });
+cv.addEventListener('mousedown', e => { audio(); doigt = versJeu(e.clientX); });
+cv.addEventListener('mousemove', e => { if (doigt !== null) doigt = versJeu(e.clientX); });
+addEventListener('mouseup', () => doigt = null);
+const clavier = {};
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') clavier.g = true; if (e.key === 'ArrowRight') clavier.d = true; if (e.key === ' ') { clavier.tir = true; e.preventDefault(); } if (e.key === 'p') basculerPause(); audio(); });
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft') clavier.g = false; if (e.key === 'ArrowRight') clavier.d = false; if (e.key === ' ') clavier.tir = false; });
+
+function basculerPause() { if (!G || G.fini) return; enPause = !enPause; if (enPause) menu(true); else fermer(); }
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function menu(pause) {
+  const ic = n => `<canvas data-sprite="${n}" width="${IMAGES[n][0].width}" height="${IMAGES[n][0].height}"></canvas>`;
+  fenetre(`<h3>${pause ? 'PAUSE' : 'INVASION<br>GALACTIQUE'}</h3>
+    <div class="bestiaire"><div>${ic('meduse')}30</div><div>${ic('oeil')}20</div><div>${ic('pieuvre')}10</div><div>${ic('soucoupe')}???</div></div>
+    ${choixHTML('difficulte', 'Difficulté', [['facile', '🐣 Facile'], ['normal', '👾 Normal'], ['difficile', '🔥 Difficile']])}
+    ${choixHTML('son', 'Sons', [[true, '🔊 Oui'], [false, '🔇 Non']])}
+    <p class="note">👆 Garde le doigt sur l’écran : ton vaisseau le suit et tire tout seul. Cache-toi derrière les abris, attrape ⚡ (double tir) et 💚 (une vie en plus), et touche la soucoupe pour un gros bonus !</p>
+    <p style="font-size:12px;opacity:.8">Record : ${charger('ig_record', 0)}</p>
+    ${pause ? '<button class="btn" data-a="reprendre">REPRENDRE</button><button class="btn sec" data-a="nouvelle">Recommencer</button>' : '<button class="btn" data-a="nouvelle">JOUER</button>'}`);
+  document.querySelectorAll('[data-sprite]').forEach(c => c.getContext('2d').drawImage(IMAGES[c.dataset.sprite][0], 0, 0));
+}
+function fenetre(h) { $('#fen').innerHTML = h; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; audio();
+  if (a === 'pause' || a === 'reprendre') basculerPause();
+  if (a === 'nouvelle') nouvellePartie();
+  if (a === 'menu') menu(false);
+  if (a === 'opt') { const v = b.dataset.v; reglages[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; sauver('ig_reglages', reglages); menu(G && !G.fini && enPause && G.vague > 0 && G.score >= 0 && $('#fen h3').textContent === 'PAUSE'); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.fini && !enPause) basculerPause(); });
+addEventListener('resize', tailles);
+preparer(); tailles();
+for (let i = 0; i < 90; i++) etoiles.push({ x: Math.random() * W, y: Math.random() * Hh, v: 8 + Math.random() * 30, t: Math.random() < .2 ? 2 : 1, a: .3 + Math.random() * .7 });
+requestAnimationFrame(boucle);
+menu(false);
+/*TEST*/
+</script>
+</body>
+</html>

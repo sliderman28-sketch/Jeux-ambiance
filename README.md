@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Invasion galactique (`invasion-galactique/`)
+
+Un jeu de tir rétro avec son propre nom et ses propres envahisseurs (méduse, œil, pieuvre), dessinés en pixels et animés. La formation accélère quand elle s’éclaircit et lâche des bombes, dont certaines en zigzag. Il y a des abris qu’on peut grignoter, une soucoupe mystère, des bonus (⚡ double tir, 💚 une vie en plus) et des vagues de plus en plus difficiles. Les commandes sont pensées pour le téléphone : garder le doigt sur l’écran fait suivre le vaisseau et tirer. Le clavier marche aussi. Trois difficultés, un record et une pause automatique.
+
 ## Blocs tombants (`blocs-tombants/`)
 
 Un jeu d’empilement de pièces avec son propre nom et son propre look (des blocs en gelée lumineuse). On a 7 pièces mélangées par « sac », la rotation avec un petit décalage contre les murs, une pièce fantôme, une réserve, 3 pièces suivantes et un court délai avant que la pièce se fige. Le score augmente avec les combos, et le jeu accélère toutes les 10 lignes. Deux modes : Marathon et Sprint 40 lignes. On joue avec des gestes sur le plateau, des boutons à répétition ou le clavier ; le jeu se met en pause tout seul et garde les records.

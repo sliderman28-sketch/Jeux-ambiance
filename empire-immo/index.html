@@ -195,8 +195,8 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env
   import { creerPlateau } from '../yams-en-ligne/des3d.js?v=2';
   window.creerPlateauDes = creerPlateau; window.dispatchEvent(new Event('des3d-prets'));
 </script>
-<script src="editions.js?v=2"></script>
-<script src="moteur.js?v=2"></script>
+<script src="editions.js?v=3"></script>
+<script src="moteur.js?v=3"></script>
 <script>
 {
 /* =====================================================================
@@ -205,7 +205,7 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env
    Le créateur de la partie (l'« hôte ») garde la partie, fait jouer les robots et
    envoie l'état à tout le monde toutes les 2 secondes (et à chaque changement).
    ===================================================================== */
-const VERSION_JEU = 1;
+const VERSION_JEU = 2;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const idAuHasard = () => Math.random().toString(36).slice(2, 10);

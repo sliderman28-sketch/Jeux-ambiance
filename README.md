@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Menteur aux dés (`menteur-des/`)
+
+Jeu de dés de bluff traditionnel : dés cachés, enchères sur toute la table, 1 jokers (règle de la moitié et du double plus un), « Menteur ! », « Pile ! » (récupérer un dé), palifico ; robots qui estiment les probabilités.
+
 ## Quiz géant (`quiz-geant/`)
 
 - `questions.js` : 203 questions à 4 réponses en 9 thèmes (géographie, histoire, sciences, nature, sport, arts et lettres, cuisine, langue française, divers).

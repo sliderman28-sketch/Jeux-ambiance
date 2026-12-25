@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#8fd3ff">
+<meta name="theme-color" content="#FFD23F">
 <!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Pareil Pareil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -72,49 +72,88 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env
 @keyframes monte{from{transform:translateY(14px);opacity:0}}
 h1,h2,h3{font-weight:400;line-height:1;margin:0}
 
-/* ===== Ambiance : un pré au printemps, des moutons tout doux ===== */
-:root{--or:#ffcf3f;--sur-or:#3a2a00;--bord:rgba(0,0,0,.1);--fen:linear-gradient(180deg,#ffffff,#e9f7ff);--btn:linear-gradient(180deg,#ffd95a,#f4b400);--vert:#3fbf6a}
-body{color:#24384d;background:linear-gradient(180deg,#8fd3ff 0%,#c8ecff 45%,#9be27a 45.1%,#6cc95a 100%) fixed}
-.fen,.voile .fen{color:#24384d}
-h1,h2,h3{font-family:'Lilita One',cursive;font-weight:400}
-.titre{display:grid;justify-items:center;gap:0;padding-top:2vh}
-.titre .moutons{font-size:70px;letter-spacing:-18px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
-.titre .moutons span{display:inline-block;animation:saute 1.2s infinite ease-in-out}
-.titre .moutons span:nth-child(2){animation-delay:.25s}
-@keyframes saute{50%{transform:translateY(-10px)}}
-.titre h1{font-size:52px;color:#fff;text-shadow:0 4px 0 #2b7bbf,0 8px 14px rgba(0,0,0,.2)}
-.equipes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.eqp{background:rgba(255,255,255,.85);border:3px solid transparent;border-radius:16px;padding:5px 10px;font-size:12px;display:grid;justify-items:center;box-shadow:0 3px 0 rgba(0,0,0,.08)}
-.eqp b{font-family:'Lilita One';font-size:24px;color:#2b7bbf;line-height:1}
-.eqp.actif{border-color:var(--or);transform:scale(1.05)}
-.eqp.moi{background:#fff8d6}
-.carte{background:#fff;border-radius:24px;padding:22px 16px;text-align:center;box-shadow:0 8px 0 #d6e6f2,0 14px 30px rgba(0,0,0,.18);position:relative;animation:pose .35s}
-@keyframes pose{from{transform:rotate(-6deg) scale(.8);opacity:0}}
-.carte .phrase{font-family:'Lilita One';font-size:30px;line-height:1.15;color:#24384d}
-.carte .coin{position:absolute;top:8px;right:12px;font-size:22px}
-.gain{display:flex;justify-content:center;gap:4px;font-size:26px;min-height:32px}
-.gain span{animation:pose .3s}
-.chrono{height:12px;border-radius:99px;background:rgba(255,255,255,.6);overflow:hidden}
-.chrono i{display:block;height:100%;background:linear-gradient(90deg,#3fbf6a,#ffcf3f,#ff6b6b);transition:width .25s linear}
-.saisie{display:grid;gap:8px}
-.saisie input{font:800 22px Inter,sans-serif;padding:14px;border-radius:16px;border:3px solid #2b7bbf;text-align:center;width:100%;background:#fff;color:#24384d}
-.message{text-align:center;font-size:15px;margin:0;font-weight:700}
-.message b{color:#2b7bbf}
-.reps{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.rep{background:#fff;border-radius:18px;padding:10px 14px;min-width:120px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.1);animation:retourne .5s backwards}
-.rep:nth-child(2){animation-delay:.15s}.rep:nth-child(3){animation-delay:.3s}
-@keyframes retourne{from{transform:rotateY(90deg)}}
-.rep small{display:block;opacity:.6;font-size:12px}
-.rep b{font-family:'Lilita One';font-size:26px}
-.verdict{font-family:'Lilita One';font-size:40px;text-align:center;line-height:1}
-.verdict.ok{color:#2e9d55}.verdict.non{color:#e5484d}
-.ligne2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn.vertb{background:linear-gradient(180deg,#5fdc8a,#2e9d55);color:#fff}
-.btn.rouge{background:linear-gradient(180deg,#ff8a8a,#e5484d);color:#fff}
-.attente{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.attente span{background:rgba(255,255,255,.8);border-radius:99px;padding:4px 10px;font-size:13px}
-.journal{font-size:12px;opacity:.8;text-align:center}
-.haut h2{color:#fff;text-shadow:0 2px 0 #2b7bbf,0 4px 10px rgba(0,0,0,.2)}
+/* ===== Le même look que la version « un seul téléphone » : jaune, noir et blanc, un mouton cartoon ===== */
+:root{--jaune:#FFD23F;--noir:#141414;--rose:#ff5d73;--vert:#22b573;--or:#141414;--sur-or:#FFD23F;--bord:#141414;--fen:#FFD23F;--btn:#141414;--btn-txt:#FFD23F;--btn-ombre:rgba(0,0,0,.3)}
+body{background:var(--jaune);color:var(--noir);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:800}
+h1,h2,h3,.titre{font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05}
+.btn{font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.03em;border-radius:18px;min-height:58px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.btn.sombre,.btn.blanc{background:#fff;color:var(--noir);border:3px solid var(--noir);box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.btn.vert{background:var(--vert);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.btn.rose{background:var(--rose);color:#fff}
+.btn.petit{min-height:48px;font-size:18px}
+.bloc{background:#fff;border:3px solid var(--noir);border-radius:20px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.bloc h3{color:var(--noir);font-size:21px}
+input,textarea{border:3px solid var(--noir)!important;border-radius:12px!important;background:#fffbea!important}
+.voile .fen,.fen{background:var(--jaune);border:4px solid var(--noir);color:var(--noir)}
+/* l'accueil */
+.logo-mm{text-align:center;margin-top:2vh}
+.logo-mm .hero{width:min(60vw,250px);aspect-ratio:220/190;margin:6px auto 0;display:block;animation:saut 1.4s ease-in-out infinite;filter:drop-shadow(0 10px 0 rgba(0,0,0,.15))}
+@keyframes saut{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+.logo-mm h1{font-size:clamp(60px,20vw,110px);text-shadow:5px 5px 0 #fff}
+.logo-mm h1 span{display:block}
+.accroche{display:inline-block;background:var(--noir);color:#fff;padding:8px 16px;border-radius:12px;font-size:18px;transform:rotate(-2deg)}
+/* les réglages */
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{flex:1 1 auto;min-height:44px;border-radius:12px;border:3px solid var(--noir);background:#fff;font-size:15px;padding:6px 10px}
+.puce.on{background:var(--noir);color:var(--jaune)}
+.puce small{opacity:.6;font-size:12px}
+#txt-perso{width:100%;min-height:110px;font:inherit;font-size:15px;padding:10px;resize:vertical;-webkit-user-select:text;user-select:text}
+/* le jeu */
+.mm-haut{display:flex;gap:10px;align-items:stretch}
+.mm-menu{width:48px;border-radius:14px;background:var(--noir);color:var(--jaune);font-size:24px;flex:none;font-family:'Luckiest Guy'}
+#scoresMM{flex:1;display:grid;gap:6px}
+.eqm{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:3px solid var(--noir);border-radius:12px;padding:4px 10px;font-size:15px;opacity:.65}
+.eqm.act{opacity:1;box-shadow:inset 8px 0 0 var(--c)}
+.eqm.moi b::after{content:" (toi)";opacity:.6;font-size:12px}
+.eqm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+.pts{display:flex;gap:3px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.pts i{width:12px;height:12px;border-radius:50%;border:2px solid var(--noir);background:#fff}
+.pts i.p{background:var(--noir)}.pts i.e{background:var(--jaune);animation:clign .8s infinite}
+@keyframes clign{50%{background:#fff}}
+#bandeauMM{background:var(--c,#141414);color:#fff;border-radius:16px;padding:10px 14px;text-align:center;font-size:16px;border:3px solid var(--noir)}
+#bandeauMM b{font-family:'Luckiest Guy';font-weight:400;font-size:24px;display:block;letter-spacing:.03em}
+#bandeauMM small{display:block;opacity:.85;font-size:13px}
+#zoneMM{flex:1;display:flex;flex-direction:column;gap:12px}
+.cartem{flex:1;min-height:280px;background:#fff;border:4px solid var(--noir);border-radius:26px;box-shadow:0 8px 0 var(--noir);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 18px;gap:14px;position:relative;animation:entree .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes entree{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.cartem .cat{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--noir);color:var(--jaune);padding:4px 12px;border-radius:20px;font-size:14px;white-space:nowrap}
+.cartem .theme{font-family:'Luckiest Guy';font-size:clamp(30px,9vw,46px);line-height:1.08;letter-spacing:.02em;margin:0}
+.cartem .aide{font-size:15px;opacity:.6;max-width:30ch;margin:0}
+.cartem svg{width:42%;max-width:170px;aspect-ratio:220/190}
+.cartem.dos{background:var(--noir);color:var(--jaune)}
+.cartem.dos .titre{font-size:34px}
+.cartem.flash{background:var(--rose);color:#fff}
+.cartem.flash .cat{background:#fff;color:var(--rose)}
+.cartem.ok{background:var(--vert);color:#fff}
+.cartem.ko{animation:secoue .5s}
+@keyframes secoue{20%,60%{transform:translateX(-12px) rotate(-3deg)}40%,80%{transform:translateX(12px) rotate(3deg)}}
+.cartem .gros{font-family:'Luckiest Guy';font-size:60px;line-height:1;margin:0}
+.avance{display:flex;gap:8px}.avance i{width:16px;height:16px;border-radius:50%;border:3px solid #fff}.avance i.f{background:#fff}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.lien{font-size:15px;text-decoration:underline;padding:8px;align-self:center;min-height:44px}
+.risque{font-size:14px;text-align:center;opacity:.75;margin:-4px 0 0}
+.attendre{text-align:center;font-size:16px;background:#fff;border:3px solid var(--noir);border-radius:16px;padding:10px;margin:0}
+.reps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.reps div{background:#fff;color:var(--noir);border:3px solid var(--noir);border-radius:14px;padding:6px 12px;text-align:center;min-width:110px}
+.reps small{display:block;font-size:12px;opacity:.6}
+.reps b{font-family:'Luckiest Guy';font-weight:400;font-size:24px}
+.saisieMM{display:grid;gap:8px}
+.saisieMM input{font-size:22px;text-align:center;padding:14px}
+/* le compte à 3 en plein écran */
+#decompteMM{position:fixed;inset:0;background:var(--noir);color:var(--jaune);display:none;align-items:center;justify-content:center;z-index:60;text-align:center}
+#decompteMM.on{display:flex}
+#decompteMM span{font-family:'Luckiest Guy';font-size:min(48vw,260px);line-height:1;animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+#decompteMM span.mot{font-size:min(17vw,96px)}
+@keyframes pop{from{transform:scale(.2)}}
+/* la victoire */
+.vict{position:fixed;inset:0;z-index:55;background:var(--noir);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px;text-align:center;overflow:auto}
+.vict > *{max-width:520px;width:100%;margin-inline:auto}
+.couronne{font-family:'Luckiest Guy';color:var(--jaune);font-size:28px;margin:0}
+.vict h2{font-size:clamp(40px,12vw,68px);color:var(--jaune)}
+.vict .hero2{width:min(56vw,240px);aspect-ratio:220/190;margin:0 auto;animation:saut .7s ease-in-out infinite}
+.recap{display:grid;gap:6px;font-size:17px}
+.recap div{display:flex;justify-content:space-between;background:#2a2a2a;border-radius:12px;padding:8px 14px}
+.vict .btn.jaune{background:var(--jaune);color:var(--noir)}
 
 </style>
 </head>
@@ -129,112 +168,189 @@ h1,h2,h3{font-family:'Lilita One',cursive;font-weight:400}
 <script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
 <script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
 <script src="../speedbac-en-ligne/config.js?v=1"></script>
-<script src="phrases.js?v=1"></script>
-<script src="moteur.js?v=1"></script>
+<script src="cartes.js?v=2"></script>
+<script src="sons.js?v=2"></script>
+<script src="moteur.js?v=2"></script>
 <script>
 {
 /* =====================================================================
-   PAREIL PAREIL — l'écran du jeu
-   Chacun joue sur son téléphone. L'équipe dont c'est le tour écrit sa
-   réponse en secret ; les autres regardent et rient !
+   PAREIL PAREIL — l'écran du jeu, en ligne (chacun sur son téléphone)
+   Le même jeu que la version « un seul téléphone » : mêmes cartes, mêmes
+   cartes Flash, même compte « 1, 2, 3… MOUTON ! », mêmes sons, même look.
    ===================================================================== */
-const VERSION_JEU = 1;
+const VERSION_JEU = 2;
 const TITRE_JEU = 'Pareil Pareil';
-const SOUS_TITRE = 'Complète la phrase… exactement comme ton coéquipier ! Une seule différence et tout s’écroule.';
+const SOUS_TITRE = 'Pense comme ton binôme ! Un thème, un compte à trois… et il faut dire le même mot.';
 const INVITATION = '🐑 Viens jouer à Pareil Pareil avec moi !';
 const NOMS_ROBOTS = [];
-const OPT_DEFAUT = { but: 15, temps: 30, tours: 8 };
+const OPT_DEFAUT = { objectif: 7, mode: 'voix', flash: true, paquets: { famille: true, amis: true, pop: true, jurons: true, absurde: true, perso: true }, perso: [] };
 const MIN_JOUEURS = 2, MIN_JOUEURS_LIGNE = 2, MAX_JOUEURS = 12, AVEC_ROBOTS = false, ROBOTS_CHOIX = [], ROBOTS_DEFAUT = 0, MELANGER_PLACES = true;
-const NOTE_SALON = 'À partir de 4 joueurs : équipes de 2 tirées au sort. À 2 ou 3 : tout le monde joue ensemble.';
-const BOUTON_LANCER = '🐑 Former les équipes';
-const COULEURS_CONFETTIS = ['#ffffff', '#ffcf3f', '#3fbf6a', '#2b7bbf', '#ff8fb1'];
+const NOTE_SALON = 'Les équipes de deux sont tirées au sort (une équipe de 3 si vous êtes impairs). À 2 ou 3, vous jouez tous ensemble.';
+const BOUTON_LANCER = 'C’est parti !';
+const COULEURS_CONFETTIS = ['#FFD23F', '#141414', '#ffffff', '#ff5d73', '#3fa7ff', '#22b573'];
+const COULEURS_EQ = ['#141414', '#ff5d73', '#3fa7ff', '#22b573', '#a46bff', '#ff9f1c'];
 
-function logoHTML() { return `<div class="titre"><div class="moutons"><span>🐑</span><span>🐑</span></div><h1>Pareil Pareil</h1></div>`; }
+// le dessin du mouton (le même que dans la version « un seul téléphone »), ajouté une fois à la page
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mouton" viewBox="0 0 220 190">
+  <rect x="70" y="128" width="16" height="50" rx="8" fill="#141414"/><rect x="140" y="128" width="16" height="50" rx="8" fill="#141414"/>
+  <g fill="#141414"><circle cx="80" cy="80" r="40"/><circle cx="125" cy="62" r="44"/><circle cx="168" cy="88" r="38"/><circle cx="95" cy="118" r="36"/><circle cx="145" cy="120" r="36"/><circle cx="120" cy="95" r="44"/></g>
+  <g fill="#fff"><circle cx="80" cy="80" r="34"/><circle cx="125" cy="62" r="38"/><circle cx="168" cy="88" r="32"/><circle cx="95" cy="118" r="30"/><circle cx="145" cy="120" r="30"/><circle cx="120" cy="95" r="38"/></g>
+  <ellipse cx="22" cy="58" rx="16" ry="8" fill="#141414" transform="rotate(-25 22 58)"/><ellipse cx="62" cy="96" rx="34" ry="40" fill="#141414"/>
+  <circle cx="52" cy="58" r="13" fill="#141414"/><circle cx="68" cy="54" r="13" fill="#141414"/><circle cx="52" cy="58" r="8" fill="#fff"/><circle cx="68" cy="54" r="8" fill="#fff"/>
+  <circle cx="48" cy="90" r="12" fill="#fff"/><circle cx="76" cy="88" r="12" fill="#fff"/><circle cx="52" cy="92" r="5" fill="#141414"/><circle cx="72" cy="91" r="5" fill="#141414"/>
+  <path d="M50 114 q12 10 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></symbol></svg><div id="decompteMM" aria-live="assertive"></div>`);
+const MOUTON = (st) => `<svg aria-hidden="true" ${st ? `style="${st}"` : ''}><use href="#mouton"/></svg>`;
+
+function logoHTML() { return `<div class="logo-mm"><svg class="hero" role="img" aria-label="Un mouton qui saute"><use href="#mouton"/></svg><h1><span>Pareil</span><span>Pareil</span></h1><p class="accroche">Pense comme ton binôme&nbsp;!</p></div>`; }
 function reglagesHTML(o) {
-  return `${choixHTML(o, 'but', 'En équipes : la première équipe à', [[10, '10 cartes'], [15, '15 cartes'], [20, '20 cartes']])}
-    ${choixHTML(o, 'tours', 'À 2 ou 3 (tous ensemble) : nombre de tours', [[5, '5'], [8, '8'], [12, '12']])}
-    ${choixHTML(o, 'temps', 'Temps pour répondre', [[20, '20 s'], [30, '30 s'], [0, 'Illimité']])}`;
+  const perso = charger('pp_cartes', []);
+  o.perso = perso; o.paquets = Object.assign({}, OPT_DEFAUT.paquets, o.paquets);
+  const tous = Object.entries(PAQUETS).map(([cle, p]) => [cle, p.nom, p.cartes.length]);
+  if (perso.length) tous.push(['perso', 'Mes cartes', perso.length]);
+  return `${choixHTML(o, 'objectif', 'Points pour gagner', [[5, '5 pts'], [7, '7 pts'], [10, '10 pts']])}
+    ${choixHTML(o, 'mode', 'Comment on répond ?', [['voix', '🗣️ À voix haute (même pièce)'], ['ecrit', '✍️ Par écrit (à distance)']])}
+    <div class="choix"><span>Les paquets de cartes</span></div><div class="puces">${tous.map(([cle, nom, nb]) => `<button class="puce ${o.paquets[cle] !== false ? 'on' : ''}" data-a="paquet" data-k="${cle}">${nom} <small>${nb}</small></button>`).join('')}</div>
+    ${choixHTML(o, 'flash', 'Cartes Flash (4 thèmes d’affilée, du tac au tac)', [[true, 'Oui'], [false, 'Non']])}
+    <details><summary class="note" style="text-align:left">✏️ Mes cartes perso (${perso.length})</summary><p class="note" style="text-align:left">Une carte par ligne. Idéal pour les blagues entre vous !</p><textarea id="txt-perso" placeholder="Le surnom de Tonton Gérard&#10;Le plat raté de Romain">${esc(perso.join('\n'))}</textarea></details>`;
 }
-const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
-  <p>🐑 Une phrase à compléter apparaît, par exemple « Une pizza sans… ». Chaque joueur de l’équipe écrit <b>en secret</b> sur son téléphone la réponse qui lui vient.</p>
-  <p>👀 Les réponses sont dévoilées en même temps. <b>Pareil ?</b> L’équipe gagne la carte ! Sinon, elle perd toutes les cartes gagnées pendant ce tour.</p>
-  <p>🎲 Après une réussite, à vous de choisir : <b>continuer</b> pour une carte de plus (risqué !) ou <b>mettre à l’abri</b> ses cartes et passer la main.</p>
-  <p>🤔 Les majuscules, accents, articles et pluriels ne comptent pas. Si c’est presque pareil (« vélo » / « bicyclette »), l’équipe ou l’hôte décide.</p>
-  <p>🏆 Il ne faut pas chercher la réponse la plus drôle, mais celle à laquelle l’autre va penser !</p>
-  <button class="btn" data-a="fermer">Bêêê !</button>`;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'txt-perso') return;
+  const l = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); sauver('pp_cartes', l);
+  if (H) { H.opt.perso = l; diffuser(); }
+});
+const TEXTE_REGLES = `<h3>Les règles</h3><ol style="margin:0;padding-left:22px;display:grid;gap:8px;font-weight:700;text-align:left">
+  <li>Les joueurs forment des <b>équipes de deux</b>, tirées au sort. Chacun a le jeu sur son téléphone.</li>
+  <li>L’équipe qui joue tire une carte, par exemple «&nbsp;Une couleur&nbsp;». Tout le monde la voit.</li>
+  <li>Chacun réfléchit <b>en silence</b>, puis «&nbsp;1, 2, 3… Mouton&nbsp;!&nbsp;» et les deux disent leur réponse <b>en même temps</b> (ou l’écrivent en secret, pour jouer à distance).</li>
+  <li><b>Même mot</b> = 1 point en jeu. Ensuite, deux choix&nbsp;: <b>encaisser</b> les points, ou <b>tenter une autre carte</b> pour en gagner plus.</li>
+  <li>Si les réponses sont <b>différentes</b>, l’équipe perd tous les points gagnés pendant ce tour, et la main passe.</li>
+  <li><b>Carte Flash</b>&nbsp;: 4 thèmes à enchaîner du tac au tac. Les 4 réussis = 2 points.</li>
+  <li>La première équipe qui atteint l’objectif (7 points par défaut) gagne&nbsp;!</li>
+</ol><p style="margin:0;font-size:15px">L’astuce&nbsp;: la bonne réponse n’est pas la plus originale, c’est celle que ton binôme va dire.</p>
+<button class="btn" data-a="fermer">Compris&nbsp;!</button>`;
 
-function ecranJeu(E) {
-  const G = E.G, P = monPrive() || {}, moi = P.k ?? monIndex(G), eqMoi = X.equipeDe(G, moi), actif = G.equipes[G.tour] || [], jeJoue = actif.includes(moi);
-  if (squelette !== 'pp' || !$('#corps')) {
-    squelette = 'pp'; zonesVues = {};
-    $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" aria-label="Quitter">✕</button><h2>🐑 Pareil Pareil</h2><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
-      <div class="equipes" id="equipes"></div><div id="corps" style="display:grid;gap:12px"></div><div id="saisie"></div><div id="bas" style="display:grid;gap:8px"></div><p class="journal" id="journal"></p>`;
-  }
-  const nom = k => k === moi ? 'Toi' : esc(G.joueurs[k].nom);
-  const nomEq = e => G.equipes[e].map(nom).join(' & ');
-  zone('equipes', G.coop ? `<div class="eqp actif"><span>Tous ensemble · tour ${Math.min(G.nbTours + 1, G.regles.tours)}/${G.regles.tours}</span><b>${G.scores[0]} 🐑</b><span>meilleure série : ${G.meilleureSerie}</span></div>`
-    : G.equipes.map((e, i) => `<div class="eqp ${i === G.tour && G.phase !== 'termine' ? 'actif' : ''} ${i === eqMoi ? 'moi' : ''}"><span>${nomEq(i)}</span><b>${G.scores[i]}</b></div>`).join(''));
-  const moutons = n => n ? `<div class="gain">${'🐑'.repeat(Math.min(n, 12))}${n > 12 ? ` ×${n}` : ''}</div>` : '';
-  let corps = '', saisie = '', bas = '';
-  if (G.phase === 'pret') {
-    corps = `<div class="carte"><span class="coin">🐑</span><p class="message" style="font-size:18px">Au tour de</p><p class="phrase">${G.coop ? 'tout le monde' : nomEq(G.tour)}</p></div>`;
-    bas = jeJoue || H ? `<button class="btn" data-a="tirer" style="font-size:20px">🃏 Tirer une carte</button>` : `<p class="message">On attend que l’équipe tire une carte…</p>`;
-  } else if (G.phase === 'repondre') {
-    corps = `${moutons(G.gain)}<div class="carte"><span class="coin">🐑</span><p class="phrase">${esc(G.phrase)}</p></div>${G.fin ? '<div class="chrono"><i id="barreP"></i></div>' : ''}`;
-    if (jeJoue && !G.reponses[moi]) saisie = `<div class="saisie"><input id="rep" maxlength="40" placeholder="Ta réponse…" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button class="btn" data-a="validerRep">✅ Valider en secret</button></div>`;
-    else saisie = `<p class="message">${jeJoue ? '🤫 Réponse envoyée ! On attend les autres…' : `👀 ${nomEq(G.tour)} réfléchi${actif.length > 1 ? 'ssent' : 't'}…`}</p><div class="attente">${actif.map(k => `<span>${G.reponses[k] ? '✅' : '⏳'} ${nom(k)}</span>`).join('')}</div>`;
-  } else if (G.phase === 'revele') {
-    const r = G.resultat;
-    corps = `<div class="carte"><span class="coin">🐑</span><p class="phrase">${esc(G.phrase)}</p></div>
-      <div class="reps">${actif.map(k => `<div class="rep"><small>${nom(k)}</small><b>${G.reponses[k] ? esc(G.reponses[k]) : '…rien !'}</b></div>`).join('')}</div>
-      <p class="verdict ${r === 'pareil' ? 'ok' : r === 'rate' ? 'non' : ''}">${r === 'pareil' ? 'PAREIL ! 🐑' : r === 'rate' ? 'RATÉ ! 💥' : 'Presque… 🤔'}</p>${moutons(G.gain)}`;
-    const decide = jeJoue || H;
-    if (r === 'doute') bas = decide ? `<p class="message">C’est la même idée ?</p><div class="ligne2"><button class="btn vertb" data-a="trancher" data-v="1">✅ Pareil</button><button class="btn rouge" data-a="trancher" data-v="0">❌ Pas pareil</button></div>` : '<p class="message">L’équipe décide si c’est pareil…</p>';
-    else if (r === 'pareil') bas = decide ? `<div class="ligne2"><button class="btn" data-a="continuer">🎲 Continuer</button><button class="btn vertb" data-a="abri">🏠 À l’abri (+${G.gain})</button></div><p class="message" style="font-size:13px">Continuer rapporte une carte de plus… mais une erreur fait tout perdre !</p>` : '<p class="message">L’équipe choisit : continuer ou mettre à l’abri ?</p>';
-    else bas = decide ? `<button class="btn" data-a="suivant">➡️ ${G.coop ? 'Tour suivant' : 'À l’équipe suivante'}</button>` : '<p class="message">On passe à la suite…</p>';
-  } else if (G.phase === 'termine') {
-    if (G.coop) corps = `<div class="carte"><p class="phrase">🐑 ${G.scores[0]} cartes !</p><p class="message">Meilleure série : ${G.meilleureSerie}. ${G.scores[0] >= 20 ? 'Vous êtes un vrai troupeau ! 🏆' : G.scores[0] >= 10 ? 'Belle complicité !' : 'Il faut encore apprendre à brouter ensemble 😄'}</p></div>`;
-    else { const m = Math.max(...G.scores), g = G.scores.map((s, i) => s === m ? i : -1).filter(i => i >= 0); corps = `<div class="carte"><p class="message">🏆 Victoire de</p><p class="phrase">${g.map(nomEq).join(' et ')}</p><p class="message">avec ${m} cartes !</p></div>`; }
-    bas = H ? '<button class="btn vert" data-a="nouvelle">🔁 Nouvelle partie</button>' : '<p class="message">L’hôte peut relancer une partie.</p>';
-  }
-  zone('corps', corps); zone('saisie', saisie); zone('bas', bas);
-  zone('journal', esc(G.journal[0] || ''));
-  const champ = $('#rep'); if (champ && document.activeElement !== champ && !champ.dataset.vu) { champ.dataset.vu = 1; setTimeout(() => champ.focus(), 100); }
-  majChrono();
+/* ----- les vrais sons enregistrés (bêlement, applaudissements, victoire) ----- */
+const tampons = {};
+function chargerSons() {
+  const a = audio(); if (!a || !window.SONS) return;
+  Object.entries(SONS).forEach(([nom, fichier]) => {
+    if (tampons[nom]) return; tampons[nom] = 'en cours';
+    fetch(fichier).then(r => r.arrayBuffer()).then(o => new Promise((ok, ko) => a.decodeAudioData(o, ok, ko))).then(s => { tampons[nom] = s; }).catch(() => { delete tampons[nom]; });
+  });
 }
-function majChrono() { const E = etatCourant(), b = $('#barreP'); if (!E || !E.G || !b || !E.G.fin) return; b.style.width = Math.max(0, 100 * (E.G.fin - Date.now()) / (E.G.regles.temps * 1000)) + '%'; }
-setInterval(majChrono, 250);
-// un « bêêê » de mouton synthétisé
-function beee() { const a = audio && audio(); if (!a) return; const t = a.currentTime, o = a.createOscillator(), g = a.createGain(), v = a.createOscillator(), vg = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.linearRampToValueAtTime(360, t + .6); v.frequency.value = 22; vg.gain.value = 18; v.connect(vg).connect(o.frequency); const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 2; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.12, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.connect(f).connect(g).connect(a.destination); o.start(t); v.start(t); o.stop(t + .7); v.stop(t + .7); }
-const son = {
-  carte: () => { bruit(.06, 1500, .5); bip(700, .06, .05, 'triangle', .05); },
-  pareil: () => { beee(); [659, 784, 988].forEach((f, k) => bip(f, .1, .06, 'triangle', .2 + k * .08)); },
-  rate: () => { bip(200, .4, .09, 'sawtooth'); bip(150, .5, .07, 'square', .15); },
-  abri: () => [523, 659, 784, 1047].forEach((f, k) => bip(f, .12, .07, 'square', k * .09)),
-  repondu: () => bip(880, .05, .04, 'sine'),
-  victoire: () => [523, 659, 784, 1047, 784, 1047].forEach((f, k) => bip(f, .2, .1, 'square', k * .12))
-};
+let lecture = null;
+function jouerSon(nom, volume = 1) {
+  const a = audio(); if (!a) return; const s = tampons[nom]; if (!s || s === 'en cours') { chargerSons(); return; }
+  if (lecture) { try { lecture.stop(); } catch (e) {} }
+  const l = a.createBufferSource(), g = a.createGain(); l.buffer = s; g.gain.value = volume; l.connect(g).connect(a.destination); l.start(); lecture = l;
+}
+document.addEventListener('click', chargerSons, { capture: true });
+
+/* ----- l'écran de jeu ----- */
+let decalage = 0; // l'écart entre l'horloge de l'hôte et la nôtre, pour un compte à 3 bien synchronisé
+function ecranJeu(E) {
+  const G = E.G, P = monPrive() || {}, moi = P.k ?? monIndex(G);
+  if (G.maintenant) decalage = G.maintenant - Date.now();
+  if (H) decalage = 0;
+  if (squelette !== 'mm' || !$('#zoneMM')) {
+    squelette = 'mm'; zonesVues = {};
+    $('#app').innerHTML = `<div class="mm-haut"><button class="mm-menu" data-a="menuMM" aria-label="Menu">≡</button><div id="scoresMM"></div></div><div id="bandeauMM"></div><div id="zoneMM"></div><div id="victMM"></div>`;
+  }
+  const eq = G.equipes[G.tour], monEq = G.equipes.findIndex(e => e.membres.includes(moi)), actif = eq.membres.includes(moi), peut = actif || !!H;
+  const obj = +G.regles.objectif, nom = k => k === moi ? 'Toi' : esc(G.joueurs[k].nom);
+  const pastilles = (s, e) => { let h = ''; for (let k = 0; k < obj; k++) h += `<i class="${k < s ? 'p' : k < s + e ? 'e' : ''}"></i>`; return h; };
+  zone('scoresMM', G.equipes.map((e, i) => `<div class="eqm ${i === G.tour ? 'act' : ''} ${i === monEq ? 'moi' : ''}" style="--c:${COULEURS_EQ[i % 6]}"><b>${esc(e.nom)}</b><span class="pts" aria-label="${e.score} points">${pastilles(e.score, i === G.tour ? G.enJeu : 0)}</span></div>`).join(''));
+  zone('bandeauMM', `<span style="--c:${COULEURS_EQ[G.tour % 6]}"></span>${actif ? 'À vous de jouer' : 'C’est au tour de'}<b>${esc(eq.nom)}</b><small>${eq.membres.map(nom).join(' & ')}</small>`);
+  $('#bandeauMM').style.setProperty('--c', COULEURS_EQ[G.tour % 6]);
+  const c = G.carte, pts = n => n > 1 ? `${n} points` : `${n} point`, ecrit = G.regles.mode === 'ecrit';
+  const attendre = t => `<p class="attendre">${t}</p>`;
+  const reponsesHTML = () => ecrit && Object.keys(G.reponses).length && G.reponses[eq.membres[0]] !== true ? `<div class="reps">${eq.membres.map(k => `<div><small>${nom(k)}</small><b>${G.reponses[k] ? esc(G.reponses[k]) : '…'}</b></div>`).join('')}</div>` : '';
+  const saisie = () => {
+    if (!ecrit) return '';
+    if (actif && !G.reponses[moi]) return `<div class="saisieMM"><input id="repMM" maxlength="40" placeholder="Ta réponse, en secret…" autocomplete="off" enterkeyhint="send"><button class="btn" data-a="repMM">Valider</button></div>`;
+    return attendre(eq.membres.map(k => `${G.reponses[k] ? '✅' : '⏳'} ${nom(k)}`).join(' &nbsp; '));
+  };
+  let h = '';
+  switch (G.phase) {
+    case 'tirer':
+      h = `<div class="cartem dos">${MOUTON()}<p class="titre">Prêts&nbsp;?</p><p class="aide" style="opacity:.8">${actif ? (ecrit ? 'Vous écrirez chacun votre réponse en secret.' : 'Mettez-vous face à face avec ton binôme.') : 'Regardez bien leurs têtes…'}</p></div>`;
+      h += peut ? `<button class="btn" data-a="tirerMM">Tirer une carte</button>` : attendre(`${esc(eq.nom)} va tirer une carte…`);
+      break;
+    case 'carte': case 'decompte': case 'verdict':
+      if (c.flash) break;
+      h = `<div class="cartem"><span class="cat">${esc(c.cat)}</span><p class="theme">${esc(c.texte)}</p><p class="aide">${G.phase === 'verdict' ? 'Alors, vous avez dit le même mot&nbsp;?' : ecrit ? 'Écrivez chacun votre réponse, sans vous concerter…' : 'Réfléchissez chacun dans votre tête, sans rien dire…'}</p></div>`;
+      if (G.phase === 'carte') h += ecrit ? saisie() + (peut ? `<button class="lien" data-a="changerMM">Changer de carte</button>` : '') : peut ? `<button class="btn" data-a="goMM">1, 2, 3… Mouton&nbsp;!</button><button class="lien" data-a="changerMM">Changer de carte</button>` : attendre('Ils réfléchissent en silence…');
+      if (G.phase === 'verdict') h += reponsesHTML() + (peut ? `<div class="duo"><button class="btn vert" data-a="okMM">Pareil&nbsp;!</button><button class="btn rose" data-a="koMM">Raté</button></div>` : attendre('Alors, pareil ou pas ?'));
+      break;
+    case 'flashIntro':
+      h = `<div class="cartem flash"><span class="cat">Carte Flash</span><p class="gros">FLASH&nbsp;!</p><p class="theme" style="font-size:26px">4 thèmes d'affilée, du tac au tac</p><p class="aide" style="opacity:.9">Les 4 réussis = 2 points. Une seule erreur et le tour est perdu.</p></div>`;
+      h += peut ? `<button class="btn" data-a="flashGoMM">On y va&nbsp;!</button>` : attendre('Carte Flash ! Accrochez-vous…');
+      break;
+    case 'choix':
+      h = `<div class="cartem ok"><p class="gros">Mouton&nbsp;!</p>${MOUTON()}<p class="theme" style="font-size:28px">${pts(G.enJeu)} en jeu</p></div>${reponsesHTML()}`;
+      h += peut ? `<button class="btn" data-a="encaisserMM">Encaisser ${pts(G.enJeu)}</button><button class="btn blanc" data-a="encoreMM">On tente une autre carte&nbsp;!</button><p class="risque">Si vous ratez la suivante, vous perdez ces ${pts(G.enJeu)}.</p>` : attendre('Vont-ils encaisser ou tenter le coup ?');
+      break;
+    case 'rate':
+      h = `<div class="cartem ko"><p class="gros">Bêêêê&nbsp;!</p>${MOUTON('transform:scaleX(-1) rotate(8deg)')}<p class="theme" style="font-size:28px">Raté…</p><p class="aide">${G.perdus ? `Vous perdez les ${pts(G.perdus)} de ce tour.` : 'Pas de point perdu, ouf.'}</p></div>${reponsesHTML()}`;
+      h += peut ? `<button class="btn" data-a="suivanteMM">Équipe suivante</button>` : attendre('Au tour de l’équipe suivante…');
+      break;
+  }
+  // la carte Flash en cours
+  if (c && c.flash && ['flash', 'verdict', 'decompte'].includes(G.phase)) {
+    h = `<div class="cartem flash"><span class="cat">Flash ${Math.min(G.flashI + 1, 4)} / 4</span><div class="avance">${[0, 1, 2, 3].map(k => `<i class="${k < G.flashI ? 'f' : ''}"></i>`).join('')}</div><p class="theme">${esc(c.themes[Math.min(G.flashI, 3)])}</p></div>`;
+    if (G.phase === 'verdict') h += reponsesHTML() + (peut ? `<div class="duo"><button class="btn vert" data-a="okMM">Pareil&nbsp;!</button><button class="btn rose" data-a="koMM">Raté</button></div>` : attendre('Alors, pareil ou pas ?'));
+    else if (ecrit && !G.decompte) h += saisie();
+    else h += `<p class="risque" style="font-size:17px;opacity:1">Prêts… ça part tout seul&nbsp;!</p>`;
+  }
+  zone('zoneMM', h);
+  // la victoire
+  if (G.phase === 'termine') {
+    const g = G.equipes[G.vainqueur];
+    zone('victMM', `<div class="vict"><p class="couronne">Et les vainqueurs sont…</p><svg class="hero2" aria-hidden="true"><use href="#mouton"/></svg><h2>${esc(g.nom)}</h2><p style="margin:0;opacity:.8">${g.membres.map(nom).join(' & ')}</p>
+      <div class="recap">${[...G.equipes].sort((a, b) => b.score - a.score).map(e => `<div><span>${esc(e.nom)}</span><b>${e.score} pts</b></div>`).join('')}</div>
+      ${H ? '<button class="btn jaune" data-a="nouvelle">Revanche&nbsp;!</button>' : '<p class="note" style="color:#fff">L’hôte peut lancer la revanche.</p>'}<button class="btn blanc petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Accueil</button></div>`);
+  } else zone('victMM', '');
+  const champ = $('#repMM'); if (champ && !champ.dataset.vu) { champ.dataset.vu = 1; setTimeout(() => champ.focus(), 120); }
+}
+
+/* ----- le compte « 1, 2, 3… MOUTON ! » en plein écran, synchronisé ----- */
+let etapeVue = -1, compteVu = null;
+setInterval(() => {
+  const E = etatCourant(), v = $('#decompteMM'); if (!v) return;
+  const D = E && E.G && E.G.decompte;
+  if (!D) { if (v.classList.contains('on')) { v.classList.remove('on'); v.innerHTML = ''; } etapeVue = -1; compteVu = null; return; }
+  const t = Date.now() + decalage - D.debut, etape = t < 0 ? -1 : Math.min(4, Math.floor(t / D.pas));
+  if (compteVu !== D.debut) { compteVu = D.debut; etapeVue = -1; }
+  if (etape < 0 || etape === etapeVue) return;
+  etapeVue = etape;
+  if (etape >= 4) { v.classList.remove('on'); v.innerHTML = ''; return; }
+  v.classList.add('on'); v.innerHTML = `<span class="${etape === 3 ? 'mot' : ''}">${['1', '2', '3', 'MOUTON !'][etape]}</span>`;
+  if (etape < 3) { bip(660, .12, .18, 'square'); vibrer(40); } else { bip(990, .4, .18, 'square'); vibrer(180); }
+}, 40);
+
+/* ----- les réactions : sons et confettis ----- */
 function reagir(E, evts) {
   const G = E.G, moi = monIndex(G);
   evts.forEach(e => {
-    if (e.k === 'carte') son.carte();
-    else if (e.k === 'repondu') son.repondu();
-    else if (e.k === 'pareil') { son.pareil(); vibrer([40, 30, 40]); }
-    else if (e.k === 'rate') { son.rate(); vibrer(200); }
-    else if (e.k === 'abri') { son.abri(); confettis(40); }
-    else if (e.k === 'tour' && G.equipes[e.e].includes(moi)) { vibrer(80); bip(880, .1, .07, 'sine'); }
-    else if (e.k === 'fin') { son.victoire(); confettis(); }
+    if (e.k === 'pareil') { jouerSon('bravo', .6); confettis(70); vibrer([60, 40, 60]); }
+    else if (e.k === 'rate') { jouerSon('beee', 1); vibrer([200, 80, 200]); }
+    else if (e.k === 'encaisse') { jouerSon('bravo', 1); confettis(140); }
+    else if (e.k === 'victoire') { setTimeout(() => { jouerSon('victoire', 1); confettis(260); setTimeout(() => confettis(200), 1200); }, 300); }
+    else if (e.k === 'tour' && G.equipes[e.e].membres.includes(moi)) { vibrer(80); bip(880, .1, .07, 'sine'); }
+    else if (e.k === 'carte') bruit(.06, 1500, .5);
   });
 }
-function envoyerReponse() { const c = $('#rep'); if (!c) return; const t = c.value.trim(); if (!t) { alerte('Écris une réponse'); return; } c.blur(); agir('repondre', { t }); }
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'rep') envoyerReponse(); });
+function envoyerRep() { const c = $('#repMM'); if (!c) return; const t = c.value.trim(); if (!t) return alerte('Écris une réponse'); c.blur(); agir('repondre', { t }); }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'repMM') envoyerRep(); });
 const ACTIONS_JEU = {
-  tirer: () => agir('tirer'),
-  validerRep: envoyerReponse,
-  trancher: b => agir('trancher', { pareil: b.dataset.v === '1' }),
-  continuer: () => agir('continuer'),
-  abri: () => agir('abri'),
-  suivant: () => agir('suivant')
+  paquet: b => {
+    const o = H.opt, k = b.dataset.k; o.paquets = Object.assign({}, OPT_DEFAUT.paquets, o.paquets); o.paquets[k] = o.paquets[k] === false;
+    if (!Object.keys(o.paquets).some(c => o.paquets[c] !== false && (c !== 'perso' || (o.perso || []).length))) o.paquets[k] = true; // toujours au moins un paquet
+    bip(700, .05); const sc = scrollY; rendreSalon(); diffuser(); scrollTo(0, sc);
+  },
+  tirerMM: () => agir('tirer'), encoreMM: () => agir('encore'), changerMM: () => agir('changer'), goMM: () => agir('go'), flashGoMM: () => agir('flashGo'),
+  okMM: () => agir('ok'), koMM: () => agir('ko'), encaisserMM: () => agir('encaisser'), suivanteMM: () => agir('suivante'), repMM: envoyerRep,
+  menuMM: () => fenetre(`<h3>Pause</h3><button class="btn" data-a="fermer">Reprendre</button><button class="btn blanc petit" data-a="regles">Les règles</button><button class="btn rose petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Quitter la partie</button>`)
 };
 
 /* =====================================================================

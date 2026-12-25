@@ -5,9 +5,12 @@ Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
 ## Pareil Pareil (`pareil-pareil/`)
 
-- `phrases.js` : 253 phrases originales à compléter.
-- `moteur.js` : le jeu se joue par équipes de 2 (une équipe de 3 si le nombre est impair), ou tous ensemble à 2 ou 3 joueurs. Chaque membre de l’équipe écrit sa réponse en secret, puis tout est dévoilé d’un coup. La comparaison ne tient pas compte des majuscules, accents, articles et pluriels ; si c’est « presque pareil », l’équipe ou l’hôte tranche. Après une réussite, on choisit entre continuer et mettre ses cartes à l’abri ; une erreur fait perdre les cartes du tour. Il y a un minuteur au choix. La partie se joue en 10, 15 ou 20 cartes (ou en tours en mode coopératif).
-- `index.html` : un décor de pré, les réponses qui se retournent, un « bêêê » de mouton quand c’est pareil, et chacun joue sur son téléphone.
+La version en ligne (chacun sur son téléphone) du jeu « un seul téléphone » : mêmes règles, mêmes cartes, même look jaune, noir et blanc avec le mouton cartoon.
+
+- `cartes.js` : les 5 paquets (Tout public, Entre potes, Culture pop, Jurons & expressions, Absurde) et les cartes Flash.
+- `sons.js` : les vrais sons enregistrés (bêlement, applaudissements, fanfare de victoire).
+- `moteur.js` : les équipes de deux sont tirées au sort (une équipe de 3 si le nombre est impair ; tous ensemble à 2 ou 3). Le compte « 1, 2, 3… MOUTON ! » est synchronisé sur tous les téléphones. Un même mot met 1 point en jeu, et l’équipe choisit entre encaisser et tenter une autre carte ; une erreur fait perdre les points du tour. Une carte Flash (1 chance sur 6) enchaîne 4 thèmes et rapporte 2 points. La partie se joue en 5, 7 ou 10 points, en répondant à voix haute (même pièce) ou par écrit en secret (à distance, avec validation automatique si c’est identique).
+- `index.html` : les pastilles de score, le bandeau de l’équipe, le compte à 3 en plein écran, les cartes perso de l’hôte, les confettis et l’écran de victoire avec la revanche.
 
 ## Invasion galactique (`invasion-galactique/`)
 

@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Jeu de l’oie (`jeu-oie/`)
+
+- `moteur.js` : les règles traditionnelles. Les oies font rejouer la même distance, le pont mène à 12, l’hôtellerie fait passer 2 tours, le puits et la prison retiennent jusqu’à ce qu’un autre joueur arrive, le labyrinthe renvoie à 30 et la mort au départ. Le premier lancer 6+3 envoie en 26, et 5+4 en 53. Il faut arriver pile sur la 63, sinon on recule d’autant. Celui qui tombe sur une case occupée échange sa place avec l’autre pion (selon le réglage). On joue avec 1 ou 2 dés.
+- `index.html` : le plateau est une spirale de 8×8 qui finit au centre. Le pion avance case par case, les dés roulent et un message explique chaque case spéciale. On joue de 2 à 6, en ligne ou avec des robots.
+
 ## Reversi (`reversi/`)
 
 - `moteur.js` : la règle du Reversi (le même jeu qu’Othello, sous son nom libre). Le joueur qui ne peut pas jouer passe, et la partie s’arrête quand plus personne ne peut poser. Plateaux 6×6, 8×8 ou 10×10, et variante « qui perd gagne ». L’ordinateur utilise une recherche alpha-bêta qui tient compte de la valeur des cases (les coins avant tout) et du nombre de coups possibles, en 3 niveaux.

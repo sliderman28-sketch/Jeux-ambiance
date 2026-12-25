@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Rami (`rami/`)
+
+- `moteur.js` : Rami 51 à la française, avec 2 jeux de cartes et 4 jokers, 13 cartes chacun. On pioche ou on prend la défausse (la carte prise doit être posée dans le tour). Les combinaisons sont des suites (A-2-3 ou D-R-A) et des séries de couleurs différentes. Pour ouvrir, il faut 51 points, 30 points ou rien selon le réglage. Ensuite on peut compléter toutes les combinaisons de la table et récupérer un joker en posant la vraie carte. En fin de manche, chacun paie les cartes restées en main, et le rami sec double les points. On choisit 1 joker par combinaison ou autant qu’on veut, et une partie aux points ou en nombre de manches. Les robots cherchent la meilleure façon de poser leurs cartes.
+- `index.html` : on touche ses cartes pour les choisir, et le jeu dit tout de suite si elles forment une suite ou une série. On touche une combinaison de la table pour la compléter. La main se trie par couleur ou par valeur, et un récapitulatif de fin de manche montre les cartes de chacun. On joue de 2 à 6, en ligne ou contre des robots.
+
 ## 2048 (`2048/`)
 
 On fait glisser les tuiles du doigt (ou avec les flèches du clavier), avec des animations de glissement et de fusion. Le plateau va de 3×3 à 6×6. Le bouton « annuler » peut être illimité, limité à un coup ou désactivé. Le jeu garde un record par taille, propose un thème sombre et reprend la partie en cours ; après 2048, on peut continuer.

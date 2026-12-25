@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f6f1e7">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Sudoku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un carnet de papier crème et une encre bleue ===== */
+:root{--papier:#f6f1e7;--encre:#1f2a44;--bleu:#2f5bd3;--clair:#e3ebff;--meme:#c9d8ff;--rouge:#d63c3c;--trait:#1f2a44;--fin:#b9b2a3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none}
+body{color:var(--encre);font:15px/1.35 Inter,system-ui,sans-serif;font-weight:600;-webkit-user-select:none;user-select:none;min-height:100dvh;background:var(--papier)}
+body.sombre{--papier:#14181f;--encre:#e7ecf7;--bleu:#7fa2ff;--clair:#1f2a44;--meme:#2c3d6b;--trait:#c9d2e6;--fin:#3a4252}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:900;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{flex:1;font-size:24px}
+.rond{width:40px;height:40px;border-radius:50%;background:rgba(127,127,127,.15);display:grid;place-items:center;font-size:17px;flex:none;color:inherit;text-decoration:none}
+.infos{display:flex;justify-content:space-between;font-size:13px;opacity:.85;padding:0 4px}
+.infos b{color:var(--bleu)}
+.grille{display:grid;aspect-ratio:1;width:100%;border:3px solid var(--trait);border-radius:6px;overflow:hidden;background:var(--papier)}
+.cs{position:relative;display:grid;place-items:center;border-right:1px solid var(--fin);border-bottom:1px solid var(--fin);font-size:clamp(20px,6.6vw,32px);font-weight:600;color:var(--bleu);aspect-ratio:1}
+.cs.donne{color:var(--encre);font-weight:800}
+.cs.bd{border-right:2.5px solid var(--trait)}.cs.bb{border-bottom:2.5px solid var(--trait)}
+.cs.zone{background:var(--clair)}
+.cs.meme{background:var(--meme)}
+.cs.sel{background:var(--bleu)!important;color:#fff!important}
+.cs.faux{color:var(--rouge)!important}
+.cs.sel.faux{background:var(--rouge)!important;color:#fff!important}
+.cs.diag::before{content:"";position:absolute;inset:0;background:rgba(214,60,60,.07);pointer-events:none}
+.cs.anim{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.18)}}
+.cs.vague{animation:vague .6s}
+@keyframes vague{40%{background:#ffe066;transform:scale(1.08)}}
+.notes{position:absolute;inset:1px;display:grid;font-size:clamp(8px,2.4vw,12px);font-weight:700;color:#7a7f8c;line-height:1}
+.notes span{display:grid;place-items:center}
+.notes span.meme{color:var(--bleu);font-weight:900}
+.outils{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.outil{display:grid;justify-items:center;gap:2px;font-size:12px;opacity:.85;padding:4px 0;border-radius:12px}
+.outil i{font-style:normal;font-size:22px}
+.outil.on{background:var(--bleu);color:#fff;opacity:1}
+.outil .badge{font-size:10px;font-weight:900}
+.pave{display:grid;gap:5px}
+.pave button{background:rgba(127,127,127,.12);border-radius:12px;font-family:Fraunces,serif;font-size:30px;font-weight:700;color:var(--bleu);padding:6px 0 2px;display:grid;justify-items:center}
+.pave button small{font-family:Inter;font-size:10px;opacity:.6;color:var(--encre)}
+.pave button.fini{opacity:.2;pointer-events:none}
+.pave.notes-on button{color:#7a7f8c;font-size:22px}
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;border-radius:16px;background:var(--bleu);color:#fff;font-weight:800;font-size:16px;text-align:center}
+.btn.clair{background:rgba(127,127,127,.15);color:inherit}
+.btn.petit{min-height:40px;font-size:14px}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.voile.on{display:flex}
+.fen{background:var(--papier);border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:88dvh;overflow:auto;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.fen h3{font-size:26px}
+.fen p{margin:0}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix span{width:100%;font-size:13px;opacity:.75}
+.choix button{padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.13);font-size:14px}
+.choix button.on{background:var(--bleu);color:#fff}
+.note{font-size:13px;opacity:.75}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.stats div{background:rgba(127,127,127,.12);border-radius:12px;padding:8px 4px;font-size:12px}
+.stats b{display:block;font-size:19px;color:var(--bleu)}
+.alerte{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:14px;z-index:60;display:none;font-size:14px;text-align:center;max-width:90%}
+.pause{position:absolute;inset:0;display:grid;place-items:center;background:var(--papier);font-size:20px;z-index:5}
+.boite{position:relative}
+canvas#toile{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div class="alerte" id="alerte"></div>
+<canvas id="toile"></canvas>
+<script>
+/* =====================================================================
+   SUDOKU — grilles créées à la demande, chacune avec une seule solution
+   Variantes : classique 9 × 9, mini 6 × 6, Sudoku X (diagonales)
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let reglages = Object.assign({ v: 'classique', niveau: 'moyen', erreurs: true, sombre: false }, charger('su_reglages', {}));
+document.body.classList.toggle('sombre', !!reglages.sombre);
+const VARIANTES = { classique: 'Classique 9×9', mini: 'Mini 6×6', x: 'Sudoku X' };
+const NIVEAUX = { facile: '🌱 Facile', moyen: '🌿 Moyen', difficile: '🌳 Difficile', expert: '🔥 Expert' };
+
+/* ----- la forme de la grille : lignes, colonnes, carrés (et diagonales pour le Sudoku X) ----- */
+function forme(v) {
+  const N = v === 'mini' ? 6 : 9, bh = v === 'mini' ? 2 : 3, bw = 3; // hauteur et largeur d'un carré
+  const unites = [];
+  for (let r = 0; r < N; r++) unites.push(Array.from({ length: N }, (_, c) => r * N + c));
+  for (let c = 0; c < N; c++) unites.push(Array.from({ length: N }, (_, r) => r * N + c));
+  for (let br = 0; br < N; br += bh) for (let bc = 0; bc < N; bc += bw) { const u = []; for (let r = 0; r < bh; r++) for (let c = 0; c < bw; c++) u.push((br + r) * N + bc + c); unites.push(u); }
+  if (v === 'x') { unites.push(Array.from({ length: N }, (_, k) => k * N + k)); unites.push(Array.from({ length: N }, (_, k) => k * N + N - 1 - k)); }
+  // pour chaque case, la liste des cases qui « la voient » (même ligne, colonne, carré…)
+  const voisins = Array.from({ length: N * N }, () => new Set());
+  unites.forEach(u => u.forEach(a => u.forEach(b => a !== b && voisins[a].add(b))));
+  return { N, bh, bw, unites, voisins: voisins.map(s => [...s]) };
+}
+
+/* ----- le solveur : trouve les solutions (on s'arrête dès qu'il y en a 2) ----- */
+function resoudre(g, F, limite = 2, melanger = false) {
+  const N = F.N, grille = g.slice(); let nb = 0, premiere = null;
+  const possibles = i => { const pris = new Set(F.voisins[i].map(j => grille[j])); const p = []; for (let v = 1; v <= N; v++) if (!pris.has(v)) p.push(v); return p; };
+  (function chercher() {
+    if (nb >= limite) return;
+    // on choisit la case vide qui a le moins de possibilités
+    let meilleure = -1, opts = null;
+    for (let i = 0; i < N * N; i++) if (!grille[i]) { const p = possibles(i); if (!opts || p.length < opts.length) { meilleure = i; opts = p; if (p.length <= 1) break; } }
+    if (meilleure < 0) { nb++; if (!premiere) premiere = grille.slice(); return; }
+    if (melanger) opts.sort(() => Math.random() - .5);
+    for (const v of opts) { grille[meilleure] = v; chercher(); if (nb >= limite) break; }
+    grille[meilleure] = 0;
+  })();
+  return { nb, solution: premiere };
+}
+/* ----- fabriquer une grille : une solution au hasard, puis on enlève des chiffres
+   tant que la grille garde une seule solution ----- */
+function fabriquer(v, niveau) {
+  const F = forme(v), N = F.N;
+  const solution = resoudre(Array(N * N).fill(0), F, 1, true).solution;
+  const cible = N === 6 ? { facile: 18, moyen: 14, difficile: 12, expert: 10 }[niveau] : { facile: 40, moyen: 33, difficile: 28, expert: 24 }[niveau];
+  const g = solution.slice();
+  const ordre = Array.from({ length: N * N }, (_, i) => i).sort(() => Math.random() - .5);
+  let restants = N * N;
+  for (const i of ordre) {
+    if (restants <= cible) break;
+    const garde = g[i]; g[i] = 0;
+    if (resoudre(g, F, 2).nb !== 1) g[i] = garde; else restants--;
+  }
+  return { g, solution };
+}
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .08, vol = .05, type = 'sine', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+const son = { pose: () => bip(660, .06), note: () => bip(990, .04, .03), faux: () => bip(170, .18, .07, 'square'), unite: () => [784, 988, 1175].forEach((f, k) => bip(f, .1, .05, 'triangle', k * .06)), victoire: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => bip(f, .2, .07, 'triangle', k * .12)) };
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+
+/* ----- la partie ----- */
+let P = null, F = null, sel = -1, modeNotes = false, histo = [], enPause = false, chrono = null;
+function nouvellePartie() {
+  fermer();
+  $('#app').innerHTML = '<div style="margin:auto;text-align:center"><h2>✏️ Je prépare ta grille…</h2></div>';
+  setTimeout(() => {
+    const { g, solution } = fabriquer(reglages.v, reglages.niveau);
+    F = forme(reglages.v);
+    P = { v: reglages.v, niveau: reglages.niveau, donnee: g, valeurs: g.slice(), solution, notes: Array.from({ length: F.N * F.N }, () => []), erreurs: 0, indices: 0, duree: 0, fini: false };
+    sel = -1; histo = []; modeNotes = false; enPause = false;
+    const s = stats(); s.jouees++; sauverStats(s);
+    rendre(true); demarrer();
+  }, 30);
+}
+function demarrer() { clearInterval(chrono); chrono = setInterval(() => { if (!P || P.fini || enPause || document.hidden) return; P.duree += 1000; majInfos(); }, 1000); }
+const mmss = ms => { const s = Math.floor(ms / 1000); return (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); };
+const cleStats = () => 'su_stats_' + (P ? P.v + P.niveau : reglages.v + reglages.niveau);
+const stats = () => charger(cleStats(), { jouees: 0, gagnees: 0, meilleur: 0 });
+const sauverStats = s => sauver(cleStats(), s);
+
+function memoriser() { histo.push(JSON.stringify({ valeurs: P.valeurs, notes: P.notes })); if (histo.length > 300) histo.shift(); }
+function poserChiffre(n) {
+  if (!P || P.fini || sel < 0 || P.donnee[sel] || enPause) return;
+  if (modeNotes) {
+    if (P.valeurs[sel]) return;
+    memoriser(); const l = P.notes[sel], k = l.indexOf(n); if (k >= 0) l.splice(k, 1); else { l.push(n); l.sort(); } son.note();
+    return rendre();
+  }
+  if (P.valeurs[sel] === n) return;
+  memoriser(); P.valeurs[sel] = n; P.notes[sel] = [];
+  if (n !== P.solution[sel]) { P.erreurs++; son.faux(); vibrer(60); }
+  else {
+    son.pose();
+    // les notes de ce chiffre disparaissent des cases voisines
+    F.voisins[sel].forEach(j => { const k = P.notes[j].indexOf(n); if (k >= 0) P.notes[j].splice(k, 1); });
+    // une ligne, colonne ou un carré terminé fait une petite vague
+    const finies = F.unites.filter(u => u.includes(sel) && u.every(i => P.valeurs[i] === P.solution[i]));
+    if (finies.length) { vague = new Set(finies.flat()); setTimeout(son.unite, 80); }
+  }
+  anime = sel;
+  verifierFin(); rendre();
+}
+function effacer() { if (!P || P.fini || sel < 0 || P.donnee[sel]) return; if (!P.valeurs[sel] && !P.notes[sel].length) return; memoriser(); P.valeurs[sel] = 0; P.notes[sel] = []; bip(400, .05); rendre(); }
+function annuler() { if (!histo.length || P.fini) return; const h = JSON.parse(histo.pop()); P.valeurs = h.valeurs; P.notes = h.notes; bip(500, .05); rendre(); }
+function indice() {
+  if (!P || P.fini) return;
+  // on remplit la case choisie, ou sinon la case vide qui a le moins de possibilités
+  let i = sel >= 0 && !P.donnee[sel] && P.valeurs[sel] !== P.solution[sel] ? sel : -1;
+  if (i < 0) { let mini = 99; P.valeurs.forEach((v, k) => { if (v === P.solution[k]) return; const n = new Set(F.voisins[k].map(j => P.valeurs[j] === P.solution[j] ? P.valeurs[j] : 0)).size; if (F.N - n < mini) { mini = F.N - n; i = k; } }); }
+  if (i < 0) return;
+  memoriser(); P.valeurs[i] = P.solution[i]; P.notes[i] = []; P.indices++; sel = i; anime = i;
+  F.voisins[i].forEach(j => { const k = P.notes[j].indexOf(P.solution[i]); if (k >= 0) P.notes[j].splice(k, 1); });
+  bip(990, .1, .05, 'triangle'); verifierFin(); rendre();
+}
+// remplir toutes les notes possibles d'un coup
+function notesAuto() {
+  if (!P || P.fini) return; memoriser();
+  P.valeurs.forEach((v, i) => { if (v) return; const pris = new Set(F.voisins[i].map(j => P.valeurs[j])); P.notes[i] = []; for (let n = 1; n <= F.N; n++) if (!pris.has(n)) P.notes[i].push(n); });
+  bip(880, .08, .04); rendre();
+}
+function verifierFin() {
+  if (!P.valeurs.every((v, i) => v === P.solution[i])) return;
+  P.fini = true; sel = -1;
+  const s = stats(); s.gagnees++; const record = !s.meilleur || P.duree < s.meilleur; if (record) s.meilleur = P.duree; sauverStats(s);
+  sauver('su_partie', null);
+  setTimeout(() => { son.victoire(); confettis(); vibrer([60, 40, 60]); vague = new Set(P.valeurs.map((_, i) => i)); rendre(); }, 250);
+  setTimeout(() => fenetre(`<h3>🎉 Bravo !</h3><p>Grille ${NIVEAUX[P.niveau].toLowerCase()} terminée en <b>${mmss(P.duree)}</b>.<br>${P.erreurs} erreur${P.erreurs > 1 ? 's' : ''}, ${P.indices} indice${P.indices > 1 ? 's' : ''}.${record ? '<br>⭐ Nouveau record !' : ''}</p>${statsHTML()}<button class="btn" data-a="nouvelle">✏️ Nouvelle grille</button><button class="btn clair petit" data-a="menu">Changer de niveau</button>`), 1300);
+}
+
+/* ----- l'affichage ----- */
+let anime = -1, vague = null;
+function rendre(complet) {
+  if (!P) return;
+  const N = F.N;
+  if (complet || !$('#grille')) {
+    $('#app').innerHTML = `<div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><h2>Sudoku</h2><button class="rond" data-a="pause" aria-label="Pause" id="bPause">⏸</button><button class="rond" data-a="menu" aria-label="Menu">☰</button></div>
+      <div class="infos" id="infos"></div><div class="boite"><div class="grille" id="grille" style="grid-template-columns:repeat(${N},1fr)"></div></div>
+      <div class="outils" id="outils"></div><div class="pave" id="pave" style="grid-template-columns:repeat(${N === 6 ? 6 : 9},1fr)"></div>`;
+  }
+  majInfos();
+  const vs = sel >= 0 ? P.valeurs[sel] : 0, zoneSel = new Set(sel >= 0 ? F.voisins[sel] : []);
+  const diag = new Set(P.v === 'x' ? F.unites.slice(-2).flat() : []);
+  $('#grille').innerHTML = enPause ? `<div class="pause" style="grid-column:1/-1;grid-row:1/-1;aspect-ratio:1">⏸ Pause<br><button class="btn" style="width:auto;margin-top:12px" data-a="pause">▶ Reprendre</button></div>` : P.valeurs.map((v, i) => {
+    const r = Math.floor(i / N), c = i % N, cl = ['cs'];
+    if (c % F.bw === F.bw - 1 && c < N - 1) cl.push('bd');
+    if (r % F.bh === F.bh - 1 && r < N - 1) cl.push('bb');
+    if (P.donnee[i]) cl.push('donne');
+    if (diag.has(i)) cl.push('diag');
+    if (zoneSel.has(i)) cl.push('zone');
+    if (vs && v === vs) cl.push('meme');
+    if (i === sel) cl.push('sel');
+    if (v && reglages.erreurs && v !== P.solution[i]) cl.push('faux');
+    if (i === anime) cl.push('anim');
+    if (vague && vague.has(i)) cl.push('vague');
+    const notes = !v && P.notes[i].length ? `<div class="notes" style="grid-template-columns:repeat(3,1fr)">${Array.from({ length: N }, (_, k) => `<span class="${vs === k + 1 ? 'meme' : ''}">${P.notes[i].includes(k + 1) ? k + 1 : ''}</span>`).join('')}</div>` : '';
+    return `<button class="${cl.join(' ')}" data-a="case" data-i="${i}">${v || ''}${notes}</button>`;
+  }).join('');
+  anime = -1; vague = null;
+  $('#outils').innerHTML = `<button class="outil" data-a="annuler"><i>↩️</i>Annuler</button><button class="outil" data-a="effacer"><i>⌫</i>Effacer</button>
+    <button class="outil ${modeNotes ? 'on' : ''}" data-a="notes"><i>✏️</i>Notes ${modeNotes ? 'ON' : 'OFF'}</button><button class="outil" data-a="indice"><i>💡</i>Indice</button>`;
+  const compte = n => P.valeurs.filter((v, i) => v === n && v === P.solution[i]).length;
+  $('#pave').className = 'pave' + (modeNotes ? ' notes-on' : '');
+  $('#pave').innerHTML = Array.from({ length: N }, (_, k) => k + 1).map(n => `<button class="${compte(n) >= N ? 'fini' : ''}" data-a="chiffre" data-n="${n}">${n}<small>${N - compte(n)}</small></button>`).join('');
+}
+function majInfos() { const el = $('#infos'); if (el && P) el.innerHTML = `<span>${NIVEAUX[P.niveau]}</span><span>❌ <b>${P.erreurs}</b></span><span>⏱️ <b>${mmss(P.duree)}</b></span>`; }
+
+/* ----- le menu ----- */
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function statsHTML() { const s = stats(); return `<div class="stats"><div><b>${s.jouees}</b>commencées</div><div><b>${s.gagnees}</b>réussies</div><div><b>${s.meilleur ? mmss(s.meilleur) : '–'}</b>record</div></div>`; }
+function menu() {
+  const desc = { classique: 'Remplis la grille : chaque ligne, chaque colonne et chaque carré de 3 × 3 contient une seule fois les chiffres de 1 à 9.', mini: 'Une petite grille de 6 × 6 avec les chiffres de 1 à 6 (carrés de 2 × 3). Idéal pour débuter ou jouer vite.', x: 'Comme le classique, mais les deux grandes diagonales doivent aussi contenir les chiffres de 1 à 9 une seule fois.' };
+  const sauveP = P; P = null;
+  const h = `<h3>✏️ Sudoku</h3>${choixHTML('v', 'Grille', Object.entries(VARIANTES))}<p class="note">${desc[reglages.v]}</p>
+    ${choixHTML('niveau', 'Niveau', Object.entries(NIVEAUX))}
+    ${choixHTML('erreurs', 'Montrer les erreurs en rouge', [[true, 'Oui'], [false, 'Non']])}
+    ${choixHTML('sombre', 'Thème', [[false, '☀️ Clair'], [true, '🌙 Sombre']])}
+    <button class="btn" data-a="nouvelle">✏️ Nouvelle grille</button>
+    <p class="note">Statistiques (${VARIANTES[reglages.v]}, ${NIVEAUX[reglages.niveau]}) :</p>${statsHTML()}
+    <details><summary class="note">Comment jouer ?</summary><p class="note">👆 Touche une case, puis un chiffre. ✏️ <b>Notes</b> : écris des petits chiffres pour te souvenir des possibilités (touche longtemps ✏️ pour remplir toutes les notes automatiquement). 💡 <b>Indice</b> remplit une case. ↩️ <b>Annuler</b> revient en arrière. Le petit nombre sous chaque chiffre indique combien il en reste à placer.</p></details>
+    ${sauveP && !sauveP.fini ? '<button class="btn clair petit" data-a="fermer">Continuer la grille</button>' : ''}`;
+  P = sauveP; fenetre(h);
+}
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+
+/* ----- confettis ----- */
+const toile = $('#toile'), ctx2 = toile.getContext('2d'); let morceaux = [], animC = false;
+function confettis(n = 150) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = ['#2f5bd3', '#ffe066', '#d63c3c', '#5fd38d', '#1f2a44'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 5] });
+  if (!animC) { animC = true; requestAnimationFrame(boucleC); }
+}
+function boucleC() {
+  ctx2.clearRect(0, 0, toile.width, toile.height); morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.r += m.vr; ctx2.save(); ctx2.translate(m.x, m.y); ctx2.rotate(m.r); ctx2.fillStyle = m.c; ctx2.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx2.restore(); });
+  if (morceaux.length) requestAnimationFrame(boucleC); else { animC = false; ctx2.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ----- les touches ----- */
+let appuiLong = null;
+const actions = {
+  case: b => { if (enPause || P.fini) return; const i = +b.dataset.i; sel = sel === i ? -1 : i; rendre(); },
+  chiffre: b => poserChiffre(+b.dataset.n),
+  effacer, annuler, indice, menu, fermer,
+  notes: () => { if (appuiLong === 'fait') { appuiLong = null; return; } modeNotes = !modeNotes; bip(800, .04); rendre(); },
+  pause: () => { if (!P || P.fini) return; enPause = !enPause; rendre(); },
+  nouvelle: nouvellePartie,
+  opt: b => { const v = b.dataset.v; reglages[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; sauver('su_reglages', reglages); document.body.classList.toggle('sombre', !!reglages.sombre); bip(700, .05); menu(); if (P) rendre(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const f = actions[b.dataset.a]; if (f) f(b); });
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile' && P && !P.fini) fermer(); });
+// appui long sur « Notes » : toutes les notes possibles sont écrites d'un coup
+document.addEventListener('touchstart', e => { const b = e.target.closest('[data-a="notes"]'); if (!b) return; clearTimeout(appuiLong); appuiLong = setTimeout(() => { appuiLong = 'fait'; notesAuto(); vibrer(30); }, 600); }, { passive: true });
+document.addEventListener('touchend', () => { if (appuiLong !== 'fait') { clearTimeout(appuiLong); appuiLong = null; } });
+// avec un clavier : les chiffres, effacer, les flèches
+addEventListener('keydown', e => {
+  if (!P) return; const N = F.N;
+  if (/^[1-9]$/.test(e.key) && +e.key <= N) poserChiffre(+e.key);
+  else if (e.key === 'Backspace' || e.key === 'Delete') effacer();
+  else if (e.key.startsWith('Arrow')) { if (sel < 0) sel = 0; else { const d = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 }[e.key]; sel = (sel + d + N * N) % (N * N); } rendre(); }
+  else if (e.key === 'n') actions.notes();
+});
+// la grille en cours est gardée : on la retrouve en revenant
+const garder = () => { if (P && !P.fini) sauver('su_partie', P); };
+addEventListener('pagehide', garder); document.addEventListener('visibilitychange', () => document.hidden && garder());
+const reprise = charger('su_partie', null);
+if (reprise && reprise.solution) { P = reprise; F = forme(P.v); rendre(true); demarrer(); } else nouvellePartie();
+/*TEST*/
+</script>
+</body>
+</html>

@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Sudoku (`sudoku/`)
+
+Les grilles sont créées à la demande : le jeu tire une solution au hasard, puis retire des chiffres tant que la grille garde une seule solution, ce que vérifie un solveur. Trois grilles au choix (classique 9×9, mini 6×6, Sudoku X avec les diagonales) et 4 niveaux. On peut prendre des notes (un appui long les remplit automatiquement), demander un indice, annuler, voir ses erreurs, mettre en pause et passer au thème sombre. Le jeu garde les statistiques et les records, et la grille en cours est conservée.
+
 ## Solitaire (`solitaire/`)
 
 Klondike (pioche de 1 ou 3 cartes), FreeCell et Spider (1, 2 ou 4 couleurs), le tout dans un seul fichier `index.html`. Quand on touche une carte, elle va à la meilleure place possible. On peut annuler sans limite, demander un indice et tout ranger d’un coup. Le jeu compte le temps et les coups, garde les statistiques et les records de chaque jeu, et reprend la partie en cours quand on revient.

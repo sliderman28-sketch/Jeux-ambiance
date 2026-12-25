@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Quatre à la Suite (`quatre-suite/`)
+
+Le jeu des 4 jetons alignés (version originale inspirée des jeux de grille verticale).
+- `moteur.js` : règles des 5 variantes (Classique 7×6, Pop Out, 5 à la suite 9×7, Grande grille 8×7, Jetons magiques) et l'ordinateur (recherche minimax avec élagage, 3 niveaux).
+- `index.html` : à deux sur le même téléphone, contre l'ordinateur ou en ligne à deux ; 5 jeux de couleurs ; parties en 1, 2 ou 3 manches gagnantes.
+
 ## La Grande Route (`grande-route/`)
 
 Jeu de cartes de course (version originale inspirée des jeux de bornes) : 106 cartes — kilomètres, attaques, parades et bottes.

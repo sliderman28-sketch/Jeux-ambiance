@@ -200,7 +200,8 @@ filtrer();
 const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir',
   'tarot', 'rami', 'sixieme-carte', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
   'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo',
-  'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'meme-onde', 'dessine-devine'];
+  'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'meme-onde', 'dessine-devine',
+  'loto', 'infiltres', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');
   if (PHOTOS.includes(nom)) { a.classList.add('photo'); a.style.setProperty('--img', `url(commun/images/jeux/${nom}.webp?v=1)`); }

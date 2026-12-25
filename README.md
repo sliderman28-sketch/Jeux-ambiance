@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Un Seul Indice (`un-seul-indice/`)
+
+Jeu coopératif original inspiré des jeux d'indices : 13 cartes de 5 mots (mots partagés avec Dessine et devine), indices secrets, annulation automatique des indices identiques (pluriel, féminin) ou trop proches du mot, vérification à la main, une seule réponse, perte de la carte suivante en cas d'erreur.
+
 ## La Sixième Carte (`sixieme-carte/`)
 
 Jeu de cartes original inspiré des jeux de rangées : 104 cartes à têtes de taureau, choix simultané, cartes posées une par une (1 par seconde, l'hôte s'en charge), ramassage à la 6ᵉ carte ou choix de rangée ; fin à 33, 66 ou 100 têtes ; variante tactique ; robots.

@@ -199,7 +199,7 @@ filtrer();
    Pour ajouter une image : la mettre dans commun/images/jeux/ et ajouter son nom ici. */
 const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir',
   'tarot', 'rami', 'sixieme-carte', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
-  'reversi'];
+  'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');
   if (PHOTOS.includes(nom)) { a.classList.add('photo'); a.style.setProperty('--img', `url(commun/images/jeux/${nom}.webp?v=1)`); }

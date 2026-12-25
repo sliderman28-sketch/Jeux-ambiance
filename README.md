@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Sur la même onde (`meme-onde/`)
+
+Jeu original inspiré des jeux d'échelles : 100 échelles (Froid ↔ Chaud…), cible secrète vue seulement par le médium, indice, aiguilles déplacées au doigt sur un cadran, points 4/3/2 selon la distance ; chacun pour soi ou tous ensemble (moyenne des aiguilles).
+
 ## Un Seul Indice (`un-seul-indice/`)
 
 Jeu coopératif original inspiré des jeux d'indices : 13 cartes de 5 mots (mots partagés avec Dessine et devine), indices secrets, annulation automatique des indices identiques (pluriel, féminin) ou trop proches du mot, vérification à la main, une seule réponse, perte de la carte suivante en cas d'erreur.

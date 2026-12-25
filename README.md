@@ -5,7 +5,8 @@ Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
 ## Empire Immo (`empire-immo/`)
 Jeu de plateau immobilier original (même principe que les grands classiques du genre, avec un nom, des plateaux, des prix et des cartes propres à ce jeu), en ligne de 2 à 6 joueurs ou contre 1 à 5 robots.
-- `editions.js` : 6 éditions à thème (Paris, Tour de France, Autour du monde, Gourmand, Espace, Junior fête foraine).
+- `editions.js` : 12 éditions à thème (Paris, Tour de France, Autour du monde, Gourmand, Espace, Junior fête foraine, Noël, Les animaux, Monstres de poche, Saga galactique, Planète des sables, Arcade rétro), toutes avec des noms originaux.
+- Dés en 3D : le moteur des dés du Yams (`../yams-en-ligne/des3d.js`), avec des dés simples si le téléphone ne sait pas afficher la 3D.
 - `moteur.js` : toutes les règles (achat, enchères secrètes, loyers, quartiers, maisons et hôtels construits de façon égale avec stock limité, hypothèques, cartes Chance et Trésor, prison, doubles, échanges entre joueurs, dettes et faillite) et les robots (achats, enchères, constructions, échanges pour finir un quartier).
 - Variantes : classique, partie rapide (2 terrains au départ, durée limitée), junior (sans maisons) ; options : enchères, cagnotte au Parc gratuit, salaire doublé sur Départ, argent de départ, durée.
 

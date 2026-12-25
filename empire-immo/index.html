@@ -119,6 +119,14 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env
 .de .f i{width:6px;height:6px;border-radius:50%;background:#1d2433;align-self:center;justify-self:center}
 .de .f1{transform:translateZ(17px)}.de .f6{transform:rotateY(180deg) translateZ(17px)}.de .f3{transform:rotateY(90deg) translateZ(17px)}
 .de .f4{transform:rotateY(-90deg) translateZ(17px)}.de .f5{transform:rotateX(90deg) translateZ(17px)}.de .f2{transform:rotateX(-90deg) translateZ(17px)}
+.zone-des{width:min(84%,260px);aspect-ratio:25/16;display:grid;place-items:center;margin:0 auto}
+.zone-des .toile3d{display:block;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.plateau.zoom .zone-des{width:min(74%,480px)}
+.plateau2d{display:flex;gap:10px;justify-content:center}
+.plateau2d button{width:44px;height:44px}
+.plateau2d svg{width:100%;height:100%}
+.plateau2d .roule{animation:roule2d .6s}
+@keyframes roule2d{50%{transform:rotate(180deg) scale(.7)}}
 .cagnotte{font-size:11px;font-weight:900;background:#f2c14e;border-radius:99px;padding:2px 9px}
 /* le panneau d'actions */
 .panneau{display:grid;gap:8px}
@@ -182,8 +190,13 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env
 <script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
 <script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
 <script src="../speedbac-en-ligne/config.js?v=1"></script>
-<script src="editions.js?v=1"></script>
-<script src="moteur.js?v=1"></script>
+<script type="module">
+  // les dés en 3D du Yams : quand ils sont prêts, on prévient le jeu
+  import { creerPlateau } from '../yams-en-ligne/des3d.js?v=2';
+  window.creerPlateauDes = creerPlateau; window.dispatchEvent(new Event('des3d-prets'));
+</script>
+<script src="editions.js?v=2"></script>
+<script src="moteur.js?v=2"></script>
 <script>
 {
 /* =====================================================================
@@ -202,7 +215,7 @@ function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
 const X = MOTEUR;
 const COULEURS_J = ['#e63946', '#3a86ff', '#2a9d8f', '#f4a261', '#9b5de5', '#ff006e'];
 const ICONES = { depart: '➡️', tresor: '🧰', chance: '❓', prison: '🚔', parc: '🅿️', allerPrison: '👮', taxe: '💸', gare: '🚉', compagnie: '⚡' };
-const ICONES_ED = { espace: { gare: '🛸', compagnie: '☢️' }, monde: { gare: '✈️', compagnie: '📡' }, gourmand: { gare: '🧺', compagnie: '🔥' }, junior: { gare: '🚂', compagnie: '🍦' }, france: { gare: '🚄', compagnie: '🌬️' } };
+const ICONES_ED = { espace: { gare: '🛸', compagnie: '☢️' }, monde: { gare: '✈️', compagnie: '📡' }, gourmand: { gare: '🧺', compagnie: '🔥' }, junior: { gare: '🚂', compagnie: '🍦' }, france: { gare: '🚄', compagnie: '🌬️' }, noel: { gare: '🦌', compagnie: '🏭' }, animaux: { gare: '🚙', compagnie: '🌾' }, monstres: { gare: '🏟️', compagnie: '💊' }, galaxie: { gare: '🌌', compagnie: '🛡️' }, sables: { gare: '🐪', compagnie: '☀️' }, arcade: { gare: '🕹️', compagnie: '👾' } };
 
 /* ===== 1. Connexion entre téléphones (comme les autres jeux en ligne) ===== */
 const CF = window.CONFIG || {};
@@ -401,7 +414,7 @@ function reagir(E) {
   const moi = monId(), mi = G.joueurs.findIndex(j => j.id === moi);
   let delai = 0;
   for (const e of E.lot.l) {
-    if (e.k === 'des') { toursDes++; rotDes = e.d.map((v, k) => [ROT[v][0] + toursDes * 720, ROT[v][1] + toursDes * 360 + k * 360]); son.des(); delai += 900; }
+    if (e.k === 'des') { toursDes++; rotDes = e.d.map((v, k) => [ROT[v][0] + toursDes * 720, ROT[v][1] + toursDes * 360 + k * 360]); son.des(); delai += 1300; } // le temps que les dés 3D s'arrêtent
     if (e.k === 'deplace') {
       const de = e.de, a = e.a, qui = e.qui, saut = e.saut || (e.a === 10 && G.joueurs[qui].prison); // un recul ou la prison : le pion saute directement
       const pas = saut ? [a] : Array.from({ length: ((a - de + 40) % 40) || 0 }, (_, k) => (de + k + 1) % 40);
@@ -462,13 +475,34 @@ function dessinerPlateau() {
     const nomCourt = c.type === 'depart' ? 'DÉPART' : c.type === 'parc' ? 'PARC' : c.type === 'allerPrison' ? 'EN PRISON' : c.type === 'prison' ? 'PRISON' : c.nom;
     html += `<div class="case ${coin ? 'coin' : ''} ${p && p.hypo ? 'hypo' : ''} ${G.joueurs[G.tour] && affPos && affPos[G.tour] === c.i ? 'eclaire' : ''}" style="grid-row:${r};grid-column:${col};flex-direction:${dir}" data-a="voirCase" data-c="${c.i}">${barre}<span class="nm">${ico}${esc(nomCourt)}</span>${proprio}${maisons}${pions}</div>`;
   });
-  const d = rotDes;
-  html += `<div class="centre"><span class="logo">${esc(ed.titre)}</span><div class="infos">
-    <div class="des">${[0, 1].map(k => `<div class="de" style="transform:rotateX(${d[k][0]}deg) rotateY(${d[k][1]}deg)">${[1, 2, 3, 4, 5, 6].map(v => `<div class="f f${v}">${face(v)}</div>`).join('')}</div>`).join('')}</div>
-    ${G.regles.parc ? `<span class="cagnotte">🅿️ Cagnotte : ${prix(G, G.cagnotte)}</span>` : ''}
-    <small style="font-weight:900;font-size:11px;opacity:.7">${esc(ed.sous)} · tour ${G.manche}${G.regles.toursMax ? '/' + G.regles.toursMax : ''}</small></div></div>`;
-  el.innerHTML = html;
+  // les cases sont redessinées ; le centre (avec les dés 3D) reste en place
+  let lesCases = $('#lesCases');
+  if (!lesCases) {
+    el.innerHTML = `<div id="lesCases" style="display:contents"></div><div class="centre"><span class="logo">${esc(ed.titre)}</span><div class="infos"><div id="zoneDes" class="zone-des"></div><div id="infosCentre"></div></div></div>`;
+    lesCases = $('#lesCases'); desMontes = false;
+  }
+  lesCases.innerHTML = html;
+  const infos = `${G.regles.parc ? `<span class="cagnotte">🅿️ Cagnotte : ${prix(G, G.cagnotte)}</span>` : ''}<small style="font-weight:900;font-size:11px;opacity:.7;display:block;margin-top:3px">${esc(ed.sous)} · tour ${G.manche}${G.regles.toursMax ? '/' + G.regles.toursMax : ''}</small>`;
+  const ic = $('#infosCentre'); if (ic.innerHTML !== infos) ic.innerHTML = infos;
+  afficherDes(G);
 }
+let plateauDes = null, desMontes = false, lancerAffiche = -1;
+function afficherDes(G) {
+  const zoneD = $('#zoneDes'); if (!zoneD) return;
+  if (!window.creerPlateauDes) { // le moteur 3D n'est pas encore chargé : dés simples en attendant
+    const d = rotDes, html = `<div class="des">${[0, 1].map(k => `<div class="de" style="transform:rotateX(${d[k][0]}deg) rotateY(${d[k][1]}deg)">${[1, 2, 3, 4, 5, 6].map(v => `<div class="f f${v}">${face(v)}</div>`).join('')}</div>`).join('')}</div>`;
+    if (zoneD.dataset.simple !== html) { zoneD.innerHTML = html; zoneD.dataset.simple = html; }
+    return;
+  }
+  if (!plateauDes) plateauDes = window.creerPlateauDes(2);
+  if (!desMontes) { zoneD.innerHTML = ''; delete zoneD.dataset.simple; plateauDes.oublier(); plateauDes.monter(zoneD); desMontes = true; lancerAffiche = -1; }
+  if (lancerAffiche !== G.nLancer) {
+    // la même « graine » sur tous les téléphones : les dés roulent pareil partout
+    plateauDes.afficher({ des: G.des, gardes: [false, false], lancerN: G.nLancer, graine: G.nLancer * 7919 + 17, theme: 'ivoire' });
+    lancerAffiche = G.nLancer;
+  }
+}
+window.addEventListener('des3d-prets', () => { if ($('#zoneDes')) { desMontes = false; dessinerPlateau(); } });
 const face = v => { const P = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }[v]; return Array.from({ length: 9 }, (_, i) => P.includes(i + 1) ? '<i></i>' : '<span></span>').join(''); };
 /* Le titre de propriété d'une case (prix, loyers) */
 function titre(G, c, surligne) {
@@ -510,7 +544,7 @@ function ecranJeu(E, moi) {
       <div class="joueurs" id="joueurs"></div>
       <div id="cadre"><div class="plateau ${zoom ? 'zoom' : ''}" id="plateau"></div></div>
       <div class="panneau" id="panneau"></div>`;
-    dernierHTML = ''; zonesVues = {};
+    dernierHTML = ''; zonesVues = {}; desMontes = false;
   }
   zone('joueurs', G.joueurs.map((j, k) => `<div class="jc ${k === G.tour && G.phase !== 'termine' ? 'courant' : ''} ${j.faillite ? 'faillite' : ''}" style="--cj:${COULEURS_J[k % 6]}"><span class="p">${j.pion}</span><b>${esc(j.nom)}${k === mi ? ' (toi)' : ''}</b><span>${j.prison ? '🚔 ' : ''}${prix(G, j.argent)}</span></div>`).join(''));
   dessinerPlateau();
@@ -710,7 +744,7 @@ const actions = {
   commencer: () => lancerPartie(),
   voirCase: b => { const E = etatCourant(); if (!E || !E.G) return; const c = X.plateau(E.G.edition)[+b.dataset.c], p = E.G.proprio[c.i]; fenetre(titre(E.G, c, p ? p.maisons : undefined) + '<button class="btn" data-a="fermer">Fermer</button>'); },
   zoom: () => {
-    zoom = !zoom; $('#plateau').classList.toggle('zoom', zoom); $('#btZoom').classList.toggle('on', zoom);
+    zoom = !zoom; $('#plateau').classList.toggle('zoom', zoom); $('#btZoom').classList.toggle('on', zoom); setTimeout(() => { if (plateauDes && plateauDes.redimensionner) plateauDes.redimensionner(); }, 300);
     if (zoom) { const E = etatCourant(), cadre = $('#cadre'), k = E.G.joueurs.findIndex(j => j.id === monId()), [r, c] = place(E.G.joueurs[k >= 0 ? k : E.G.tour].pos); setTimeout(() => cadre.scrollTo({ left: (c - 1) / 11 * cadre.scrollWidth - cadre.clientWidth / 2, top: (r - 1) / 11 * cadre.scrollHeight - cadre.clientHeight / 2, behavior: 'smooth' }), 280); }
   },
   journal: () => { const E = etatCourant(); fenetre(`<h3>📜 Ce qui s’est passé</h3><div class="journal">${E.G.journal.map(t => `<div>${esc(t)}</div>`).join('')}</div><button class="btn" data-a="fermer">Fermer</button>`); },

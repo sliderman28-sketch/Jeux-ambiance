@@ -81,16 +81,14 @@ h1,h2,h3{font-family:'Grandstander',cursive;font-weight:900}
 .titre .oie{font-size:84px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25));animation:dandine 1.6s infinite ease-in-out}
 @keyframes dandine{50%{transform:rotate(-8deg) translateY(-4px)}}
 .titre h1{font-size:50px;color:#c1440e;text-align:center;line-height:.95;text-shadow:0 3px 0 #fff}
-.plateau{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#8a5a2b;padding:6px;border-radius:14px;box-shadow:0 12px 26px rgba(0,0,0,.35);aspect-ratio:1;width:100%;max-width:520px;margin:0 auto}
-.cs{position:relative;border-radius:6px;background:#fff3d6;display:grid;place-items:center;font-size:clamp(14px,4.4vw,22px);overflow:hidden}
-.cs:nth-child(odd){background:#ffe9b8}
-.cs .num{position:absolute;top:1px;left:3px;font-size:9px;font-weight:800;opacity:.55}
-.cs.oie{background:#d4f1c5}.cs.pont{background:#bde0fe}.cs.hotel{background:#ffd6a5}.cs.puits{background:#cdb4db}.cs.labyrinthe{background:#caffbf}.cs.prison{background:#adb5bd}.cs.mort{background:#2b2d42;color:#fff}.cs.jardin{background:linear-gradient(135deg,#ffbe0b,#fb5607);color:#fff}.cs.depart{background:#ffffff}
-.cs .ic{opacity:.9}
-.pions{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:1px;padding:2px}
-.pion{width:46%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.45);display:grid;place-items:center;font-size:9px;font-weight:900;color:#fff}
-.pion.saute{animation:saute .17s}
-@keyframes saute{50%{transform:translateY(-35%)}}
+.plateau{width:100%;max-width:520px;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(80,40,0,.35))}
+.spirale{display:block;width:100%;height:auto}
+.spirale .n{font:800 10px Inter,sans-serif;text-anchor:middle;fill:#5b3a17}
+.spirale .n.petit{font-size:7.5px;opacity:.8}
+.jeton{transition:transform .15s ease-in-out}
+.jeton.bouge .saut{animation:saut .16s ease-in-out infinite}
+@keyframes saut{50%{transform:translateY(-5px)}}
+.pion{width:22px;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.45);display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff}
 .joueurs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .jr{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.7);border:2px solid transparent;border-radius:99px;padding:3px 10px 3px 4px;font-size:12px}
 .jr .pion{width:20px;border-width:2px}
@@ -154,17 +152,69 @@ const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
   <p>🔄 Si tu arrives sur la case d’un autre, il prend ta place de départ (sauf réglage).</p>
   <button class="btn" data-a="fermer">En route !</button>`;
 
-// la spirale : la case 0 est en bas à gauche, la case 63 au centre
-const SPIRALE = (() => {
-  const N = 8, pos = Array(64); let r0 = 0, r1 = N - 1, c0 = 0, c1 = N - 1, i = 0;
-  while (i < 64) {
-    for (let c = c0; c <= c1 && i < 64; c++) pos[i++] = [r1, c]; r1--;
-    for (let r = r1; r >= r0 && i < 64; r--) pos[i++] = [r, c1]; c1--;
-    for (let c = c1; c >= c0 && i < 64; c--) pos[i++] = [r0, c]; r0++;
-    for (let r = r0; r <= r1 && i < 64; r++) pos[i++] = [r, c0]; c0++;
-  }
-  return pos;
+/* ----- Le plateau : une vraie spirale dessinée, de la case 0 (dehors) au jardin de l'oie (centre) -----
+   Chaque case est un morceau de la piste en spirale. On calcule sa forme une fois pour toutes. */
+const C0 = 200, LARG = 38, RDEB = 200 - 5 - LARG / 2, RCENTRE = 38, PHI0 = Math.PI * .62;
+const rayon = th => RDEB - LARG / (2 * Math.PI) * th;            // la piste se rapproche du centre en tournant
+const point = (th, r) => [C0 + r * Math.cos(PHI0 + th), C0 + r * Math.sin(PHI0 + th)];
+const PISTE = (() => {
+  // on cherche la longueur de case qui fait tomber la case 62 juste avant le jardin central
+  const placer = Lc => { const t = [0]; for (let i = 0; i < 63; i++) { const th = t[i]; t.push(th + Lc / rayon(th + Lc / rayon(th) / 2)); } return t; };
+  let lo = 10, hi = 80;
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, t = placer(m); if (rayon(t[63]) < RCENTRE + LARG / 2 + 3) hi = m; else lo = m; }
+  const t = placer(lo);
+  return Array.from({ length: 63 }, (_, i) => {
+    const a = t[i], b = t[i + 1], ecart = .9 / rayon(a), ext = [], int = [];
+    for (let k = 0; k <= 6; k++) { const th = a + ecart + (b - a - 2 * ecart) * k / 6; ext.push(point(th, rayon(th) + LARG / 2 - 1.5)); int.push(point(th, rayon(th) - LARG / 2 + 1.5)); }
+    const m = (a + b) / 2;
+    return { d: 'M' + ext.concat(int.reverse()).map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'Z', c: point(m, rayon(m)) };
+  }).concat([{ c: [C0, C0] }]);
 })();
+const TEINTES = ['#ffe8b0', '#d9f0c8', '#c9e6f5', '#f9d1cf', '#e6d6f3', '#fff2c9'];
+const STYLE_CASE = { oie: ['#ffffff', '#3d9a4b'], pont: ['#9fd3ff', '#2f6fb3'], hotel: ['#ffc98a', '#c06a14'], puits: ['#c9b3e6', '#6b3fa0'], labyrinthe: ['#b9f2c7', '#1f8a4c'], prison: ['#b9c0c8', '#4b5560'], mort: ['#3b3f52', '#111'], depart: ['#fff', '#c1440e'] };
+function plateauSVG() {
+  let h = `<svg viewBox="0 0 400 400" class="spirale" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="parchemin" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#fff6df"/><stop offset=".75" stop-color="#f0d9a8"/><stop offset="1" stop-color="#d9b277"/></radialGradient>
+    <radialGradient id="jardin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#ffbe0b"/><stop offset="1" stop-color="#e07b00"/></radialGradient>
+    ${COULEURS.map((c, k) => `<radialGradient id="pg${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="1"/></radialGradient>`).join('')}
+    <filter id="ombre" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-opacity=".35"/></filter></defs>
+    <rect x="2" y="2" width="396" height="396" rx="26" fill="url(#parchemin)" stroke="#8a5a2b" stroke-width="4"/>
+    <rect x="9" y="9" width="382" height="382" rx="20" fill="none" stroke="#c99a5b" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="22" y="40" font-size="24">🌳</text><text x="352" y="40" font-size="24">🏰</text><text x="22" y="388" font-size="24">🌻</text><text x="352" y="388" font-size="24">⛵</text>`;
+  // les cases de la piste
+  PISTE.slice(0, 63).forEach((q, i) => {
+    const t = X.CASES[i] || (i === 0 ? 'depart' : ''), st = STYLE_CASE[t], fond = st ? st[0] : TEINTES[i % TEINTES.length], bord = st ? st[1] : '#a9824f';
+    const [x, y] = q.c, ic = ICONES[t] || (i === 0 ? '🚩' : '');
+    h += `<path d="${q.d}" fill="${fond}" stroke="${bord}" stroke-width="${st ? 2 : 1.2}" stroke-linejoin="round"/>`;
+    h += ic ? `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" font-size="15" text-anchor="middle">${ic}</text><text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" class="n petit" fill="${t === 'mort' ? '#fff' : '#5b3a17'}">${i}</text>`
+      : `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" class="n">${i}</text>`;
+  });
+  // le jardin de l'oie, au centre
+  h += `<circle cx="${C0}" cy="${C0}" r="${RCENTRE + 4}" fill="url(#jardin)" stroke="#a85a00" stroke-width="3" filter="url(#ombre)"/>
+    <text x="${C0}" y="${C0 + 4}" font-size="30" text-anchor="middle">🪿</text><text x="${C0}" y="${C0 + 30}" class="n" fill="#7a3d00" font-size="12">63</text>
+    <g id="pions"></g></svg>`;
+  return h;
+}
+// les pions : des jetons qui glissent d'une case à l'autre
+function majPions(G, P) {
+  const g = document.getElementById('pions'); if (!g) return;
+  const parCase = {};
+  P.forEach((p, k) => (parCase[p] = parCase[p] || []).push(k));
+  G.joueurs.forEach((j, k) => {
+    let el = document.getElementById('pion' + k);
+    if (!el) {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.id = 'pion' + k; el.setAttribute('class', 'jeton');
+      el.innerHTML = `<g class="saut"><ellipse cx="0" cy="8" rx="8" ry="3" fill="rgba(0,0,0,.25)"/><circle r="9.5" fill="url(#pg${k})" stroke="#fff" stroke-width="2" filter="url(#ombre)"/><text y="3.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="1.5">${esc((j.nom.replace(/^🤖 /, '')[0] || '?').toUpperCase())}</text></g>`;
+      g.appendChild(el);
+    }
+    const ici = parCase[P[k]], n = ici.length, rang = ici.indexOf(k);
+    const [cx, cy] = PISTE[P[k]].c, dec = n > 1 ? 8 : 0, ang = rang / n * Math.PI * 2 - Math.PI / 2;
+    const x = cx + dec * Math.cos(ang), y = cy + dec * Math.sin(ang) - 3;
+    el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    el.classList.toggle('bouge', !!(anim && anim.qui === k));
+    if (anim && anim.qui === k) g.appendChild(el); // celui qui bouge passe au-dessus des autres
+  });
+}
 
 let anim = null, vuN = 0, messages = [];
 function positionsAffichees(G) {
@@ -186,13 +236,9 @@ function ecranJeu(E) {
   }
   const P = positionsAffichees(G);
   zone('joueurs', G.joueurs.map((j, k) => `<div class="jr ${G.tour === k && G.phase === 'jeu' ? 'tour' : ''}"><span class="pion" style="background:${COULEURS[k]}">${esc(j.nom.replace(/^🤖 /, '')[0] || '?')}</span><b>${k === moi ? 'Toi' : esc(j.nom)}</b><small>case ${P[k]}${G.bloque[k] ? ' ' + ({ hotel: '🏨', puits: '🕳️', prison: '⛓️' })[G.bloque[k].t] : ''}</small></div>`).join(''));
-  const cases = Array(64);
-  for (let i = 0; i < 64; i++) {
-    const t = X.CASES[i] || (i === 0 ? 'depart' : ''), [r, c] = SPIRALE[i];
-    const ici = P.map((p, k) => p === i ? k : -1).filter(k => k >= 0);
-    cases[r * 8 + c] = `<div class="cs ${t}"><span class="num">${i || ''}</span><span class="ic">${ICONES[t] || (i === 0 ? '🚩' : '')}</span>${ici.length ? `<div class="pions">${ici.map(k => `<span class="pion ${anim && anim.qui === k ? 'saute' : ''}" style="background:${COULEURS[k]};${ici.length > 2 ? 'width:32%' : ''}">${esc(G.joueurs[k].nom.replace(/^🤖 /, '')[0] || '?')}</span>`).join('')}</div>` : ''}</div>`;
-  }
-  zone('plateau', cases.join(''));
+  zone('plateau', plateauSVG());
+  majPions(G, P);
+
   zone('des', G.dernier ? G.dernier.des.map(v => deHTML(v, anim && anim.etape < 2 ? 'roule' : '')).join('') : '<span class="message">Lancez les dés pour commencer !</span>');
   zone('evenement', messages.length ? `<div class="evenement">${messages.map(esc).join('<br>')}</div>` : '');
   const monTour = G.phase === 'jeu' && G.tour === moi;
@@ -210,7 +256,7 @@ function demarrerAnim(G) {
     if (!anim) return clearInterval(demarrerAnim.t);
     if (anim.etape < anim.chemin.length - 1) { anim.etape++; son.pas(); }
     else { clearInterval(demarrerAnim.t); anim = null; messages = D.msgs.slice(); if (messages.length) son.special(); if (G.phase === 'termine') { son.victoire(); confettis(); } setTimeout(() => { messages = []; zonesVues.evenement = null; rendre(); }, 3500); }
-    zonesVues.plateau = null; zonesVues.des = null; zonesVues.panneau = null; zonesVues.joueurs = null; zonesVues.evenement = null; rendre();
+    zonesVues.des = null; zonesVues.panneau = null; zonesVues.joueurs = null; zonesVues.evenement = null; rendre();
   }, 160);
 }
 const son = {

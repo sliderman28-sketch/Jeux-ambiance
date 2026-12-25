@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Pareil Pareil (`pareil-pareil/`)
+
+- `phrases.js` : 253 phrases originales à compléter.
+- `moteur.js` : le jeu se joue par équipes de 2 (une équipe de 3 si le nombre est impair), ou tous ensemble à 2 ou 3 joueurs. Chaque membre de l’équipe écrit sa réponse en secret, puis tout est dévoilé d’un coup. La comparaison ne tient pas compte des majuscules, accents, articles et pluriels ; si c’est « presque pareil », l’équipe ou l’hôte tranche. Après une réussite, on choisit entre continuer et mettre ses cartes à l’abri ; une erreur fait perdre les cartes du tour. Il y a un minuteur au choix. La partie se joue en 10, 15 ou 20 cartes (ou en tours en mode coopératif).
+- `index.html` : un décor de pré, les réponses qui se retournent, un « bêêê » de mouton quand c’est pareil, et chacun joue sur son téléphone.
+
 ## Invasion galactique (`invasion-galactique/`)
 
 Un jeu de tir spatial avec son propre nom, ses propres envahisseurs et des graphismes modernes. Les ennemis sont dessinés en dégradés et en néons : une méduse aux tentacules qui ondulent, un œil-sonde qui suit le vaisseau du regard, un drone-crabe aux pattes articulées et une soucoupe aux lumières qui tournent. Le fond montre une nébuleuse, des étoiles qui défilent sur 3 couches et une planète à l’horizon. On y trouve aussi des lasers lumineux, des bombes de plasma, des explosions avec étincelles et onde de choc, l’écran qui tremble quand on est touché, des boucliers d’énergie et un vaisseau avec la flamme du réacteur. Pour jouer, on garde le doigt sur l’écran : le vaisseau le suit et tire tout seul. Il y a aussi des bonus, des vagues de plus en plus dures, 3 difficultés et un record.

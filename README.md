@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Quiz géant (`quiz-geant/`)
+
+- `questions.js` : 203 questions à 4 réponses en 9 thèmes (géographie, histoire, sciences, nature, sport, arts et lettres, cuisine, langue française, divers).
+- `moteur.js` : questions mélangées, chrono géré par l'hôte, points (500 + rapidité + série), classement toutes les 5 questions, robots à 3 niveaux.
+
 ## Sur la même onde (`meme-onde/`)
 
 Jeu original inspiré des jeux d'échelles : 100 échelles (Froid ↔ Chaud…), cible secrète vue seulement par le médium, indice, aiguilles déplacées au doigt sur un cadran, points 4/3/2 selon la distance ; chacun pour soi ou tous ensemble (moyenne des aiguilles).

@@ -77,6 +77,21 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .choix button.on{box-shadow:0 6px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
 .alerte,#alerte{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 
+
+/* ===== Refonte haut de gamme : tuiles en relief brillant, plateau sculpté ===== */
+body{background:radial-gradient(120% 70% at 50% 0%,#fffaf1,#f6ead6 55%,#ecdcc2)}
+body.nuit{background:radial-gradient(120% 70% at 50% 0%,#2c2620,#1d1a17 60%,#14110e)}
+.logo{background:linear-gradient(180deg,#f7c948,#e0932b);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 3px 0 rgba(150,90,20,.25));letter-spacing:-1px}
+.score{border-radius:16px;background:linear-gradient(180deg,#a8927d,#8f7a66);box-shadow:0 6px 16px rgba(110,80,50,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.score b{font-family:'Baloo 2';font-size:24px}
+.petit{border-radius:14px;background:linear-gradient(180deg,#9c8672,#7f6a57);box-shadow:0 4px 0 #5f4e3f,inset 0 1px 0 rgba(255,255,255,.3);min-width:46px}
+.petit:active{transform:translateY(2px);box-shadow:0 2px 0 #5f4e3f}
+.plateau{border-radius:22px;background:linear-gradient(180deg,#c4b2a0,#ab9682);box-shadow:0 18px 40px rgba(110,80,50,.3),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.12)}
+body.nuit .plateau{background:linear-gradient(180deg,#4a4038,#3a322b)}
+.fonds span{border-radius:12px;background:rgba(238,228,218,.4);box-shadow:inset 0 3px 6px rgba(0,0,0,.12)}
+.tuile i{border-radius:12px;background-image:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 55%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.13),inset 0 2px 0 rgba(255,255,255,.55),0 6px 14px rgba(110,70,20,.28),0 0 22px var(--lueur,transparent);text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tuile.fus i{animation:fusion .25s .09s cubic-bezier(.3,1.6,.5,1)}
+.consigne{opacity:.6}
 </style>
 </head>
 <body>
@@ -97,7 +112,7 @@ const TAILLES = { 3: '3 × 3 (très dur)', 4: '4 × 4 (classique)', 5: '5 × 5',
 
 // la couleur de chaque tuile, de 2 à 131072
 const COULEURS = { 2: ['#eee4da', '#776e65'], 4: ['#ede0c8', '#776e65'], 8: ['#f2b179', '#fff'], 16: ['#f59563', '#fff'], 32: ['#f67c5f', '#fff'], 64: ['#f65e3b', '#fff'], 128: ['#edcf72', '#fff'], 256: ['#edcc61', '#fff'], 512: ['#edc850', '#fff'], 1024: ['#edc53f', '#fff'], 2048: ['#edc22e', '#fff'], 4096: ['#b884d8', '#fff'], 8192: ['#9b5fc0', '#fff'], 16384: ['#3c8dd6', '#fff'], 32768: ['#2a6fb0', '#fff'], 65536: ['#1f9e6e', '#fff'] };
-const styleTuile = v => { const c = COULEURS[v] || ['#3c3a32', '#fff']; const lettres = String(v).length; return `background:${c[0]};color:${c[1]};font-size:calc(var(--tuile)*${lettres <= 2 ? .5 : lettres === 3 ? .42 : lettres === 4 ? .34 : .27});${v >= 128 && v <= 2048 ? 'box-shadow:0 0 18px rgba(237,194,46,' + (Math.log2(v) - 6) * .08 + ')' : ''}`; };
+const styleTuile = v => { const c = COULEURS[v] || ['#3c3a32', '#fff']; const lettres = String(v).length; return `background-color:${c[0]};color:${c[1]};font-size:calc(var(--tuile)*${lettres <= 2 ? .5 : lettres === 3 ? .42 : lettres === 4 ? .34 : .27});--lueur:${v >= 128 ? 'rgba(255,205,60,' + Math.min(.75, (Math.log2(v) - 6) * .1) + ')' : 'transparent'}`; };
 
 /* ----- les sons ----- */
 let ctxAudio = null;

@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Bataille navale (`bataille-navale/`)
+
+- `moteur.js` : flottes (10 × 10 : 5 bateaux ; 8 × 8 : 4), placement vérifié (bateaux collés ou non), tirs, coulé, variantes « on rejoue quand on touche » et salve ; l'ordinateur en 3 niveaux (hasard, chasse et visée, carte des probabilités).
+- `index.html` : placement à la main ou au hasard, la grille ennemie et la mienne, en ligne à deux ou contre l'ordinateur. Les bateaux adverses restent secrets jusqu'à ce qu'ils soient coulés.
+
 ## Dessine et devine (`dessine-devine/`)
 
 - `mots.js` : plus de 500 mots en 3 niveaux. `moteur.js` : tours, choix parmi 3 mots, réponses (sans tenir compte des accents), « presque ! », lettres dévoilées, points selon la rapidité.

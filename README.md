@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## 2048 (`2048/`)
+
+On fait glisser les tuiles du doigt (ou avec les flèches du clavier), avec des animations de glissement et de fusion. Le plateau va de 3×3 à 6×6. Le bouton « annuler » peut être illimité, limité à un coup ou désactivé. Le jeu garde un record par taille, propose un thème sombre et reprend la partie en cours ; après 2048, on peut continuer.
+
 ## Démineur (`demineur/`)
 
 Trois niveaux classiques (9×9 avec 10 mines, 16×16 avec 40, 16×30 avec 99) plus une grille sur mesure. Les mines sont posées après le premier toucher, jamais sur cette case ni autour, si bien qu’on démarre toujours sur une ouverture. Un appui long (ou le mode 🚩) pose un drapeau, et toucher un chiffre découvre ses autres voisines. On peut aussi agrandir la grille, demander une case sûre et retrouver ses records par niveau.

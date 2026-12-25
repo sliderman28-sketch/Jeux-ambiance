@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#faf3e6">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>2048</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : des tuiles douces couleur caramel, qui glissent ===== */
+:root{--n:4;--gap:10px;--tuile:70px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none;touch-action:none}
+body{color:#5b4a3a;font:15px/1.35 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;min-height:100dvh;background:#faf3e6}
+body.nuit{color:#e9dfd0;background:#1d1a17}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;font-weight:800;margin:0;line-height:1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.haut{display:flex;align-items:center;gap:8px}
+.logo{font-family:'Baloo 2';font-size:46px;color:#776e65;flex:1}
+body.nuit .logo{color:#e9dfd0}
+.rond{width:40px;height:40px;border-radius:50%;background:rgba(119,110,101,.15);display:grid;place-items:center;font-size:17px;flex:none;color:inherit;text-decoration:none}
+.scores{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:stretch}
+.score{background:#bbada0;color:#fff;border-radius:10px;padding:5px 8px;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.5px;position:relative}
+.score b{display:block;font-size:22px;letter-spacing:0}
+.plus{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:18px;color:#776e65;font-weight:900;animation:monte .7s forwards;pointer-events:none}
+@keyframes monte{to{top:-30px;opacity:0}}
+.petit{background:#8f7a66;color:#fff;border-radius:10px;padding:0 12px;font-size:15px}
+.petit:disabled{opacity:.35}
+.plateau{position:relative;background:#bbada0;border-radius:12px;padding:var(--gap);width:100%;aspect-ratio:1;touch-action:none}
+.fonds{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:var(--gap);width:100%;height:100%}
+.fonds span{background:rgba(238,228,218,.35);border-radius:8px}
+.tuile{position:absolute;left:0;top:0;width:var(--tuile);height:var(--tuile);border-radius:8px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;transition:transform .11s ease-in-out;z-index:2}
+.tuile i{font-style:normal;width:100%;height:100%;border-radius:8px;display:grid;place-items:center}
+.tuile.nouv i{animation:apparait .2s .08s backwards}
+.tuile.fus i{animation:fusion .2s .09s}
+@keyframes apparait{from{transform:scale(0)}}
+@keyframes fusion{50%{transform:scale(1.18)}}
+.consigne{font-size:13px;opacity:.75;text-align:center;margin:0}
+.voile{position:fixed;inset:0;background:rgba(250,243,230,.75);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+body.nuit .voile{background:rgba(0,0,0,.6)}
+.voile.on{display:flex}
+.fen{background:#fff8ee;border-radius:22px;padding:18px;width:100%;max-width:420px;max-height:88dvh;overflow:auto;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25);color:#5b4a3a}
+.fen h3{font-size:34px;color:#776e65}
+.fen p{margin:0}
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;border-radius:14px;background:#8f7a66;color:#fff;font-weight:900;font-size:16px;text-align:center}
+.btn.or{background:linear-gradient(180deg,#f7d56b,#edc22e);color:#5b4500}
+.btn.clair{background:#eee4da;color:#776e65}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix span{width:100%;font-size:13px;opacity:.75}
+.choix button{padding:9px 12px;border-radius:12px;background:#eee4da;font-size:14px}
+.choix button.on{background:#8f7a66;color:#fff}
+.note{font-size:13px;opacity:.8}
+canvas#toile{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<canvas id="toile"></canvas>
+<script>
+/* =====================================================================
+   2048 — fais glisser les tuiles ; deux tuiles identiques qui se touchent
+   fusionnent. Atteins la tuile 2048 (ou plus loin !).
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let reglages = Object.assign({ n: 4, annuler: 'illimite', nuit: false }, charger('g2048_reglages', {}));
+document.body.classList.toggle('nuit', !!reglages.nuit);
+const TAILLES = { 3: '3 × 3 (très dur)', 4: '4 × 4 (classique)', 5: '5 × 5', 6: '6 × 6 (détente)' };
+
+// la couleur de chaque tuile, de 2 à 131072
+const COULEURS = { 2: ['#eee4da', '#776e65'], 4: ['#ede0c8', '#776e65'], 8: ['#f2b179', '#fff'], 16: ['#f59563', '#fff'], 32: ['#f67c5f', '#fff'], 64: ['#f65e3b', '#fff'], 128: ['#edcf72', '#fff'], 256: ['#edcc61', '#fff'], 512: ['#edc850', '#fff'], 1024: ['#edc53f', '#fff'], 2048: ['#edc22e', '#fff'], 4096: ['#b884d8', '#fff'], 8192: ['#9b5fc0', '#fff'], 16384: ['#3c8dd6', '#fff'], 32768: ['#2a6fb0', '#fff'], 65536: ['#1f9e6e', '#fff'] };
+const styleTuile = v => { const c = COULEURS[v] || ['#3c3a32', '#fff']; const lettres = String(v).length; return `background:${c[0]};color:${c[1]};font-size:calc(var(--tuile)*${lettres <= 2 ? .5 : lettres === 3 ? .42 : lettres === 4 ? .34 : .27});${v >= 128 && v <= 2048 ? 'box-shadow:0 0 18px rgba(237,194,46,' + (Math.log2(v) - 6) * .08 + ')' : ''}`; };
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .07, vol = .05, type = 'sine', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ----- la partie -----
+   P.tuiles : liste de { id, v (valeur), r (ligne), c (colonne) } */
+let P = null, histo = [], prochainId = 1;
+function nouvellePartie() {
+  fermer();
+  P = { n: reglages.n, tuiles: [], score: 0, gagne: false, continuer: false, fini: false, annulations: 0 };
+  histo = []; ajouterTuile(); ajouterTuile(); rendre(true, []);
+}
+function caseLibre() { const pris = new Set(P.tuiles.map(t => t.r * P.n + t.c)), libres = []; for (let i = 0; i < P.n * P.n; i++) if (!pris.has(i)) libres.push(i); return libres.length ? libres[Math.floor(Math.random() * libres.length)] : -1; }
+function ajouterTuile() { const i = caseLibre(); if (i < 0) return null; const t = { id: prochainId++, v: Math.random() < .9 ? 2 : 4, r: Math.floor(i / P.n), c: i % P.n, nouv: true }; P.tuiles.push(t); return t; }
+// faire glisser toutes les tuiles dans une direction (dr, dc)
+function glisser(dr, dc) {
+  if (!P || P.fini || (P.gagne && !P.continuer)) return;
+  const n = P.n, avant = JSON.stringify(P);
+  const grille = Array.from({ length: n }, () => Array(n).fill(null));
+  P.tuiles.forEach(t => { t.nouv = false; t.fus = false; grille[t.r][t.c] = t; });
+  const disparues = []; let gain = 0, bouge = false;
+  for (let k = 0; k < n; k++) {
+    // les cases d'une ligne (ou colonne), en commençant par le côté vers lequel on pousse
+    const cases = Array.from({ length: n }, (_, j) => dr ? [dr > 0 ? n - 1 - j : j, k] : [k, dc > 0 ? n - 1 - j : j]);
+    const ligne = cases.map(([r, c]) => grille[r][c]).filter(Boolean);
+    let pos = 0;
+    for (let j = 0; j < ligne.length; j++) {
+      const t = ligne[j], [r, c] = cases[pos];
+      const suivante = ligne[j + 1];
+      if (suivante && suivante.v === t.v) {
+        // deux tuiles égales : elles se rejoignent et fusionnent
+        t.v *= 2; t.fus = true; gain += t.v;
+        suivante.r = r; suivante.c = c; disparues.push(suivante);
+        j++;
+      }
+      if (t.r !== r || t.c !== c) bouge = true;
+      t.r = r; t.c = c; pos++;
+    }
+    if (disparues.length) bouge = true;
+  }
+  if (!bouge) { secouer(); return; }
+  if (reglages.annuler !== 'non') { histo.push(avant); if (histo.length > (reglages.annuler === 'un' ? 1 : 100)) histo.shift(); }
+  P.tuiles = P.tuiles.filter(t => !disparues.includes(t));
+  P.score += gain;
+  ajouterTuile();
+  const record = charger('g2048_meilleur_' + n, 0); if (P.score > record) sauver('g2048_meilleur_' + n, P.score);
+  rendre(false, disparues, gain);
+  // les sons : plus la fusion est grosse, plus la note est haute
+  const plusGrosse = Math.max(0, ...P.tuiles.filter(t => t.fus).map(t => t.v));
+  if (plusGrosse) { bip(300 + Math.log2(plusGrosse) * 70, .09, .06, 'triangle'); if (plusGrosse >= 128) vibrer(15); } else bip(200, .03, .03);
+  // victoire et fin de partie
+  if (!P.gagne && P.tuiles.some(t => t.v >= 2048)) { P.gagne = true; setTimeout(() => { [523, 659, 784, 1047, 1319].forEach((f, k) => bip(f, .2, .07, 'triangle', k * .12)); confettis(); fenetre(`<h3>2048 ! 🎉</h3><p>Tu as atteint la tuile 2048 avec <b>${P.score}</b> points.</p><button class="btn or" data-a="continuer">Continuer pour aller plus loin</button><button class="btn clair" data-a="nouvelle">Nouvelle partie</button>`); }, 300); }
+  else if (!peutBouger()) { P.fini = true; setTimeout(() => { [392, 330, 262].forEach((f, k) => bip(f, .25, .06, 'triangle', k * .15)); fenetre(`<h3>Perdu…</h3><p>Plus aucun mouvement possible.<br>Score : <b>${P.score}</b> · meilleure tuile : <b>${Math.max(...P.tuiles.map(t => t.v))}</b></p>${histo.length ? '<button class="btn clair" data-a="annuler">↩️ Annuler le dernier coup</button>' : ''}<button class="btn or" data-a="nouvelle">🔁 Rejouer</button>`); }, 400); }
+  sauver('g2048_partie', P);
+}
+function peutBouger() {
+  if (P.tuiles.length < P.n * P.n) return true;
+  const g = {}; P.tuiles.forEach(t => g[t.r * P.n + t.c] = t.v);
+  for (let r = 0; r < P.n; r++) for (let c = 0; c < P.n; c++) { const v = g[r * P.n + c]; if ((c < P.n - 1 && g[r * P.n + c + 1] === v) || (r < P.n - 1 && g[(r + 1) * P.n + c] === v)) return true; }
+  return false;
+}
+function annuler() {
+  if (!histo.length) return; P = JSON.parse(histo.pop()); P.fini = false; P.annulations++; P.tuiles.forEach(t => { t.nouv = false; t.fus = false; });
+  fermer(); bip(500, .06); rendre(true, []); sauver('g2048_partie', P);
+}
+function secouer() { const pl = $('#plateau'); if (!pl) return; pl.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 180 }); }
+
+/* ----- l'affichage : chaque tuile garde son élément, pour glisser en douceur ----- */
+let elements = new Map();
+function rendre(complet, disparues, gain) {
+  const n = P.n;
+  if (complet || !$('#plateau')) {
+    elements = new Map();
+    $('#app').innerHTML = `<div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><span class="logo">2048</span><button class="rond" data-a="menu" aria-label="Menu">☰</button></div>
+      <div class="scores"><div class="score" id="sc">Score<b>0</b></div><div class="score" id="best">Record<b>0</b></div><button class="petit" data-a="annuler" id="bAnnuler">↩️</button><button class="petit" data-a="nouvelle">🔁</button></div>
+      <div class="plateau" id="plateau"><div class="fonds">${'<span></span>'.repeat(n * n)}</div></div>
+      <p class="consigne">Fais glisser ton doigt pour pousser les tuiles. Deux tuiles identiques fusionnent !</p>`;
+  }
+  const pl = $('#plateau'), L = pl.clientWidth, gap = n >= 6 ? 6 : n === 5 ? 8 : 10, T = (L - gap * (n + 1)) / n;
+  document.documentElement.style.setProperty('--n', n); document.documentElement.style.setProperty('--gap', gap + 'px'); document.documentElement.style.setProperty('--tuile', T + 'px');
+  const place = t => `translate(${gap + t.c * (T + gap)}px,${gap + t.r * (T + gap)}px)`;
+  // les tuiles qui viennent de fusionner glissent jusqu'à leur partenaire puis disparaissent
+  disparues.forEach(t => { const el = elements.get(t.id); if (!el) return; el.style.transform = place(t); el.style.zIndex = 1; elements.delete(t.id); setTimeout(() => el.remove(), 120); });
+  P.tuiles.forEach(t => {
+    let el = elements.get(t.id);
+    if (!el) { el = document.createElement('div'); el.className = 'tuile'; el.innerHTML = '<i></i>'; el.style.transition = 'none'; el.style.transform = place(t); pl.appendChild(el); elements.set(t.id, el); void el.offsetWidth; el.style.transition = ''; }
+    el.style.transform = place(t);
+    el.classList.toggle('nouv', !!t.nouv); el.classList.remove('fus'); if (t.fus) { void el.offsetWidth; el.classList.add('fus'); }
+    const i = el.firstChild;
+    // la nouvelle valeur s'affiche quand la tuile est arrivée
+    const maj = () => { i.textContent = t.v; i.setAttribute('style', styleTuile(t.v)); };
+    if (t.fus) setTimeout(maj, 100); else maj();
+  });
+  // on enlève les tuiles qui n'existent plus (après un « annuler »)
+  const ids = new Set(P.tuiles.map(t => t.id)); for (const [id, el] of elements) if (!ids.has(id)) { el.remove(); elements.delete(id); }
+  $('#sc').innerHTML = `Score<b>${P.score}</b>${gain ? `<span class="plus">+${gain}</span>` : ''}`;
+  $('#best').innerHTML = `Record<b>${Math.max(P.score, charger('g2048_meilleur_' + n, 0))}</b>`;
+  $('#bAnnuler').disabled = !histo.length;
+}
+
+/* ----- le menu ----- */
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function menu() {
+  fenetre(`<h3>2048</h3>${choixHTML('n', 'Taille du plateau', Object.entries(TAILLES))}
+    ${choixHTML('annuler', 'Bouton « annuler »', [['illimite', 'Illimité'], ['un', '1 seul coup'], ['non', 'Désactivé (puriste)']])}
+    ${choixHTML('nuit', 'Thème', [[false, '☀️ Clair'], [true, '🌙 Sombre']])}
+    <p class="note">Records : ${[3, 4, 5, 6].map(n => `${n}×${n} <b>${charger('g2048_meilleur_' + n, 0)}</b>`).join(' · ')}</p>
+    <button class="btn or" data-a="nouvelle">▶ Nouvelle partie</button>
+    <p class="note">Glisse vers le haut, le bas, la gauche ou la droite : toutes les tuiles bougent. Deux tuiles du même nombre fusionnent et s’additionnent. Après chaque coup, une nouvelle tuile (2 ou 4) apparaît. Vise 2048… puis 4096 !</p>
+    ${P && !P.fini ? '<button class="btn clair" data-a="fermer">Continuer la partie</button>' : ''}`);
+}
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+
+/* ----- confettis ----- */
+const toile = $('#toile'), ctx2 = toile.getContext('2d'); let morceaux = [], animC = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = ['#edc22e', '#f65e3b', '#f2b179', '#776e65', '#fff'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 5] });
+  if (!animC) { animC = true; requestAnimationFrame(boucleC); }
+}
+function boucleC() {
+  ctx2.clearRect(0, 0, toile.width, toile.height); morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.r += m.vr; ctx2.save(); ctx2.translate(m.x, m.y); ctx2.rotate(m.r); ctx2.fillStyle = m.c; ctx2.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx2.restore(); });
+  if (morceaux.length) requestAnimationFrame(boucleC); else { animC = false; ctx2.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ----- les gestes : glisser le doigt, ou les flèches du clavier ----- */
+let depart = null;
+document.addEventListener('touchstart', e => { if ($('#voile').classList.contains('on')) return; const t = e.touches[0]; depart = { x: t.clientX, y: t.clientY }; }, { passive: true });
+document.addEventListener('touchmove', e => { if (depart) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchend', e => {
+  if (!depart) return; const t = e.changedTouches[0], dx = t.clientX - depart.x, dy = t.clientY - depart.y; depart = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  Math.abs(dx) > Math.abs(dy) ? glisser(0, dx > 0 ? 1 : -1) : glisser(dy > 0 ? 1 : -1, 0);
+});
+addEventListener('keydown', e => {
+  const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], z: [-1, 0], s: [1, 0], q: [0, -1], d: [0, 1] }[e.key];
+  if (d && !$('#voile').classList.contains('on')) { e.preventDefault(); glisser(d[0], d[1]); }
+});
+const actions = {
+  annuler, menu, fermer,
+  nouvelle: nouvellePartie,
+  continuer: () => { P.continuer = true; fermer(); sauver('g2048_partie', P); },
+  opt: b => { const v = b.dataset.v; reglages[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; sauver('g2048_reglages', reglages); document.body.classList.toggle('nuit', !!reglages.nuit); bip(700, .05); menu(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const f = actions[b.dataset.a]; if (f) f(b); });
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile' && P && !P.fini && !(P.gagne && !P.continuer)) fermer(); });
+addEventListener('resize', () => P && rendre(true, []));
+// on reprend la partie en cours
+const reprise = charger('g2048_partie', null);
+if (reprise && reprise.tuiles && !reprise.fini) { P = reprise; prochainId = Math.max(0, ...P.tuiles.map(t => t.id)) + 1; P.tuiles.forEach(t => { t.nouv = false; t.fus = false; }); rendre(true, []); } else nouvellePartie();
+/*TEST*/
+</script>
+</body>
+</html>

@@ -3,6 +3,13 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## La Grande Route (`grande-route/`)
+
+Jeu de cartes de course (version originale inspirée des jeux de bornes) : 106 cartes — kilomètres, attaques, parades et bottes.
+- `moteur.js` : règles complètes (feu vert, limite de vitesse, 2 cartes 200 maximum, arrivée pile, bottes qui font rejouer, coup fourré automatique, allonge de 700 à 1000, équipes à 4 ou 6, score de manche avec tous les bonus) et robots.
+- `themes.js` : 4 décors (Classique, Rétro 1960, Rallye moto, Course spatiale).
+- `index.html` : variantes toutes prêtes (Classique, Rapide, Facile/enfants, Marathon) ou réglages à la carte ; en ligne de 2 à 6 ou contre des robots. Chaque joueur ne reçoit que sa main.
+
 ## Mystère au Manoir (`mystere-manoir/`)
 
 Jeu d’enquête (version originale inspirée des jeux de déduction) : un suspect, une arme et une pièce sont cachés dans l’enveloppe ; on se déplace, on fait des hypothèses et les autres montrent en secret une carte qui les contredit.

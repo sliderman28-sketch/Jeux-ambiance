@@ -116,7 +116,15 @@
   /* Les vraies images (photoréalistes) déjà fournies : elles remplacent le dessin.
      Il suffit d'ajouter une ligne ici quand une nouvelle image de pièce arrive. */
   const IMAGES = {
-    hall: 'images/manoir-hall.webp'
+    hall: 'images/manoir-hall.webp',
+    bibliotheque: 'images/manoir-bibliotheque.webp',
+    bal: 'images/manoir-bal.webp',
+    bureau: 'images/manoir-bureau.webp',
+    salon: 'images/manoir-salon.webp',
+    salleamanger: 'images/manoir-salleamanger.webp',
+    serre: 'images/manoir-serre.webp',
+    cuisine: 'images/manoir-cuisine.webp',
+    cave: 'images/manoir-cave.webp'
   };
 
   /* Le dessin complet d'une pièce, prêt à poser dans la page */

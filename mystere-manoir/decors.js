@@ -113,9 +113,17 @@
     return 'autre';
   }
 
+  /* Les vraies images (photoréalistes) déjà fournies : elles remplacent le dessin.
+     Il suffit d'ajouter une ligne ici quand une nouvelle image de pièce arrive. */
+  const IMAGES = {
+    hall: 'images/manoir-hall.webp'
+  };
+
   /* Le dessin complet d'une pièce, prêt à poser dans la page */
   window.decorPiece = function (nom) {
     const t = typeDe(nom), id = 'd' + (++n);
+    // s'il existe une image pour cette pièce, on l'affiche (le dessin sert de secours si elle ne charge pas)
+    if (IMAGES[t]) return `<img class="decor photo" src="${IMAGES[t]}?v=1" alt="" loading="eager" decoding="async">`;
     return `<svg class="decor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>${SOLS[SOL_DE[t]](id)}${OMBRE(id)}
       <radialGradient id="h${id}"><stop offset="0" stop-color="#ffd98a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
       <radialGradient id="v${id}"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>

@@ -92,6 +92,7 @@ a.jeu b{font:700 15px/1.15 Cinzel,serif;color:#f1dc9f;letter-spacing:.01em}
 a.jeu span{color:#b8c2d8}
 a.jeu::after{background:radial-gradient(circle,rgba(233,207,138,.1),transparent 70%)}
 footer{color:#8f9bb6}
+.csx .ico{background:#4a3121;color:#fff}
 /* ===== Les vignettes en PHOTO : l'image remplit la carte, le nom et la description sont écrits dessus ===== */
 a.jeu.photo{padding:0;aspect-ratio:.78;align-content:end;gap:4px;
   background:linear-gradient(180deg,rgba(8,14,28,0) 30%,rgba(8,14,28,.78) 62%,rgba(8,14,28,.96) 100%),var(--img) center 55%/cover,#101f3a}
@@ -122,6 +123,7 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
   </div>
 </div>
 <div class="grille" id="grille">
+<a class="jeu csx" href="code-secret/" data-cat="plateau"><i class="ico">🔴</i><b>Code Secret</b><span>Retrouve le code de couleurs caché grâce aux fiches noires et blanches. Facile, Classique ou Super (5 pions, 8 couleurs), seul contre le téléphone ou à deux.</span></a>
 <a class="jeu sb" href="speedbac-en-ligne/" data-cat="mots"><i class="ico">📝</i><b>Speed Bac</b><span>Le petit bac où il faut répondre le plus vite. Chacun ses lettres sur son téléphone.</span></a>
 <a class="jeu jd" href="juduku-en-ligne/" data-cat="soiree"><i class="ico">🍻</i><b>Juduku</b><span>Quelques secondes pour répondre aux questions les plus absurdes. Dès 16 ans.</span></a>
 <a class="jeu ppl" href="pareil-pareil/" data-cat="soiree"><i class="ico">🐑</i><b>Pareil Pareil</b><span>Pense comme ton binôme ! Un thème, « 1, 2, 3… Mouton ! » et il faut dire le même mot. Encaisser ou tenter une autre carte, cartes Flash, vrais sons. À voix haute ou par écrit à distance.</span></a>
@@ -202,7 +204,7 @@ const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir'
   'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo',
   'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'meme-onde', 'dessine-devine',
   'loto', 'infiltres', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz',
-  'mot-du-jour', 'un-seul-indice', 'agents', 'fleches-croises', 'croix', 'mots-coupes', 'lettres', '2048', 'demineur', 'sudoku', 'trois-cochons', 'invasion-galactique', 'blocs-tombants', 'mahjong'];
+  'mot-du-jour', 'un-seul-indice', 'agents', 'fleches-croises', 'croix', 'mots-coupes', 'lettres', '2048', 'demineur', 'sudoku', 'trois-cochons', 'invasion-galactique', 'blocs-tombants', 'mahjong', 'code-secret'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');
   if (PHOTOS.includes(nom)) { a.classList.add('photo'); a.style.setProperty('--img', `url(commun/images/jeux/${nom}.webp?v=1)`); }

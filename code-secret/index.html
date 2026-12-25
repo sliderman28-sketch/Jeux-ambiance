@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a110a">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Code Secret</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   CODE SECRET — le décor
+   Une vieille table en bois éclairée par une lampe, un tapis de feutre
+   bleu nuit, et le plateau de jeu marron avec ses trous et ses pions
+   brillants. Tout est dessiné avec des dégradés (pas d'images à charger).
+   ===================================================================== */
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none}
+body{min-height:100dvh;color:#f3e7cf;font:15px/1.35 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;
+  /* la table : lumière de la lampe + veines du bois + teinte noyer */
+  background:
+    radial-gradient(70% 45% at 30% 8%,rgba(255,206,130,.35),transparent 70%),
+    repeating-linear-gradient(94deg,rgba(0,0,0,0) 0 9px,rgba(0,0,0,.08) 9px 11px,rgba(255,255,255,.025) 11px 17px,rgba(0,0,0,.05) 17px 29px),
+    repeating-linear-gradient(88deg,transparent 0 60px,rgba(30,12,4,.3) 60px 63px,transparent 63px 140px),
+    linear-gradient(180deg,#5a3219,#3d2111 60%,#24130a) fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{min-height:100dvh;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px}
+
+/* ----- la barre du haut ----- */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h1{flex:1;font:700 21px Cinzel,serif;margin:0;text-align:center;color:#f1d58e}
+.rond{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none;color:#f3dc9c;text-decoration:none;
+  background:radial-gradient(circle at 35% 30%,#29467a,#0f1d36 75%);border:1px solid #c9a85a;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.infos{display:flex;justify-content:space-between;font-size:13px;color:#e8d6b0;padding:0 4px}
+.infos b{color:#ffd77a}
+
+/* ----- le tapis de feutre sous le plateau ----- */
+.tapis{flex:1;display:flex;justify-content:center;align-items:stretch;padding:10px;border-radius:18px;
+  background:radial-gradient(120% 90% at 40% 10%,#1f2d4f,#111a30 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 14px 30px rgba(0,0,0,.5)}
+
+/* ----- le plateau en plastique marron moulé ----- */
+.plateau{--t:34px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:4px;padding:10px 10px 12px;border-radius:16px;
+  background:linear-gradient(160deg,#6b4a33,#4a3121 55%,#3a2618);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 0 #23160c,0 18px 30px rgba(0,0,0,.6)}
+/* le cache qui protège le code secret, avec une charnière : il bascule en 3D à la fin */
+.zone-code{perspective:500px;position:relative;margin-bottom:6px}
+.code{display:flex;gap:6px;justify-content:center;padding:6px;border-radius:10px;background:rgba(0,0,0,.22);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.cache{position:absolute;inset:-2px;border-radius:10px;transform-origin:50% 0;transition:transform .9s cubic-bezier(.3,.1,.2,1.2);
+  background:linear-gradient(180deg,#5b3f2b,#3c281a);box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);
+  display:grid;place-items:center;font:700 13px Cinzel,serif;color:#e8c88a;letter-spacing:.2em}
+.cache::before{content:"";position:absolute;left:12%;right:12%;top:-4px;height:6px;border-radius:3px;background:linear-gradient(180deg,#2c1d12,#4a3121)}
+.cache.ouvert{transform:rotateX(-112deg)}
+
+/* une ligne d'essai : le numéro, les trous, et les petites fiches de réponse */
+.ligne{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:12px;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.04));box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.06)}
+.ligne .num{width:16px;font-size:10px;color:rgba(255,230,190,.45);text-align:center}
+.ligne .trous{flex:1;display:flex;gap:6px;justify-content:center}
+.ligne.active{background:linear-gradient(180deg,rgba(255,215,130,.16),rgba(255,215,130,.05));box-shadow:inset 0 0 0 1.5px rgba(255,215,130,.55),0 0 14px rgba(255,200,100,.25)}
+/* un trou creusé dans le plastique */
+.trou{width:var(--t);height:var(--t);border-radius:50%;position:relative;flex:none;
+  background:radial-gradient(circle at 50% 60%,#1b110a 0 40%,#2b1c11 62%,#4a3121 100%);box-shadow:inset 0 3px 5px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.1)}
+/* un pion : une bille de plastique brillante (reflet de la lampe + ombre) */
+.pion{position:absolute;inset:-2px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff 0 7%,var(--c1) 18%,var(--c) 55%,var(--c2) 100%);
+  box-shadow:0 3px 4px rgba(0,0,0,.55),inset 0 -3px 5px rgba(0,0,0,.25)}
+.pion.pose{animation:pose .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pose{from{transform:translateY(-14px) scale(1.25);opacity:.3}}
+/* les petites fiches de réponse : noir = bien placé, blanc = bonne couleur mal placée */
+.fiches{display:grid;grid-template-columns:repeat(var(--fc,2),12px);gap:3px;padding:3px;border-radius:7px;background:rgba(0,0,0,.18)}
+.fiche{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#1b110a 0 45%,#3a2618 100%);box-shadow:inset 0 1px 2px rgba(0,0,0,.7);position:relative}
+.fiche i{position:absolute;inset:-1px;border-radius:50%;animation:pose .3s both}
+.fiche i.noir{background:radial-gradient(circle at 35% 30%,#888 0 8%,#2a2a2a 35%,#050505 100%);box-shadow:0 1px 2px rgba(0,0,0,.7)}
+.fiche i.blanc{background:radial-gradient(circle at 35% 30%,#fff 0 20%,#e6e2da 50%,#a9a398 100%);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+/* ----- le bac à pions en bas ----- */
+.bac{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:9px 8px;border-radius:14px;
+  background:linear-gradient(180deg,#3b2718,#2c1c11);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08)}
+.bac button{--t:40px;width:var(--t);height:var(--t);position:relative;border-radius:50%}
+.bac button .pion{inset:0}
+.bac button:active{transform:scale(.88)}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.btn{min-height:48px;border-radius:14px;font-weight:900;font-size:16px;padding:8px 12px;
+  background:linear-gradient(180deg,#fbe9b0 0%,#e4c172 38%,#c09443 62%,#e9cd85 100%);color:#24190a;border:1px solid #f6e3a6;
+  box-shadow:0 3px 0 #6e4f18,0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn.sombre{background:linear-gradient(180deg,#1d3560,#0f1d36);color:#f4e2a8;border-color:#c9a85a;box-shadow:0 3px 0 #050b16,0 10px 22px rgba(0,0,0,.35)}
+.btn:disabled{opacity:.45;filter:saturate(.5)}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.message{text-align:center;font-size:14px;min-height:20px;color:#f3e7cf}
+.message b{color:#ffd77a}
+
+/* ----- les fenêtres (règles, réglages, fin de partie) ----- */
+.voile{position:fixed;inset:0;background:rgba(5,8,16,.7);display:grid;place-items:center;padding:16px;z-index:20;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.fen{width:100%;max-width:440px;max-height:88dvh;overflow:auto;display:grid;gap:10px;padding:18px;border-radius:22px;
+  background:linear-gradient(170deg,#1b3058,#0e1b33 70%);border:1px solid #c9a85a;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 5px rgba(8,14,28,.45),inset 0 0 0 6px rgba(201,168,90,.35);animation:monte .3s}
+@keyframes monte{from{transform:translateY(20px);opacity:0}}
+.fen h2{font:700 22px Cinzel,serif;color:#f1d58e;margin:0;text-align:center}
+.fen p{margin:0;font-weight:600;font-size:14.5px;line-height:1.45}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix > span{width:100%;font-size:13px;color:#e8d6b0}
+.choix button{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid rgba(201,168,90,.45);font-size:14px;font-weight:800;background:rgba(255,255,255,.05)}
+.choix button.on{background:linear-gradient(180deg,#f0d78f,#c39a48);color:#1a1408;border-color:#f0d78f}
+.exemple{display:flex;gap:6px;align-items:center;justify-content:center;padding:8px;border-radius:12px;background:#4a3121}
+.exemple .trou{--t:26px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/collection.css?v=1">
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* =====================================================================
+   CODE SECRET — les règles et l'écran
+   Un code de couleurs est caché. À chaque essai, on pose une rangée de
+   pions et on reçoit des indices :
+     ● noir  = une bonne couleur, au bon endroit
+     ○ blanc = une bonne couleur, mais au mauvais endroit
+   Il faut trouver le code avant la dernière rangée.
+   ===================================================================== */
+
+/* ----- Les couleurs des pions : couleur principale, reflet, ombre ----- */
+const COULEURS = [
+  { nom: 'rouge', c: '#d81f26', c1: '#ff6a5e', c2: '#6e0509' },
+  { nom: 'jaune', c: '#f5c20f', c1: '#fff07a', c2: '#8a5a00' },
+  { nom: 'vert', c: '#1f9a45', c1: '#68e08a', c2: '#073d19' },
+  { nom: 'bleu', c: '#1f5fd6', c1: '#6fa6ff', c2: '#0a1f5c' },
+  { nom: 'orange', c: '#f2731b', c1: '#ffb36b', c2: '#7a2a00' },
+  { nom: 'violet', c: '#7d3bc7', c1: '#c08bff', c2: '#2c0b55' },
+  { nom: 'rose', c: '#ef5fa7', c1: '#ffb3d8', c2: '#7a1047' },
+  { nom: 'turquoise', c: '#17b3b0', c1: '#7ff0ea', c2: '#04494a' }
+];
+
+/* ----- Les variantes de jeu ----- */
+const VARIANTES = {
+  facile: { nom: 'Facile', trous: 4, couleurs: 6, essais: 12, doublons: false },
+  classique: { nom: 'Classique', trous: 4, couleurs: 6, essais: 10, doublons: true },
+  super: { nom: 'Super', trous: 5, couleurs: 8, essais: 12, doublons: true }
+};
+
+/* ----- Mémoire du téléphone (réglages et records), protégée au cas où elle serait indisponible ----- */
+const lire = (k, d) => { try { const v = localStorage.getItem('cs_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem('cs_' + k, JSON.stringify(v)); } catch (e) {} };
+let reglages = lire('reglages', { variante: 'classique', mode: 'solo' });
+let stats = lire('stats', {}); // par variante : parties, victoires, meilleur nombre d'essais
+
+/* ----- L'état de la partie en cours ----- */
+let P = null;
+
+/* Un petit son (un « bip ») fabriqué par le téléphone, pour donner du relief aux gestes */
+let audio = null;
+function bip(f, d = .08, vol = .05, type = 'sine', apres = 0) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + apres;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* Tire un code au hasard (avec ou sans couleurs répétées) */
+function codeAuHasard(v) {
+  const dispo = [...Array(v.couleurs).keys()], code = [];
+  for (let i = 0; i < v.trous; i++) {
+    const k = Math.floor(Math.random() * dispo.length);
+    code.push(dispo[k]);
+    if (!v.doublons) dispo.splice(k, 1); // sans doublons : une couleur ne sert qu'une fois
+  }
+  return code;
+}
+
+/* Compare un essai avec le code : combien de noirs (bien placés) et de blancs (mal placés) */
+function evaluer(essai, code) {
+  let noirs = 0; const restEssai = {}, restCode = {};
+  essai.forEach((c, i) => {
+    if (c === code[i]) noirs++;
+    else { restEssai[c] = (restEssai[c] || 0) + 1; restCode[code[i]] = (restCode[code[i]] || 0) + 1; }
+  });
+  // les blancs : pour chaque couleur restante, le plus petit des deux comptes
+  const blancs = Object.keys(restEssai).reduce((s, c) => s + Math.min(restEssai[c], restCode[c] || 0), 0);
+  return { noirs, blancs };
+}
+
+/* Commence une nouvelle partie */
+function nouvellePartie() {
+  const v = VARIANTES[reglages.variante];
+  P = { v, essais: [], courant: [], code: null, fini: false, gagne: false, saisieCode: reglages.mode === 'deux' };
+  if (!P.saisieCode) P.code = codeAuHasard(v);
+  fermer();
+  dessiner(true);
+  if (P.saisieCode) fenetre(`<h2>À deux</h2><p>👤 <b>Joueur 1</b> : compose le code secret avec les pions du bac, sans que l'autre regarde, puis appuie sur « Cacher le code ».</p><p>👤 <b>Joueur 2</b> : tu devras ensuite le retrouver !</p><button class="btn" data-a="fermer">C'est parti</button>`);
+}
+
+/* ----- Le dessin d'un pion et d'un trou ----- */
+const pion = (k, cl = '') => { const c = COULEURS[k]; return `<span class="pion ${cl}" style="--c:${c.c};--c1:${c.c1};--c2:${c.c2}"></span>`; };
+const trou = (k, cl = '', attrs = '') => `<span class="trou" ${attrs}>${k === undefined || k === null ? '' : pion(k, cl)}</span>`;
+
+/* ----- L'écran de jeu ----- */
+function dessiner(anim) {
+  const v = P.v, n = v.trous, fc = n > 4 ? 3 : 2;
+  // taille des trous : on la calcule pour que tout le plateau tienne sur l'écran du téléphone
+  const hautDispo = innerHeight - 330, t = Math.max(22, Math.min(38, Math.floor(hautDispo / (v.essais + 1.4)) - 8, Math.floor((Math.min(innerWidth, 520) - 130) / n) - 6));
+  const rangees = [];
+  for (let r = v.essais - 1; r >= 0; r--) { // la première rangée est en bas, près du joueur
+    const e = P.essais[r], active = !P.fini && !P.saisieCode && r === P.essais.length;
+    const pions = e ? e.pions : active ? P.courant : [];
+    const fiches = e ? [...Array(e.noirs).fill('noir'), ...Array(e.blancs).fill('blanc')] : [];
+    rangees.push(`<div class="ligne ${active ? 'active' : ''}"><span class="num">${r + 1}</span><span class="trous">${[...Array(n).keys()].map(i => trou(pions[i], active && i === pions.length - 1 && anim !== true ? 'pose' : '', active && pions[i] !== undefined ? `data-a="retirer" data-i="${i}"` : '')).join('')}</span>
+      <span class="fiches" style="--fc:${fc}">${[...Array(n).keys()].map(i => `<span class="fiche">${fiches[i] ? `<i class="${fiches[i]}" style="animation-delay:${i * .12}s"></i>` : ''}</span>`).join('')}</span></div>`);
+  }
+  // la rangée du code : visible pendant que le joueur 1 la compose, sinon sous le cache
+  const codeAffiche = P.saisieCode ? P.courant : P.code;
+  const codeHTML = `<div class="zone-code"><div class="code">${[...Array(n).keys()].map(i => trou(codeAffiche ? codeAffiche[i] : null, '', P.saisieCode && P.courant[i] !== undefined ? `data-a="retirer" data-i="${i}"` : '')).join('')}</div>
+    ${P.saisieCode ? '' : `<div class="cache ${P.fini ? 'ouvert' : ''}">CODE SECRET</div>`}</div>`;
+  const nbPose = P.courant.length, plein = nbPose === n;
+  let msg;
+  if (P.saisieCode) msg = `Joueur 1 : compose ton code secret (<b>${nbPose}/${n}</b>)`;
+  else if (P.fini) msg = P.gagne ? `🎉 Trouvé en <b>${P.essais.length}</b> essai${P.essais.length > 1 ? 's' : ''} !` : '😵 Perdu… voici le code secret.';
+  else msg = `Essai <b>${P.essais.length + 1}</b> sur ${v.essais} · touche une couleur du bac`;
+  const st = stats[reglages.variante] || {};
+  document.getElementById('app').innerHTML = `
+    <div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><h1>Code Secret</h1><button class="rond" data-a="regles" aria-label="Règles">?</button><button class="rond" data-a="menu" aria-label="Réglages">☰</button></div>
+    <div class="infos"><span>${v.nom} · ${n} pions · ${v.couleurs} couleurs${v.doublons ? '' : ' · sans doublon'}</span><span>${st.meilleur ? `Record : <b>${st.meilleur}</b> essais` : reglages.mode === 'deux' ? '👥 À deux' : '🤖 Solo'}</span></div>
+    <div class="tapis"><div class="plateau" style="--t:${t}px">${codeHTML}${rangees.join('')}</div></div>
+    <p class="message">${msg}</p>
+    ${P.fini ? `<div class="actions"><button class="btn sombre" data-a="menu">Réglages</button><button class="btn" data-a="nouvelle">🔁 Rejouer</button></div>` : `
+    <div class="bac">${[...Array(v.couleurs).keys()].map(k => `<button data-a="couleur" data-k="${k}" aria-label="${COULEURS[k].nom}" ${plein ? 'disabled' : ''}>${pion(k)}</button>`).join('')}</div>
+    <div class="actions"><button class="btn sombre" data-a="effacer" ${nbPose ? '' : 'disabled'}>⌫ Effacer</button><button class="btn" data-a="valider" ${plein ? '' : 'disabled'}>${P.saisieCode ? '🔒 Cacher le code' : '✔ Valider l\u2019essai'}</button></div>`}`;
+}
+
+/* ----- Ce qui se passe quand on touche un bouton ----- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'couleur') {
+    const k = +b.dataset.k;
+    if (P.courant.length >= P.v.trous) return;
+    // sans doublons, on ne peut pas mettre deux fois la même couleur
+    if (!P.v.doublons && P.courant.includes(k)) { bip(160, .12, .05, 'square'); vibrer(30); return; }
+    P.courant.push(k); bip(500 + k * 40, .06, .05, 'triangle'); vibrer(8); dessiner();
+  }
+  else if (a === 'retirer') { P.courant.splice(+b.dataset.i, 1); bip(300, .05); dessiner(true); }
+  else if (a === 'effacer') { P.courant.pop(); bip(300, .05); dessiner(true); }
+  else if (a === 'valider') valider();
+  else if (a === 'nouvelle') nouvellePartie();
+  else if (a === 'menu') menu();
+  else if (a === 'regles') regles();
+  else if (a === 'fermer') fermer();
+  else if (a === 'opt') { reglages[b.dataset.k] = b.dataset.v; ecrire('reglages', reglages); menu(); }
+});
+
+/* Valide la rangée en cours (ou le code secret, en mode à deux) */
+function valider() {
+  if (P.courant.length !== P.v.trous) return;
+  if (P.saisieCode) { // le joueur 1 a fini de composer : on cache le code
+    P.code = P.courant; P.courant = []; P.saisieCode = false; bip(220, .2, .06, 'triangle'); dessiner(true);
+    fenetre(`<h2>Code caché 🔒</h2><p>Passe le téléphone au <b>joueur 2</b>. À toi de trouver le code !</p><button class="btn" data-a="fermer">J'ai le téléphone</button>`);
+    return;
+  }
+  const r = evaluer(P.courant, P.code);
+  P.essais.push({ pions: P.courant, ...r }); P.courant = [];
+  // petits sons pour les fiches : aigu pour un noir, plus grave pour un blanc
+  for (let i = 0; i < r.noirs; i++) bip(880, .07, .05, 'sine', .15 + i * .12);
+  for (let i = 0; i < r.blancs; i++) bip(620, .07, .04, 'sine', .15 + (r.noirs + i) * .12);
+  if (r.noirs === P.v.trous) finir(true);
+  else if (P.essais.length >= P.v.essais) finir(false);
+  dessiner(true);
+}
+
+/* La fin de partie : on ouvre le cache, on note les statistiques */
+function finir(gagne) {
+  P.fini = true; P.gagne = gagne;
+  if (reglages.mode === 'solo') {
+    const s = stats[reglages.variante] = stats[reglages.variante] || { parties: 0, victoires: 0, meilleur: 0 };
+    s.parties++; if (gagne) { s.victoires++; if (!s.meilleur || P.essais.length < s.meilleur) s.meilleur = P.essais.length; }
+    ecrire('stats', stats);
+  }
+  setTimeout(() => {
+    if (gagne) { [523, 659, 784, 1047].forEach((f, k) => bip(f, .2, .06, 'triangle', k * .12)); vibrer([30, 40, 30]); confettis(); }
+    else { [392, 330, 262].forEach((f, k) => bip(f, .25, .06, 'triangle', k * .15)); vibrer(120); }
+  }, 600);
+}
+
+/* Une pluie de confettis dorés pour fêter la victoire */
+function confettis() {
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:30';
+  cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
+  const g = cv.getContext('2d'), cols = ['#f4c95d', '#fff', '#d81f26', '#1f5fd6', '#1f9a45'];
+  const ps = [...Array(120)].map(() => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2, r: Math.random() * 6, c: cols[Math.floor(Math.random() * 5)] }));
+  let n = 0; (function tour() { g.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.y += p.vy; p.x += p.vx; p.r += .1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-4, -2, 8, 4); g.restore(); }); if (++n < 160) requestAnimationFrame(tour); else cv.remove(); })();
+}
+
+/* ----- Les fenêtres ----- */
+function fenetre(html) { fermer(); const d = document.createElement('div'); d.className = 'voile'; d.id = 'voile'; d.innerHTML = `<div class="fen">${html}</div>`; document.body.appendChild(d); }
+function fermer() { const d = document.getElementById('voile'); if (d) d.remove(); }
+const choix = (k, titre, vals) => `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${reglages[k] === v ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+function menu() {
+  const st = stats[reglages.variante] || {};
+  fenetre(`<h2>Réglages</h2>
+    ${choix('mode', 'Qui cache le code ?', [['solo', '🤖 Le téléphone'], ['deux', '👥 Un ami (à deux)']])}
+    ${choix('variante', 'Variante', [['facile', 'Facile'], ['classique', 'Classique'], ['super', 'Super']])}
+    <p style="font-size:13px;color:#e8d6b0">Facile : 4 pions, 6 couleurs, sans doublon, 12 essais · Classique : 4 pions, 6 couleurs, 10 essais · Super : 5 pions, 8 couleurs, 12 essais.</p>
+    ${st.parties ? `<p style="font-size:13px">📊 ${st.victoires}/${st.parties} parties gagnées · record : ${st.meilleur || '–'} essais</p>` : ''}
+    <button class="btn" data-a="nouvelle">▶ Nouvelle partie</button>
+    ${P && !P.fini && P.essais.length ? '<button class="btn sombre" data-a="fermer">Continuer la partie</button>' : ''}`);
+}
+function regles() {
+  fenetre(`<h2>Comment jouer ?</h2>
+    <p>🔒 Un <b>code secret</b> de couleurs est caché en haut du plateau.</p>
+    <p>🎨 Touche les pions du bac pour remplir la rangée qui brille, puis <b>valide</b>. Touche un pion posé pour le retirer.</p>
+    <p>Après chaque essai, de petites fiches t'aident :</p>
+    <div class="exemple"><span class="fiche"><i class="noir"></i></span><span style="font-size:13px">bonne couleur, <b>bien placée</b></span></div>
+    <div class="exemple"><span class="fiche"><i class="blanc"></i></span><span style="font-size:13px">bonne couleur, <b>mal placée</b></span></div>
+    <p>🏆 Trouve le code avant la dernière rangée ! Les fiches ne disent pas <i>quel</i> pion est bon : à toi de raisonner.</p>
+    <button class="btn" data-a="fermer">J'ai compris</button>`);
+}
+
+/* Si l'écran change de taille (rotation du téléphone), on redessine */
+addEventListener('resize', () => P && dessiner(true));
+nouvellePartie();
+</script>
+</body>
+</html>

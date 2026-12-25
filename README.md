@@ -41,6 +41,10 @@ Un jeu d’empilement de pièces avec son propre nom et son propre look (des blo
 - `moteur.js` : la règle du Reversi (le même jeu qu’Othello, sous son nom libre). Le joueur qui ne peut pas jouer passe, et la partie s’arrête quand plus personne ne peut poser. Plateaux 6×6, 8×8 ou 10×10, et variante « qui perd gagne ». L’ordinateur utilise une recherche alpha-bêta qui tient compte de la valeur des cases (les coins avant tout) et du nombre de coups possibles, en 3 niveaux.
 - `index.html` : les coups possibles sont montrés (on peut les masquer) et les pions se retournent en animation. On joue contre l’ordinateur, à deux sur un téléphone ou en ligne.
 
+## Code Secret (`code-secret/`)
+
+Le jeu de déduction des couleurs : retrouve le code caché sous le cache du plateau. Après chaque essai, une fiche noire indique une bonne couleur bien placée, une fiche blanche une bonne couleur mal placée. Variantes Facile, Classique et Super, seul contre le téléphone ou à deux sur le même téléphone.
+
 ## Dominos (`dominos/`)
 
 - `moteur.js` : jeu double-six (28 dominos) ou double-neuf (55). Quand on ne peut pas jouer, on pioche ou on passe (variante bloc). Celui qui a le plus gros double commence. Le gagnant d’une manche marque les points restés chez les autres ; si le jeu est bloqué, c’est la plus petite main qui gagne. La partie se joue en 50, 100 ou 150 points. Les robots jouent les gros dominos tout en gardant de quoi rejouer.

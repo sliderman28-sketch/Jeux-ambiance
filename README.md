@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Démineur (`demineur/`)
+
+Trois niveaux classiques (9×9 avec 10 mines, 16×16 avec 40, 16×30 avec 99) plus une grille sur mesure. Les mines sont posées après le premier toucher, jamais sur cette case ni autour, si bien qu’on démarre toujours sur une ouverture. Un appui long (ou le mode 🚩) pose un drapeau, et toucher un chiffre découvre ses autres voisines. On peut aussi agrandir la grille, demander une case sûre et retrouver ses records par niveau.
+
 ## Sudoku (`sudoku/`)
 
 Les grilles sont créées à la demande : le jeu tire une solution au hasard, puis retire des chiffres tant que la grille garde une seule solution, ce que vérifie un solveur. Trois grilles au choix (classique 9×9, mini 6×6, Sudoku X avec les diagonales) et 4 niveaux. On peut prendre des notes (un appui long les remplit automatiquement), demander un indice, annuler, voir ses erreurs, mettre en pause et passer au thème sombre. Le jeu garde les statistiques et les records, et la grille en cours est conservée.

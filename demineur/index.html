@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#20262e">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Démineur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un écran de console des années 90, des cases en relief ===== */
+:root{--case:34px;--fond:#20262e;--relief:#c3c9d1;--creuse:#e9edf1}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none}
+body{color:#eef2f6;font:15px/1.35 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-height:100dvh;background:radial-gradient(80% 50% at 50% 0%,#33404f,#20262e 60%,#14181d) fixed}
+h1,h2,h3{font-weight:900;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 10px);max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{flex:1;font-size:21px}
+.rond{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:17px;flex:none;color:inherit;text-decoration:none}
+.tableau{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#11151a;border-radius:16px;padding:8px 12px}
+.lcd{font-family:'Press Start 2P',monospace;color:#ff4b4b;font-size:20px;text-shadow:0 0 8px rgba(255,75,75,.6)}
+.lcd.d{text-align:right}
+.visage{width:54px;height:54px;border-radius:14px;background:linear-gradient(180deg,#ffd84d,#f4b400);font-size:30px;display:grid;place-items:center;box-shadow:0 4px 0 #a87a00}
+.visage:active{transform:translateY(3px);box-shadow:0 1px 0 #a87a00}
+.zone{overflow:auto;border-radius:10px;max-height:calc(100dvh - 250px);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.grille{display:grid;gap:0;margin:0 auto;width:max-content;border:4px solid #11151a;border-radius:8px;background:#11151a}
+.c{width:var(--case);height:var(--case);display:grid;place-items:center;font-family:'Press Start 2P',monospace;font-size:calc(var(--case)*.42);background:var(--relief);border:calc(var(--case)*.09) solid;border-color:#eef1f5 #7d858f #7d858f #eef1f5;color:#000}
+.c.o{background:var(--creuse);border:1px solid #b9c0c8}
+.c.boum{background:#ff4b4b}
+.c.faux{background:#ffc2c2}
+.c.indice{animation:indice 1s 2}
+@keyframes indice{50%{background:#7cf27c}}
+.c.o.n1{color:#1f5fff}.c.o.n2{color:#138a17}.c.o.n3{color:#e0141e}.c.o.n4{color:#0b1f8f}.c.o.n5{color:#8b0f0f}.c.o.n6{color:#0d8a8a}.c.o.n7{color:#111}.c.o.n8{color:#6b6b6b}
+.c .e{font-family:system-ui;font-size:calc(var(--case)*.6)}
+.bas{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.mode{display:flex;background:#11151a;border-radius:16px;padding:4px}
+.mode button{flex:1;border-radius:12px;padding:10px 0;font-size:15px}
+.mode button.on{background:#ffd84d;color:#3a2a00}
+.petitbtn{background:rgba(255,255,255,.1);border-radius:16px;font-size:20px}
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,#ffe066,#f4b400);color:#3a2a00;font-weight:900;font-size:16px;text-align:center;box-shadow:0 4px 0 #a87a00}
+.btn.clair{background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+.btn.petit{min-height:40px;font-size:14px}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.voile.on{display:flex}
+.fen{background:linear-gradient(180deg,#2c3642,#1a2028);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:88dvh;overflow:auto;display:grid;gap:10px}
+.fen h3{font-size:24px;color:#ffd84d}
+.fen p{margin:0}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix span{width:100%;font-size:13px;opacity:.75}
+.choix button{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:14px}
+.choix button.on{background:#ffd84d;color:#3a2a00}
+.note{font-size:13px;opacity:.75}
+.perso{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.perso label{font-size:12px;opacity:.8;display:grid;gap:3px}
+.perso input{width:100%;padding:9px;border-radius:10px;border:0;font:inherit;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.stats div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 4px;font-size:12px}
+.stats b{display:block;font-size:19px;color:#ffd84d}
+.alerte{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:14px;z-index:60;display:none;font-size:14px;text-align:center;max-width:90%}
+canvas#toile{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div class="alerte" id="alerte"></div>
+<canvas id="toile"></canvas>
+<script>
+/* =====================================================================
+   DÉMINEUR — découvre toutes les cases sans faire sauter une mine !
+   Toucher = découvrir ; appui long (ou mode 🚩) = poser un drapeau ;
+   toucher un chiffre déjà découvert = découvrir ses voisines si les drapeaux sont posés.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const NIVEAUX = { debutant: { nom: '🐣 Débutant', l: 9, h: 9, m: 10 }, moyen: { nom: '🙂 Intermédiaire', l: 16, h: 16, m: 40 }, expert: { nom: '😈 Expert', l: 16, h: 30, m: 99 }, perso: { nom: '🛠️ Personnalisé' } };
+let reglages = Object.assign({ niveau: 'debutant', perso: { l: 12, h: 20, m: 35 }, zoom: 1, interro: false }, charger('dm2_reglages', {}));
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .06, vol = .05, type = 'square', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+function explosion() { const a = audio(); if (!a) return; const n = a.sampleRate * .8, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5); const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = .5; s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const son = { clic: () => bip(520, .03, .04), vague: () => bip(880, .05, .04, 'triangle'), drapeau: () => { bip(700, .04); bip(1050, .05, .04, 'square', .04); }, boum: explosion, victoire: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => bip(f, .18, .06, 'square', k * .11)) };
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+
+/* ----- la partie -----
+   P.mine[i] : y a-t-il une mine ? P.etat[i] : 0 cachée, 1 découverte, 2 drapeau, 3 point d'interrogation */
+let P = null, modeDrapeau = false, chrono = null;
+function taille() { return reglages.niveau === 'perso' ? reglages.perso : NIVEAUX[reglages.niveau]; }
+function nouvellePartie() {
+  fermer(); const T = taille();
+  P = { niveau: reglages.niveau, l: T.l, h: T.h, m: T.m, mine: null, etat: Array(T.l * T.h).fill(0), debut: 0, duree: 0, fini: false, gagne: false, boum: -1 };
+  clearInterval(chrono); rendre(true);
+}
+const voisins = i => { const x = i % P.l, y = Math.floor(i / P.l), r = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < P.l && b < P.h) r.push(b * P.l + a); } return r; };
+const compte = i => voisins(i).filter(j => P.mine[j]).length;
+// les mines sont posées au premier toucher, jamais sur cette case ni autour (on commence toujours par une ouverture)
+function poserMines(premier) {
+  const n = P.l * P.h, interdit = new Set([premier, ...voisins(premier)]);
+  let libres = []; for (let i = 0; i < n; i++) if (!interdit.has(i)) libres.push(i);
+  if (libres.length < P.m) libres = Array.from({ length: n }, (_, i) => i).filter(i => i !== premier);
+  for (let i = libres.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [libres[i], libres[j]] = [libres[j], libres[i]]; }
+  P.mine = Array(n).fill(false); libres.slice(0, P.m).forEach(i => P.mine[i] = true);
+  P.debut = Date.now(); clearInterval(chrono); chrono = setInterval(majTableau, 250);
+}
+// découvrir une case ; une case « 0 » découvre aussi toutes ses voisines (et ainsi de suite)
+function decouvrir(i) {
+  if (P.fini || P.etat[i] === 1 || P.etat[i] === 2) return;
+  if (!P.mine) poserMines(i);
+  if (P.mine[i]) return perdre(i);
+  const file = [i]; let n = 0;
+  while (file.length) {
+    const k = file.pop(); if (P.etat[k] === 1 || P.etat[k] === 2) continue;
+    P.etat[k] = 1; n++;
+    if (compte(k) === 0) voisins(k).forEach(j => { if (P.etat[j] !== 1 && P.etat[j] !== 2) file.push(j); });
+  }
+  n > 1 ? son.vague() : son.clic();
+  verifierVictoire();
+}
+// toucher un chiffre : si le bon nombre de drapeaux l'entoure, on découvre les autres voisines
+function accord(i) {
+  const v = voisins(i), drapeaux = v.filter(j => P.etat[j] === 2).length;
+  if (drapeaux !== compte(i)) { bip(200, .08, .04); return; }
+  const aOuvrir = v.filter(j => P.etat[j] === 0 || P.etat[j] === 3);
+  const mine = aOuvrir.find(j => P.mine[j]);
+  if (mine !== undefined) return perdre(mine);
+  aOuvrir.forEach(j => decouvrir(j));
+}
+function marquer(i) {
+  if (P.fini || P.etat[i] === 1) return;
+  P.etat[i] = P.etat[i] === 0 ? 2 : P.etat[i] === 2 ? (reglages.interro ? 3 : 0) : 0;
+  son.drapeau(); vibrer(25); rendre();
+}
+function perdre(i) {
+  P.fini = true; P.boum = i; P.duree = Date.now() - P.debut; clearInterval(chrono);
+  son.boum(); vibrer([200, 60, 120]);
+  const s = stats(); s.jouees++; sauverStats(s);
+  rendre();
+  // les mines apparaissent une par une, pour le spectacle
+  const mines = P.mine.map((m, k) => m && P.etat[k] !== 2 && k !== i ? k : -1).filter(k => k >= 0).sort((a, b) => dist(a, i) - dist(b, i));
+  mines.forEach((k, n) => setTimeout(() => { const el = document.querySelector(`[data-i="${k}"]`); if (el) { el.className = 'c o'; el.innerHTML = '<span class="e">💣</span>'; } }, 40 + n * Math.min(40, 1500 / mines.length)));
+}
+const dist = (a, b) => Math.hypot(a % P.l - b % P.l, Math.floor(a / P.l) - Math.floor(b / P.l));
+function verifierVictoire() {
+  if (P.etat.some((e, i) => !P.mine[i] && e !== 1)) return rendre();
+  P.fini = true; P.gagne = true; P.duree = Date.now() - P.debut; clearInterval(chrono);
+  P.etat = P.etat.map((e, i) => P.mine[i] ? 2 : 1);
+  const s = stats(); s.jouees++; s.gagnees++; const record = !s.meilleur || P.duree < s.meilleur; if (record) s.meilleur = P.duree; sauverStats(s);
+  rendre(); son.victoire(); confettis(); vibrer([60, 40, 60]);
+  setTimeout(() => fenetre(`<h3>😎 Déminé !</h3><p>Toutes les mines évitées en <b>${(P.duree / 1000).toFixed(1)} s</b>.${record ? '<br>⭐ Nouveau record !' : ''}</p>${statsHTML()}<button class="btn" data-a="nouvelle">🔁 Rejouer</button><button class="btn clair petit" data-a="menu">Changer de niveau</button>`), 1100);
+}
+// un coup de pouce : montre une case sûre à découvrir
+function indice() {
+  if (P.fini) return;
+  if (!P.mine) { alerte('Touche n’importe quelle case pour commencer : la première est toujours sûre !'); return; }
+  const sures = []; P.etat.forEach((e, i) => { if (e === 1 || P.mine[i]) return; if (voisins(i).some(j => P.etat[j] === 1)) sures.push(i); });
+  const i = sures.length ? sures[Math.floor(Math.random() * sures.length)] : P.etat.findIndex((e, k) => e !== 1 && !P.mine[k]);
+  if (i < 0) return;
+  const el = document.querySelector(`[data-i="${i}"]`); if (el) { el.classList.remove('indice'); void el.offsetWidth; el.classList.add('indice'); el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+  P.indices = (P.indices || 0) + 1; bip(990, .1, .04, 'triangle');
+}
+const cleStats = () => 'dm2_stats_' + (P ? P.niveau : reglages.niveau);
+const stats = () => charger(cleStats(), { jouees: 0, gagnees: 0, meilleur: 0 });
+const sauverStats = s => { if ((P ? P.niveau : reglages.niveau) !== 'perso') sauver(cleStats(), s); };
+
+/* ----- l'affichage ----- */
+function rendre(complet) {
+  if (complet || !$('#grille')) {
+    $('#app').innerHTML = `<div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><h2>💣 Démineur</h2><button class="rond" data-a="zoom" aria-label="Zoom">🔍</button><button class="rond" data-a="menu" aria-label="Menu">☰</button></div>
+      <div class="tableau"><span class="lcd" id="compteur"></span><button class="visage" data-a="nouvelle" id="visage" aria-label="Nouvelle partie">🙂</button><span class="lcd d" id="temps"></span></div>
+      <div class="zone" id="zone"><div class="grille" id="grille" style="grid-template-columns:repeat(${P.l},var(--case))"></div></div>
+      <div class="bas"><div class="mode"><button data-a="modeD" data-v="0" id="m0">⛏️ Creuser</button><button data-a="modeD" data-v="1" id="m1">🚩 Drapeau</button></div><button class="petitbtn" data-a="indice" aria-label="Indice">💡</button><button class="petitbtn" data-a="nouvelle" aria-label="Rejouer">🔁</button></div>
+      <p class="note" style="text-align:center;margin:0">Appui long sur une case = 🚩 drapeau</p>`;
+  }
+  // la taille des cases : la grille remplit la largeur, ou plus grand avec le zoom
+  const L = Math.min(innerWidth, 900) - 24, auto = Math.floor(L / P.l);
+  const tc = Math.max(22, Math.min(44, Math.round(auto * reglages.zoom)));
+  document.documentElement.style.setProperty('--case', tc + 'px');
+  $('#m0').className = modeDrapeau ? '' : 'on'; $('#m1').className = modeDrapeau ? 'on' : '';
+  $('#grille').innerHTML = P.etat.map((e, i) => {
+    if (e === 1) { const n = P.mine && !P.mine[i] ? compte(i) : 0; return `<button class="c o ${n ? 'n' + n : ''}" data-a="case" data-i="${i}">${n || ''}</button>`; }
+    if (P.fini && !P.gagne && i === P.boum) return `<button class="c o boum" data-i="${i}"><span class="e">💥</span></button>`;
+    if (P.fini && !P.gagne && e === 2 && !P.mine[i]) return `<button class="c o faux" data-i="${i}"><span class="e">❌</span></button>`;
+    return `<button class="c" data-a="case" data-i="${i}">${e === 2 ? '<span class="e">🚩</span>' : e === 3 ? '❓' : ''}</button>`;
+  }).join('');
+  majTableau();
+}
+function majTableau() {
+  if (!P) return;
+  const drapeaux = P.etat.filter(e => e === 2).length, reste = P.m - drapeaux;
+  const t = P.fini ? P.duree : P.debut ? Date.now() - P.debut : 0;
+  const c = $('#compteur'), tp = $('#temps'), v = $('#visage');
+  if (c) c.textContent = (reste < 0 ? '-' : '') + String(Math.abs(reste)).padStart(3, '0');
+  if (tp) tp.textContent = String(Math.min(999, Math.floor(t / 1000))).padStart(3, '0');
+  if (v) v.textContent = P.fini ? (P.gagne ? '😎' : '😵') : '🙂';
+}
+
+/* ----- le menu ----- */
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function statsHTML() { const s = stats(); return `<div class="stats"><div><b>${s.jouees}</b>parties</div><div><b>${s.jouees ? Math.round(100 * s.gagnees / s.jouees) : 0} %</b>gagnées</div><div><b>${s.meilleur ? (s.meilleur / 1000).toFixed(1) + ' s' : '–'}</b>record</div></div>`; }
+function menu() {
+  const p = reglages.perso, sauveP = P; P = null;
+  const h = `<h3>💣 Démineur</h3>${choixHTML('niveau', 'Niveau', Object.entries(NIVEAUX).map(([k, v]) => [k, v.nom + (v.m ? ` <small style="opacity:.7">${v.l}×${v.h}, ${v.m} 💣</small>` : '')]))}
+    ${reglages.niveau === 'perso' ? `<div class="perso"><label>Colonnes<input id="pl" type="number" inputmode="numeric" min="5" max="30" value="${p.l}"></label><label>Lignes<input id="ph" type="number" inputmode="numeric" min="5" max="40" value="${p.h}"></label><label>Mines<input id="pm" type="number" inputmode="numeric" min="1" max="300" value="${p.m}"></label></div>` : ''}
+    ${choixHTML('interro', 'Point d’interrogation ❓ (3ᵉ appui long)', [[false, 'Non'], [true, 'Oui']])}
+    <button class="btn" data-a="nouvelle">▶ Nouvelle partie</button>
+    ${reglages.niveau !== 'perso' ? `<p class="note">Statistiques ${NIVEAUX[reglages.niveau].nom} :</p>${statsHTML()}` : ''}
+    <details><summary class="note">Comment jouer ?</summary><p class="note">Le chiffre d’une case indique combien de mines la touchent (même en diagonale). Découvre toutes les cases sans mine pour gagner.<br>⛏️ Touche une case pour la découvrir (la première est toujours sûre). 🚩 Appui long, ou mode Drapeau, pour marquer une mine. Touche un chiffre entouré du bon nombre de drapeaux pour découvrir d’un coup ses autres voisines. 🔍 agrandit la grille.</p></details>
+    ${sauveP && !sauveP.fini ? '<button class="btn clair petit" data-a="fermer">Continuer la partie</button>' : ''}`;
+  P = sauveP; fenetre(h);
+}
+function lirePerso() {
+  const v = (id, a, b, d) => { const el = $(id); const n = el ? parseInt(el.value, 10) : d; return Math.max(a, Math.min(b, isNaN(n) ? d : n)); };
+  const p = reglages.perso; p.l = v('#pl', 5, 30, p.l); p.h = v('#ph', 5, 40, p.h); p.m = v('#pm', 1, p.l * p.h - 9, p.m); sauver('dm2_reglages', reglages);
+}
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+
+/* ----- confettis ----- */
+const toile = $('#toile'), ctx2 = toile.getContext('2d'); let morceaux = [], animC = false;
+function confettis(n = 150) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = ['#ffd84d', '#ff4b4b', '#1f5fff', '#138a17', '#fff'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 5] });
+  if (!animC) { animC = true; requestAnimationFrame(boucleC); }
+}
+function boucleC() {
+  ctx2.clearRect(0, 0, toile.width, toile.height); morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.r += m.vr; ctx2.save(); ctx2.translate(m.x, m.y); ctx2.rotate(m.r); ctx2.fillStyle = m.c; ctx2.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx2.restore(); });
+  if (morceaux.length) requestAnimationFrame(boucleC); else { animC = false; ctx2.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ----- les touches : toucher, appui long ----- */
+let appui = null, ignorerClic = false;
+function toucherCase(i, long) {
+  if (!P || P.fini) return;
+  if (P.etat[i] === 1) return accord(i);
+  if (long || modeDrapeau) return marquer(i);
+  decouvrir(i);
+}
+document.addEventListener('touchstart', e => {
+  const b = e.target.closest('.c[data-a="case"]'); if (!b) return;
+  const t = e.touches[0]; clearTimeout(appui && appui.t);
+  appui = { i: +b.dataset.i, x: t.clientX, y: t.clientY, t: setTimeout(() => { if (!appui) return; ignorerClic = true; toucherCase(appui.i, !modeDrapeau); appui = null; }, 380) };
+}, { passive: true });
+document.addEventListener('touchmove', e => { if (!appui) return; const t = e.touches[0]; if (Math.hypot(t.clientX - appui.x, t.clientY - appui.y) > 10) { clearTimeout(appui.t); appui = null; } }, { passive: true });
+document.addEventListener('touchend', () => { if (appui) { clearTimeout(appui.t); appui = null; } });
+document.addEventListener('contextmenu', e => { const b = e.target.closest('.c[data-a="case"]'); if (!b) return; e.preventDefault(); toucherCase(+b.dataset.i, true); });
+const actions = {
+  case: b => { if (ignorerClic) { ignorerClic = false; return; } toucherCase(+b.dataset.i, false); },
+  modeD: b => { modeDrapeau = b.dataset.v === '1'; bip(700, .04); rendre(); },
+  zoom: () => { if (!P) return; reglages.zoom = reglages.zoom >= 1.6 ? 1 : reglages.zoom + .3; sauver('dm2_reglages', reglages); rendre(); },
+  indice, menu, fermer,
+  nouvelle: () => { if (reglages.niveau === 'perso') lirePerso(); nouvellePartie(); },
+  opt: b => { if (reglages.niveau === 'perso') lirePerso(); const v = b.dataset.v; reglages[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; sauver('dm2_reglages', reglages); bip(700, .05); menu(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const f = actions[b.dataset.a]; if (f) f(b); });
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile' && P) fermer(); });
+addEventListener('resize', () => P && rendre());
+nouvellePartie();
+/*TEST*/
+</script>
+</body>
+</html>

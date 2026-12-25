@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0b1e">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Blocs tombants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : une borne d'arcade, des blocs en gelée lumineuse ===== */
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none;touch-action:none}
+body{color:#efeaff;font:14px/1.3 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;height:100dvh;overflow:hidden;background:radial-gradient(80% 50% at 50% 0%,#2b2161,#0d0b1e 70%)}
+h1,h2,h3{font-family:'Russo One',sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{height:100dvh;padding:calc(env(safe-area-inset-top) + 4px) 8px calc(env(safe-area-inset-bottom) + 6px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.haut{display:flex;align-items:center;gap:6px}
+.haut h2{flex:1;font-size:19px;color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.5)}
+.rond{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:16px;flex:none;color:inherit;text-decoration:none}
+.jeu{flex:1;display:grid;grid-template-columns:auto 1fr;gap:8px;min-height:0;align-items:start;justify-content:center}
+#plateau{border-radius:8px;box-shadow:0 0 0 2px #3c3290,0 0 30px rgba(108,92,231,.35);background:#120f2b;touch-action:none;display:block}
+.cote{display:grid;gap:8px;align-content:start;width:84px}
+.boite{background:rgba(255,255,255,.06);border-radius:10px;padding:6px;display:grid;gap:4px;justify-items:center;font-size:10px;text-transform:uppercase;letter-spacing:1px;opacity:.95}
+.boite b{font-family:'Russo One';font-size:17px;color:#ffd23f;letter-spacing:0}
+.boite canvas{display:block}
+.commandes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.commandes button{height:54px;border-radius:14px;background:rgba(255,255,255,.1);font-size:22px;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.commandes button:active{background:rgba(255,210,63,.35)}
+.astuce{text-align:center;font-size:11px;opacity:.6;margin:0}
+.voile{position:fixed;inset:0;background:rgba(5,4,15,.75);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.voile.on{display:flex}
+.fen{background:linear-gradient(180deg,#2b2161,#130f33);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:18px;width:100%;max-width:400px;max-height:88dvh;overflow:auto;display:grid;gap:10px;text-align:center}
+.fen h3{font-size:30px;color:#ffd23f}
+.fen p{margin:0}
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#ffe066,#f4b400);color:#2b1d00;font-weight:900;font-size:16px}
+.btn.sec{background:rgba(255,255,255,.1);color:#fff}
+.choix{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.choix span{width:100%;font-size:13px;opacity:.75}
+.choix button{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:14px}
+.choix button.on{background:#ffd23f;color:#2b1d00}
+.note{font-size:13px;opacity:.8;text-align:left}
+.records{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.records div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px;font-size:12px}
+.records b{display:block;font-family:'Russo One';font-size:20px;color:#ffd23f}
+.flash{position:absolute;pointer-events:none;font-family:'Russo One';color:#ffd23f;font-size:26px;text-shadow:0 0 14px #f4b400;animation:monte 1s forwards;z-index:5}
+@keyframes monte{to{transform:translateY(-60px);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><h2>🧱 BLOCS TOMBANTS</h2><button class="rond" data-a="pause" aria-label="Pause">⏸</button></div>
+  <div class="jeu" id="jeu">
+    <canvas id="plateau"></canvas>
+    <div class="cote">
+      <div class="boite">Réserve<canvas id="reserve" width="72" height="44"></canvas></div>
+      <div class="boite">Suivants<canvas id="suivants" width="72" height="132"></canvas></div>
+      <div class="boite" id="bScore">Score<b id="score">0</b></div>
+      <div class="boite">Lignes<b id="lignes">0</b></div>
+      <div class="boite" id="bNiveau">Niveau<b id="niveau">1</b></div>
+    </div>
+  </div>
+  <div class="commandes"><button data-c="reserve" aria-label="Réserve">⇄</button><button data-c="gauche" aria-label="Gauche">◀</button><button data-c="bas" aria-label="Descendre">▼</button><button data-c="droite" aria-label="Droite">▶</button><button data-c="tourner" aria-label="Tourner">⟳</button><button data-c="chute" aria-label="Chute">⤓</button></div>
+  <p class="astuce">Sur le plateau : glisse ↔ pour déplacer · touche pour tourner · glisse vite ↓ pour lâcher</p>
+</main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<script>
+/* =====================================================================
+   BLOCS TOMBANTS — empile les pièces qui tombent et complète des lignes
+   pour les faire disparaître. Plus tu en fais, plus ça accélère !
+   Modes : Marathon (le plus de points) et Sprint (40 lignes le plus vite possible).
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let reglages = Object.assign({ mode: 'marathon', fantome: true, son: true }, charger('bt_reglages', {}));
+const L = 10, HT = 20;
+// les 7 pièces (chacune est une liste de cases dans un carré), avec leur couleur
+const PIECES = {
+  I: { c: '#3ee0ff', f: [[0, 1], [1, 1], [2, 1], [3, 1]], t: 4 },
+  O: { c: '#ffd23f', f: [[1, 0], [2, 0], [1, 1], [2, 1]], t: 4 },
+  T: { c: '#c77dff', f: [[1, 0], [0, 1], [1, 1], [2, 1]], t: 3 },
+  S: { c: '#5fe37a', f: [[1, 0], [2, 0], [0, 1], [1, 1]], t: 3 },
+  Z: { c: '#ff5d73', f: [[0, 0], [1, 0], [1, 1], [2, 1]], t: 3 },
+  J: { c: '#4d7cff', f: [[0, 0], [0, 1], [1, 1], [2, 1]], t: 3 },
+  Lp: { c: '#ff9f43', f: [[2, 0], [0, 1], [1, 1], [2, 1]], t: 3 }
+};
+const NOMS = Object.keys(PIECES);
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .05, vol = .04, type = 'square', depart = 0) { if (!reglages.son) return; const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+const son = { bouge: () => bip(300, .02, .02), tourne: () => bip(520, .03, .03, 'triangle'), pose: () => bip(140, .06, .05), chute: () => { bip(90, .1, .07); bip(60, .12, .05, 'sine', .03); }, ligne: n => [523, 659, 784, 1047].slice(0, n + 1).forEach((f, k) => bip(f, .1, .05, 'triangle', k * .06)), niveau: () => [523, 784, 1047, 1319].forEach((f, k) => bip(f, .12, .05, 'square', k * .08)), fin: () => [392, 330, 262, 196].forEach((f, k) => bip(f, .25, .05, 'triangle', k * .15)) };
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ----- la partie ----- */
+let G = null, sac = [], enPause = false, boucleId = 0;
+function tirer() { if (!sac.length) sac = NOMS.slice().sort(() => Math.random() - .5); return sac.pop(); } // les 7 pièces sortent dans un ordre mélangé
+function nouvellePartie() {
+  fermer(); sac = [];
+  G = { grille: Array.from({ length: HT }, () => Array(L).fill(null)), piece: null, suivants: [tirer(), tirer(), tirer()], reserve: null, reserveUtilisee: false, score: 0, lignes: 0, niveau: 1, combo: -1, fini: false, debut: performance.now(), temps: 0, chuteAcc: 0, posee: 0, mode: reglages.mode };
+  nouvellePiece(); enPause = false; dessiner();
+}
+function forme(nom, rot) {
+  const p = PIECES[nom]; let f = p.f.map(c => c.slice());
+  for (let r = 0; r < (rot % 4 + 4) % 4; r++) f = f.map(([x, y]) => [p.t - 1 - y, x]); // un quart de tour
+  return f;
+}
+function nouvellePiece(nom) {
+  nom = nom || G.suivants.shift(); if (G.suivants.length < 3) G.suivants.push(tirer());
+  G.piece = { nom, rot: 0, x: nom === 'O' ? 3 : 3, y: nom === 'I' ? -1 : 0 };
+  G.reposAcc = 0; G.reposCoups = 0;
+  if (collision(G.piece)) finPartie();
+}
+function cases(p) { return forme(p.nom, p.rot).map(([x, y]) => [x + p.x, y + p.y]); }
+function collision(p) { return cases(p).some(([x, y]) => x < 0 || x >= L || y >= HT || (y >= 0 && G.grille[y][x])); }
+function deplacer(dx, dy) { const p = Object.assign({}, G.piece, { x: G.piece.x + dx, y: G.piece.y + dy }); if (collision(p)) return false; G.piece = p; if (dx) { son.bouge(); repos(); } return true; }
+// tourner, en décalant un peu la pièce si elle touche un mur (« coup de pouce »)
+function tourner(sens) {
+  if (G.piece.nom === 'O') return; // le carré ne tourne pas
+  const base = Object.assign({}, G.piece, { rot: G.piece.rot + sens });
+  for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [-2, 0], [2, 0], [-1, -1], [1, -1]]) {
+    const p = Object.assign({}, base, { x: base.x + dx, y: base.y + dy });
+    if (!collision(p)) { G.piece = p; son.tourne(); repos(); return; }
+  }
+}
+// petit délai avant que la pièce posée se fige (on peut encore la glisser)
+function repos() { if (G.reposCoups < 15 && surLeSol()) { G.reposAcc = 0; G.reposCoups++; } }
+const surLeSol = () => collision(Object.assign({}, G.piece, { y: G.piece.y + 1 }));
+function fantome() { const p = Object.assign({}, G.piece); while (!collision(Object.assign({}, p, { y: p.y + 1 }))) p.y++; return p; }
+function lacher() { let n = 0; while (deplacer(0, 1)) n++; G.score += n * 2; son.chute(); vibrer(15); poser(); }
+function reserver() {
+  if (G.reserveUtilisee) return;
+  const r = G.reserve; G.reserve = G.piece.nom; G.reserveUtilisee = true; bip(700, .05, .04, 'triangle');
+  nouvellePiece(r || undefined);
+}
+function poser() {
+  const c = PIECES[G.piece.nom].c;
+  let dehors = false;
+  cases(G.piece).forEach(([x, y]) => { if (y < 0) dehors = true; else G.grille[y][x] = c; });
+  if (dehors) return finPartie();
+  // les lignes complètes disparaissent
+  const pleines = []; G.grille.forEach((l, y) => { if (l.every(Boolean)) pleines.push(y); });
+  if (pleines.length) {
+    G.eclats = { lignes: pleines, t: performance.now() };
+    pleines.forEach(y => { G.grille.splice(y, 1); G.grille.unshift(Array(L).fill(null)); });
+    G.combo++;
+    const gain = [0, 100, 300, 500, 800][pleines.length] * G.niveau + (G.combo > 0 ? 50 * G.combo * G.niveau : 0);
+    G.score += gain; G.lignes += pleines.length;
+    son.ligne(pleines.length); vibrer(pleines.length * 25);
+    afficherGain(pleines.length === 4 ? `QUADRUPLE ! +${gain}` : `+${gain}${G.combo > 0 ? ' combo ×' + (G.combo + 1) : ''}`);
+    const niv = Math.floor(G.lignes / 10) + 1;
+    if (niv > G.niveau && G.mode === 'marathon') { G.niveau = niv; son.niveau(); afficherGain(`NIVEAU ${niv} !`); }
+    if (G.mode === 'sprint' && G.lignes >= 40) return finPartie(true);
+  } else { G.combo = -1; son.pose(); }
+  G.reserveUtilisee = false;
+  nouvellePiece();
+}
+function afficherGain(t) { const d = document.createElement('div'); d.className = 'flash'; d.textContent = t; const r = $('#plateau').getBoundingClientRect(); d.style.left = (r.left + r.width / 2 - 80) + 'px'; d.style.top = (r.top + r.height / 2) + 'px'; d.style.width = '160px'; d.style.textAlign = 'center'; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
+function finPartie(sprintReussi) {
+  if (G.fini) return; G.fini = true; G.temps = performance.now() - G.debut;
+  const rec = charger('bt_records', { marathon: 0, sprint: 0 });
+  let record = false;
+  if (G.mode === 'marathon' && G.score > rec.marathon) { rec.marathon = G.score; record = true; }
+  if (G.mode === 'sprint' && sprintReussi && (!rec.sprint || G.temps < rec.sprint)) { rec.sprint = G.temps; record = true; }
+  sauver('bt_records', rec);
+  sprintReussi ? [523, 659, 784, 1047, 1319].forEach((f, k) => bip(f, .2, .06, 'triangle', k * .1)) : son.fin(); vibrer(200);
+  setTimeout(() => fenetre(`<h3>${sprintReussi ? '🏁 40 lignes !' : '💥 Perdu !'}</h3>
+    <p>${G.mode === 'sprint' ? (sprintReussi ? `Temps : <b>${chrono(G.temps)}</b>` : `${G.lignes} lignes sur 40`) : `Score : <b>${G.score}</b> · ${G.lignes} lignes · niveau ${G.niveau}`}${record ? '<br>⭐ Nouveau record !' : ''}</p>
+    ${recordsHTML()}<button class="btn" data-a="nouvelle">🔁 Rejouer</button><button class="btn sec" data-a="menu">Changer de mode</button>`), 600);
+}
+const chrono = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${String(Math.floor(ms / 10) % 100).padStart(2, '0')}`;
+function recordsHTML() { const r = charger('bt_records', { marathon: 0, sprint: 0 }); return `<div class="records"><div>Marathon<b>${r.marathon}</b></div><div>Sprint 40<b>${r.sprint ? chrono(r.sprint) : '–'}</b></div></div>`; }
+
+/* ----- la boucle : la pièce tombe toute seule ----- */
+let dernier = 0;
+function boucle(t) {
+  boucleId = requestAnimationFrame(boucle);
+  const dt = Math.min(100, t - (dernier || t)); dernier = t;
+  if (!G || G.fini || enPause) return;
+  const vitesse = G.mode === 'sprint' ? 700 : Math.max(60, 800 * Math.pow(.85, G.niveau - 1)); // en millisecondes par case
+  if (surLeSol()) { G.reposAcc += dt; if (G.reposAcc > 500) poser(); }
+  else { G.chuteAcc += dt * (basEnfonce ? 12 : 1); while (G.chuteAcc >= vitesse) { G.chuteAcc -= vitesse; if (deplacer(0, 1)) { if (basEnfonce) G.score += 1; } else break; } }
+  dessiner(t);
+}
+
+/* ----- le dessin ----- */
+let T = 24;
+function tailles() {
+  const zone = $('#jeu').getBoundingClientRect(), hDispo = zone.height - 4, lDispo = Math.min(innerWidth, 560) - 16 - 92;
+  T = Math.max(14, Math.floor(Math.min(hDispo / HT, lDispo / L)));
+  const c = $('#plateau'), r = devicePixelRatio || 1;
+  c.width = L * T * r; c.height = HT * T * r; c.style.width = L * T + 'px'; c.style.height = HT * T + 'px';
+  c.getContext('2d').setTransform(r, 0, 0, r, 0, 0);
+}
+function bloc(ctx, x, y, t, couleur, alpha) {
+  ctx.globalAlpha = alpha ?? 1;
+  const r = t * .22, m = 1;
+  ctx.fillStyle = couleur; ctx.beginPath(); ctx.roundRect(x + m, y + m, t - 2 * m, t - 2 * m, r); ctx.fill();
+  // un reflet de gelée
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.roundRect(x + t * .18, y + t * .14, t * .4, t * .18, t * .09); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.roundRect(x + m, y + t * .72, t - 2 * m, t * .26, [0, 0, r, r]); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function dessiner(t) {
+  const ctx = $('#plateau').getContext('2d');
+  ctx.clearRect(0, 0, L * T, HT * T);
+  ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
+  for (let x = 1; x < L; x++) { ctx.beginPath(); ctx.moveTo(x * T + .5, 0); ctx.lineTo(x * T + .5, HT * T); ctx.stroke(); }
+  for (let y = 1; y < HT; y++) { ctx.beginPath(); ctx.moveTo(0, y * T + .5); ctx.lineTo(L * T, y * T + .5); ctx.stroke(); }
+  G.grille.forEach((l, y) => l.forEach((c, x) => c && bloc(ctx, x * T, y * T, T, c)));
+  if (G.piece && !G.fini) {
+    const c = PIECES[G.piece.nom].c;
+    if (reglages.fantome) { ctx.strokeStyle = c; ctx.globalAlpha = .55; ctx.lineWidth = 2; cases(fantome()).forEach(([x, y]) => { if (y >= 0) { ctx.beginPath(); ctx.roundRect(x * T + 3, y * T + 3, T - 6, T - 6, T * .2); ctx.stroke(); } }); ctx.globalAlpha = 1; }
+    cases(G.piece).forEach(([x, y]) => y >= 0 && bloc(ctx, x * T, y * T, T, c));
+  }
+  // l'éclair des lignes effacées
+  if (G.eclats && t && t - G.eclats.t < 250) { ctx.fillStyle = `rgba(255,255,255,${.6 * (1 - (t - G.eclats.t) / 250)})`; ctx.fillRect(0, 0, L * T, HT * T); }
+  if (enPause) { ctx.fillStyle = 'rgba(13,11,30,.85)'; ctx.fillRect(0, 0, L * T, HT * T); ctx.fillStyle = '#ffd23f'; ctx.font = `${T * 1.4}px "Russo One"`; ctx.textAlign = 'center'; ctx.fillText('PAUSE', L * T / 2, HT * T / 2); }
+  // à côté : la réserve, les pièces suivantes, les compteurs
+  const mini = (cv, noms, opacite) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); const t = 14; noms.forEach((n, i) => { if (!n) return; const f = PIECES[n].f, w = Math.max(...f.map(p => p[0])) + 1, h = Math.max(...f.map(p => p[1])) + 1, ox = (cv.width - w * t) / 2, oy = i * 44 + (44 - h * t) / 2 - (n === 'I' ? t / 2 : 0); f.forEach(([x, y]) => bloc(c, ox + x * t, oy + y * t, t, PIECES[n].c, opacite)); }); };
+  mini($('#reserve'), [G.reserve], G.reserveUtilisee ? .35 : 1);
+  mini($('#suivants'), G.suivants, 1);
+  $('#score').textContent = G.mode === 'sprint' ? chrono(G.fini ? G.temps : performance.now() - G.debut) : G.score;
+  $('#bScore').firstChild.textContent = G.mode === 'sprint' ? 'Temps' : 'Score';
+  $('#lignes').textContent = G.mode === 'sprint' ? `${G.lignes}/40` : G.lignes;
+  $('#niveau').textContent = G.niveau;
+}
+
+/* ----- les commandes : boutons, gestes sur le plateau, clavier ----- */
+let basEnfonce = false;
+function commande(c) {
+  if (!G || G.fini || enPause) return;
+  if (c === 'gauche') deplacer(-1, 0); else if (c === 'droite') deplacer(1, 0);
+  else if (c === 'tourner') tourner(1); else if (c === 'tournerG') tourner(-1);
+  else if (c === 'chute') lacher(); else if (c === 'reserve') reserver();
+  else if (c === 'bas') { if (deplacer(0, 1)) G.score++; }
+  dessiner();
+}
+// les boutons : on peut les garder appuyés (répétition automatique)
+let repete = null;
+document.querySelectorAll('.commandes button').forEach(b => {
+  const c = b.dataset.c;
+  const debut = e => { e.preventDefault(); audio(); commande(c); if (c === 'bas') basEnfonce = true; clearTimeout(repete); clearInterval(repete); if (['gauche', 'droite', 'bas'].includes(c)) repete = setTimeout(() => { repete = setInterval(() => commande(c), 55); }, 170); };
+  const fin = () => { clearTimeout(repete); clearInterval(repete); if (c === 'bas') basEnfonce = false; };
+  b.addEventListener('touchstart', debut, { passive: false }); b.addEventListener('touchend', fin); b.addEventListener('touchcancel', fin);
+  b.addEventListener('mousedown', debut); b.addEventListener('mouseup', fin); b.addEventListener('mouseleave', fin);
+});
+// les gestes sur le plateau
+let geste = null;
+const pl = $('#plateau');
+pl.addEventListener('touchstart', e => { audio(); const t = e.touches[0]; geste = { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t: performance.now(), bouge: false }; e.preventDefault(); }, { passive: false });
+pl.addEventListener('touchmove', e => {
+  if (!geste) return; const t = e.touches[0]; e.preventDefault();
+  while (t.clientX - geste.x > T * .9) { commande('droite'); geste.x += T * .9; geste.bouge = true; }
+  while (geste.x - t.clientX > T * .9) { commande('gauche'); geste.x -= T * .9; geste.bouge = true; }
+  while (t.clientY - geste.y > T * .9) { commande('bas'); geste.y += T * .9; geste.bouge = true; }
+}, { passive: false });
+pl.addEventListener('touchend', e => {
+  if (!geste) return; const t = e.changedTouches[0], dt = performance.now() - geste.t, dy = t.clientY - geste.y0, dx = t.clientX - geste.x0;
+  if (dy > 60 && dt < 260 && Math.abs(dy) > Math.abs(dx) * 2) commande('chute');           // glissé rapide vers le bas : on lâche
+  else if (dy < -60 && Math.abs(dy) > Math.abs(dx)) commande('reserve');                      // vers le haut : réserve
+  else if (!geste.bouge && dt < 300) commande(t.clientX < pl.getBoundingClientRect().left + pl.clientWidth / 3 ? 'tournerG' : 'tourner'); // une touche : on tourne
+  geste = null;
+});
+addEventListener('keydown', e => {
+  const m = { ArrowLeft: 'gauche', ArrowRight: 'droite', ArrowUp: 'tourner', ArrowDown: 'bas', ' ': 'chute', c: 'reserve', C: 'reserve', z: 'tournerG', x: 'tourner' }[e.key];
+  if (e.key === 'p' || e.key === 'Escape') return basculerPause();
+  if (m) { e.preventDefault(); audio(); commande(m); }
+});
+
+/* ----- menu, pause ----- */
+function basculerPause() { if (!G || G.fini) return; enPause = !enPause; if (enPause) G.pauseA = performance.now(); else G.debut += performance.now() - G.pauseA; dessiner(); if (enPause) menu(true); else fermer(); }
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function menu(pause) {
+  fenetre(`<h3>${pause ? '⏸ Pause' : '🧱 Blocs tombants'}</h3>
+    ${choixHTML('mode', 'Mode', [['marathon', '🏃 Marathon'], ['sprint', '⏱️ Sprint 40 lignes']])}
+    <p class="note">${reglages.mode === 'sprint' ? 'Fais disparaître 40 lignes le plus vite possible.' : 'Tiens le plus longtemps possible : ça accélère toutes les 10 lignes. 4 lignes d’un coup rapportent gros !'}</p>
+    ${choixHTML('fantome', 'Montrer où la pièce va tomber', [[true, 'Oui'], [false, 'Non']])}
+    ${choixHTML('son', 'Sons', [[true, '🔊 Oui'], [false, '🔇 Non']])}
+    ${recordsHTML()}
+    ${pause ? '<button class="btn" data-a="reprendre">▶ Reprendre</button><button class="btn sec" data-a="nouvelle">🔁 Recommencer</button>' : '<button class="btn" data-a="nouvelle">▶ Jouer</button>'}
+    <p class="note">👆 Glisse sur le plateau pour déplacer, touche pour tourner (à gauche : l’autre sens), glisse vite vers le bas pour lâcher, vers le haut pour mettre en réserve. Ou utilise les boutons.</p>`);
+}
+function fenetre(h) { $('#fen').innerHTML = h; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'pause') basculerPause();
+  if (a === 'reprendre') basculerPause();
+  if (a === 'nouvelle') { nouvellePartie(); }
+  if (a === 'menu') menu(false);
+  if (a === 'opt') { const v = b.dataset.v; reglages[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; sauver('bt_reglages', reglages); menu(enPause); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.fini && !enPause) basculerPause(); });
+addEventListener('resize', () => { tailles(); if (G) dessiner(); });
+tailles(); nouvellePartie(); enPause = true; menu(false);
+// au premier « Jouer », on enlève la pause
+const lancer = nouvellePartie; nouvellePartie = function () { lancer(); enPause = false; };
+boucleId = requestAnimationFrame(boucle);
+/*TEST*/
+</script>
+</body>
+</html>

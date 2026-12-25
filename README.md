@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Blocs tombants (`blocs-tombants/`)
+
+Un jeu d’empilement de pièces avec son propre nom et son propre look (des blocs en gelée lumineuse). On a 7 pièces mélangées par « sac », la rotation avec un petit décalage contre les murs, une pièce fantôme, une réserve, 3 pièces suivantes et un court délai avant que la pièce se fige. Le score augmente avec les combos, et le jeu accélère toutes les 10 lignes. Deux modes : Marathon et Sprint 40 lignes. On joue avec des gestes sur le plateau, des boutons à répétition ou le clavier ; le jeu se met en pause tout seul et garde les records.
+
 ## Le mot du jour (`mot-du-jour/`)
 
 - `mots.js` : 1 750 mots courants à deviner, choisis parmi les mots français les plus fréquents (5, 6 ou 7 lettres). Pour accepter les essais, environ 45 000 mots viennent du dictionnaire libre « an-array-of-french-words », pluriels et conjugaisons compris. Les mots sont sans accents.

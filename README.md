@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Dessine et devine (`dessine-devine/`)
+
+- `mots.js` : plus de 500 mots en 3 niveaux. `moteur.js` : tours, choix parmi 3 mots, réponses (sans tenir compte des accents), « presque ! », lettres dévoilées, points selon la rapidité.
+- `index.html` : le dessin est envoyé en direct (points toutes les 70 ms, et le dessin complet renvoyé régulièrement par l'hôte) ; palette, tailles, gomme, annuler, tout effacer.
+
 ## Belote & Coinche (`belote/`)
 
 - `moteur.js` : 32 cartes, atout, obligation de fournir, couper et monter (sauf partenaire maître), belote-rebelote, annonces (tierce à carré), dix de der, capot ; belote classique (prise au 1er ou 2ᵉ tour, « dedans ») et coinche (contrats 80 à 160 ou capot, coinche ×2, surcoinche ×4) ; robots.

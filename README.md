@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Mots interdits (`mots-interdits/`)
+
+- `cartes.js` : 317 cartes originales (un mot à faire deviner et 5 mots interdits).
+- `moteur.js` : l’orateur voit la carte et fait deviner son équipe pendant que le sablier tourne (45 s, 1 min ou 1 min 30). L’équipe adverse voit la même carte et peut buzzer. On choisit le nombre de « passe », si un buzz coûte un point, et combien de fois chacun fait deviner. À partir de 4 joueurs on joue en deux équipes, sinon chacun pour soi : celui qui trouve et l’orateur marquent alors tous les deux.
+- `index.html` : chacun joue sur son téléphone. Selon son rôle, on voit soit la carte avec les boutons Trouvé et Passe, soit la carte et le gros BUZZER, soit seulement l’invitation à deviner. Le sablier défile en couleur, et chaque tour se termine par un bilan.
+
 ## Jeu de l’oie (`jeu-oie/`)
 
 - `moteur.js` : les règles traditionnelles. Les oies font rejouer la même distance, le pont mène à 12, l’hôtellerie fait passer 2 tours, le puits et la prison retiennent jusqu’à ce qu’un autre joueur arrive, le labyrinthe renvoie à 30 et la mort au départ. Le premier lancer 6+3 envoie en 26, et 5+4 en 53. Il faut arriver pile sur la 63, sinon on recule d’autant. Celui qui tombe sur une case occupée échange sa place avec l’autre pion (selon le réglage). On joue avec 1 ou 2 dés.

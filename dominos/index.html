@@ -173,6 +173,56 @@ h1,h2,h3{font-family:'Alfa Slab One',serif;font-weight:400}
 .det .gagnant{color:var(--or);font-weight:900}
 .journal{max-height:50vh;overflow:auto;font-size:13px;display:grid;gap:4px}
 
+/* =====================================================================
+   REFONTE « PHOTORÉALISTE » : table de bistrot en noyer verni sous une
+   lampe, dominos en ivoire épais avec points gravés et rivet en laiton
+   ===================================================================== */
+/* la salle : pénombre chaude, une lampe au-dessus de la table */
+body{background:radial-gradient(70% 45% at 50% 38%,rgba(255,206,130,.28),transparent 70%),radial-gradient(130% 90% at 50% 40%,#3a2414,#140b05 75%) fixed}
+/* la table : bois de noyer verni (veines du bois + reflet de la lampe + bord en laiton) */
+.tapis{border-radius:22px;padding:18px 14px;min-height:min(46vh,420px);gap:6px;
+  background:
+    radial-gradient(60% 50% at 50% 35%,rgba(255,220,160,.22),transparent 70%),
+    repeating-linear-gradient(91deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.07) 7px 9px,rgba(255,255,255,.03) 9px 13px,rgba(0,0,0,.05) 13px 22px),
+    repeating-linear-gradient(89deg,transparent 0 41px,rgba(40,18,6,.25) 41px 43px,transparent 43px 97px),
+    linear-gradient(180deg,#6b3d1e,#552d14 50%,#43230f);
+  box-shadow:inset 0 0 0 2px #d9b46a,inset 0 0 0 5px #3a1f0c,inset 0 0 0 6px rgba(217,180,106,.5),inset 0 14px 40px rgba(0,0,0,.45),0 22px 44px rgba(0,0,0,.6)}
+.tapis .vide{color:#f3dfb8;font-family:'Alfa Slab One',serif;opacity:.85}
+.rangee{gap:3px}
+.rangee.seule{justify-content:center}
+/* un domino : ivoire épais (on voit la tranche dessous), coins arrondis, léger reflet */
+.dom{background:linear-gradient(155deg,#fffef9 0%,#f7f0de 45%,#e9dcbd 100%);
+  border-radius:calc(var(--t)*.16);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(140,115,70,.35),0 0 0 .5px rgba(80,60,30,.45),
+    0 calc(var(--t)*.07) 0 #b9a47a,0 calc(var(--t)*.07 + 1px) 0 #8c7650,0 calc(var(--t)*.14) calc(var(--t)*.22) rgba(0,0,0,.55)}
+/* le trait du milieu : une rainure gravée */
+.dom.h .m:first-child{border-right:0;box-shadow:inset -1px 0 0 rgba(90,70,40,.55),1px 0 0 rgba(255,255,255,.8)}
+.dom.v .m:first-child{border-bottom:0;box-shadow:inset 0 -1px 0 rgba(90,70,40,.55),0 1px 0 rgba(255,255,255,.8)}
+/* le rivet en laiton au centre */
+.dom::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--t)*.17);height:calc(var(--t)*.17);transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,#d9ae55 45%,#8a6420 85%);box-shadow:0 .5px 1px rgba(0,0,0,.5)}
+/* les points : creusés dans l'ivoire et remplis d'encre noire (ombre dedans, reflet au bord) */
+.dom .m{padding:15%}
+.dom .m i{width:74%;background:radial-gradient(circle at 50% 60%,#0d0d0d 0 50%,#2a2a2a 75%,#474747 100%);
+  box-shadow:inset 0 calc(var(--t)*.025) calc(var(--t)*.03) rgba(0,0,0,.9),0 .5px 0 rgba(255,255,255,.9)}
+/* le dos d'un domino (pioche) : ébène */
+.dom.dos{background:linear-gradient(155deg,#3a2616,#1b0f07)}
+/* les bouts de la chaîne : liseré doré */
+.dom.bout{box-shadow:0 0 0 2px #ffd37a,0 0 14px rgba(255,205,110,.8),0 calc(var(--t)*.07) 0 #b9a47a,0 calc(var(--t)*.14) calc(var(--t)*.22) rgba(0,0,0,.55)}
+.dom.neuf{animation:pose .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pose{from{transform:translateY(-30px) scale(1.25) rotate(-8deg);opacity:0;filter:drop-shadow(0 20px 12px rgba(0,0,0,.5))}}
+/* ma main : de GROS dominos posés devant moi sur un plateau de bois */
+.main{gap:8px;padding:16px 6px 18px;border-radius:18px;
+  background:linear-gradient(180deg,#4a2810,#2e180a);box-shadow:inset 0 0 0 1px rgba(217,180,106,.45),inset 0 10px 20px rgba(0,0,0,.45)}
+.main .dom{--t:min(10vw,46px)}
+.main .dom.ok{box-shadow:0 0 0 3px #7be0a8,0 0 16px rgba(123,224,168,.6),0 calc(var(--t)*.07) 0 #b9a47a,0 calc(var(--t)*.14) calc(var(--t)*.22) rgba(0,0,0,.55)}
+.main .dom.non{filter:brightness(.72) saturate(.8)}
+.main .dom.sel{transform:translateY(-14px) rotate(-3deg);box-shadow:0 0 0 3px #ffd37a,0 0 18px rgba(255,205,110,.8),0 14px 20px rgba(0,0,0,.6)}
+.bouts{font-size:14px;opacity:1;color:#f3dfb8}
+.bouts b{font-size:20px}
+.infos,.jr{background:rgba(20,10,4,.55);border:1px solid rgba(217,180,106,.35)}
+.logo-doms{gap:12px}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/collection.css?v=1">
@@ -196,7 +246,7 @@ h1,h2,h3{font-family:'Alfa Slab One',serif;font-weight:400}
    Pour jouer : touche un de tes dominos jouables (entourés en vert).
    S'il peut aller aux deux bouts, choisis ensuite le côté.
    ===================================================================== */
-const VERSION_JEU = 1;
+const VERSION_JEU = 2;
 const TITRE_JEU = 'Dominos';
 const SOUS_TITRE = 'Le jeu du bistrot : pose tes dominos au bout de la chaîne, et sois le premier à t’en débarrasser !';
 const INVITATION = '🁫 Viens faire une partie de dominos avec moi !';
@@ -240,14 +290,23 @@ function ecranJeu(E) {
   zone('infos', `<span>Manche <b>${G.manche}</b></span><span>${G.regles.mode === 'pioche' ? `🎴 Pioche : <b>${G.nbPioche}</b>` : '🚫 Sans pioche'}</span><span>Partie en <b>${G.regles.but}</b></span>`);
   zone('joueurs', G.joueurs.map((j, k) => `<div class="jr ${G.tour === k && G.phase === 'jeu' ? 'tour' : ''}"><b>${k === moi ? 'Toi' : esc(j.nom)}</b><span class="sc">${G.scores[k]}</span><small>🁫 × ${G.nbMain[k]}</small></div>`).join(''));
   // la chaîne, disposée en serpent sur le tapis
-  const tap = $('#tapis'), W = tap.clientWidth - 24, s = Math.max(13, Math.min(22, Math.floor(W / 17)));
+  /* On cherche la plus grande taille de domino qui permet de faire tenir toute la chaîne sur la table :
+     on essaie de 44 pixels en descendant, et on garde la première taille où tout rentre en hauteur */
+  const tap = $('#tapis'), W = tap.clientWidth - 28, HMAX = Math.max(260, Math.min(420, innerHeight * .46));
+  const decouper = s => { // range les dominos en lignes (en serpent) pour une taille donnée
+    const rangees = [[]]; let large = 0;
+    G.chaine.forEach((t, i) => { const w = (t.a === t.b ? s : 2 * s) + 3; if (large + w > W && rangees[rangees.length - 1].length) { rangees.push([]); large = 0; } rangees[rangees.length - 1].push(i); large += w; });
+    return rangees;
+  };
+  let s = 44, rangees = decouper(s);
+  const hauteur = (r, s) => r.reduce((h, ligne) => h + (ligne.some(i => G.chaine[i].a === G.chaine[i].b) ? 2 * s : s) + 6, 0);
+  while (s > 14 && hauteur(rangees, s) > HMAX) { s -= 2; rangees = decouper(s); }
   tap.style.setProperty('--s', s + 'px');
   if (!G.chaine.length) zone('tapis', `<p class="vide">${G.phase === 'jeu' ? (monTour ? 'Pose le premier domino !' : `${esc(G.joueurs[G.tour].nom)} va poser le premier domino…`) : ''}</p>`);
   else {
-    const rangees = [[]]; let large = 0;
-    G.chaine.forEach((t, i) => { const w = (t.a === t.b ? s : 2 * s) + 2; if (large + w > W && rangees[rangees.length - 1].length) { rangees.push([]); large = 0; } rangees[rangees.length - 1].push(i); large += w; });
     const der = G.dernierCoup, dernierIdx = der ? (der.cote === 'g' ? 0 : G.chaine.length - 1) : -1;
-    zone('tapis', rangees.map((r, ri) => `<div class="rangee ${ri % 2 ? 'inv' : ''}">${r.map(i => { const t = G.chaine[i], inv = ri % 2 === 1; const cl = (i === 0 || i === G.chaine.length - 1 ? 'bout ' : '') + (i === dernierIdx ? 'neuf' : ''); return t.a === t.b ? domHTML(t.a, t.b, 'v', cl) : inv ? domHTML(t.b, t.a, 'h', cl) : domHTML(t.a, t.b, 'h', cl); }).join('')}</div>`).join(''));
+    // une seule ligne : on la centre sur la table ; sinon, serpent (une ligne sur deux à l'envers)
+    zone('tapis', rangees.map((r, ri) => `<div class="rangee ${ri % 2 ? 'inv' : ''} ${rangees.length === 1 ? 'seule' : ''}">${r.map(i => { const t = G.chaine[i], inv = ri % 2 === 1; const cl = (i === 0 || i === G.chaine.length - 1 ? 'bout ' : '') + (i === dernierIdx ? 'neuf' : ''); return t.a === t.b ? domHTML(t.a, t.b, 'v', cl) : inv ? domHTML(t.b, t.a, 'h', cl) : domHTML(t.a, t.b, 'h', cl); }).join('')}</div>`).join(''));
   }
   const B = X.bouts(G);
   zone('bouts', B ? `<span>◀ Bout gauche : <b>${B[0]}</b></span><span>Bout droit : <b>${B[1]}</b> ▶</span>` : '');

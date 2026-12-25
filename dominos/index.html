@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3b2314">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Dominos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:12px 13px;border:1px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-size:16px;letter-spacing:normal;text-transform:none;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 12px);max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{display:block;width:100%;min-height:50px;padding:11px 14px;border-radius:14px;background:var(--btn,linear-gradient(180deg,#ffe08a,#f2b01e));color:var(--btn-txt,#2e1f00);font-weight:900;font-size:16px;text-align:center;box-shadow:0 4px 0 var(--btn-ombre,#9a6b0a),0 8px 18px rgba(0,0,0,.25);text-decoration:none}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--btn-ombre,#9a6b0a)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:rgba(255,255,255,.09);border:1px solid var(--bord);box-shadow:none;color:inherit}
+.btn.rouge{background:linear-gradient(180deg,#ff6b6b,#c1121f);color:#fff;box-shadow:0 4px 0 #7a0b14}
+.btn.vert{background:linear-gradient(180deg,#52d39a,#1f9e64);color:#04291a;box-shadow:0 4px 0 #0d5c39}
+.btn.petit{min-height:42px;font-size:14px;padding:6px 8px}
+.ligne{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.bloc{background:rgba(255,255,255,.07);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:24px;color:var(--or)}
+.note{font-size:13px;opacity:.75;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c1121f;color:#fff;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sous{font-size:15px;opacity:.88;max-width:360px;text-align:center;align-self:center}
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-size:54px;letter-spacing:.14em;line-height:1;color:var(--or);font-weight:900}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;color:#fff}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:#c1121f;color:#fff;font-size:14px;line-height:1}
+.hors{opacity:.45}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix > span{font-size:13px;width:100%;opacity:.8;font-weight:800}
+.choix button{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--bord);font-size:14px;font-weight:800}
+.choix button.on{background:var(--or);color:var(--sur-or,#2e1f00);border-color:var(--or)}
+.haut{display:flex;align-items:center;gap:6px}
+.haut h2{font-size:22px;flex:1;color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rond{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:16px;flex:none}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);backdrop-filter:blur(2px)}
+.voile.on{display:flex}
+.fen{background:var(--fen);color:inherit;border:1px solid var(--bord);border-radius:22px;padding:16px;width:100%;max-width:560px;max-height:90dvh;overflow:auto;display:grid;gap:10px;animation:monte .25s}
+.fen h3{font-size:28px;color:var(--or);margin:0}
+.fen p{margin:0}
+.journal{display:grid;gap:4px;font-size:13.5px}
+.journal div{background:rgba(255,255,255,.07);border-radius:8px;padding:6px 9px}
+.classement{display:grid;gap:6px}
+.classement div{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.classement div.premier{box-shadow:inset 0 0 0 2px var(--or)}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:12%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(14px);opacity:0}}
+h1,h2,h3{font-weight:400;line-height:1;margin:0}
+
+/* ===== Ambiance : une table de bistrot en bois, des dominos en ivoire ===== */
+:root{--or:#f4c95d;--sur-or:#2b1a05;--bord:rgba(255,255,255,.16);--fen:linear-gradient(180deg,#5a3720,#22140a);--btn:linear-gradient(180deg,#f4c95d,#d89b2b);--s:20px}
+body{color:#f8ecd9;background:radial-gradient(80% 50% at 50% 30%,#2f6b45,#1d4a2e 60%,#0f2a19) fixed}
+h1,h2,h3{font-family:'Alfa Slab One',serif;font-weight:400}
+.titre{display:grid;justify-items:center;gap:10px;padding-top:3vh}
+.titre h1{font-size:54px;color:var(--or);text-shadow:0 4px 0 #000}
+.logo-doms{display:flex;gap:8px;transform:rotate(-6deg)}
+/* un domino : deux moitiés avec des points */
+.dom{display:inline-grid;background:linear-gradient(160deg,#fffdf6,#ebe2cf);border-radius:calc(var(--t)*.18);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.12);flex:none;--t:var(--s);position:relative}
+.dom.h{grid-template-columns:var(--t) var(--t);height:var(--t)}
+.dom.v{grid-template-rows:var(--t) var(--t);width:var(--t)}
+.dom .m{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;width:var(--t);height:var(--t)}
+.dom .m i{width:76%;aspect-ratio:1;border-radius:50%;background:#1b1b1b;place-self:center}
+.dom.h .m:first-child{border-right:1.5px solid #a89f8c}
+.dom.v .m:first-child{border-bottom:1.5px solid #a89f8c}
+.dom.dos{background:linear-gradient(160deg,#3b2314,#1d1009)}
+/* la table */
+.infos{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 10px}
+.infos b{color:var(--or)}
+.joueurs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.jr{display:grid;grid-template-columns:auto auto;gap:0 6px;align-items:center;background:rgba(0,0,0,.28);border:2px solid transparent;border-radius:12px;padding:4px 9px;font-size:12px}
+.jr b{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jr .sc{color:var(--or);font-weight:900}
+.jr small{grid-column:1/-1;opacity:.8;font-size:11px}
+.jr.tour{border-color:var(--or);box-shadow:0 0 10px rgba(244,201,93,.45)}
+.tapis{background:radial-gradient(closest-side,#2f7a4f,#225c3a);border-radius:18px;box-shadow:inset 0 0 0 6px #5a3720,inset 0 0 0 9px #7a4e2c,0 10px 24px rgba(0,0,0,.4);padding:16px 12px;min-height:230px;display:grid;align-content:center;gap:6px;overflow:hidden}
+.rangee{display:flex;align-items:center;gap:2px;min-height:var(--s)}
+.rangee.inv{flex-direction:row-reverse}
+.tapis .vide{text-align:center;opacity:.7;font-size:14px}
+.dom.bout{box-shadow:0 0 0 2px var(--or),0 0 12px var(--or)}
+.dom.neuf{animation:neuf .5s}
+@keyframes neuf{from{transform:scale(1.5);opacity:0}}
+.bouts{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
+.bouts b{color:var(--or);font-size:16px}
+.message{text-align:center;font-size:14px;min-height:20px;margin:0}
+.message b{color:var(--or)}
+.panneau{display:grid;gap:7px}
+.ligne3{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.main{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 4px}
+.main .dom{--t:min(7vw,28px);transition:transform .12s}
+.main .dom.ok{box-shadow:0 0 0 2px #6fd3a0,0 3px 6px rgba(0,0,0,.5)}
+.main .dom.non{filter:brightness(.6)}
+.main .dom.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--or),0 8px 14px rgba(0,0,0,.5)}
+.det{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;display:grid;gap:6px;font-size:13.5px}
+.det .l{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.det .mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.det .mini .dom{--t:12px}
+.det .gagnant{color:var(--or);font-weight:900}
+.journal{max-height:50vh;overflow:auto;font-size:13px;display:grid;gap:4px}
+
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="moteur.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   DOMINOS — l'écran du jeu
+   Pour jouer : touche un de tes dominos jouables (entourés en vert).
+   S'il peut aller aux deux bouts, choisis ensuite le côté.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const TITRE_JEU = 'Dominos';
+const SOUS_TITRE = 'Le jeu du bistrot : pose tes dominos au bout de la chaîne, et sois le premier à t’en débarrasser !';
+const INVITATION = '🁫 Viens faire une partie de dominos avec moi !';
+const NOMS_ROBOTS = ['Papy René', 'Josiane', 'Le Grand Dédé', 'Mimi', 'Fernand'];
+const OPT_DEFAUT = { jeu: 6, mode: 'pioche', but: 100 };
+const MIN_JOUEURS = 2, MIN_JOUEURS_LIGNE = 2, MAX_JOUEURS = 6, AVEC_ROBOTS = true, ROBOTS_CHOIX = [1, 2, 3, 4, 5], ROBOTS_DEFAUT = 1, MELANGER_PLACES = true;
+const NOTE_SALON = 'De 2 à 4 joueurs en double-six, jusqu’à 6 en double-neuf.';
+const BOUTON_LANCER = '🁫 Mélanger les dominos';
+const COULEURS_CONFETTIS = ['#f4c95d', '#fffdf6', '#1b1b1b', '#2f7a4f'];
+const PTS = { 0: [], 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9], 7: [1, 3, 4, 5, 6, 7, 9], 8: [1, 2, 3, 4, 6, 7, 8, 9], 9: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
+// une moitié de domino, puis un domino entier (h = couché, v = debout)
+const moitie = n => `<span class="m">${Array.from({ length: 9 }, (_, i) => PTS[n].includes(i + 1) ? '<i></i>' : '<span></span>').join('')}</span>`;
+const domHTML = (a, b, sens, cl, attrs) => `<span class="dom ${sens} ${cl || ''}" ${attrs || ''}>${moitie(a)}${moitie(b)}</span>`;
+
+function logoHTML() { return `<div class="titre"><div class="logo-doms" style="--s:34px">${domHTML(6, 6, 'v')}${domHTML(6, 3, 'v')}${domHTML(3, 5, 'v')}</div><h1>Dominos</h1></div>`; }
+function reglagesHTML(o) {
+  return `${choixHTML(o, 'jeu', 'Jeu', [[6, 'Double-six (28 dominos)'], [9, 'Double-neuf (55 dominos)']])}
+    ${choixHTML(o, 'mode', 'Quand on ne peut pas jouer', [['pioche', '🎴 On pioche'], ['bloc', '🚫 On passe (bloc)']])}
+    ${choixHTML(o, 'but', 'Partie en', [[50, '50 points'], [100, '100 points'], [150, '150 points']])}`;
+}
+function verifierNombre(n, o) { if (+o.jeu === 6 && n > 4) return 'Au double-six, 4 joueurs maximum : choisis le double-neuf'; }
+function surSoloLancer(o, n) { if (n + 1 > 4) o.jeu = 9; }
+const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
+  <p>🁫 Chacun reçoit 7 dominos (9 au double-neuf jusqu’à 4 joueurs). Celui qui a le plus gros double commence.</p>
+  <p>➡️ À ton tour, pose un domino à <b>un des deux bouts</b> de la chaîne : le chiffre qui touche doit être le même.</p>
+  <p>🎴 Si tu ne peux pas jouer : en variante <b>pioche</b>, tu pioches jusqu’à pouvoir jouer (ou tu passes si la pioche est vide) ; en variante <b>bloc</b>, tu passes.</p>
+  <p>🏆 Le premier qui pose tous ses dominos gagne la manche et marque <b>les points qui restent chez les autres</b>. Si plus personne ne peut jouer, c’est celui qui a le moins de points en main qui gagne.</p>
+  <p>🎯 Le premier qui atteint le score fixé gagne la partie.</p>
+  <button class="btn" data-a="fermer">À vous de jouer !</button>`;
+
+let selD = null;
+function ecranJeu(E) {
+  const G = E.G, P = monPrive() || {}, moi = P.k ?? monIndex(G), main = P.main || [], ok = P.jouables || [];
+  if (squelette !== 'dom' || !$('#tapis')) {
+    squelette = 'dom'; zonesVues = {};
+    $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" aria-label="Quitter">✕</button><h2>🁫 Dominos</h2><button class="rond" data-a="journal" aria-label="Journal">📜</button><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
+      <div class="infos" id="infos"></div><div class="joueurs" id="joueurs"></div><div class="tapis" id="tapis"></div><div class="bouts" id="bouts"></div><div class="panneau" id="panneau"></div><div class="main" id="mainD"></div>`;
+  }
+  if (selD && (!main.includes(selD) || !ok.includes(selD))) selD = null;
+  const monTour = G.phase === 'jeu' && G.tour === moi;
+  zone('infos', `<span>Manche <b>${G.manche}</b></span><span>${G.regles.mode === 'pioche' ? `🎴 Pioche : <b>${G.nbPioche}</b>` : '🚫 Sans pioche'}</span><span>Partie en <b>${G.regles.but}</b></span>`);
+  zone('joueurs', G.joueurs.map((j, k) => `<div class="jr ${G.tour === k && G.phase === 'jeu' ? 'tour' : ''}"><b>${k === moi ? 'Toi' : esc(j.nom)}</b><span class="sc">${G.scores[k]}</span><small>🁫 × ${G.nbMain[k]}</small></div>`).join(''));
+  // la chaîne, disposée en serpent sur le tapis
+  const tap = $('#tapis'), W = tap.clientWidth - 24, s = Math.max(13, Math.min(22, Math.floor(W / 17)));
+  tap.style.setProperty('--s', s + 'px');
+  if (!G.chaine.length) zone('tapis', `<p class="vide">${G.phase === 'jeu' ? (monTour ? 'Pose le premier domino !' : `${esc(G.joueurs[G.tour].nom)} va poser le premier domino…`) : ''}</p>`);
+  else {
+    const rangees = [[]]; let large = 0;
+    G.chaine.forEach((t, i) => { const w = (t.a === t.b ? s : 2 * s) + 2; if (large + w > W && rangees[rangees.length - 1].length) { rangees.push([]); large = 0; } rangees[rangees.length - 1].push(i); large += w; });
+    const der = G.dernierCoup, dernierIdx = der ? (der.cote === 'g' ? 0 : G.chaine.length - 1) : -1;
+    zone('tapis', rangees.map((r, ri) => `<div class="rangee ${ri % 2 ? 'inv' : ''}">${r.map(i => { const t = G.chaine[i], inv = ri % 2 === 1; const cl = (i === 0 || i === G.chaine.length - 1 ? 'bout ' : '') + (i === dernierIdx ? 'neuf' : ''); return t.a === t.b ? domHTML(t.a, t.b, 'v', cl) : inv ? domHTML(t.b, t.a, 'h', cl) : domHTML(t.a, t.b, 'h', cl); }).join('')}</div>`).join(''));
+  }
+  const B = X.bouts(G);
+  zone('bouts', B ? `<span>◀ Bout gauche : <b>${B[0]}</b></span><span>Bout droit : <b>${B[1]}</b> ▶</span>` : '');
+  // les commandes
+  let pan = '';
+  if (G.phase === 'jeu') {
+    if (!monTour) pan = `<p class="message">Au tour de <b>${esc(G.joueurs[G.tour].nom)}</b>…</p>`;
+    else if (selD) pan = `<p class="message">De quel côté ?</p><div class="ligne3"><button class="btn" data-a="cote" data-c="g">◀ À gauche (${B[0]})</button><button class="btn" data-a="cote" data-c="d">À droite (${B[1]}) ▶</button></div><button class="btn sombre petit" data-a="annulerSel">Annuler</button>`;
+    else if (ok.length) pan = `<p class="message"><b>À toi !</b> Touche un domino entouré en vert.</p>`;
+    else if (G.regles.mode === 'pioche' && G.nbPioche) pan = `<p class="message">Aucun domino ne va…</p><button class="btn" data-a="piocher">🎴 Piocher</button>`;
+    else pan = `<p class="message">Aucun domino ne va…</p><button class="btn sombre" data-a="passer">⏭️ Passer mon tour</button>`;
+  }
+  zone('panneau', pan);
+  zone('mainD', main.map(d => { const [a, b] = X.valeurs(d); return domHTML(a, b, 'v', monTour ? (d === selD ? 'sel' : ok.includes(d) ? 'ok' : 'non') : '', `data-a="dom" data-d="${d}"`); }).join(''));
+  if (['finManche', 'termine'].includes(G.phase)) finManche(G, moi);
+}
+function finManche(G, moi) {
+  if ($('#voile').classList.contains('on') && $('.fin-manche') && $('.fin-manche').dataset.m == G.manche) return;
+  const f = G.fin, termine = G.phase === 'termine', nom = k => k === moi ? 'Toi' : esc(G.joueurs[k].nom);
+  const titre = termine ? (G.vainqueur === moi ? '🏆 Tu gagnes la partie !' : `🏆 ${nom(G.vainqueur)} gagne la partie`) : f.gagnant === moi ? '🎉 Manche gagnée !' : f.gagnant >= 0 ? `${nom(f.gagnant)} gagne la manche` : '🤝 Jeu bloqué, égalité';
+  const lignes = G.joueurs.map((j, k) => `<div class="l ${k === f.gagnant ? 'gagnant' : ''}"><span>${nom(k)}${k === f.gagnant ? ' 🏁' : ''}<span class="mini">${f.mains[k].map(d => { const [a, b] = X.valeurs(d); return domHTML(a, b, 'h'); }).join('')}</span></span><span style="opacity:.7">${f.restes[k]} en main</span><b>${G.scores[k]}</b></div>`).join('');
+  fenetre(`<div class="fin-manche" data-m="${G.manche}"><h3>${titre}</h3><p class="note">${f.bloque ? 'Plus personne ne pouvait jouer : on compte les points en main. ' : ''}${f.gagnant >= 0 ? `+${f.gain} points pour ${nom(f.gagnant)}.` : ''}</p>
+    <div class="det">${lignes}</div>
+    ${termine ? (H ? '<button class="btn vert" data-a="nouvelle">🔁 Nouvelle partie</button>' : '<p class="note">L’hôte peut relancer une partie.</p>') : (H ? '<button class="btn vert" data-a="suivante">🁫 Manche suivante</button>' : '<p class="note">L’hôte va relancer…</p>')}
+    <button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Retour à l’accueil</button></div>`);
+}
+const son = {
+  clac: () => { bruit(.05, 2200, .8); bip(1400, .03, .04, 'square'); },
+  double: () => { bruit(.05, 2200, .8); bruit(.05, 2000, .7, .08); },
+  pioche: () => bruit(.08, 900, .5),
+  donne: () => { for (let i = 0; i < 12; i++) bruit(.04, 1600 + Math.random() * 800, .4, i * .04); },
+  tour: () => { bip(880, .1, .07, 'sine'); bip(1175, .16, .07, 'sine', .1); },
+  victoire: () => [523, 659, 784, 1047, 784, 1047].forEach((f, k) => bip(f, .2, .1, 'square', k * .12)),
+  rate: () => [392, 330, 262].forEach((f, k) => bip(f, .25, .08, 'triangle', k * .15))
+};
+function reagir(E, evts) {
+  const G = E.G, moi = monIndex(G);
+  evts.forEach(e => {
+    if (e.k === 'pose') e.double ? son.double() : son.clac();
+    else if (e.k === 'pioche') son.pioche();
+    else if (e.k === 'donne') { son.donne(); selD = null; }
+    else if (e.k === 'tour' && e.qui === moi) { son.tour(); vibrer(50); }
+    else if (e.k === 'finManche') { if (e.g === moi) { son.victoire(); confettis(); } else son.rate(); }
+  });
+}
+const ACTIONS_JEU = {
+  dom: b => {
+    const E = etatCourant(), P = monPrive() || {}; if (!E || !E.G || E.G.tour !== P.k || E.G.phase !== 'jeu') return;
+    const d = b.dataset.d; if (!(P.jouables || []).includes(d)) { bip(200, .08, .05, 'square'); return; }
+    const cs = X.cotes(E.G, d);
+    if (cs.length === 1) { selD = null; agir('jouer', { d, cote: cs[0] }); }
+    else {
+      // les deux bouts portent le même chiffre : peu importe le côté
+      const B = X.bouts(E.G), [x, y] = X.valeurs(d);
+      if (B[0] === B[1] && x !== y) { selD = null; agir('jouer', { d, cote: 'd' }); }
+      else { selD = d; bip(800, .04); zonesVues.panneau = null; zonesVues.mainD = null; rendre(); }
+    }
+  },
+  cote: b => { const d = selD; selD = null; agir('jouer', { d, cote: b.dataset.c }); },
+  annulerSel: () => { selD = null; zonesVues.panneau = null; zonesVues.mainD = null; rendre(); },
+  piocher: () => agir('piocher'),
+  passer: () => agir('passer'),
+  suivante: () => { fermer(); agir('suivante'); },
+  journal: () => { const G = etatCourant().G; fenetre(`<h3>📜 Le journal</h3><div class="journal">${G.journal.map(t => `<div>${esc(t)}</div>`).join('')}</div><button class="btn" data-a="fermer">Fermer</button>`); }
+};
+
+/* =====================================================================
+   LE SOCLE COMMUN DES JEUX EN LIGNE
+   Connexion entre téléphones, salon d'attente, invitations, robots.
+   Le créateur de la partie (l'« hôte ») garde la partie, fait jouer les
+   robots et envoie à chacun l'état commun + ses informations privées.
+   Les règles du jeu sont dans moteur.js, l'écran du jeu plus bas.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+const X = MOTEUR;
+const PF = 'do_'; // le préfixe des sauvegardes de ce jeu sur le téléphone
+
+/* ===== 1. Connexion entre téléphones ===== */
+const CF = window.CONFIG || {};
+const MODE_TEST = !CF.SUPABASE_URL || !CF.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(texte, test) { const b = $('#bandeau'); b.textContent = texte || ''; b.classList.toggle('on', !!texte); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir, solo) {
+  fermerCanal();
+  if (solo) { canal = { envoyer: () => {}, fermer: () => {} }; return; }
+  const nom = 'dominos-' + code, filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('Mode test : ça ne marche qu’entre onglets du même navigateur', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(CF.SUPABASE_URL, CF.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('Connexion perdue… on réessaie');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrou = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrou) { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 2. Sons, vibrations, confettis ===== */
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function bip(f, d = .12, vol = .1, type = 'triangle', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+function bruit(d, freq, vol, depart = 0) { const a = audio(); if (!a) return; const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.5; g.gain.value = vol; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + depart); }
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx2d = toile.getContext('2d'); let morceaux = [], animConf = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: COULEURS_CONFETTIS[i % COULEURS_CONFETTIS.length] });
+  if (!animConf) { animConf = true; requestAnimationFrame(boucleConf); }
+}
+function boucleConf() {
+  ctx2d.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx2d.save(); ctx2d.translate(m.x, m.y); ctx2d.rotate(m.r); ctx2d.fillStyle = m.c; ctx2d.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx2d.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucleConf); else { animConf = false; ctx2d.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ===== 3. L'HÔTE : il garde la partie et décide ===== */
+let H = null, J = null;
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function ajouterRobot() { const pris = H.joueurs.map(p => p.nom), nom = NOMS_ROBOTS.find(n => !pris.includes('🤖 ' + n)) || 'Robot'; H.joueurs.push({ id: 'bot' + idAuHasard(), nom: '🤖 ' + nom, bot: true, vu: Date.now() }); }
+function creerPartie(solo, nbRobots) {
+  const r = charger(PF + 'reglages', {});
+  H = { code: nouveauCode(), solo: !!solo, phase: 'salon', opt: Object.assign({}, OPT_DEFAUT, r.opt || {}), joueurs: [{ id: 'hote', nom: r.nom || charger(PF + 'prenom', '') || 'Moi', vu: Date.now() }], G: null, lot: { n: 0, l: [] } };
+  if (solo) for (let k = 0; k < nbRobots; k++) ajouterRobot();
+  demarrerHote();
+}
+let H_battement = null, H_robot = null;
+function demarrerHote() {
+  J = null; effacer(PF + 'joueur');
+  ouvrirCanal(H.code, recevoirHote, H.solo); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); let n = 0;
+  H_battement = setInterval(() => {
+    if (!H) return; n++;
+    if (H.G) { remplacerAbsents(); if (X.horloge && X.horloge(H.G)) maj(); else if (H.G.evts && H.G.evts.length) maj(); }
+    if (n % 2 === 0) { diffuser(); if (H.phase === 'salon') majSalon(); else rendre(); }
+    piloter();
+  }, 1000);
+}
+const enLigne = p => p.bot || p.id === 'hote' || Date.now() - p.vu < 15000;
+/* Un joueur déconnecté depuis longtemps : un robot joue à sa place (il reprend la main en revenant) */
+function remplacerAbsents() {
+  const G = H.G; if (!G || !G.joueurs || G.phase === 'termine') return;
+  G.joueurs.forEach(j => { const p = H.joueurs.find(x => x.id === j.id); if (!p || p.bot) return; const absent = !enLigne(p); if (absent && !j.bot) { j.bot = true; j.remplace = true; } else if (!absent && j.remplace) { j.bot = false; j.remplace = false; } });
+}
+function etatPublic() {
+  return { code: H.code, solo: H.solo, phase: H.phase, opt: H.opt, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, bot: !!p.bot, en_ligne: enLigne(p) })), G: H.G ? (X.public ? X.public(H.G) : H.G) : null, lot: H.lot };
+}
+function diffuser() {
+  if (!H) return;
+  envoyer({ type: 'etat', etat: etatPublic() });
+  if (H.G && X.prive) H.G.joueurs.forEach(j => { if (j.id !== 'hote' && !(H.joueurs.find(p => p.id === j.id) || {}).bot) envoyer({ type: 'prive', pour: j.id, p: X.prive(H.G, j.id) }); });
+  sauver(PF + 'hote', Object.assign({}, H, { maj: Date.now() }));
+}
+function maj() {
+  if (H.G && H.G.evts && H.G.evts.length) { H.lot = { n: H.lot.n + 1, l: H.G.evts }; H.G.evts = []; }
+  diffuser(); rendre();
+}
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  if (typeof surMessageHote === 'function' && surMessageHote(m)) return true; // messages propres au jeu (ex. : les traits du dessin)
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p && !p.bot) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || 'Joueur';
+    if (p) p.nom = nom;
+    else { if (H.phase !== 'salon' || H.joueurs.length >= MAX_JOUEURS) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now() }); bip(660, .15); }
+    diffuser(); H.phase === 'salon' ? majSalon() : rendre(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return true; }
+  if (m.type !== 'act' || !p || !H.G) return false;
+  if (m.a === 'nouvelle') { if (id === 'hote') { if (H.solo) lancerPartie(); else { H.phase = 'salon'; H.G = null; diffuser(); rendre(true); } } return true; }
+  const j = H.G.joueurs && H.G.joueurs.find(x => x.id === id);
+  if (j && j.remplace) { j.bot = false; j.remplace = false; }
+  const err = X.action(H.G, id, m.a, m.d || {});
+  if (err) { if (id === 'hote') alerte(err); else envoyer({ type: 'refusAct', id, texte: err }); return false; }
+  maj(); return true;
+}
+function lancerPartie() {
+  if (H.joueurs.length < MIN_JOUEURS) return alerte(`Il faut au moins ${MIN_JOUEURS} joueurs (ajoute des robots !)`);
+  if (typeof verifierNombre === 'function') { const e = verifierNombre(H.joueurs.length, H.opt); if (e) return alerte(e); }
+  sauver(PF + 'reglages', { opt: H.opt, nom: (H.joueurs.find(p => p.id === 'hote') || {}).nom, robots: charger(PF + 'reglages', {}).robots });
+  const ordre = MELANGER_PLACES ? H.joueurs.slice().sort(() => Math.random() - .5) : H.joueurs.slice();
+  H.G = X.creer(Object.assign({}, H.opt), ordre.map(p => ({ id: p.id, nom: p.nom, bot: p.bot })));
+  H.phase = 'jeu'; H.lot = { n: H.lot.n + 1, l: [{ k: 'debut' }] }; if (H.G.evts) H.G.evts = [];
+  if (typeof surNouvellePartie === 'function') surNouvellePartie();
+  fermer(); diffuser(); rendre(true);
+}
+function piloter() {
+  if (!H || !H.G || H_robot || H.G.phase === 'termine' || !X.robot) return;
+  const attente = X.robotAttend ? X.robotAttend(H.G) : 0;
+  if (!attente) return;
+  H_robot = setTimeout(() => { H_robot = null; if (!H || !H.G) return; if (X.robot(H.G)) maj(); piloter(); }, attente);
+}
+
+/* ===== 4. LE JOUEUR (sur les autres téléphones) ===== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte('Le code fait 4 lettres'); if (!nom) return alerte('Entre ton prénom');
+  H = null; sauver(PF + 'prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, P: null, recuA: 0 };
+  sauver(PF + 'joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver(PF + 'joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre(true);
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte('La partie est complète ou déjà commencée'); return quitterJoueur(); }
+  if (m.type === 'refusAct' && m.id === J.id) return alerte(m.texte);
+  if (m.type === 'prive' && m.pour === J.id) { if (m.v === VERSION_JEU) { J.P = m.p; rendre(); } return; }
+  if (typeof surMessage === 'function' && surMessage(m)) return;
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false; J.E = m.etat; J.recuA = Date.now(); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer(PF + 'joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? etatPublic() : J && J.E; }
+function monPrive() { if (H && H.G && X.prive) return X.prive(H.G, 'hote'); return J && J.P; }
+const monIndex = G => G && G.joueurs ? G.joueurs.findIndex(j => j.id === monId()) : -1;
+
+/* ===== 5. L'écran : accueil, salon, attente ===== */
+let dernierHTML = '';
+function poser(html) { if (html === dernierHTML) return; $('#app').innerHTML = html; dernierHTML = html; }
+let zonesVues = {};
+function zone(id, html) { if (zonesVues[id] !== html) { const el = document.getElementById(id); if (el) el.innerHTML = html; zonesVues[id] = html; } }
+let lotVu = -1;
+function rendre(complet) {
+  if (complet) { dernierHTML = ''; zonesVues = {}; squelette = ''; }
+  const E = etatCourant();
+  if (H && H.phase === 'salon') { if (complet || !$('#salon')) rendreSalon(); return; }
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="margin-top:20vh;text-align:center"><h3>Nouvelle version du jeu</h3><p class="note">Recharge la page pour jouer avec les autres.</p><button class="btn" data-a="recharger">Recharger</button></div>`);
+  if (!E) return poser(`<div class="bloc" style="margin-top:20vh;text-align:center"><h3>Connexion…</h3><p class="note">On cherche la partie ${esc(J ? J.code : '')}. Vérifie que celui qui l’a créée a toujours la page ouverte.</p><button class="btn sombre" data-a="quitterJoueur">Annuler</button></div>`);
+  if (E.phase === 'salon') {
+    const moi = E.joueurs.find(p => p.id === J.id);
+    return poser(`<div class="bloc" style="margin-top:8vh;text-align:center"><h3>${esc(TITRE_JEU)}</h3><p class="note">Partie <b>${esc(E.code)}</b> de ${esc(E.nomHote)}</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span class="${p.en_ligne ? '' : 'hors'}">${esc(p.nom)}</span>`).join('')}</div>
+      <p class="note">${moi ? 'Tu es dans la partie ! On attend que l’hôte lance le jeu…' : 'Connexion…'}</p>
+      <button class="btn sombre petit" data-a="quitterJoueur">Quitter</button></div>`);
+  }
+  if (E.lot && E.lot.n !== lotVu) { const premier = lotVu === -1; lotVu = E.lot.n; if (!premier && typeof reagir === 'function') reagir(E, E.lot.l); }
+  ecranJeu(E);
+}
+let squelette = '';
+function ecranAccueil() {
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger(PF + 'hote', null), aJ = charger(PF + 'joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 24 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger(PF + 'prenom', '');
+  dernierHTML = ''; squelette = ''; if (typeof surAccueil === 'function') surAccueil();
+  poser(`${logoHTML()}<span class="sous">${SOUS_TITRE}</span>
+    ${recent(aH) && aH.phase === 'jeu' && aH.G && aH.G.phase !== 'termine' ? `<button class="btn sombre" data-a="reprendreHote">Reprendre ${aH.solo ? 'ma partie contre les robots' : 'la partie ' + esc(aH.code)}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">Reprendre la partie ${esc(aJ.code)}</button>` : ''}
+    ${AVEC_ROBOTS ? `<button class="btn" data-a="soloChoix">🤖 Jouer contre des robots</button>` : ''}
+    <div class="bloc"><h3>Rejoindre une partie</h3>
+      <input id="in-code" placeholder="Code (4 lettres)" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-size:26px;letter-spacing:.2em;text-align:center;font-weight:900">
+      <input id="in-nom" placeholder="Ton prénom" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn vert" data-a="rejoindre">Rejoindre</button></div>
+    <button class="btn ${AVEC_ROBOTS ? 'sombre' : ''}" data-a="creer">Créer une partie en ligne (${MIN_JOUEURS_LIGNE} à ${MAX_JOUEURS})</button>
+    ${typeof boutonsAccueil === 'function' ? boutonsAccueil() : ''}
+    <button class="btn sombre petit" data-a="regles">Règles</button>`);
+}
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvit() { return `${INVITATION} Code : ${H.code}\n${lienPartie()}`; }
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  dernierHTML = ''; zonesVues = {}; squelette = '';
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>Code de la partie</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">Inviter</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvit())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvit())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">Copier</button></div>
+      <input id="in-hote" maxlength="14" placeholder="Mon prénom" value="${esc(moi.nom === 'Moi' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div>${AVEC_ROBOTS ? '<button class="btn sombre petit" data-a="robot">🤖 Ajouter un robot</button>' : ''}${NOTE_SALON ? `<p class="note">${NOTE_SALON}</p>` : ''}</div>
+    ${reglagesHTML(H.opt) ? `<div class="bloc"><h3>Réglages</h3>${reglagesHTML(H.opt)}</div>` : ''}
+    <button class="btn vert" data-a="commencer">${BOUTON_LANCER}</button>
+    <button class="btn sombre petit" data-a="regles">Règles</button>
+    <button class="btn sombre petit" data-a="quitterHote">Quitter</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || 'Moi'; sauver(PF + 'prenom', moi.nom); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = `Joueurs (${H.joueurs.length}/${MAX_JOUEURS})`;
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="Retirer">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+  const r = document.querySelector('[data-a=robot]'); if (r) r.disabled = H.joueurs.length >= MAX_JOUEURS;
+}
+function choixHTML(o, k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(o[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+
+/* ===== 6. Fenêtres et boutons communs ===== */
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2400); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvit();
+  if (navigator.share) { try { await navigator.share({ title: TITRE_JEU, text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte('Lien copié !'); } catch (e) { alerte(lienPartie()); }
+}
+let reglagesSolo = null, confirmeQuitter = false;
+const actions = {
+  regles: () => fenetre(TEXTE_REGLES), fermer,
+  soloChoix: () => { const r = charger(PF + 'reglages', {}); reglagesSolo = Object.assign({}, OPT_DEFAUT, r.opt || {}, { robots_n: r.robots || ROBOTS_DEFAUT }); dessinerSolo(); },
+  soloLancer: () => { const r = charger(PF + 'reglages', {}); const n = reglagesSolo.robots_n, o = Object.assign({}, reglagesSolo); delete o.robots_n; sauver(PF + 'reglages', Object.assign(r, { opt: o, robots: n })); reglagesSolo = null; fermer(); creerPartie(true, n); H.opt = Object.assign({}, OPT_DEFAUT, o); if (typeof surSoloLancer === 'function') surSoloLancer(H.opt, n); lancerPartie(); },
+  robotsSolo: b => { reglagesSolo.robots_n = +b.dataset.v; dessinerSolo(); },
+  creer: () => creerPartie(false),
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger(PF + 'hote', null); if (H) { lotVu = -1; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger(PF + 'joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte('Lien copié !'), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  robot: () => { if (H.joueurs.length < MAX_JOUEURS) { ajouterRobot(); bip(880, .1); diffuser(); majSalon(); } },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  opt: b => {
+    const k = b.dataset.k, v0 = b.dataset.v, v = v0 === 'true' ? true : v0 === 'false' ? false : isNaN(+v0) || v0 === '' ? v0 : +v0;
+    const o = reglagesSolo && $('#voile').classList.contains('on') ? reglagesSolo : H.opt;
+    o[k] = v; if (typeof surOption === 'function') surOption(o, k, v); bip(700, .05);
+    if (o === reglagesSolo) { const sc = $('#fen').scrollTop; dessinerSolo(); $('#fen').scrollTop = sc; } else { const sc = scrollY; rendreSalon(); diffuser(); scrollTo(0, sc); }
+  },
+  commencer: () => lancerPartie(),
+  nouvelle: () => { fermer(); agir('nouvelle'); },
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase === 'jeu' && !H.solo && H.G && H.G.phase !== 'termine') { confirmeQuitter = true; alerte('Touche encore pour quitter (la partie s’arrête pour tout le monde)'); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; fermer(); clearInterval(H_battement); clearTimeout(H_robot); H_robot = null;
+    if (!(H && H.solo && H.G && H.G.phase !== 'termine')) effacer(PF + 'hote');
+    fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur: () => { fermer(); quitterJoueur(); },
+  recharger: () => location.reload()
+};
+function dessinerSolo() {
+  const choix = ROBOTS_CHOIX.map(n => `<button class="${reglagesSolo.robots_n === n ? 'on' : ''}" data-a="robotsSolo" data-v="${n}">${n}</button>`).join('');
+  fenetre(`<h3>🤖 Contre les robots</h3>${ROBOTS_CHOIX.length > 1 ? `<div class="choix"><span>Nombre de robots</span>${choix}</div>` : ''}
+    ${reglagesHTML(reglagesSolo)}<button class="btn vert" data-a="soloLancer">${BOUTON_LANCER}</button><button class="btn sombre petit" data-a="fermer">Annuler</button>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = ACTIONS_JEU[b.dataset.a] || actions[b.dataset.a]; if (f) f(b, e);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile' && !$('#voile').dataset.bloque) fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+
+ecranAccueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

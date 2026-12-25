@@ -114,6 +114,58 @@ main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env
 #confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
 #alerte{position:fixed;left:16px;right:16px;top:12%;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
 @keyframes monte{from{transform:translateY(14px);opacity:0}}
+
+/* =====================================================================
+   FINITIONS HAUT DE GAMME (communes à tous les jeux en ligne)
+   Chaque jeu garde ses couleurs : on ajoute du verre dépoli, des reflets,
+   des ombres douces et des animations fluides.
+   ===================================================================== */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* une lumière douce venue du haut de l'écran, par-dessus le décor du jeu */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(70% 45% at 50% -8%,rgba(255,255,255,.16),transparent 70%),radial-gradient(50% 35% at 105% 105%,rgba(255,255,255,.07),transparent 70%)}
+main{position:relative;z-index:1}
+/* les boutons : un reflet en haut, un enfoncement doux */
+.btn{border-radius:16px;letter-spacing:.01em;position:relative;overflow:hidden;transition:transform .12s ease,box-shadow .12s ease,filter .2s;box-shadow:0 4px 0 var(--btn-ombre,#9a6b0a),0 10px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn::after{content:"";position:absolute;inset:0 0 55% 0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
+.btn:active{transform:translateY(2px) scale(.985)}
+@media(hover:hover){.btn:hover{filter:brightness(1.06)}}
+.btn.sombre{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.sombre::after{display:none}
+.btn.vert{box-shadow:0 4px 0 #0d5c39,0 10px 24px rgba(31,158,100,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn.rouge{box-shadow:0 4px 0 #7a0b14,0 10px 24px rgba(193,18,31,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+/* les blocs : du verre dépoli */
+.bloc{border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 14px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18)}
+#app > .bloc,#app > .btn{animation:arrive .4s cubic-bezier(.2,.8,.2,1) both}
+#app > :nth-child(2){animation-delay:.04s}#app > :nth-child(3){animation-delay:.08s}#app > :nth-child(4){animation-delay:.12s}#app > :nth-child(5){animation-delay:.16s}
+@keyframes arrive{from{opacity:0;transform:translateY(12px) scale(.98)}}
+/* les champs de saisie */
+input{border-radius:14px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.94);box-shadow:inset 0 2px 4px rgba(0,0,0,.06),0 1px 0 rgba(255,255,255,.3);transition:box-shadow .2s}
+input:focus{outline:none;box-shadow:0 0 0 3px var(--or),inset 0 2px 4px rgba(0,0,0,.06)}
+/* les pastilles de choix */
+.choix button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:all .18s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.choix button.on{box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4);transform:translateY(-1px)}
+/* les boutons ronds du haut d'écran */
+.rond{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s}
+.rond:active{transform:scale(.92)}
+.haut h2{letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+/* les fenêtres : un panneau de verre qui monte du bas */
+.voile{background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.fen{border-radius:28px;border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);animation:monte .35s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes monte{from{transform:translateY(30px) scale(.97);opacity:0}}
+/* le code de la partie et le QR code */
+.code b{text-shadow:0 4px 24px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.qr{border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+/* la liste des joueurs : des pastilles avec une initiale */
+.liste-j span{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.16);padding:6px 12px 6px 6px}
+.liste-j span::before{content:attr(data-i);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--or);color:var(--sur-or,#2e1f00);font-size:12px;font-weight:900}
+.liste-j span:not([data-i])::before{content:"●";font-size:9px;width:18px;height:18px}
+/* les messages d'alerte : une bulle de verre */
+#alerte{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,440px);top:calc(env(safe-area-inset-top) + 14px);background:rgba(20,20,28,.82);color:#fff;border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.4);animation:tombe .3s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes tombe{from{transform:translate(-50%,-16px);opacity:0}}
+.classement div,.journal div{border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.1)}
+.sous{opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.2)}
+::-webkit-scrollbar{width:0;height:0}
+
 </style>
 </head>
 <body>

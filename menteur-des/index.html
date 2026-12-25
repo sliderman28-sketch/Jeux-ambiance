@@ -123,41 +123,120 @@ input:focus{outline:none;box-shadow:0 0 0 3px var(--or),inset 0 2px 4px rgba(0,0
 .sous{opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.2)}
 ::-webkit-scrollbar{width:0;height:0}
 
-/* ===== Ambiance : une taverne de pirates, des gobelets en cuir ===== */
-:root{--or:#f4c95d;--sur-or:#2b1a05;--bord:rgba(244,201,93,.22);--fen:linear-gradient(180deg,#5a3a1e,#24150a);--btn:linear-gradient(180deg,#f4c95d,#d89b2b);--btn-ombre:#8a5a12}
-body{color:#f8ecd4;background:radial-gradient(70% 40% at 50% 0%,rgba(244,201,93,.25),transparent 70%),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 40px,transparent 40px 80px),linear-gradient(180deg,#4a2e17,#1e1209) fixed}
+/* =====================================================================
+   MENTEUR AUX DÉS — une taverne de pirates à la lueur des bougies
+   Dés en vraie 3D (cubes aux coins arrondis), gobelets en cuir,
+   table en bois verni et tapis de feutre.
+   ===================================================================== */
+:root{--or:#f4c95d;--sur-or:#2b1a05;--bord:rgba(244,201,93,.25);--fen:linear-gradient(180deg,#4a2c15,#1c1008);--btn:linear-gradient(180deg,#f7d57a,#d89b2b);--btn-ombre:#8a5a12;--ivoire:#fbf5e8}
+/* le décor : des planches de bois sombre et la lumière chaude d'une lanterne */
+body{color:#f8ecd4;background:
+  radial-gradient(60% 38% at 50% 8%,rgba(255,190,90,.35),transparent 70%),
+  radial-gradient(90% 60% at 50% 110%,rgba(0,0,0,.6),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 64px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 9px),
+  linear-gradient(180deg,#5a3519,#2a170a 70%,#1a0e06) fixed}
 h1,h2,h3{font-family:'Pirata One',cursive;font-weight:400;letter-spacing:.02em}
-.haut h2{font-size:28px}
-.titre{display:grid;justify-items:center;gap:6px;padding-top:3vh}
-.titre .gob{font-size:60px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
-.titre h1{font-size:60px;color:var(--or);text-align:center;line-height:.9;text-shadow:0 4px 0 #000}
-.de{width:var(--t,34px);height:var(--t,34px);border-radius:22%;background:linear-gradient(145deg,#fffaf0,#e8dcc4);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 3px 6px rgba(0,0,0,.45);display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;flex:none}
-.de i{width:86%;aspect-ratio:1;border-radius:50%;background:#2b1a05;place-self:center}
-.de.un i{background:#c8102e}
-.de.joker{box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 0 0 2px #f4c95d,0 3px 6px rgba(0,0,0,.45)}
-.de.compte{box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 0 0 3px #6fd3a0,0 0 12px #6fd3a0}
-.de.pale{opacity:.35}
-.joueurs{display:grid;gap:6px}
-.jr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:12px;padding:7px 10px;border:2px solid transparent}
-.jr.tour{border-color:var(--or);box-shadow:0 0 12px rgba(244,201,93,.4)}
-.jr.mort{opacity:.35}
-.jr .ds{display:flex;gap:3px;flex-wrap:wrap}
-.jr .gobelet{font-size:20px}
-.jr small{opacity:.75}
-.enchere{text-align:center;background:rgba(0,0,0,.3);border-radius:16px;padding:10px;display:grid;justify-items:center;gap:4px}
-.enchere b{font-family:'Pirata One';font-size:44px;color:var(--or);display:flex;align-items:center;gap:10px;line-height:1}
-.enchere small{opacity:.8}
-.mes-des{display:flex;gap:8px;justify-content:center;padding:6px}
+.haut h2{font-size:28px;text-shadow:0 2px 0 #000,0 0 18px rgba(244,201,93,.35)}
+
+/* ---------- le dé en 3D ---------- */
+.d3{--t:40px;width:var(--t);height:var(--t);display:inline-block;perspective:calc(var(--t)*7);flex:none;vertical-align:middle}
+.cube{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(16deg) var(--fin);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.d3 .f{position:absolute;inset:0;border-radius:20%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--t)*.15);gap:0;
+  background:radial-gradient(120% 120% at 30% 20%,#fffdf7,var(--ivoire) 45%,#e3d3b0 100%);
+  box-shadow:inset 0 0 calc(var(--t)*.08) rgba(120,90,40,.35),inset 0 0 0 1px rgba(255,255,255,.6);backface-visibility:hidden}
+.d3 .f i{width:78%;aspect-ratio:1;border-radius:50%;place-self:center;background:radial-gradient(circle at 40% 35%,#4a3010,#1a0d02 70%);box-shadow:inset 0 calc(var(--t)*.03) calc(var(--t)*.04) rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.8)}
+.d3 .f1 i{width:92%;background:radial-gradient(circle at 40% 35%,#ff4d5e,#a3001a 70%)}
+.d3 .f1{transform:translateZ(calc(var(--t)/2))}
+.d3 .f6{transform:rotateY(180deg) translateZ(calc(var(--t)/2))}
+.d3 .f2{transform:rotateY(90deg) translateZ(calc(var(--t)/2))}
+.d3 .f5{transform:rotateY(-90deg) translateZ(calc(var(--t)/2))}
+.d3 .f3{transform:rotateX(90deg) translateZ(calc(var(--t)/2))}
+.d3 .f4{transform:rotateX(-90deg) translateZ(calc(var(--t)/2))}
+/* les faces cachées un peu plus sombres : la lumière vient d'en haut à gauche */
+.d3 .f2,.d3 .f4,.d3 .f6{filter:brightness(.86)}
+.d3 .coeur{position:absolute;inset:6%;background:#d8c6a0;transform:translateZ(0);border-radius:10%}
+/* une petite ombre portée sous le dé */
+.d3::after{content:"";display:block;width:90%;height:calc(var(--t)*.18);margin:calc(var(--t)*-.02) auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);transform:translateY(calc(var(--t)*.12));pointer-events:none}
+/* les dés qui comptent brillent, les autres s'effacent */
+.d3.compte .f{background:radial-gradient(120% 120% at 30% 20%,#f2fff7,#c9f5dc 45%,#8fdcb1 100%);box-shadow:inset 0 0 0 2px #2fbf71,0 0 14px rgba(47,191,113,.8)}
+.d3.pale{opacity:.55;filter:grayscale(.7) brightness(.8)}
+.d3.joker .f1{box-shadow:inset 0 0 0 2px #f4c95d}
+/* le lancer : le dé tourne sur lui-même avant de se poser */
+@keyframes roule1{from{transform:rotateX(-14deg) rotateY(16deg) rotateX(720deg) rotateY(-540deg) translateY(-60px)}}
+@keyframes roule2{from{transform:rotateX(-14deg) rotateY(16deg) rotateX(-540deg) rotateY(720deg) translateY(-80px)}}
+@keyframes roule3{from{transform:rotateX(-14deg) rotateY(16deg) rotateZ(540deg) rotateX(540deg) translateY(-50px)}}
+
+/* ---------- le gobelet en cuir ---------- */
+.gob3{position:relative;display:inline-block;width:44px;height:50px;flex:none}
+.gob3 .corps{position:absolute;inset:6px 2px 0;clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);border-radius:4px;
+  background:linear-gradient(90deg,#3d1f0b 0%,#8a4e22 28%,#b06a35 42%,#7a431b 62%,#3a1c09 100%);
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.4)}
+.gob3 .corps::before{content:"";position:absolute;left:0;right:0;top:40%;height:5px;background:repeating-linear-gradient(90deg,#f0c98a 0 4px,transparent 4px 8px);opacity:.55}
+.gob3 .bord{position:absolute;left:5px;right:5px;top:2px;height:9px;border-radius:50%;background:radial-gradient(closest-side,#1a0b03,#5a3014 70%,#c98a4d);box-shadow:0 1px 0 rgba(255,255,255,.2)}
+.gob3 em{position:absolute;right:-8px;bottom:-4px;font-style:normal;font-weight:900;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:var(--or);color:#2b1a05;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.gob3.leve{animation:leve .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes leve{to{transform:translateY(-14px) rotate(-14deg);opacity:.45}}
+.gob3.logo{width:96px;height:110px}
+.gob3.logo .bord{height:18px}
+.gob3.logo em{display:none}
+
+/* ---------- l'accueil ---------- */
+.titre{display:grid;justify-items:center;gap:10px;padding-top:3vh}
+.scene-logo{position:relative;display:flex;align-items:flex-end;gap:6px;filter:drop-shadow(0 14px 12px rgba(0,0,0,.55))}
+.scene-logo .gob3{transform:rotate(-24deg) translateY(-10px)}
+.des-logo{display:flex;gap:6px}
+.titre h1{font-size:64px;color:var(--or);text-align:center;line-height:.88;text-shadow:0 4px 0 #000,0 0 30px rgba(244,201,93,.35)}
+
+/* ---------- la table ---------- */
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.place{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:9px 12px 9px 9px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,220,160,.12),rgba(0,0,0,.25));border:1px solid rgba(244,201,93,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px rgba(0,0,0,.35);transition:all .3s}
+.place b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#2b1a05;background:radial-gradient(circle at 35% 30%,#ffe7a8,#d89b2b);box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 #fff6}
+.place.tour{border-color:var(--or);box-shadow:0 0 0 2px var(--or),0 0 24px rgba(244,201,93,.45)}
+.place.tour .avatar{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(244,201,93,.25),0 3px 8px rgba(0,0,0,.5)}}
+.place.mort{opacity:.38}
+.place.perdant{border-color:#e63946;box-shadow:0 0 0 2px #e63946,0 0 20px rgba(230,57,70,.5)}
+.place.gagnant{border-color:#2fbf71;box-shadow:0 0 0 2px #2fbf71,0 0 20px rgba(47,191,113,.5)}
+.des-rev{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:4px;animation:apparait .5s .25s backwards}
+@keyframes apparait{from{opacity:0;transform:translateY(-8px)}}
+.dehors{font-size:12px;opacity:.75}
+/* l'enchère, écrite sur un parchemin */
+.parchemin{position:relative;text-align:center;padding:12px 14px 14px;border-radius:16px;color:#3b2408;display:grid;justify-items:center;gap:2px;
+  background:radial-gradient(120% 140% at 50% 0%,#fdf1d4,#ecd3a0 70%,#d6b479);box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 26px rgba(140,90,30,.35)}
+.parchemin::before,.parchemin::after{content:"";position:absolute;top:8px;bottom:8px;width:10px;border-radius:6px;background:linear-gradient(90deg,#a67233,#d9a95e,#a67233)}
+.parchemin::before{left:-4px}.parchemin::after{right:-4px}
+.parchemin small{font-weight:700;opacity:.75}
+.parchemin b{font-family:'Pirata One';font-size:52px;line-height:1.05;display:flex;align-items:center;gap:12px;color:#5a2a04;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.parchemin b.vide{font-size:30px}
+.parchemin .x{font-size:32px;opacity:.6}
+.parchemin.verdict{animation:tampon .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tampon{from{transform:scale(1.25) rotate(-3deg);opacity:0}}
+/* mon tapis de feutre vert, devant moi */
+.tapis{position:relative;border-radius:22px;padding:24px 10px 14px;background:radial-gradient(110% 90% at 50% 20%,#2f8a52,#1d5e37 60%,#123d23);
+  box-shadow:inset 0 0 0 6px #5a3519,inset 0 0 0 8px #c99a4f,inset 0 10px 30px rgba(0,0,0,.45),0 14px 30px rgba(0,0,0,.5)}
+.tapis.tour{box-shadow:inset 0 0 0 6px #5a3519,inset 0 0 0 8px var(--or),inset 0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(244,201,93,.45)}
+.tapis .etiq{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#f7d57a,#d89b2b);color:#2b1a05;font-weight:900;font-size:12px;padding:3px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.mes-des{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:58px;align-items:center}
+
+/* ---------- les commandes ---------- */
+#commandes{display:grid;gap:10px;margin-top:4px}
 .choix-q{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
-.choix-q button{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.12);font-size:26px;font-weight:900}
-.choix-q b{text-align:center;font-family:'Pirata One';font-size:44px;color:var(--or)}
+.choix-q button{width:54px;height:54px;border-radius:50%;font-size:28px;font-weight:900;color:#2b1a05;background:radial-gradient(circle at 35% 30%,#ffe7a8,#d89b2b);box-shadow:0 4px 0 #8a5a12,0 8px 16px rgba(0,0,0,.4)}
+.choix-q button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a12}
+.choix-q b{text-align:center;font-family:'Pirata One';font-size:50px;color:var(--or);text-shadow:0 3px 0 #000}
 .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.faces button{display:grid;place-items:center;border-radius:12px;padding:5px;background:rgba(255,255,255,.08);border:2px solid transparent}
-.faces button.on{border-color:var(--or);background:rgba(244,201,93,.2)}
+.faces button{display:grid;place-items:center;border-radius:14px;padding:8px 2px 4px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(0,0,0,.2));border:1px solid rgba(244,201,93,.15);transition:transform .15s}
+.faces button.on{border-color:var(--or);background:linear-gradient(160deg,rgba(244,201,93,.35),rgba(244,201,93,.1));transform:translateY(-3px);box-shadow:0 8px 16px rgba(0,0,0,.35)}
 .faces button:disabled{opacity:.25}
-.message{text-align:center;font-size:15px}
+.message{text-align:center;font-size:15px;margin:0}
 .message b{color:var(--or)}
-.palifico{text-align:center;background:#c8102e;border-radius:10px;padding:4px;font-weight:900}
+.palifico{text-align:center;background:linear-gradient(180deg,#e63946,#a4161a);border-radius:12px;padding:6px;font-weight:900;box-shadow:0 6px 16px rgba(230,57,70,.4)}
+.enchere{text-align:center;display:grid;justify-items:center;gap:4px}
+.enchere b{font-family:'Pirata One';color:var(--or)}
+@media (prefers-reduced-motion:reduce){.cube{animation:none!important}}
 
 </style>
 </head>
@@ -178,7 +257,7 @@ h1,h2,h3{font-family:'Pirata One',cursive;font-weight:400;letter-spacing:.02em}
 /* =====================================================================
    MENTEUR AUX DÉS — l'écran du jeu
    ===================================================================== */
-const VERSION_JEU = 1;
+const VERSION_JEU = 2;
 const TITRE_JEU = 'Menteur aux dés';
 const SOUS_TITRE = 'Cache tes dés sous ton gobelet, annonce combien il y en a sur toute la table… et démasque les menteurs !';
 const INVITATION = '🎲 Viens jouer au Menteur aux dés avec moi !';
@@ -189,9 +268,22 @@ const NOTE_SALON = 'De 2 à 6 joueurs, robots possibles.';
 const BOUTON_LANCER = '🎲 Secouer les gobelets';
 const COULEURS_CONFETTIS = ['#f4c95d', '#c8102e', '#fffaf0', '#6fd3a0', '#d89b2b'];
 const PTS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-const deHTML = (v, cl, t) => `<span class="de ${v === 1 ? 'un' : ''} ${cl || ''}" style="${t ? '--t:' + t + 'px' : ''}">${Array.from({ length: 9 }, (_, i) => PTS[v].includes(i + 1) ? '<i></i>' : '<span></span>').join('')}</span>`;
+// une face de dé (les points sont des petits creux)
+const faceHTML = v => Array.from({ length: 9 }, (_, i) => PTS[v].includes(i + 1) ? '<i></i>' : '<b></b>').join('');
+// la rotation du cube pour montrer la face v devant
+const ROT = { 1: 'rotateX(0deg) rotateY(0deg)', 2: 'rotateY(-90deg)', 3: 'rotateX(-90deg)', 4: 'rotateX(90deg)', 5: 'rotateY(90deg)', 6: 'rotateY(180deg)' };
+let lancerN = 0; // pour relancer l'animation des dés à chaque nouvelle manche
+// un vrai dé en 3D : un cube aux coins arrondis, éclairé par le haut
+function de3d(v, t, cl, roule) {
+  const anim = roule ? `animation:roule${1 + (lancerN + v) % 3} ${0.7 + (v % 3) * .12}s cubic-bezier(.2,.7,.25,1) backwards;` : '';
+  return `<span class="d3 ${v === 1 ? 'un' : ''} ${cl || ''}" style="--t:${t}px"><span class="cube" style="--fin:${ROT[v]};${anim}">${[1, 2, 3, 4, 5, 6].map(f => `<span class="f f${f}">${faceHTML(f)}</span>`).join('')}<span class="coeur"></span></span></span>`;
+}
+// la face plate (pour les petits boutons et l'historique)
+const deHTML = (v, cl, t) => de3d(v, t || 34, cl, false);
+// le gobelet en cuir, avec le nombre de dés cachés dessous
+const gobeletHTML = (n, cl) => `<span class="gob3 ${cl || ''}"><span class="corps"></span><span class="bord"></span><em>${n}</em></span>`;
 
-function logoHTML() { return `<div class="titre"><div class="gob">🥤🎲</div><h1>Menteur<br>aux dés</h1></div>`; }
+function logoHTML() { return `<div class="titre"><div class="scene-logo">${gobeletHTML('', 'logo')}<span class="des-logo">${de3d(1, 54, '', true)}${de3d(5, 54, '', true)}${de3d(3, 54, '', true)}</span></div><h1>Menteur<br>aux dés</h1></div>`; }
 function reglagesHTML(o) {
   return `${choixHTML(o, 'des', 'Dés par joueur', [[3, '3'], [4, '4'], [5, '5']])}
     ${choixHTML(o, 'jokers', 'Les 1 sont des jokers', [[true, 'Oui'], [false, 'Non']])}
@@ -216,15 +308,23 @@ function ecranJeu(E) {
     $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" aria-label="Quitter">✕</button><h2>🎲 Menteur aux dés</h2><button class="rond" data-a="regles" aria-label="Règles">?</button></div><div id="corps" style="display:grid;gap:10px"></div><div id="commandes"></div>`;
   }
   const R = G.revele, rev = G.phase === 'revelation' || (G.phase === 'termine' && R);
-  // les joueurs : gobelets fermés, ou dés montrés à la révélation
-  const joueurs = `<div class="joueurs">${G.joueurs.map((j, k) => {
-    const des = rev && R ? R.des[k].map(v => deHTML(v, (v === R.f || (R.jokers && R.f !== 1 && v === 1)) ? 'compte' : 'pale', 30)).join('') : k === moi && P.des ? P.des.map(v => deHTML(v, '', 30)).join('') : '<span class="gobelet">🥤</span>'.repeat(Math.min(1, j.nb)) + ` <small>× ${j.nb} dé${j.nb > 1 ? 's' : ''}</small>`;
-    return `<div class="jr ${G.tour === k && G.phase === 'enchere' ? 'tour' : ''} ${j.nb === 0 && !(rev && R && R.des[k].length) ? 'mort' : ''}"><span>${G.tour === k && G.phase === 'enchere' ? '▶ ' : ''}<b>${k === moi ? 'Toi' : esc(j.nom)}</b>${j.nb === 0 ? ' 💀' : ''}</span><span class="ds">${des}</span></div>`;
+  const initiale = n => esc((String(n).replace(/^🤖 /, '').trim()[0] || '?').toUpperCase());
+  // les autres joueurs : leur gobelet fermé, ou leurs dés quand on soulève les gobelets
+  const autres = G.joueurs.map((j, k) => ({ j, k })).filter(x => x.k !== moi);
+  const places = `<div class="places">${autres.map(({ j, k }) => {
+    const montre = rev && R && R.des[k].length;
+    const des = montre ? `<span class="des-rev">${R.des[k].map(v => de3d(v, 26, (v === R.f || (R.jokers && R.f !== 1 && v === 1)) ? 'compte' : 'pale')).join('')}</span>` : '';
+    const cl = (G.tour === k && G.phase === 'enchere' ? 'tour ' : '') + (j.nb === 0 && !montre ? 'mort ' : '') + (rev && R && R.perdant === k ? 'perdant ' : '') + (rev && R && R.gagnant === k ? 'gagnant' : '');
+    return `<div class="place ${cl}"><span class="avatar">${initiale(j.nom)}</span><b>${esc(j.nom.replace(/^🤖 /, ''))}</b>${j.nb === 0 && !montre ? '<span class="dehors">💀 éliminé</span>' : gobeletHTML(j.nb, montre ? 'leve' : '')}${des}</div>`;
   }).join('')}</div>`;
+  // mes dés, posés sur mon tapis de feutre
+  const mesDes = rev && R ? R.des[moi] || [] : P.des || [];
+  const roule = G.phase === 'enchere' && !G.enchere && !rev;
+  const tapis = `<div class="tapis ${G.tour === moi && G.phase === 'enchere' ? 'tour' : ''}"><span class="etiq">${G.tour === moi && G.phase === 'enchere' ? '▶ À toi de jouer' : 'Tes dés'}</span><div class="mes-des">${mesDes.length ? mesDes.map(v => de3d(v, 46, rev && R ? ((v === R.f || (R.jokers && R.f !== 1 && v === 1)) ? 'compte' : 'pale') : '', roule)).join('') : '<span class="dehors">💀 Tu n’as plus de dés</span>'}</div></div>`;
   const Ech = G.enchere;
-  const ench = Ech ? `<div class="enchere"><small>${esc(G.joueurs[Ech.k].nom)} annonce au moins</small><b>${Ech.q} × ${deHTML(Ech.f, '', 40)}</b><small>sur ${G.total} dés en jeu${X.jokers(G) && Ech.f !== 1 ? ' (les 1 comptent)' : ''}</small></div>` : `<div class="enchere"><small>${G.total} dés en jeu</small><b style="font-size:26px">Première enchère…</b></div>`;
-  let corps = (G.palifico && G.phase === 'enchere' ? '<div class="palifico">⚠️ PALIFICO : pas de jokers, face imposée !</div>' : '') + ench + joueurs;
-  if (rev && R) corps = `<div class="enchere"><small>${esc(G.joueurs[R.qui].nom)} crie « ${R.appel === 'pile' ? 'Pile !' : 'Menteur !'} » sur ${R.q} × ${R.f}</small><b>${R.n} × ${deHTML(R.f, '', 40)}</b><small>${esc(R.texte)}</small></div>` + joueurs;
+  const ench = Ech ? `<div class="parchemin"><small>${esc(G.joueurs[Ech.k].nom.replace(/^🤖 /, ''))} annonce au moins</small><b>${Ech.q} <span class="x">×</span> ${de3d(Ech.f, 42, '')}</b><small>sur ${G.total} dés en jeu${X.jokers(G) && Ech.f !== 1 ? ' · les 1 comptent' : ''}</small></div>` : `<div class="parchemin"><small>${G.total} dés en jeu</small><b class="vide">Première enchère…</b></div>`;
+  let corps = (G.palifico && G.phase === 'enchere' ? '<div class="palifico">⚠️ PALIFICO : pas de jokers, face imposée !</div>' : '') + places + ench + tapis;
+  if (rev && R) corps = places + `<div class="parchemin verdict"><small>${esc(G.joueurs[R.qui].nom.replace(/^🤖 /, ''))} crie « ${R.appel === 'pile' ? 'Pile !' : 'Menteur !'} » sur ${R.q} × ${R.f}</small><b>${R.n} <span class="x">×</span> ${de3d(R.f, 42, '')}</b><small>${esc(R.texte)}</small></div>` + tapis;
   zone('corps', corps);
   // les commandes
   let cmd = '';
@@ -234,7 +334,7 @@ function ecranJeu(E) {
     const ok = X.plusHaute(G, choixQ, choixF) && !(!Ech && choixF === 1 && X.jokers(G));
     cmd = `<p class="message"><b>À toi !</b> Surenchéris ou démasque le menteur.</p>
       <div class="choix-q"><button data-a="moins">−</button><b>${choixQ} ×</b><button data-a="plus">+</button></div>
-      <div class="faces">${[1, 2, 3, 4, 5, 6].map(f => `<button class="${choixF === f ? 'on' : ''}" data-a="face" data-f="${f}" ${G.palifico && Ech && f !== Ech.f ? 'disabled' : ''}>${deHTML(f, f === 1 && X.jokers(G) ? 'joker' : '', 34)}</button>`).join('')}</div>
+      <div class="faces">${[1, 2, 3, 4, 5, 6].map(f => `<button class="${choixF === f ? 'on' : ''}" data-a="face" data-f="${f}" ${G.palifico && Ech && f !== Ech.f ? 'disabled' : ''}>${de3d(f, 30, f === 1 && X.jokers(G) ? 'joker' : '')}</button>`).join('')}</div>
       <button class="btn" data-a="encherir" ${ok ? '' : 'disabled'}>📣 J’annonce ${choixQ} × ${choixF}</button>
       ${Ech ? `<div class="ligne"><button class="btn rouge" data-a="menteur">🤥 Menteur !</button>${G.regles.pile ? '<button class="btn vert" data-a="pile">🎯 Pile !</button>' : ''}</div>` : ''}`;
   } else if (G.phase === 'enchere') cmd = `<p class="message">⏳ ${esc(G.joueurs[G.tour].nom)} réfléchit…</p>`;
@@ -260,7 +360,7 @@ const son = {
 function reagir(E, evts) {
   const G = E.G, moi = monIndex(G);
   evts.forEach(e => {
-    if (e.k === 'manche') { son.gobelet(); if (e.palifico) alerte('⚠️ Palifico !'); }
+    if (e.k === 'manche') { lancerN++; zonesVues.corps = null; son.gobelet(); if (e.palifico) alerte('⚠️ Palifico !'); }
     else if (e.k === 'enchere') son.annonce();
     else if (e.k === 'revele') { son.menteur(); setTimeout(() => { if (e.perdant === moi) { son.perd(); vibrer([100, 50, 100]); } else if (e.gagnant === moi) son.gagne(); }, 600); }
     else if (e.k === 'termine') { if (e.qui === moi) { son.gagne(); confettis(); } }

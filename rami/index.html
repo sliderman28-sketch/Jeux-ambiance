@@ -183,6 +183,11 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:900}
 .det .gagnant{color:var(--or);font-weight:900}
 .journal{max-height:50vh;overflow:auto;font-size:13px;display:grid;gap:4px}
 
+/* ===== Table de luxe : salle sombre, tapis bleu nuit texturé, bord en cuir ===== */
+body{background:radial-gradient(55% 35% at 50% 10%,rgba(255,236,190,.2),transparent 70%),radial-gradient(120% 80% at 50% 40%,#1a2c40,#05080c 75%) fixed}
+.table{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 120% at 50% 0%,#2f6fa0,#1b4a72 60%,#10304d);background-size:160px 160px,100% 100%;border-radius:22px;box-shadow:inset 0 0 0 5px #3a1d0c,inset 0 0 0 6.5px #d4ad62,inset 0 10px 26px rgba(0,0,0,.45),0 18px 36px rgba(0,0,0,.5);padding:14px}
+.tas .carte,.main .carte{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+
 </style>
 </head>
 <body>
@@ -196,6 +201,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:900}
 <script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
 <script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
 <script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="../commun/cartes-luxe.js?v=1"></script>
 <script src="moteur.js?v=1"></script>
 <script>
 {
@@ -239,10 +245,10 @@ const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
 
 /* ----- Une carte dessinée ----- */
 function carteHTML(c, classe, attrs) {
-  if (!c) return `<span class="carte dos ${classe || ''}" ${attrs || ''}></span>`;
-  if (X.estJoker(c)) return `<span class="carte joker ${classe || ''}" ${attrs || ''}><span class="coin">JO<br>KER</span><span class="centre">🃏</span></span>`;
-  const v = X.val(c), s = X.coul(c);
-  return `<span class="carte ${ROUGE(s) ? 'rouge' : ''} ${classe || ''}" ${attrs || ''}><span class="coin">${v}<i>${s}</i></span><span class="centre">${s}</span></span>`;
+  // les cartes sont dessinées par le module commun « cartes de luxe »
+  if (!c) return CartesLuxe.dos(classe, attrs);
+  if (X.estJoker(c)) return CartesLuxe.joker(classe, attrs);
+  return CartesLuxe.carte(X.val(c), X.coul(c), classe, attrs);
 }
 
 /* ----- L'écran de jeu ----- */

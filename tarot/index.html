@@ -12,7 +12,7 @@
 <meta http-equiv="Expires" content="0">
 <title>Tarot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cinzel:wght@700;900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -214,6 +214,15 @@ h1,h2,h3{font-family:'Cinzel',serif;font-weight:900}
 .tableau-scores td:last-child{text-align:right;font-weight:900}
 .tableau-scores .pos{color:#6fd3a0}.tableau-scores .neg{color:#ff8f8f}
 
+/* ===== Table de luxe : salle sombre éclairée par un plafonnier, feutre texturé, bord en cuir surpiqué ===== */
+body{background:radial-gradient(55% 35% at 50% 12%,rgba(255,236,190,.22),transparent 70%),radial-gradient(120% 80% at 50% 40%,#24132e,#07040a 75%) fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.18;mix-blend-mode:overlay}
+.table{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(closest-side,#8a4fa8,#5c2f75 70%,#3a1a4d);background-size:160px 160px,100% 100%;
+  box-shadow:inset 0 0 0 9px #3a1d0c,inset 0 0 0 10.5px #d4ad62,inset 0 0 0 12px #2a1407,inset 0 0 0 15px #5a3216,inset 0 18px 40px rgba(0,0,0,.45),0 28px 50px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
+.table::after{content:"";position:absolute;inset:4px;border-radius:inherit;border:1.5px dashed rgba(255,220,160,.35);pointer-events:none}
+.table::before{content:"";position:absolute;inset:16px;border-radius:inherit;background:radial-gradient(60% 45% at 50% 30%,rgba(255,255,255,.12),transparent 70%);pointer-events:none}
+.main .carte{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+
 </style>
 </head>
 <body>
@@ -227,6 +236,7 @@ h1,h2,h3{font-family:'Cinzel',serif;font-weight:900}
 <script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
 <script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
 <script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script src="../commun/cartes-luxe.js?v=1"></script>
 <script src="moteur.js?v=1"></script>
 <script>
 {
@@ -266,12 +276,12 @@ const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
 
 /* ----- Une carte dessinée ----- */
 function carteHTML(c, classe, attrs) {
-  if (!c) return `<span class="carte dos ${classe || ''}" ${attrs || ''}></span>`;
+  // les cartes sont dessinées par le module commun « cartes de luxe »
+  if (!c) return CartesLuxe.dos(classe, attrs);
   const bout = X.estBout(c) ? ' bout' : '';
-  if (c === 'EX') return `<span class="carte excuse${bout} ${classe || ''}" ${attrs || ''}><span class="coin">★</span><span class="centre">🎭</span></span>`;
-  if (X.estAtout(c)) { const v = c.slice(1); return `<span class="carte atout${bout} ${classe || ''}" ${attrs || ''}><span class="coin" style="color:#b08a2e">${v}</span><span class="centre"><span>${v}<small>atout</small></span></span></span>`; }
-  const v = c.slice(0, -1), s = c.slice(-1), fig = ['V', 'C', 'D', 'R'].includes(v);
-  return `<span class="carte ${ROUGE(s) ? 'rouge' : ''} ${classe || ''}" ${attrs || ''}><span class="coin">${v}<i>${s}</i></span><span class="centre">${fig ? `<span class="fig">${v}<small>${s}</small></span>` : s}</span></span>`;
+  if (c === 'EX') return CartesLuxe.excuse((classe || '') + bout, attrs);
+  if (X.estAtout(c)) return CartesLuxe.atout(c.slice(1), (classe || '') + bout, attrs);
+  return CartesLuxe.carte(c.slice(0, -1), c.slice(-1), classe, attrs);
 }
 
 /* ----- L'écran ----- */

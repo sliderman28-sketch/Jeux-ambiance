@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Le mot du jour (`mot-du-jour/`)
+
+- `mots.js` : 1 750 mots courants à deviner, choisis parmi les mots français les plus fréquents (5, 6 ou 7 lettres). Pour accepter les essais, environ 45 000 mots viennent du dictionnaire libre « an-array-of-french-words », pluriels et conjugaisons compris. Les mots sont sans accents.
+- `index.html` : 6 essais avec les couleurs 🟩🟨⬛ (les lettres doubles sont bien gérées), un clavier AZERTY coloré et des animations de retournement. Le mot du jour est le même pour tout le monde (minuit, heure de Paris) ; on peut aussi enchaîner des parties libres. Il y a l’option « première lettre donnée » à la Motus, les statistiques avec la série en cours, le partage du résultat en émojis et un thème clair ou sombre.
+
 ## Mots interdits (`mots-interdits/`)
 
 - `cartes.js` : 317 cartes originales (un mot à faire deviner et 5 mots interdits).

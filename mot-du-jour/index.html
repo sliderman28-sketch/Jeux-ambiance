@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121418">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Le mot du jour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : sobre et nette, des cases qui se retournent ===== */
+:root{--vert:#2fa86a;--jaune:#e3b23c;--gris:#3a3d44;--fond:#121418;--case:#1c1f25;--bord:#3a3d44;--texte:#f1f3f6;--n:5}
+body.clair{--fond:#f7f7f2;--case:#fff;--bord:#cfd2d8;--texte:#1d2026;--gris:#868b94}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none}
+body{color:var(--texte);font:15px/1.35 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;min-height:100dvh;background:var(--fond)}
+h1,h2,h3{font-family:'Archivo Black',sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{height:100dvh;padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px);max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.haut{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bord);padding-bottom:6px}
+.haut h2{flex:1;font-size:clamp(15px,4.6vw,22px);text-align:center;letter-spacing:.5px;white-space:nowrap}
+.rond{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none;color:inherit;text-decoration:none}
+.onglets{display:flex;justify-content:center;gap:6px;font-size:13px}
+.onglets button{padding:6px 12px;border-radius:99px;background:var(--case);border:1px solid var(--bord)}
+.onglets button.on{background:var(--texte);color:var(--fond)}
+.zone-grille{flex:1;display:grid;place-items:center;min-height:0}
+.grille{display:grid;gap:5px;width:min(100%,calc((100dvh - 340px) * var(--n) / 6),calc(var(--n) * 66px));aspect-ratio:var(--n)/6;grid-template-rows:repeat(6,1fr)}
+.ligne{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px}
+.ligne.secoue{animation:secoue .45s}
+@keyframes secoue{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.l{display:grid;place-items:center;border:2px solid var(--bord);border-radius:6px;font-family:'Archivo Black';font-size:clamp(16px,calc(36vw / var(--n)),34px);text-transform:uppercase;aspect-ratio:1;background:var(--case)}
+.l.plein{border-color:#7c818b;animation:tape .1s}
+@keyframes tape{50%{transform:scale(1.1)}}
+.l.v,.l.j,.l.g{border-color:transparent;color:#fff}
+.l.v{background:var(--vert)}.l.j{background:var(--jaune)}.l.g{background:var(--gris)}
+.l.retourne{animation:retourne .5s backwards}
+@keyframes retourne{0%{transform:rotateX(0);background:var(--case);border-color:var(--bord);color:var(--texte)}49%{transform:rotateX(90deg);background:var(--case);border-color:var(--bord);color:var(--texte)}51%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.l.saute{animation:saute .5s}
+@keyframes saute{40%{transform:translateY(-22px)}70%{transform:translateY(4px)}}
+.l.indice{color:#7c818b}
+.clavier{display:grid;gap:6px;padding-bottom:2px}
+.rangee{display:flex;gap:5px;justify-content:center}
+.touche{flex:1;max-width:44px;height:54px;border-radius:7px;background:#5d6169;color:#fff;font-size:17px;font-weight:800;display:grid;place-items:center}
+body.clair .touche{background:#d3d6da;color:#1d2026}
+.touche.large{max-width:68px;flex:1.5;font-size:13px}
+.touche.v{background:var(--vert);color:#fff}.touche.j{background:var(--jaune);color:#fff}.touche.g{background:#2a2c31;color:#8a8e96}
+body.clair .touche.g{background:#868b94;color:#fff}
+.touche:active{filter:brightness(1.3)}
+.alerte{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 90px);transform:translateX(-50%);background:var(--texte);color:var(--fond);padding:10px 16px;border-radius:10px;z-index:60;display:none;font-size:15px;font-weight:800;text-align:center}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.voile.on{display:flex}
+.fen{background:var(--fond);border:1px solid var(--bord);border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:88dvh;overflow:auto;display:grid;gap:12px}
+.fen h3{font-size:22px;text-align:center}
+.fen p{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;gap:4px}
+.stats b{display:block;font-family:'Archivo Black';font-size:28px;font-weight:400}
+.distrib{display:grid;gap:4px;font-size:13px}
+.distrib div{display:grid;grid-template-columns:14px 1fr;gap:6px;align-items:center}
+.distrib i{display:block;background:var(--gris);color:#fff;font-style:normal;text-align:right;padding:2px 6px;border-radius:3px;min-width:22px}
+.distrib i.on{background:var(--vert)}
+.btn{display:block;width:100%;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--vert);color:#fff;font-weight:900;font-size:16px;text-align:center}
+.btn.sec{background:var(--case);color:var(--texte);border:1px solid var(--bord)}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix span{width:100%;font-size:13px;opacity:.75}
+.choix button{padding:8px 12px;border-radius:10px;background:var(--case);border:1px solid var(--bord);font-size:14px}
+.choix button.on{background:var(--texte);color:var(--fond)}
+.exemple{display:flex;gap:4px;justify-content:center}
+.exemple .l{width:38px;font-size:18px}
+.note{font-size:13px;opacity:.75}
+.mot-reponse{text-align:center;font-family:'Archivo Black';font-size:30px;letter-spacing:3px}
+.prochain{text-align:center;font-size:13px;opacity:.8}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux">✕</a><button class="rond" data-a="aide" aria-label="Aide">?</button><h2>LE MOT DU JOUR</h2><button class="rond" data-a="stats" aria-label="Statistiques">📊</button><button class="rond" data-a="menu" aria-label="Réglages">⚙️</button></div>
+  <div class="onglets" id="onglets"></div>
+  <div class="zone-grille"><div class="grille" id="grille"></div></div>
+  <div class="clavier" id="clavier"></div>
+</main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div class="alerte" id="alerte"></div>
+<script src="mots.js?v=1"></script>
+<script>
+/* =====================================================================
+   LE MOT DU JOUR — trouve le mot caché en 6 essais.
+   🟩 bonne lettre bien placée · 🟨 lettre présente ailleurs · ⬛ lettre absente
+   Mode « du jour » : le même mot pour tout le monde, un nouveau chaque jour.
+   Mode « libre » : autant de parties qu'on veut.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let reglages = Object.assign({ n: 5, mode: 'jour', premiere: false, clair: false }, charger('mdj_reglages', {}));
+document.body.classList.toggle('clair', !!reglages.clair);
+const ESSAIS = 6;
+
+/* ----- le dictionnaire : pour vérifier qu'un essai est un vrai mot ----- */
+const dico = {};
+function estUnMot(m) {
+  const n = m.length;
+  if (!dico[n]) { const s = new Set(), t = VALIDES[n]; for (let i = 0; i < t.length; i += n) s.add(t.substr(i, n)); dico[n] = s; }
+  return dico[n].has(m);
+}
+/* ----- le numéro du jour (heure de Paris) et le mot qui va avec ----- */
+function numeroDuJour() {
+  const p = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return Math.round((Date.parse(p + 'T00:00:00Z') - Date.parse('2026-01-01T00:00:00Z')) / 864e5) + 1;
+}
+function motDuJour(n, jour) {
+  const l = SOLUTIONS[n];
+  // un mélange fixe de la liste (le même pour tout le monde), puis un mot par jour
+  let h = 2166136261 ^ n; const ordre = l.map((m, i) => { h = Math.imul(h ^ i, 16777619) >>> 0; return [h, m]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return ordre[(jour - 1) % ordre.length];
+}
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .06, vol = .04, type = 'sine', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function alerte(t, ms = 1600) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', ms); }
+
+/* ----- la partie ----- */
+let P = null, saisie = '', animLigne = -1;
+const cleJour = () => `mdj_jour_${reglages.n}_${numeroDuJour()}`;
+function nouvellePartie() {
+  const n = reglages.n;
+  if (reglages.mode === 'jour') {
+    const sauve = charger(cleJour(), null);
+    P = sauve || { n, mot: motDuJour(n, numeroDuJour()), essais: [], fini: false, gagne: false, jour: numeroDuJour(), mode: 'jour' };
+  } else P = { n, mot: SOLUTIONS[n][Math.floor(Math.random() * SOLUTIONS[n].length)], essais: [], fini: false, gagne: false, mode: 'libre' };
+  saisie = reglages.premiere ? P.mot[0] : ''; animLigne = -1;
+  rendre();
+  if (P.fini) setTimeout(() => montrerStats(), 400);
+}
+// les couleurs d'un essai (en tenant compte des lettres en double)
+function couleurs(essai, mot) {
+  const r = Array(mot.length).fill('g'), reste = {};
+  for (let i = 0; i < mot.length; i++) { if (essai[i] === mot[i]) r[i] = 'v'; else reste[mot[i]] = (reste[mot[i]] || 0) + 1; }
+  for (let i = 0; i < mot.length; i++) if (r[i] !== 'v' && reste[essai[i]]) { r[i] = 'j'; reste[essai[i]]--; }
+  return r;
+}
+function valider() {
+  if (!P || P.fini) return;
+  if (saisie.length < P.n) return refuser('Pas assez de lettres');
+  if (!estUnMot(saisie)) return refuser('Ce mot n’est pas dans le dictionnaire');
+  if (reglages.premiere && saisie[0] !== P.mot[0]) return refuser(`Le mot commence par ${P.mot[0]}`);
+  P.essais.push(saisie); animLigne = P.essais.length - 1; const ligneJouee = saisie;
+  const ok = saisie === P.mot;
+  saisie = '';
+  if (ok || P.essais.length >= ESSAIS) { P.fini = true; P.gagne = ok; enregistrer(); }
+  if (!P.fini && reglages.premiere) saisie = P.mot[0];
+  if (P.mode === 'jour') sauver(cleJour(), P);
+  rendre();
+  // les lettres se retournent une à une, avec un petit son
+  couleurs(ligneJouee, P.mot).forEach((c, i) => setTimeout(() => bip(c === 'v' ? 880 : c === 'j' ? 660 : 330, .07, .04, 'triangle'), 250 * i + 200));
+  const duree = 250 * P.n + 400;
+  if (P.fini) setTimeout(() => {
+    if (P.gagne) { alerte(['Génial !', 'Magnifique !', 'Impressionnant !', 'Splendide !', 'Bravo !', 'Ouf, de justesse !'][P.essais.length - 1], 1800); [523, 659, 784, 1047].forEach((f, k) => bip(f, .15, .06, 'triangle', k * .1)); vibrer([50, 30, 50]); sauterLigne(); }
+    else { alerte(P.mot, 3000); [392, 330, 262].forEach((f, k) => bip(f, .2, .05, 'triangle', k * .14)); }
+    setTimeout(montrerStats, 1900);
+  }, duree);
+}
+function refuser(t) { alerte(t); bip(180, .12, .05, 'square'); vibrer(40); const l = document.querySelectorAll('.ligne')[P.essais.length]; if (l) { l.classList.remove('secoue'); void l.offsetWidth; l.classList.add('secoue'); } }
+function sauterLigne() { const l = document.querySelectorAll('.ligne')[P.essais.length - 1]; if (!l) return; [...l.children].forEach((c, i) => setTimeout(() => { c.classList.remove('retourne'); c.classList.add('saute'); }, i * 90)); }
+function taper(x) {
+  if (!P || P.fini || $('#voile').classList.contains('on')) return;
+  if (x === '⏎') return valider();
+  if (x === '⌫') { if (saisie.length > (reglages.premiere ? 1 : 0)) { saisie = saisie.slice(0, -1); rendre(); } return; }
+  if (saisie.length >= P.n) return;
+  saisie += x; bip(500, .03, .03); rendre();
+}
+
+/* ----- les statistiques ----- */
+const cleStats = () => `mdj_stats_${reglages.mode}_${reglages.n}`;
+const stats = () => charger(cleStats(), { jouees: 0, gagnees: 0, serie: 0, record: 0, distrib: [0, 0, 0, 0, 0, 0], dernierJour: 0 });
+function enregistrer() {
+  const s = stats(); s.jouees++;
+  if (P.gagne) { s.gagnees++; s.distrib[P.essais.length - 1]++; s.serie = P.mode === 'jour' && s.dernierJour && s.dernierJour !== P.jour - 1 ? 1 : s.serie + 1; s.record = Math.max(s.record, s.serie); }
+  else s.serie = 0;
+  if (P.mode === 'jour') s.dernierJour = P.jour;
+  sauver(cleStats(), s);
+}
+function grilleEmoji() { return P.essais.map(e => couleurs(e, P.mot).map(c => c === 'v' ? '🟩' : c === 'j' ? '🟨' : '⬛').join('')).join('\n'); }
+function montrerStats() {
+  const s = stats(), max = Math.max(1, ...s.distrib);
+  const fin = P && P.fini;
+  fenetre(`<h3>📊 Statistiques</h3><p class="note" style="text-align:center">${reglages.mode === 'jour' ? 'Mot du jour' : 'Parties libres'} · ${reglages.n} lettres</p>
+    <div class="stats"><div><b>${s.jouees}</b>parties</div><div><b>${s.jouees ? Math.round(100 * s.gagnees / s.jouees) : 0}</b>% gagnées</div><div><b>${s.serie}</b>série en cours</div><div><b>${s.record}</b>meilleure série</div></div>
+    <div class="distrib">${s.distrib.map((v, i) => `<div><span>${i + 1}</span><i class="${fin && P.gagne && P.essais.length === i + 1 ? 'on' : ''}" style="width:${8 + 92 * v / max}%">${v}</i></div>`).join('')}</div>
+    ${fin ? `<p class="mot-reponse">${P.mot}</p>` : ''}
+    ${fin ? '<button class="btn" data-a="partager">📤 Partager mon résultat</button>' : ''}
+    ${fin && P.mode === 'jour' ? `<p class="prochain" id="prochain"></p><button class="btn sec" data-a="libre">🎲 Jouer une partie libre</button>` : ''}
+    ${fin && P.mode === 'libre' ? '<button class="btn sec" data-a="rejouer">🔁 Un autre mot</button>' : ''}
+    <button class="btn sec" data-a="fermer">Fermer</button>`);
+  majCompteRebours();
+}
+function majCompteRebours() {
+  const el = $('#prochain'); if (!el) return;
+  const maintenant = new Date(), paris = new Date(maintenant.toLocaleString('en-US', { timeZone: 'Europe/Paris' }));
+  const reste = (24 * 3600) - (paris.getHours() * 3600 + paris.getMinutes() * 60 + paris.getSeconds());
+  el.textContent = `Prochain mot dans ${String(Math.floor(reste / 3600)).padStart(2, '0')}:${String(Math.floor(reste / 60) % 60).padStart(2, '0')}:${String(reste % 60).padStart(2, '0')}`;
+}
+setInterval(majCompteRebours, 1000);
+async function partager() {
+  const texte = `Le mot du jour${P.mode === 'jour' ? ' n°' + P.jour : ''} (${P.n} lettres) ${P.gagne ? P.essais.length : 'X'}/${ESSAIS}\n\n${grilleEmoji()}`;
+  try { if (navigator.share) { await navigator.share({ text: texte }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(texte); alerte('Résultat copié !'); } catch (e) { alerte('Impossible de copier'); }
+}
+
+/* ----- l'affichage ----- */
+function rendre() {
+  const n = P.n; document.documentElement.style.setProperty('--n', n);
+  $('#onglets').innerHTML = [5, 6, 7].map(k => `<button class="${reglages.n === k ? 'on' : ''}" data-a="taille" data-v="${k}">${k} lettres</button>`).join('') + `<button class="${reglages.mode === 'libre' ? 'on' : ''}" data-a="basculer">${reglages.mode === 'jour' ? '📅 Du jour' : '🎲 Libre'}</button>`;
+  let h = '';
+  for (let r = 0; r < ESSAIS; r++) {
+    const e = P.essais[r];
+    if (e) { const c = couleurs(e, P.mot); h += `<div class="ligne">${[...e].map((x, i) => `<div class="l ${c[i]} ${r === animLigne ? 'retourne' : ''}" style="${r === animLigne ? 'animation-delay:' + i * 250 + 'ms' : ''}">${x}</div>`).join('')}</div>`; }
+    else if (r === P.essais.length && !P.fini) h += `<div class="ligne">${Array.from({ length: n }, (_, i) => `<div class="l ${saisie[i] ? 'plein' : ''} ${!saisie[i] && i === 0 && reglages.premiere ? 'indice' : ''}">${saisie[i] || ''}</div>`).join('')}</div>`;
+    else h += `<div class="ligne">${'<div class="l"></div>'.repeat(n)}</div>`;
+  }
+  $('#grille').innerHTML = h; animLigne = -1;
+  // le clavier AZERTY, avec les couleurs déjà découvertes
+  const etat = {};
+  P.essais.forEach(e => couleurs(e, P.mot).forEach((c, i) => { const x = e[i], a = etat[x]; if (c === 'v' || (c === 'j' && a !== 'v') || (c === 'g' && !a)) etat[x] = c; }));
+  const R = ['AZERTYUIOP', 'QSDFGHJKLM', '⏎WXCVBN⌫'];
+  $('#clavier').innerHTML = R.map(l => `<div class="rangee">${[...l].map(x => `<button class="touche ${x === '⏎' || x === '⌫' ? 'large' : ''} ${etat[x] || ''}" data-a="touche" data-t="${x}">${x === '⏎' ? 'ENTRÉE' : x}</button>`).join('')}</div>`).join('');
+}
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function menu() {
+  fenetre(`<h3>⚙️ Réglages</h3>${choixHTML('premiere', 'Première lettre donnée (comme à Motus)', [[false, 'Non'], [true, 'Oui']])}${choixHTML('clair', 'Thème', [[false, '🌙 Sombre'], [true, '☀️ Clair']])}
+    <p class="note">Les accents ne comptent pas : tape « ECOLE » pour « école ». Les mots acceptés comme essais viennent d’un dictionnaire libre (conjugaisons et pluriels compris).</p><button class="btn sec" data-a="fermer">Fermer</button>`);
+}
+function aide() {
+  const ex = (m, i, c) => `<div class="exemple">${[...m].map((x, k) => `<div class="l ${k === i ? c : ''}">${x}</div>`).join('')}</div>`;
+  fenetre(`<h3>Comment jouer ?</h3><p>Trouve le mot caché en <b>6 essais</b>. Chaque essai doit être un vrai mot français. Après chaque essai, les couleurs t’aident :</p>
+    ${ex('CHIEN', 0, 'v')}<p class="note">🟩 Le <b>C</b> est dans le mot, à la bonne place.</p>
+    ${ex('PLAGE', 2, 'j')}<p class="note">🟨 Le <b>A</b> est dans le mot, mais pas à cette place.</p>
+    ${ex('VOILE', 3, 'g')}<p class="note">⬛ Le <b>L</b> n’est pas dans le mot.</p>
+    <p>📅 <b>Du jour</b> : le même mot pour tout le monde, un nouveau chaque jour à minuit, en 5, 6 et 7 lettres. 🎲 <b>Libre</b> : autant de mots que tu veux.</p>
+    <button class="btn" data-a="fermer">J’ai compris !</button>`);
+}
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+
+/* ----- les touches ----- */
+const actions = {
+  touche: b => taper(b.dataset.t), aide, menu, fermer, stats: montrerStats, partager,
+  taille: b => { reglages.n = +b.dataset.v; sauver('mdj_reglages', reglages); nouvellePartie(); },
+  basculer: () => { reglages.mode = reglages.mode === 'jour' ? 'libre' : 'jour'; sauver('mdj_reglages', reglages); nouvellePartie(); },
+  libre: () => { fermer(); reglages.mode = 'libre'; sauver('mdj_reglages', reglages); nouvellePartie(); },
+  rejouer: () => { fermer(); nouvellePartie(); },
+  opt: b => { const v = b.dataset.v; reglages[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; sauver('mdj_reglages', reglages); document.body.classList.toggle('clair', !!reglages.clair); menu(); if (P && !P.fini && !P.essais.length) nouvellePartie(); else if (P) rendre(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const f = actions[b.dataset.a]; if (f) f(b); });
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey) return;
+  if (e.key === 'Enter') taper('⏎'); else if (e.key === 'Backspace') taper('⌫');
+  else { const x = e.key.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); if (/^[A-Z]$/.test(x)) taper(x); }
+});
+nouvellePartie();
+if (!charger('mdj_vu_aide', false)) { sauver('mdj_vu_aide', true); setTimeout(aide, 300); }
+/*TEST*/
+</script>
+</body>
+</html>

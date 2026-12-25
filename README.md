@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Solitaire (`solitaire/`)
+
+Klondike (pioche de 1 ou 3 cartes), FreeCell et Spider (1, 2 ou 4 couleurs), le tout dans un seul fichier `index.html`. Quand on touche une carte, elle va à la meilleure place possible. On peut annuler sans limite, demander un indice et tout ranger d’un coup. Le jeu compte le temps et les coups, garde les statistiques et les records de chaque jeu, et reprend la partie en cours quand on revient.
+
 ## Échecs (`echecs/`)
 
 - `moteur.js` contient toutes les règles officielles : roque (aussi aux échecs 960), prise en passant, promotion, échec et mat, pat, triple répétition, règle des 50 coups, matériel insuffisant, et la pendule avec incrément. Le générateur de coups est vérifié par des tests « perft » sur des positions de référence. L'ordinateur réfléchit de plus en plus loin, avec un temps de réflexion limité (3 niveaux).

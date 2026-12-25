@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f5132">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Solitaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un tapis de feutre vert, des cartes bien nettes ===== */
+:root{--or:#f4d35e;--cw:48px;--ch:67px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overscroll-behavior:none}
+body{color:#f2f7f3;font:15px/1.35 Inter,system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(90% 60% at 50% 20%,#1f8a5a,#0f5132 60%,#08311f) fixed}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:900;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 8px);max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,#ffe08a,#f4b942);color:#3a2600;font-weight:900;font-size:16px;text-align:center;box-shadow:0 4px 0 #b9821c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9821c}
+.btn.sombre{background:rgba(0,0,0,.3);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+.btn.petit{min-height:40px;font-size:14px}
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{flex:1;font-size:21px;color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rond{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.3);display:grid;place-items:center;font-size:17px;flex:none}
+.infos{display:flex;justify-content:space-around;font-size:13px;opacity:.9}
+.infos b{color:var(--or)}
+/* ----- les rangées de cartes ----- */
+.ligne-haut{display:grid;gap:4px;align-items:start}
+.table{display:grid;gap:4px;align-items:start;flex:1}
+.pile{position:relative;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.12);justify-self:center}
+.pile.vide{border:2px dashed rgba(255,255,255,.25);display:grid;place-items:center;color:rgba(255,255,255,.3);font-size:calc(var(--cw)*.45)}
+.colonne{position:relative;width:var(--cw);justify-self:center;min-height:var(--ch)}
+.carte{position:absolute;left:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.12);background:#fff;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.45);overflow:hidden;transition:top .15s,left .15s}
+.carte.rouge{color:#c8102e}
+.carte .coin{position:absolute;left:calc(var(--cw)*.07);top:calc(var(--cw)*.03);font-weight:900;font-size:calc(var(--cw)*.36);line-height:1;letter-spacing:-1px}
+.carte .coin small{display:block;font-size:calc(var(--cw)*.3);margin-top:1px}
+.carte .grand{position:absolute;right:calc(var(--cw)*.06);bottom:calc(var(--cw)*.02);font-size:calc(var(--cw)*.6);line-height:1}
+.carte.dos{background:repeating-linear-gradient(45deg,#1d4e89 0 5px,#2a63a8 5px 10px);border:3px solid #fff}
+.carte.dos *{display:none}
+.carte.indice{box-shadow:0 0 0 3px var(--or),0 0 16px var(--or);z-index:99}
+.carte.secoue{animation:secoue .3s}
+@keyframes secoue{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.carte.arrive{animation:arrive .25s}
+@keyframes arrive{from{transform:scale(1.12)}}
+.tas{position:relative}
+.pile.fond .carte{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.paquet-spider{display:flex;gap:0}
+.bas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bas .btn{min-height:44px;font-size:13px;padding:6px}
+/* ----- fenêtres ----- */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.voile.on{display:flex}
+.fen{background:linear-gradient(180deg,#14603d,#0a3a24);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:88dvh;overflow:auto;display:grid;gap:10px}
+.fen h3{font-size:24px;color:var(--or)}
+.fen p{margin:0}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix span{width:100%;font-size:13px;opacity:.8}
+.choix button{padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);font-size:14px}
+.choix button.on{background:var(--or);color:#3a2600}
+.note{font-size:13px;opacity:.8}
+.alerte{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:14px;z-index:60;display:none;font-size:14px;text-align:center;max-width:90%}
+canvas#toile{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.stats div{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-size:20px;color:var(--or)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div class="alerte" id="alerte"></div>
+<canvas id="toile"></canvas>
+<script>
+/* =====================================================================
+   SOLITAIRE — Klondike (tirer 1 ou 3 cartes), FreeCell et Spider (1, 2 ou 4 couleurs)
+   Pour jouer : touche une carte, elle part toute seule à la meilleure place.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const charger = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const SIGNES = ['♠', '♥', '♦', '♣'], VALEURS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'];
+const rouge = c => c.s === 1 || c.s === 2;
+const VARIANTES = { klondike: 'Klondike', freecell: 'FreeCell', spider: 'Spider' };
+let reglages = Object.assign({ v: 'klondike', tirage: 1, couleurs: 1 }, charger('sol_reglages', {}));
+
+/* ----- les sons ----- */
+let ctxAudio = null;
+const audio = () => { try { if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === 'suspended') ctxAudio.resume(); return ctxAudio; } catch (e) { return null; } };
+function bip(f, d = .08, vol = .06, type = 'triangle', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+function froissement() { const a = audio(); if (!a) return; const n = a.sampleRate * .05, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = .12; s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const son = { carte: froissement, fond: () => { froissement(); bip(880, .08, .05, 'sine', .03); }, non: () => bip(180, .12, .06, 'square'), suite: () => [523, 659, 784, 1047].forEach((f, k) => bip(f, .1, .06, 'triangle', k * .06)), victoire: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => bip(f, .2, .08, 'square', k * .12)) };
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+
+/* ----- une nouvelle donne ----- */
+let G = null, historique = [];
+function paquet(nbJeux, couleurs) {
+  const c = []; let id = 0;
+  // Spider à 1 couleur : 8 suites de piques ; à 2 couleurs : piques et cœurs
+  const signes = couleurs === 1 ? [0] : couleurs === 2 ? [0, 1] : [0, 1, 2, 3];
+  const tours = nbJeux * 4 / signes.length;
+  for (let t = 0; t < tours; t++) for (const s of signes) for (let r = 1; r <= 13; r++) c.push({ r, s, up: false, id: id++ });
+  for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+  return c;
+}
+function nouvelleDonne() {
+  const v = reglages.v;
+  G = { v, tirage: reglages.tirage, couleurs: reglages.couleurs, t: [], f: [], c: [], st: [], w: [], coups: 0, debut: 0, duree: 0, fini: false, suites: 0 };
+  if (v === 'klondike') {
+    const p = paquet(1, 4);
+    for (let i = 0; i < 7; i++) { G.t.push(p.splice(0, i + 1)); G.t[i][i].up = true; }
+    G.st = p; G.f = [[], [], [], []];
+  } else if (v === 'freecell') {
+    const p = paquet(1, 4); p.forEach(c => c.up = true);
+    for (let i = 0; i < 8; i++) G.t.push([]);
+    p.forEach((c, k) => G.t[k % 8].push(c));
+    G.c = [null, null, null, null]; G.f = [[], [], [], []];
+  } else {
+    const p = paquet(2, reglages.couleurs);
+    for (let i = 0; i < 10; i++) { G.t.push(p.splice(0, i < 4 ? 6 : 5)); G.t[i][G.t[i].length - 1].up = true; }
+    G.st = p; G.f = [];
+  }
+  historique = []; selection = null; enregistrerPartieCommencee();
+  rendre(true);
+}
+
+/* ----- les règles : quelles cartes peut-on déplacer, et où ? ----- */
+// la suite de cartes qu'on prend en touchant la carte n°i d'une colonne
+function suiteDepuis(p, i) {
+  const col = G.t[p], s = col.slice(i);
+  if (!s.length || !s[0].up) return null;
+  for (let k = 1; k < s.length; k++) {
+    const a = s[k - 1], b = s[k];
+    if (!b.up || a.r !== b.r + 1) return null;
+    if (G.v === 'spider' ? a.s !== b.s : rouge(a) === rouge(b)) return null;
+  }
+  return s;
+}
+// FreeCell : combien de cartes peut-on déplacer d'un coup (grâce aux cases libres)
+function maxFreecell(versVide) { const cases = G.c.filter(x => !x).length, vides = G.t.filter(c => !c.length).length - (versVide ? 1 : 0); return (cases + 1) * Math.pow(2, Math.max(0, vides)); }
+function peutPoser(dest, cartes) {
+  const c0 = cartes[0];
+  if (dest.type === 'f') {
+    if (cartes.length !== 1 || G.v === 'spider') return false;
+    const f = G.f[dest.i], h = f[f.length - 1];
+    return h ? h.s === c0.s && h.r + 1 === c0.r : c0.r === 1;
+  }
+  if (dest.type === 'c') return G.v === 'freecell' && cartes.length === 1 && !G.c[dest.i];
+  if (dest.type === 't') {
+    const col = G.t[dest.i], h = col[col.length - 1];
+    if (G.v === 'freecell' && cartes.length > maxFreecell(!h)) return false;
+    if (!h) return G.v !== 'klondike' || c0.r === 13;
+    if (!h.up || h.r !== c0.r + 1) return false;
+    return G.v === 'spider' ? true : rouge(h) !== rouge(c0);
+  }
+  return false;
+}
+// les places possibles pour des cartes, de la meilleure à la moins bonne
+function destinations(cartes, source) {
+  const res = [];
+  if (cartes.length === 1) for (let i = 0; i < G.f.length; i++) if (peutPoser({ type: 'f', i }, cartes)) res.push({ type: 'f', i, note: 100 });
+  G.t.forEach((col, i) => {
+    if (source.type === 't' && source.i === i) return;
+    if (!peutPoser({ type: 't', i }, cartes)) return;
+    const h = col[col.length - 1];
+    let note = h ? 50 : 10;
+    if (h && G.v === 'spider' && h.s === cartes[0].s) note += 30;
+    // déplacer une pile entière vers une colonne vide ne sert à rien
+    if (!h && source.type === 't' && source.depuis === 0) note = -1;
+    if (note >= 0) res.push({ type: 't', i, note });
+  });
+  if (cartes.length === 1 && G.v === 'freecell' && source.type !== 'c') { const i = G.c.indexOf(null); if (i >= 0) res.push({ type: 'c', i, note: 5 }); }
+  return res.sort((a, b) => b.note - a.note);
+}
+// on retire des cartes de leur place, puis on les pose ailleurs
+function prendre(src) {
+  if (src.type === 't') return G.t[src.i].splice(src.depuis);
+  if (src.type === 'w') return [G.w.pop()];
+  if (src.type === 'c') { const c = G.c[src.i]; G.c[src.i] = null; return [c]; }
+  if (src.type === 'f') return [G.f[src.i].pop()];
+}
+function poser(dest, cartes) {
+  if (dest.type === 't') G.t[dest.i].push(...cartes);
+  else if (dest.type === 'f') G.f[dest.i].push(cartes[0]);
+  else if (dest.type === 'c') G.c[dest.i] = cartes[0];
+}
+function memoriser() { historique.push(JSON.stringify(G)); if (historique.length > 300) historique.shift(); }
+function deplacer(src, dest) {
+  memoriser(); demarrerChrono();
+  const cartes = prendre(src); poser(dest, cartes); G.coups++;
+  dernierBouge = cartes.map(c => c.id);
+  apresCoup(); dest.type === 'f' ? son.fond() : son.carte();
+}
+function apresCoup() {
+  // on retourne la carte cachée du dessus des colonnes
+  G.t.forEach(col => { const h = col[col.length - 1]; if (h && !h.up) h.up = true; });
+  // Spider : une suite complète du Roi à l'As de même couleur s'en va toute seule
+  if (G.v === 'spider') G.t.forEach(col => {
+    if (col.length < 13) return;
+    const s = col.slice(-13);
+    if (s.every((c, k) => c.up && c.s === s[0].s && c.r === 13 - k)) { col.splice(-13); G.f.push(s); G.suites++; setTimeout(son.suite, 150); const h = col[col.length - 1]; if (h) h.up = true; }
+  });
+  const gagne = G.v === 'spider' ? G.f.length === 8 : G.f.every(f => f.length === 13);
+  if (gagne && !G.fini) { G.fini = true; arreterChrono(); victoire(); }
+  rendre();
+}
+// la pioche
+function piocher() {
+  if (G.fini) return;
+  if (G.v === 'klondike') {
+    memoriser(); demarrerChrono();
+    if (!G.st.length) { if (!G.w.length) return; G.st = G.w.reverse().map(c => (c.up = false, c)); G.w = []; G.coups++; son.carte(); return rendre(); }
+    for (let k = 0; k < G.tirage && G.st.length; k++) { const c = G.st.pop(); c.up = true; G.w.push(c); }
+    G.coups++; dernierBouge = [G.w[G.w.length - 1].id]; son.carte(); return rendre();
+  }
+  if (G.v === 'spider') {
+    if (!G.st.length) return;
+    if (G.t.some(c => !c.length)) { son.non(); return alerte('Remplis d’abord les colonnes vides avant de distribuer'); }
+    memoriser(); demarrerChrono();
+    dernierBouge = [];
+    G.t.forEach(col => { const c = G.st.pop(); c.up = true; col.push(c); dernierBouge.push(c.id); });
+    G.coups++; son.carte(); setTimeout(son.carte, 80); apresCoup();
+  }
+}
+// une carte touchée : on cherche la meilleure place et on l'y envoie
+function toucher(src) {
+  if (G.fini) return;
+  let cartes;
+  if (src.type === 't') cartes = suiteDepuis(src.i, src.depuis);
+  else if (src.type === 'w') cartes = G.w.length ? [G.w[G.w.length - 1]] : null;
+  else if (src.type === 'c') cartes = G.c[src.i] ? [G.c[src.i]] : null;
+  else if (src.type === 'f') cartes = G.f[src.i] && G.f[src.i].length && G.v !== 'spider' ? [G.f[src.i][G.f[src.i].length - 1]] : null;
+  if (!cartes) return secouer(src);
+  let d = destinations(cartes, src);
+  if (src.type === 'f') d = d.filter(x => x.type !== 'f');
+  if (!d.length) return secouer(src);
+  deplacer(src, d[0]);
+}
+function secouer(src) { son.non(); vibrer(20); const el = document.querySelector(`[data-src="${src.type}${src.i ?? ''}-${src.depuis ?? ''}"]`); if (el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); } }
+
+/* ----- les aides : annuler, indice, ranger automatiquement ----- */
+function annuler() { if (!historique.length || G.fini) return; G = JSON.parse(historique.pop()); G.coups++; dernierBouge = []; son.carte(); rendre(); }
+function tousLesCoups() {
+  const res = [];
+  const essayer = (src, cartes, utile) => destinations(cartes, src).forEach(d => { if (d.type === 'c') return; res.push({ src, d, cartes, note: d.note + utile }); });
+  G.t.forEach((col, i) => { for (let k = 0; k < col.length; k++) { const s = suiteDepuis(i, k); if (!s) continue; const dessous = col[k - 1]; const utile = k === 0 ? 0 : !dessous.up ? 40 : 0; essayer({ type: 't', i, depuis: k }, s, utile); } });
+  if (G.w.length) essayer({ type: 'w' }, [G.w[G.w.length - 1]], 20);
+  G.c.forEach((c, i) => c && essayer({ type: 'c', i }, [c], 15));
+  // on garde seulement les coups qui font avancer la partie :
+  // vers les fondations, depuis la pioche ou une case libre, qui découvrent une carte cachée,
+  // qui vident une colonne, ou (Spider) qui reforment une suite de même couleur
+  return res.filter(m => {
+    if (m.d.type === 'f' || m.src.type !== 't') return true;
+    const dessous = G.t[m.src.i][m.src.depuis - 1];
+    if (!dessous) return G.t[m.d.i].length > 0;
+    if (!dessous.up) return true;
+    const c0 = m.cartes[0], enchaine = dessous.r === c0.r + 1;
+    if (G.v === 'spider') { const h = G.t[m.d.i][G.t[m.d.i].length - 1]; return !enchaine || (h && h.s === c0.s && dessous.s !== c0.s); }
+    // utile seulement si la carte du dessous n'était pas déjà « bien rangée » avec la suite déplacée
+    return !(enchaine && rouge(dessous) !== rouge(c0));
+  }).sort((a, b) => b.note - a.note);
+}
+function indice() {
+  if (G.fini) return;
+  let m = tousLesCoups()[0];
+  if (!m && G.v === 'freecell' && G.c.includes(null)) { const i = G.t.findIndex(c => c.length); if (i >= 0) m = { cartes: [G.t[i][G.t[i].length - 1]] }; }
+  if (!m) { if (G.st.length || G.w.length) { alerte(G.v === 'spider' ? '💡 Distribue une nouvelle rangée' : '💡 Pioche une carte'); const el = $('#pioche'); if (el) { el.classList.add('indice'); setTimeout(() => el.classList.remove('indice'), 1200); } } else alerte('😕 Plus aucun coup possible… Annule ou recommence !'); return; }
+  const id = m.cartes[0].id, el = document.querySelector(`[data-id="${id}"]`);
+  if (el) { el.classList.add('indice'); setTimeout(() => el.classList.remove('indice'), 1200); }
+  bip(990, .08, .05, 'sine');
+}
+function rangerTout() {
+  if (G.fini || G.v === 'spider') return;
+  let bouge = false;
+  const etape = () => {
+    for (let i = 0; i < G.t.length; i++) { const col = G.t[i], h = col[col.length - 1]; if (!h || !h.up) continue; for (let f = 0; f < 4; f++) if (peutPoser({ type: 'f', i: f }, [h])) { deplacer({ type: 't', i, depuis: col.length - 1 }, { type: 'f', i: f }); return true; } }
+    if (G.w.length) { const h = G.w[G.w.length - 1]; for (let f = 0; f < 4; f++) if (peutPoser({ type: 'f', i: f }, [h])) { deplacer({ type: 'w' }, { type: 'f', i: f }); return true; } }
+    for (let i = 0; i < G.c.length; i++) { const h = G.c[i]; if (!h) continue; for (let f = 0; f < 4; f++) if (peutPoser({ type: 'f', i: f }, [h])) { deplacer({ type: 'c', i }, { type: 'f', i: f }); return true; } }
+    return false;
+  };
+  const boucle = () => { if (etape()) { bouge = true; setTimeout(boucle, 90); } else if (!bouge) alerte('Rien à ranger pour l’instant'); };
+  boucle();
+}
+
+/* ----- le chronomètre et les statistiques ----- */
+let chrono = null;
+function demarrerChrono() { if (G.debut || G.fini) return; G.debut = Date.now() - G.duree; clearInterval(chrono); chrono = setInterval(majInfos, 1000); }
+function arreterChrono() { if (G.debut) G.duree = Date.now() - G.debut; G.debut = 0; clearInterval(chrono); }
+const duree = () => G.debut ? Date.now() - G.debut : G.duree;
+const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const cleStats = () => 'sol_stats_' + G.v + (G.v === 'klondike' ? G.tirage : G.v === 'spider' ? G.couleurs : '');
+function enregistrerPartieCommencee() { const s = charger(cleStats(), { jouees: 0, gagnees: 0, meilleur: 0 }); s.jouees++; sauver(cleStats(), s); }
+function victoire() {
+  const s = charger(cleStats(), { jouees: 1, gagnees: 0, meilleur: 0 }); s.gagnees++;
+  const record = !s.meilleur || G.duree < s.meilleur; if (record) s.meilleur = G.duree; sauver(cleStats(), s);
+  son.victoire(); confettis(); vibrer([60, 40, 60]);
+  setTimeout(() => fenetre(`<h3>🏆 Gagné !</h3><p>En <b>${mmss(G.duree)}</b> et <b>${G.coups}</b> coups.${record ? '<br>⭐ Nouveau record !' : ''}</p>${statsHTML()}<button class="btn" data-a="nouvelle">🔁 Nouvelle partie</button><button class="btn sombre petit" data-a="fermer">Admirer le tapis</button>`), 900);
+}
+function statsHTML() { const s = charger(cleStats(), { jouees: 0, gagnees: 0, meilleur: 0 }); return `<div class="stats"><div><b>${s.jouees}</b>jouées</div><div><b>${s.jouees ? Math.round(100 * s.gagnees / s.jouees) : 0} %</b>gagnées</div><div><b>${s.meilleur ? mmss(s.meilleur) : '–'}</b>record</div></div>`; }
+
+/* ----- l'affichage ----- */
+let dernierBouge = [], selection = null;
+function carteHTML(c, src, top, z) {
+  const classe = c.up ? (rouge(c) ? 'carte rouge' : 'carte') : 'carte dos';
+  const anim = dernierBouge.includes(c.id) ? ' arrive' : '';
+  return `<div class="${classe}${anim}" data-id="${c.id}" ${src ? `data-a="carte" data-src="${src}"` : ''} style="top:${top}px;z-index:${z}">${c.up ? `<span class="coin">${VALEURS[c.r]}<small>${SIGNES[c.s]}</small></span><span class="grand">${SIGNES[c.s]}</span>` : ''}</div>`;
+}
+function tailles() {
+  const n = G.v === 'spider' ? 10 : G.v === 'freecell' ? 8 : 7;
+  const L = Math.min(innerWidth, 760) - 12, cw = Math.min(88, Math.floor((L - 4 * (n - 1)) / n));
+  document.documentElement.style.setProperty('--cw', cw + 'px'); document.documentElement.style.setProperty('--ch', Math.round(cw * 1.4) + 'px');
+  return { n, cw, ch: Math.round(cw * 1.4) };
+}
+function rendre(complet) {
+  const T = tailles();
+  if (complet || !$('#table')) {
+    $('#app').innerHTML = `<div class="haut"><a class="rond" href="../" aria-label="Retour aux jeux" style="color:inherit;text-decoration:none">✕</a><h2>🃏 ${VARIANTES[G.v]}${G.v === 'klondike' ? ' · ' + G.tirage + ' carte' + (G.tirage > 1 ? 's' : '') : G.v === 'spider' ? ' · ' + G.couleurs + ' couleur' + (G.couleurs > 1 ? 's' : '') : ''}</h2><button class="rond" data-a="menu" aria-label="Menu">☰</button></div>
+      <div class="infos" id="infos"></div><div class="ligne-haut" id="haut" style="grid-template-columns:repeat(${T.n},1fr)"></div><div class="table" id="table" style="grid-template-columns:repeat(${T.n},1fr)"></div>
+      <div class="bas"><button class="btn sombre" data-a="annuler">↩️ Annuler</button><button class="btn sombre" data-a="indice">💡 Indice</button><button class="btn sombre" data-a="ranger" ${G.v === 'spider' ? 'disabled style="opacity:.3"' : ''}>⬆️ Ranger</button><button class="btn sombre" data-a="nouvelle">🔁 Nouvelle</button></div>`;
+  }
+  majInfos();
+  // la rangée du haut : pioche, défausse, cases libres, fondations
+  const fond = i => { const f = G.f[i], h = f[f.length - 1]; return `<div class="pile ${h ? 'fond' : 'vide'}" data-a="fondation" data-i="${i}">${h ? carteHTML(h, 'f' + i + '-', 0, 1) : 'A'}</div>`; };
+  let haut = '';
+  if (G.v === 'klondike') {
+    const w = G.w.slice(-G.tirage), dec = Math.round(T.cw * .3);
+    haut = `<div class="pile ${G.st.length ? '' : 'vide'}" id="pioche" data-a="piocher">${G.st.length ? `<div class="carte dos" style="top:0"></div>` : '↻'}</div>
+      <div class="pile" style="grid-column:span 2;width:100%;justify-self:start"><div style="position:relative;width:var(--cw);height:var(--ch)">${w.map((c, k) => `<div style="position:absolute;left:${k * dec}px;top:0">${carteHTML(c, k === w.length - 1 ? 'w-' : '', 0, k)}</div>`).join('')}</div></div>
+      ${[0, 1, 2, 3].map(fond).join('')}`;
+  } else if (G.v === 'freecell') {
+    haut = G.c.map((c, i) => `<div class="pile ${c ? '' : 'vide'}" data-a="cellule" data-i="${i}">${c ? carteHTML(c, 'c' + i + '-', 0, 1) : ''}</div>`).join('') + [0, 1, 2, 3].map(fond).join('');
+  } else {
+    const restes = Math.floor(G.st.length / 10);
+    haut = `<div class="pile ${restes ? '' : 'vide'}" id="pioche" data-a="piocher" style="grid-column:span 2;width:100%;justify-self:start"><div style="position:relative;height:var(--ch)">${Array.from({ length: restes }, (_, k) => `<div class="carte dos" style="left:${k * 7}px;top:0"></div>`).join('')}</div></div>
+      <div style="grid-column:span 8;display:flex;justify-content:flex-end;gap:2px;height:var(--ch)">${G.f.map(s => `<div class="pile" style="width:calc(var(--cw)*.55)">${carteHTML(s[0], '', 0, 1)}</div>`).join('')}</div>`;
+  }
+  $('#haut').innerHTML = haut;
+  // les colonnes : on resserre les cartes si la colonne est trop longue pour l'écran
+  const dispo = innerHeight - $('#table').getBoundingClientRect().top - 70 - T.ch;
+  $('#table').innerHTML = G.t.map((col, i) => {
+    let ecartCache = T.ch * .13, ecartVisible = T.ch * .36;
+    const cache = col.filter(c => !c.up).length, vis = col.length - cache - 1;
+    const besoin = cache * ecartCache + Math.max(0, vis) * ecartVisible;
+    if (besoin > dispo && besoin > 0) { const k = Math.max(.35, dispo / besoin); ecartCache *= k; ecartVisible *= k; }
+    let y = 0;
+    const cartes = col.map((c, k) => { const h = carteHTML(c, c.up ? `t${i}-${k}` : '', y, k); y += c.up ? ecartVisible : ecartCache; return h; }).join('');
+    return `<div class="colonne" data-a="colonne" data-i="${i}" style="height:${Math.max(T.ch, y - (col.length ? (col[col.length - 1].up ? ecartVisible : ecartCache) : 0) + T.ch)}px">${col.length ? '' : `<div class="pile vide" style="position:absolute">${G.v === 'klondike' ? 'R' : ''}</div>`}${cartes}</div>`;
+  }).join('');
+  dernierBouge = [];
+}
+function majInfos() { const el = $('#infos'); if (el && G) el.innerHTML = `<span>⏱️ <b>${mmss(duree())}</b></span><span>🃏 <b>${G.coups}</b> coups</span>${G.v === 'spider' ? `<span>✅ <b>${G.f.length}</b>/8 suites</span>` : `<span>⬆️ <b>${G.f.reduce((s, f) => s + f.length, 0)}</b>/52</span>`}`; }
+
+/* ----- le menu ----- */
+function choixHTML(k, titre, vals) { return `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${String(reglages[k]) === String(v) ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+function menu() {
+  const desc = { klondike: 'Le solitaire classique : range toutes les cartes de l’As au Roi, par couleur. Dans les colonnes, on descend en alternant rouge et noir.', freecell: 'Toutes les cartes sont visibles ! 4 cases libres pour garer une carte. Presque toutes les donnes se gagnent avec de la réflexion.', spider: 'Deux jeux de cartes. Construis des suites du Roi à l’As de la même couleur : elles s’en vont toutes seules. 8 suites pour gagner.' };
+  fenetre(`<h3>🃏 Solitaire</h3>${choixHTML('v', 'Jeu', Object.entries(VARIANTES))}<p class="note">${desc[reglages.v]}</p>
+    ${reglages.v === 'klondike' ? choixHTML('tirage', 'Pioche', [[1, '1 carte (facile)'], [3, '3 cartes (classique)']]) : ''}
+    ${reglages.v === 'spider' ? choixHTML('couleurs', 'Difficulté', [[1, '♠ 1 couleur'], [2, '♠♥ 2 couleurs'], [4, '♠♥♦♣ 4 couleurs']]) : ''}
+    <button class="btn" data-a="nouvelle">▶ Nouvelle partie</button>
+    <p class="note" style="margin-top:4px">Statistiques de ce jeu :</p>${statsHTMLPour()}
+    <details><summary class="note">Comment jouer ?</summary><p class="note">👆 Touche une carte : elle file toute seule vers la meilleure place (les fondations en priorité). Touche une carte au milieu d’une colonne pour déplacer toute la suite.<br>↩️ Annuler revient en arrière autant que tu veux. 💡 Indice montre un coup possible. ⬆️ Ranger envoie tout ce qui peut aller sur les fondations.</p></details>
+    <button class="btn sombre petit" data-a="fermer">Continuer la partie</button>`);
+}
+function statsHTMLPour() { const sauveG = G; G = { v: reglages.v, tirage: reglages.tirage, couleurs: reglages.couleurs }; const h = statsHTML(); G = sauveG; return h; }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+
+/* ----- les confettis de la victoire ----- */
+const toile = $('#toile'), ctx2 = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = ['#f4d35e', '#fff', '#c8102e', '#1d4e89', '#5fd38d'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 5] });
+  if (!anim) { anim = true; requestAnimationFrame(boucleConfettis); }
+}
+function boucleConfettis() {
+  ctx2.clearRect(0, 0, toile.width, toile.height);
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.r += m.vr; ctx2.save(); ctx2.translate(m.x, m.y); ctx2.rotate(m.r); ctx2.fillStyle = m.c; ctx2.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx2.restore(); });
+  if (morceaux.length) requestAnimationFrame(boucleConfettis); else { anim = false; ctx2.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* ----- les touches à l'écran ----- */
+const actions = {
+  carte: b => { const [p, k] = b.dataset.src.split('-'); const type = p[0], i = p.length > 1 ? +p.slice(1) : undefined; toucher({ type, i, depuis: k === '' ? undefined : +k }); },
+  piocher, fondation: () => {}, cellule: () => {}, colonne: () => {},
+  annuler, indice, ranger: rangerTout, menu, fermer,
+  nouvelle: () => { fermer(); nouvelleDonne(); },
+  opt: b => { const v = b.dataset.v; reglages[b.dataset.k] = isNaN(+v) ? v : +v; sauver('sol_reglages', reglages); bip(700, .05); menu(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.id === 'voile' || (e.target.id === 'voile')) return;
+  const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+addEventListener('resize', () => G && rendre(true));
+// la partie en cours est gardée : on la retrouve en revenant sur la page
+addEventListener('pagehide', () => { if (G && !G.fini) { arreterChrono(); sauver('sol_partie', G); } else sauver('sol_partie', null); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.fini) { const d = G.debut; arreterChrono(); sauver('sol_partie', G); if (d) demarrerChrono(); } });
+const reprise = charger('sol_partie', null);
+if (reprise && reprise.t) { G = reprise; G.debut = 0; rendre(true); } else nouvelleDonne();
+/*TEST*/
+</script>
+</body>
+</html>

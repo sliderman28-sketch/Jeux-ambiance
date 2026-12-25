@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Dames (`dames/`)
+
+- `moteur.js` : 4 variantes (internationales 10 × 10, anglaises, brésiliennes, petit damier), prises obligatoires et rafles, prise majoritaire, dames volantes ou non, promotion, nulle après 25 coups de dames sans prise ; l'ordinateur (recherche minimax, 3 niveaux).
+- `index.html` : toucher le pion puis chaque case d'arrivée ; à deux, contre l'ordinateur ou en ligne (damier retourné pour les noirs), abandon.
+
 ## Menteur aux dés (`menteur-des/`)
 
 Jeu de dés de bluff traditionnel : dés cachés, enchères sur toute la table, 1 jokers (règle de la moitié et du double plus un), « Menteur ! », « Pile ! » (récupérer un dé), palifico ; robots qui estiment les probabilités.

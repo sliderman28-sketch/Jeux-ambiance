@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Empire Immo (`empire-immo/`)
+Jeu de plateau immobilier original (même principe que les grands classiques du genre, avec un nom, des plateaux, des prix et des cartes propres à ce jeu), en ligne de 2 à 6 joueurs ou contre 1 à 5 robots.
+- `editions.js` : 6 éditions à thème (Paris, Tour de France, Autour du monde, Gourmand, Espace, Junior fête foraine).
+- `moteur.js` : toutes les règles (achat, enchères secrètes, loyers, quartiers, maisons et hôtels construits de façon égale avec stock limité, hypothèques, cartes Chance et Trésor, prison, doubles, échanges entre joueurs, dettes et faillite) et les robots (achats, enchères, constructions, échanges pour finir un quartier).
+- Variantes : classique, partie rapide (2 terrains au départ, durée limitée), junior (sans maisons) ; options : enchères, cagnotte au Parc gratuit, salaire doublé sur Départ, argent de départ, durée.
+
 ## Loto (`loto-en-ligne/`)
 Le loto traditionnel des salles des fêtes, en ligne (jusqu'à 30 joueurs) ou seul contre des robots.
 - Cartons de 3 lignes × 9 colonnes, 5 numéros par ligne, une colonne par dizaine (1 à 90), 1 à 4 cartons par joueur.

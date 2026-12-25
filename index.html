@@ -198,7 +198,8 @@ filtrer();
    Le nom de l'image est celui du dossier du jeu (sans « -en-ligne »).
    Pour ajouter une image : la mettre dans commun/images/jeux/ et ajouter son nom ici. */
 const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir',
-  'tarot', 'rami', 'sixieme-carte', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino'];
+  'tarot', 'rami', 'sixieme-carte', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
+  'reversi'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');
   if (PHOTOS.includes(nom)) { a.classList.add('photo'); a.style.setProperty('--img', `url(commun/images/jeux/${nom}.webp?v=1)`); }

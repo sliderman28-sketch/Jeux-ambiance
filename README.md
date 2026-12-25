@@ -3,6 +3,10 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## La Sixième Carte (`sixieme-carte/`)
+
+Jeu de cartes original inspiré des jeux de rangées : 104 cartes à têtes de taureau, choix simultané, cartes posées une par une (1 par seconde, l'hôte s'en charge), ramassage à la 6ᵉ carte ou choix de rangée ; fin à 33, 66 ou 100 têtes ; variante tactique ; robots.
+
 ## Tarot (`tarot/`)
 
 - `moteur.js` : 78 cartes, 3 à 5 joueurs (appel au roi à 5), enchères (Petite, Garde, Garde sans, Garde contre), chien et écart (ni roi ni bout), fournir/couper/monter, Excuse, petit au bout, poignées automatiques, points selon les bouts, répartition des scores ; robots.

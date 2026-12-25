@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Tarot (`tarot/`)
+
+- `moteur.js` : 78 cartes, 3 à 5 joueurs (appel au roi à 5), enchères (Petite, Garde, Garde sans, Garde contre), chien et écart (ni roi ni bout), fournir/couper/monter, Excuse, petit au bout, poignées automatiques, points selon les bouts, répartition des scores ; robots.
+- `index.html` : la table, les enchères, l'écart, le tableau des scores, parties de 5 à 20 donnes.
+
 ## Bataille navale (`bataille-navale/`)
 
 - `moteur.js` : flottes (10 × 10 : 5 bateaux ; 8 × 8 : 4), placement vérifié (bateaux collés ou non), tirs, coulé, variantes « on rejoue quand on touche » et salve ; l'ordinateur en 3 niveaux (hasard, chasse et visée, carte des probabilités).

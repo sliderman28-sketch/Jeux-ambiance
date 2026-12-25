@@ -5,7 +5,7 @@ Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
 ## Invasion galactique (`invasion-galactique/`)
 
-Un jeu de tir rétro avec son propre nom et ses propres envahisseurs (méduse, œil, pieuvre), dessinés en pixels et animés. La formation accélère quand elle s’éclaircit et lâche des bombes, dont certaines en zigzag. Il y a des abris qu’on peut grignoter, une soucoupe mystère, des bonus (⚡ double tir, 💚 une vie en plus) et des vagues de plus en plus difficiles. Les commandes sont pensées pour le téléphone : garder le doigt sur l’écran fait suivre le vaisseau et tirer. Le clavier marche aussi. Trois difficultés, un record et une pause automatique.
+Un jeu de tir spatial avec son propre nom, ses propres envahisseurs et des graphismes modernes. Les ennemis sont dessinés en dégradés et en néons : une méduse aux tentacules qui ondulent, un œil-sonde qui suit le vaisseau du regard, un drone-crabe aux pattes articulées et une soucoupe aux lumières qui tournent. Le fond montre une nébuleuse, des étoiles qui défilent sur 3 couches et une planète à l’horizon. On y trouve aussi des lasers lumineux, des bombes de plasma, des explosions avec étincelles et onde de choc, l’écran qui tremble quand on est touché, des boucliers d’énergie et un vaisseau avec la flamme du réacteur. Pour jouer, on garde le doigt sur l’écran : le vaisseau le suit et tire tout seul. Il y a aussi des bonus, des vagues de plus en plus dures, 3 difficultés et un record.
 
 ## Blocs tombants (`blocs-tombants/`)
 

@@ -238,6 +238,51 @@ input:focus{outline:none;box-shadow:0 0 0 3px var(--or),inset 0 2px 4px rgba(0,0
 .sous{opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.2)}
 ::-webkit-scrollbar{width:0;height:0}
 
+
+/* ===== LE MANOIR EN MAQUETTE (vue de dessus, façon maison de poupée éclairée la nuit) ===== */
+/* le jardin sombre autour de la maison */
+.plateau{border-radius:14px;overflow:hidden;background:
+  radial-gradient(60% 60% at 50% 50%,rgba(255,200,120,.08),transparent 70%),
+  repeating-radial-gradient(circle at 20% 30%,#16301f 0 3px,#10261a 3px 7px),#0e2216;
+  box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px #c9a85a,0 0 0 4px #0c1424,0 0 0 5px rgba(201,168,90,.4)}
+.plateau::after{z-index:6;background:radial-gradient(90% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.55))}
+/* la caméra : tout ce qui est dessus peut zoomer d'un bloc */
+.camera{position:absolute;inset:0;transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+.camera.zoom{transform:scale(1.85)}
+/* les couloirs : grand carrelage de marbre clair, éclairé par des appliques */
+.couloirs{position:absolute;inset:3.5%;border-radius:6px;
+  background:radial-gradient(circle at 33.3% 33.3%,rgba(255,214,140,.35),transparent 18%),radial-gradient(circle at 66.6% 33.3%,rgba(255,214,140,.35),transparent 18%),
+    radial-gradient(circle at 33.3% 66.6%,rgba(255,214,140,.35),transparent 18%),radial-gradient(circle at 66.6% 66.6%,rgba(255,214,140,.35),transparent 18%),
+    repeating-conic-gradient(#e8e2d6 0 25%,#cfc6b6 0 50%) 0 0/4.6% 4.6%;
+  box-shadow:inset 0 0 0 3px #2a2018,inset 0 0 22px rgba(0,0,0,.5)}
+/* chaque pièce : un sol dessiné, des meubles et des murs épais */
+.piece{width:30%;height:30%;padding:0;border-radius:4px;background:#2a2018;display:block;
+  box-shadow:0 0 0 2px #2a2018,0 0 0 3.5px #8a6a3a,0 8px 14px rgba(0,0,0,.55);overflow:hidden}
+.piece .decor{position:absolute;inset:5%;width:90%;height:90%;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.piece .e,.piece .n{display:none}
+/* l'étiquette de la pièce : plaque noire à filet doré */
+.piece .plaque{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;
+  font:700 clamp(7px,2.1vw,10.5px)/1.3 Cinzel,Georgia,serif;letter-spacing:.02em;color:#f3dc9c;background:rgba(10,10,14,.88);
+  border:1px solid #c9a85a;border-radius:3px;padding:1px 5px;box-shadow:0 2px 5px rgba(0,0,0,.6);z-index:2}
+.piece .armes{position:absolute;top:7%;left:50%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))}
+.piece .passage{z-index:2;filter:drop-shadow(0 1px 2px #000)}
+.piece .dist{z-index:3;top:auto;bottom:26%;left:50%;transform:translateX(-50%)}
+/* les pièces où l'on peut aller : contour lumineux doré qui palpite */
+.piece.cible{box-shadow:0 0 0 2px #ffcf66,0 0 0 4px rgba(255,190,80,.55),0 0 22px 6px rgba(255,180,60,.7);animation:lueur 1.2s ease-in-out infinite}
+@keyframes lueur{50%{box-shadow:0 0 0 2px #fff0b8,0 0 0 5px rgba(255,190,80,.75),0 0 32px 10px rgba(255,180,60,.85)}}
+.piece.ici{box-shadow:0 0 0 2px #2a2018,0 0 0 3.5px #f4e2a8,0 0 14px rgba(244,226,168,.5)}
+.piece.trop{opacity:1;filter:none}
+/* les pions : des figurines colorées sur un socle, vues de dessus */
+.pion{width:8.5%;height:8.5%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 35%),radial-gradient(circle,var(--cj) 55%,color-mix(in srgb,var(--cj) 55%,#000) 100%);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 0 3px rgba(0,0,0,.35),0 6px 8px rgba(0,0,0,.6);z-index:5}
+.pion i{font-style:normal;font-size:.62em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.pion.pnj{opacity:.9;width:7%;height:7%}
+.pion.actif{box-shadow:0 0 0 2px #fff,0 0 0 4px #ffcf66,0 0 16px 4px rgba(255,200,90,.8),0 6px 8px rgba(0,0,0,.6)}
+/* les portraits des joueurs : médaillons cerclés d'or */
+.jc{background:linear-gradient(170deg,#1b3058,#0e1b33);border:1px solid rgba(201,168,90,.45)}
+.jc .p{width:34px;height:34px;box-shadow:0 0 0 2px #c9a85a,inset 0 2px 0 rgba(255,255,255,.4)}
+.jc.courant{border-color:#ffcf66;box-shadow:0 0 14px rgba(255,200,90,.5)}
+@media (prefers-reduced-motion:reduce){.camera.zoom{transform:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/collection.css?v=1">
@@ -260,6 +305,7 @@ input:focus{outline:none;box-shadow:0 0 0 3px var(--or),inset 0 2px 4px rgba(0,0
 </script>
 <script src="editions.js?v=1"></script>
 <script src="moteur.js?v=1"></script>
+<script src="decors.js?v=1"></script>
 <script>
 {
 /* =====================================================================
@@ -560,9 +606,9 @@ function ecranJeu(E) {
     $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" aria-label="Quitter">✕</button><h2>${EDI.ico} ${esc(EDI.titre)}</h2>
         <button class="rond" data-a="carnet" aria-label="Carnet">📒</button><button class="rond" data-a="enquete" aria-label="Les hypothèses">🔎</button><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
       <div class="joueurs" id="joueurs"></div>
-      <div class="plateau" id="plateau">${EDI.lieux.map((l, k) => { const c = X.centre(k); return `<button class="piece" id="piece${k}" data-a="piece" data-l="${k}" style="left:${(c.x + .5) / 3 * 100}%;top:${(c.y + .5) / 3 * 100}%">
-          <span class="e">${l.e}</span><span class="n">${esc(l.n)}</span><span class="armes" id="armes${k}"></span>${k in X.PASSAGES ? `<span class="passage" style="${k % 3 ? 'right:4px' : 'left:4px'};${k < 3 ? 'bottom:3px' : 'top:3px'}" title="Passage secret">🕳️</span>` : ''}<span class="dist" id="dist${k}" hidden></span></button>`; }).join('')}
-        ${EDI.suspects.map((s, i) => `<div class="pion" id="pion${i}" style="--cj:${s.c}">${s.e}</div>`).join('')}</div>
+      <div class="plateau" id="plateau"><div class="camera" id="camera"><div class="couloirs"></div>${EDI.lieux.map((l, k) => { const c = X.centre(k); return `<button class="piece" id="piece${k}" data-a="piece" data-l="${k}" style="left:${(c.x + .5) / 3 * 100}%;top:${(c.y + .5) / 3 * 100}%">
+          ${window.decorPiece ? decorPiece(l.n) : ''}<span class="plaque">${l.e} ${esc(l.n)}</span><span class="armes" id="armes${k}"></span>${k in X.PASSAGES ? `<span class="passage" style="${k % 3 ? 'right:6%' : 'left:6%'};${k < 3 ? 'bottom:6%' : 'top:6%'}" title="Passage secret">🗝️</span>` : ''}<span class="dist" id="dist${k}" hidden></span></button>`; }).join('')}
+        ${EDI.suspects.map((s, i) => `<div class="pion" id="pion${i}" style="--cj:${s.c}"><i>${s.e}</i></div>`).join('')}</div></div>
       <div class="zone-des" id="zoneDes"></div>
       <div class="panneau" id="panneau"></div>
       <div class="ma-main" id="maMain"></div>`;
@@ -578,6 +624,16 @@ function ecranJeu(E) {
 
 /* Les pions : dans une pièce, on les range en petit cercle ; dans les couloirs, ils sont là où ils se sont arrêtés */
 const PLACES = [[-.25, .2], [.25, .2], [0, .27], [-.27, -.02], [.27, -.02], [0, .06]];
+/* La « caméra » : quand un pion change de place, on zoome doucement sur l'endroit où il arrive,
+   pour bien voir la pièce, puis on revient à la vue du manoir entier */
+let dernieresPos = null, minuteurZoom = null;
+function zoomSur(x, y) {
+  const cam = $('#camera'); if (!cam) return;
+  cam.style.transformOrigin = `${x}% ${y}%`;
+  cam.classList.add('zoom');
+  clearTimeout(minuteurZoom);
+  minuteurZoom = setTimeout(() => cam.classList.remove('zoom'), 1900);
+}
 function dessinerPlateau(G, moi) {
   const parSalle = {};
   G.pos.forEach((p, i) => { if (p.salle >= 0) (parSalle[p.salle] = parSalle[p.salle] || []).push(i); });
@@ -587,11 +643,15 @@ function dessinerPlateau(G, moi) {
     let x = p.x, y = p.y;
     if (p.salle >= 0) { const rang = parSalle[p.salle].indexOf(i), o = PLACES[rang % 6]; x += o[0]; y += o[1]; }
     else { x += ((i % 3) - 1) * .07; y += (i > 2 ? .07 : -.07); } // deux pions sur le même carrefour ne se cachent pas
-    el.style.left = (x + .5) / 3 * 100 + '%'; el.style.top = (y + .5) / 3 * 100 + '%';
+    const gx = (x + .5) / 3 * 100, gy = (y + .5) / 3 * 100;
+    // si ce pion a bougé depuis le dernier dessin, la caméra le suit
+    if (dernieresPos && dernieresPos[i] && (dernieresPos[i].salle !== p.salle || dernieresPos[i].x !== p.x || dernieresPos[i].y !== p.y)) setTimeout(() => zoomSur(gx, gy), 350);
+    el.style.left = gx + '%'; el.style.top = gy + '%';
     const k = joueurDe(i);
     el.classList.toggle('pnj', k < 0);
     el.classList.toggle('actif', k >= 0 && k === G.tour && G.phase !== 'termine');
   });
+  dernieresPos = G.pos.map(p => ({ salle: p.salle, x: p.x, y: p.y }));
   // les armes dans les pièces
   const EDI = ed(G);
   for (let l = 0; l < 9; l++) zone('armes' + l, G.armes.map((s, a) => s === l ? `<span title="${esc(EDI.armes[a].n)}">${EDI.armes[a].e}</span>` : '').join(''));

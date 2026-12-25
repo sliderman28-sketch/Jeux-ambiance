@@ -3,6 +3,13 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Mystère au Manoir (`mystere-manoir/`)
+
+Jeu d’enquête (version originale inspirée des jeux de déduction) : un suspect, une arme et une pièce sont cachés dans l’enveloppe ; on se déplace, on fait des hypothèses et les autres montrent en secret une carte qui les contredit.
+- `editions.js` : 9 éditions avec des noms inventés (Le Manoir, Croisière fatale, L’Express de minuit, Studio de cinéma, Château maudit, Station spatiale, Nuit d’Halloween, Mystère de Noël, Junior · Le gâteau disparu).
+- `moteur.js` : les règles, et le raisonnement des robots détectives (3 niveaux) qui sert aussi au carnet automatique.
+- `index.html` : plateau de 9 pièces avec passages secrets, dés en 3D (ceux du Yams), carnet de détective, variante rapide sans dés, en ligne (2 à 6) ou contre des robots. Chaque joueur ne reçoit que ses propres cartes.
+
 ## Empire Immo (`empire-immo/`)
 Jeu de plateau immobilier original (même principe que les grands classiques du genre, avec un nom, des plateaux, des prix et des cartes propres à ce jeu), en ligne de 2 à 6 joueurs ou contre 1 à 5 robots.
 - `editions.js` : 12 éditions à thème (Paris, Tour de France, Autour du monde, Gourmand, Espace, Junior fête foraine, Noël, Les animaux, Monstres de poche, Saga galactique, Planète des sables, Arcade rétro), toutes avec des noms originaux.

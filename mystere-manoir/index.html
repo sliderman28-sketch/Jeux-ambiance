@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b2140">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Mystère au Manoir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un roman policier, papier jauni, machine à écrire, lumière de bougie ===== */
+:root{--fond:#2b2140;--sol:#e9dcc0;--papier:#f4ead2;--encre:#2a2118;--or:#e8b85a;--rouge:#b3261e;--bord:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#120e1c}
+body{color:#f3ecdf;font:16px/1.4 Inter,system-ui,sans-serif;font-weight:600;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:radial-gradient(70% 40% at 50% 0%,rgba(232,184,90,.22),transparent 70%),radial-gradient(120% 80% at 50% 110%,rgba(0,0,0,.55),transparent 60%),linear-gradient(180deg,var(--fond),#0c0912) fixed;transition:background .4s}
+h1,h2,h3{font-family:'Special Elite',Courier,monospace;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input{font:inherit;font-size:16px;padding:12px 13px;border:1px solid var(--bord);border-radius:12px;background:#fffdf6;color:#111;width:100%;-webkit-user-select:text;user-select:text}
+#in-code::placeholder{font-family:Inter,sans-serif;font-size:16px;letter-spacing:normal;text-transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 12px);max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{display:block;width:100%;min-height:50px;padding:11px 14px;border-radius:14px;background:linear-gradient(180deg,#f3cf7f,#c98f2b);color:#2c1a00;font-weight:900;font-size:16px;text-align:center;box-shadow:0 4px 0 #85591a,0 8px 18px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #85591a}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sombre{background:rgba(255,255,255,.08);border:1px solid var(--bord);box-shadow:none;color:#f3ecdf}
+.btn.rouge{background:linear-gradient(180deg,#e0574e,#9b1c15);color:#fff;box-shadow:0 4px 0 #5e0f0b}
+.btn.vert{background:linear-gradient(180deg,#6fd3a0,#2a8f5e);color:#032417;box-shadow:0 4px 0 #165b3a}
+.btn.petit{min-height:42px;font-size:14px;padding:6px 8px}
+.ligne{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.bloc{background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:18px;padding:14px;display:grid;gap:10px}
+.bloc h3{font-size:22px;color:var(--or)}
+.note{font-size:13px;opacity:.7;margin:0;text-align:center}
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c1121f;display:none}
+.bandeau.on{display:block}.bandeau.test{background:#6b5bd6}
+.bandeau.on ~ main{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ----- Accueil : l'enveloppe confidentielle ----- */
+.titre{text-align:center;display:grid;justify-items:center;gap:10px;padding-top:3vh}
+.enveloppe{position:relative;width:min(290px,78vw);aspect-ratio:1.55;background:linear-gradient(160deg,#f3e6c4,#dcc79a);border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);transform:rotate(-3deg);overflow:hidden}
+.enveloppe::before{content:"";position:absolute;inset:0 0 auto 0;height:58%;background:linear-gradient(170deg,#e9d7ab,#cfb683);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.enveloppe .cachet{position:absolute;left:50%;top:46%;width:54px;height:54px;margin:-27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0574e,#8c1610 70%);box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 -3px 6px rgba(0,0,0,.3);display:grid;place-items:center;font-family:'Special Elite';font-size:30px;color:#f6c9c4}
+.enveloppe .tampon{position:absolute;right:6%;bottom:12%;border:3px solid #b3261e;color:#b3261e;font-family:'Special Elite';font-size:17px;padding:2px 8px;transform:rotate(-12deg);opacity:.85;letter-spacing:.12em}
+.enveloppe .loupe{position:absolute;left:7%;bottom:9%;font-size:30px;transform:rotate(-20deg)}
+.grand-titre{font-size:clamp(34px,10vw,52px);color:var(--or);text-shadow:0 3px 0 rgba(0,0,0,.4);letter-spacing:.02em}
+.sous{font-size:15px;opacity:.85;max-width:340px;text-align:center;align-self:center}
+
+/* ----- Salon ----- */
+.code{display:grid;justify-items:center;gap:8px;text-align:center}
+.code b{font-family:'Special Elite';font-size:56px;letter-spacing:.14em;line-height:1;color:var(--or)}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.lien-partie{font-size:12px;word-break:break-all;opacity:.55}
+.invites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.invites .btn{display:grid;place-items:center;font-size:14px;padding:8px 4px;box-shadow:none;color:#fff;text-decoration:none}
+.invites .wa{background:#25D366}.invites .sms{background:#34C759}
+.liste-j{display:flex;flex-wrap:wrap;gap:6px}
+.liste-j span{background:rgba(255,255,255,.1);border-radius:99px;padding:5px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.liste-j button{width:24px;height:24px;border-radius:50%;background:#c1121f;font-size:14px;line-height:1}
+.hors{opacity:.45}
+.choix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choix > span{font-size:13px;width:100%;opacity:.8;font-weight:800}
+.choix button{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--bord);font-size:14px;font-weight:800}
+.choix button.on{background:var(--or);color:#2c1a00;border-color:var(--or)}
+.editions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.editions button{border-radius:14px;padding:10px 4px;display:grid;justify-items:center;gap:2px;background:rgba(255,255,255,.07);border:2px solid transparent;font-size:12px;font-weight:800;text-align:center;line-height:1.15}
+.editions button span{font-size:28px}
+.editions button.on{border-color:var(--or);background:rgba(232,184,90,.16)}
+.intro-ed{font-size:13.5px;font-style:italic;opacity:.85;margin:0;background:rgba(0,0,0,.2);border-left:3px solid var(--or);padding:7px 10px;border-radius:6px}
+
+/* ----- Le jeu ----- */
+.haut{display:flex;align-items:center;gap:6px}
+.haut h2{font-size:19px;flex:1;color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rond{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:17px;flex:none;position:relative}
+.rond .pastille{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e0574e;box-shadow:0 0 0 2px var(--fond)}
+.joueurs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.joueurs::-webkit-scrollbar{display:none}
+.jc{flex:1 1 0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 6px;background:rgba(255,255,255,.07);border-radius:12px;padding:4px 8px 4px 4px;border:2px solid transparent;min-width:80px}
+.jc .p{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cj);font-size:17px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.jc b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jc .p i{position:absolute;font-size:10px;font-style:normal;margin:20px 0 0 22px}
+.jc .p{position:relative}
+.jc span{font-size:11px;opacity:.75}
+.jc.courant{border-color:var(--or);box-shadow:0 0 12px rgba(232,184,90,.45)}
+.jc.elimine{opacity:.4}.jc.elimine b{text-decoration:line-through}
+.jc.moi{background:rgba(232,184,90,.14)}
+
+/* le plateau : les 9 pièces et les couloirs */
+.plateau{position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 0 3px #1b140c;
+  background:repeating-conic-gradient(#5b4632 0 25%,#4d3a29 0 50%) 0 0/7.4% 7.4%}
+.plateau::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.45))}
+.piece{position:absolute;width:27.5%;height:27.5%;transform:translate(-50%,-50%);background:var(--sol);color:var(--encre);border-radius:10px;display:grid;grid-template-rows:auto auto 1fr;justify-items:center;padding:4% 3% 2%;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 3px 0 rgba(0,0,0,.35);transition:box-shadow .2s,transform .2s;overflow:hidden}
+.piece .e{font-size:clamp(17px,6vw,30px);line-height:1}
+.piece .n{font-size:clamp(8px,2.3vw,11.5px);font-weight:800;text-align:center;line-height:1.05;margin-top:2px}
+.piece .armes{align-self:end;display:flex;gap:1px;font-size:clamp(10px,3vw,15px);line-height:1;flex-wrap:wrap;justify-content:center}
+.piece .passage{position:absolute;font-size:clamp(9px,2.6vw,13px);opacity:.75}
+.piece.cible{box-shadow:inset 0 0 0 3px var(--or),0 0 18px var(--or);animation:pulse 1.1s infinite;cursor:pointer}
+.piece .dist{position:absolute;top:3px;left:3px;background:var(--or);color:#2c1a00;font-size:10px;font-weight:900;border-radius:99px;padding:1px 6px;line-height:1.4}
+.piece.ici{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 3px 0 rgba(0,0,0,.35)}
+.piece.trop{opacity:.75}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.03)}}
+.pion{position:absolute;width:9%;height:9%;transform:translate(-50%,-50%);border-radius:50%;background:var(--cj);display:grid;place-items:center;font-size:clamp(13px,4.2vw,22px);z-index:3;
+  box-shadow:0 0 0 2px #fff,0 4px 6px rgba(0,0,0,.5);transition:left .9s cubic-bezier(.4,.1,.3,1),top .9s cubic-bezier(.4,.1,.3,1);pointer-events:none}
+.pion.pnj{box-shadow:0 0 0 2px rgba(255,255,255,.55),0 3px 5px rgba(0,0,0,.4);opacity:.82;width:7%;height:7%;font-size:clamp(11px,3.3vw,17px)}
+.pion.actif{animation:saute .7s infinite;z-index:4}
+@keyframes saute{50%{transform:translate(-50%,-62%)}}
+
+.zone-des{width:min(52%,200px);aspect-ratio:25/16;margin:0 auto;display:none}
+.zone-des.on{display:block}
+.zone-des .toile3d{display:block;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.plateau2d{display:flex;gap:10px;justify-content:center;align-items:center;height:100%}
+.plateau2d button{width:44px;height:44px}.plateau2d svg{width:100%;height:100%}
+.plateau2d .roule{animation:roule2d .6s}
+@keyframes roule2d{50%{transform:rotate(180deg) scale(.7)}}
+
+/* le panneau d'actions */
+.panneau{display:grid;gap:8px}
+.message{font-size:14.5px;text-align:center;margin:0;min-height:20px}
+.message b{color:var(--or)}
+.choisir{display:grid;gap:6px}
+.choisir > span{font-size:12px;font-weight:800;opacity:.8;letter-spacing:.05em;text-transform:uppercase}
+.puces{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.puces button{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:11px;padding:6px 6px;font-size:12px;font-weight:800;text-align:left;line-height:1.1;min-height:42px}
+.puces button i{font-style:normal;font-size:19px;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--cj,transparent)}
+.puces button.on{border-color:var(--or);background:rgba(232,184,90,.2)}
+.puces button.raye{opacity:.5}.puces button.raye span{text-decoration:line-through}
+.puces button.sur{box-shadow:inset 0 0 0 2px #6fd3a0}
+
+/* les cartes à jouer */
+.cartes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.carte{width:74px;aspect-ratio:.68;background:var(--papier);color:var(--encre);border-radius:9px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4);text-align:center;flex:none;position:relative}
+.carte .ban{background:var(--cc);color:#fff;font-size:8px;letter-spacing:.14em;font-weight:900;padding:3px 2px;text-transform:uppercase}
+.carte .e{font-size:30px;display:grid;place-items:center}
+.carte .n{font-size:10px;font-weight:800;padding:0 3px 5px;line-height:1.1}
+.carte.grande{width:132px}.carte.grande .e{font-size:58px}.carte.grande .n{font-size:14px;padding-bottom:8px}.carte.grande .ban{font-size:10px;padding:5px}
+.carte.mini{width:56px}.carte.mini .e{font-size:22px}.carte.mini .n{font-size:8.5px}.carte.mini .ban{font-size:6.5px}
+button.carte{cursor:pointer}
+button.carte:active{transform:scale(.96)}
+.carte.dos{background:linear-gradient(135deg,#7a1d17,#3d0c09);display:grid;place-items:center;color:#e8b85a;font-family:'Special Elite';font-size:34px}
+.retourne{animation:retourne .6s both}
+@keyframes retourne{from{transform:rotateY(90deg) scale(.6)}}
+.ma-main{background:rgba(0,0,0,.22);border-radius:14px;padding:8px;display:grid;gap:6px}
+.ma-main > span{font-size:12px;font-weight:800;opacity:.75;text-align:center}
+.ma-main .cartes{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:2px;scrollbar-width:none}
+.ma-main .cartes::-webkit-scrollbar{display:none}
+.trio{display:flex;gap:6px;justify-content:center;align-items:center}
+.trio small{font-size:18px;opacity:.6}
+.encadre{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;display:grid;gap:8px;justify-items:center;text-align:center}
+.encadre p{margin:0;font-size:14px}
+
+/* fenêtres */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);backdrop-filter:blur(2px)}
+.voile.on{display:flex}
+.fen{background:linear-gradient(180deg,#3a2c52,#16101f);border:1px solid var(--bord);border-radius:22px;padding:16px;width:100%;max-width:560px;max-height:90dvh;overflow:auto;display:grid;gap:10px;animation:monte .25s}
+.fen h3{font-size:25px;color:var(--or)}
+/* le carnet de détective : du papier ligné et de l'écriture à la main */
+.carnet{background:repeating-linear-gradient(180deg,#fbf5e4 0 25px,#cfdcef 25px 26px);color:#1f2a44;border-radius:12px;padding:8px 6px 10px;box-shadow:inset 28px 0 0 -26px #e8a3a3}
+.carnet table{width:100%;border-collapse:collapse;font-size:12.5px}
+.carnet th{font-size:10px;font-weight:900;padding:2px 1px;vertical-align:bottom}
+.carnet th .pj{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cj);font-size:13px}
+.carnet td{height:26px;padding:0 2px;border-bottom:1px solid transparent}
+.carnet td.nom{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.carnet td.nom i{font-style:normal;margin-right:3px}
+.carnet tr.raye td.nom{text-decoration:line-through;text-decoration-color:#b3261e;opacity:.6}
+.carnet tr.coupable td.nom{color:#b3261e}
+.carnet tr.cat td{font-family:'Special Elite';font-size:14px;color:#b3261e;padding-top:6px}
+.carnet .cs{width:30px;text-align:center;font-family:Caveat,cursive;font-size:21px;font-weight:700;line-height:1;cursor:pointer}
+.carnet .cs.auto{font-family:Inter,sans-serif;font-size:15px;font-weight:900}.carnet .cs.main{font-family:Caveat,cursive}
+.carnet .cs.v{color:#1f8a4c}.carnet .cs.x{color:#b3261e}
+.legende{font-size:11.5px;opacity:.8;margin:0}
+.histo{display:grid;gap:6px}
+.histo div{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 9px;font-size:13px}
+.histo div small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.journal{display:grid;gap:4px;font-size:13.5px}
+.journal div{background:rgba(255,255,255,.06);border-radius:8px;padding:6px 9px}
+.classement{display:grid;gap:6px}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:12%;background:#fffdf6;color:#111;border-radius:14px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:800;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(14px);opacity:0}}
+.fin-titre{font-size:30px;color:var(--or);text-align:center}
+</style>
+</head>
+<body>
+<div class="bandeau" id="bandeau"></div>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+
+<!-- Bibliothèques partagées avec Speed Bac (connexion Supabase, QR code, réglages) -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+<script type="module">
+  // les dés en 3D du Yams : quand ils sont prêts, on prévient le jeu
+  import { creerPlateau } from '../yams-en-ligne/des3d.js?v=2';
+  window.creerPlateauDes = creerPlateau; window.dispatchEvent(new Event('des3d-prets'));
+</script>
+<script src="editions.js?v=1"></script>
+<script src="moteur.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   MYSTÈRE AU MANOIR — l'écran et la connexion entre téléphones
+   Les règles sont dans moteur.js ; les décors (éditions) dans editions.js.
+   Le créateur de la partie (l'« hôte ») garde la partie et les cartes
+   secrètes, fait jouer les robots, et envoie à chacun ce qu'il a le droit
+   de voir : l'état commun à tous, et ses propres cartes en privé.
+   ===================================================================== */
+const VERSION_JEU = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idAuHasard = () => Math.random().toString(36).slice(2, 10);
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+const X = MOTEUR;
+
+/* ----- Les noms des cartes selon l'édition ----- */
+const ed = G => EDITIONS[G.edition] || EDITIONS.manoir;
+// une carte (par ex. 's3') → { n: nom, e: emoji, c: couleur, t: type }
+function infoCarte(G, c) {
+  const E = ed(G), t = c[0], i = +c.slice(1);
+  if (t === 's') return Object.assign({ t, cc: E.suspects[i].c }, E.suspects[i]);
+  if (t === 'a') return Object.assign({ t, cc: '#6b4b2f' }, E.armes[i]);
+  return Object.assign({ t, cc: '#2f4858' }, E.lieux[i]);
+}
+// le texte du journal contient des repères comme [s3] : on les remplace par les vrais noms
+const txt = (G, t) => esc(t).replace(/\[([sal]\d)\]/g, (_, c) => `<b>${esc(infoCarte(G, c).n)}</b>`);
+const nomCarte = (G, c) => esc(infoCarte(G, c).n);
+function carteHTML(G, c, taille, attrs, style) {
+  const i = infoCarte(G, c), E = ed(G), bandeau = E.mots[i.t];
+  const balise = attrs ? 'button' : 'div';
+  return `<${balise} class="carte ${taille || ''}" style="--cc:${i.t === 's' ? i.c : i.cc};${style || ''}" ${attrs || ''}><span class="ban" style="${i.t === 's' && clair(i.c) ? 'color:#2a2118' : ''}">${esc(bandeau)}</span><span class="e">${i.e}</span><span class="n">${esc(i.n)}</span></${balise}>`;
+}
+// une couleur claire ? (pour écrire en foncé dessus)
+function clair(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 170; }
+
+/* ===== 1. Connexion entre téléphones (comme les autres jeux en ligne) ===== */
+const CF = window.CONFIG || {};
+const MODE_TEST = !CF.SUPABASE_URL || !CF.SUPABASE_KEY;
+let client = null, canal = null;
+function bandeau(texte, test) { const b = $('#bandeau'); b.textContent = texte || ''; b.classList.toggle('on', !!texte); b.classList.toggle('test', !!test); }
+function ouvrirCanal(code, recevoir, solo) {
+  fermerCanal();
+  if (solo) { canal = { envoyer: () => {}, fermer: () => {} }; return; }
+  const nom = 'mysteremanoir-' + code, filtre = m => { if (m && m.id === 'hote') return; recevoir(m); };
+  if (MODE_TEST) {
+    bandeau('Mode test : ça ne marche qu’entre onglets du même navigateur', true);
+    const bc = new BroadcastChannel(nom); bc.onmessage = e => filtre(e.data);
+    canal = { envoyer: m => bc.postMessage(m), fermer: () => bc.close() }; return;
+  }
+  client = client || window.supabase.createClient(CF.SUPABASE_URL, CF.SUPABASE_KEY);
+  const ch = client.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'm' }, ({ payload }) => filtre(payload));
+  ch.subscribe(statut => {
+    if (statut === 'SUBSCRIBED') { bandeau(''); if (canal && canal.surConnexion) canal.surConnexion(); }
+    else if (statut === 'CHANNEL_ERROR' || statut === 'TIMED_OUT' || statut === 'CLOSED') bandeau('Connexion perdue… on réessaie');
+  });
+  canal = { envoyer: m => ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => {}), fermer: () => client.removeChannel(ch) };
+}
+function fermerCanal() { if (canal) { try { canal.fermer(); } catch (e) {} canal = null; } }
+const envoyer = m => { if (canal) canal.envoyer(Object.assign({ v: VERSION_JEU }, m)); };
+let verrou = null;
+async function garderEcranAllume() { try { if ('wakeLock' in navigator && !verrou) { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (H || J)) garderEcranAllume(); });
+
+/* ===== 2. Sons, vibrations et confettis ===== */
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function bip(f, d = .12, vol = .1, type = 'triangle', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+function bruit(d, freq, vol, depart = 0) { const a = audio(); if (!a) return; const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.5; g.gain.value = vol; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + depart); }
+const son = {
+  des: () => { for (let k = 0; k < 6; k++) bruit(.04, 900 + Math.random() * 900, .5, k * .08); },
+  pas: () => { for (let k = 0; k < 4; k++) bruit(.05, 380, .5, k * .22); },
+  grince: () => { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(180, a.currentTime); o.frequency.linearRampToValueAtTime(90, a.currentTime + .7); g.gain.setValueAtTime(.05, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .8); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .85); },
+  suspense: () => [[294, 0], [277, .25], [262, .5]].forEach(([f, t]) => bip(f, .35, .09, 'sawtooth', t)), // « dun… dun… dun ! »
+  carte: () => bruit(.09, 1600, .5),
+  personne: () => [392, 466, 554, 659].forEach((f, k) => bip(f, .3, .07, 'sine', k * .1)),
+  tour: () => { bip(880, .12, .08, 'sine'); bip(1175, .2, .08, 'sine', .12); },
+  faux: () => { bip(196, .35, .1, 'square'); bip(147, .5, .1, 'square', .3); },
+  victoire: () => [523, 659, 784, 1047, 784, 1047].forEach((f, k) => bip(f, .2, .1, 'square', k * .12))
+};
+const vibrer = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 160) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = ['#e8b85a', '#b3261e', '#f4ead2', '#3a86ff', '#6fd3a0', '#9b5de5'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 6] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+
+/* =====================================================================
+   3. L'HÔTE : il garde la partie et décide
+   ===================================================================== */
+let H = null, J = null;
+const NOMS_ROBOTS = ['Inspecteur Flair', 'Miss Loupe', 'Sergent Indice', 'Madame Énigme', 'Docteur Alibi', 'Capitaine Pista'];
+const OPT_DEFAUT = { edition: 'manoir', mode: 'classique', robots: 'moyen', aide: 'simple' };
+function nouveauCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+function ajouterRobot() { const pris = H.joueurs.map(p => p.nom), nom = NOMS_ROBOTS.find(n => !pris.includes('🤖 ' + n)) || 'Robot'; H.joueurs.push({ id: 'bot' + idAuHasard(), nom: '🤖 ' + nom, bot: true, vu: Date.now() }); }
+function creerPartie(solo, nbRobots) {
+  const r = charger('mm_reglages', {});
+  H = { code: nouveauCode(), solo: !!solo, phase: 'salon', opt: Object.assign({}, OPT_DEFAUT, r.opt || {}), joueurs: [{ id: 'hote', nom: r.nom || charger('mm_prenom', '') || 'Moi', vu: Date.now() }], G: null, lot: { n: 0, l: [] } };
+  if (solo) for (let k = 0; k < nbRobots; k++) ajouterRobot();
+  demarrerHote();
+}
+let H_battement = null, H_robot = null;
+function demarrerHote() {
+  J = null; effacer('mm_joueur');
+  ouvrirCanal(H.code, recevoirHote, H.solo); canal.surConnexion = diffuser;
+  garderEcranAllume(); history.replaceState(null, '', location.pathname);
+  rendre(true);
+  clearInterval(H_battement); let n = 0;
+  H_battement = setInterval(() => {
+    if (!H) return; n++;
+    if (H.G) { remplacerAbsents(); if (H.G.evts.length) maj(); }
+    if (n % 2 === 0) { diffuser(); if (H.phase === 'salon') majSalon(); else rendre(); }
+    piloter();
+  }, 1000);
+}
+const enLigne = p => p.bot || p.id === 'hote' || Date.now() - p.vu < 15000;
+/* Un joueur déconnecté depuis longtemps : un robot joue à sa place (il reprend la main en revenant) */
+function remplacerAbsents() {
+  const G = H.G; if (!G || G.phase === 'termine') return;
+  G.joueurs.forEach(j => { const p = H.joueurs.find(x => x.id === j.id); if (!p || p.bot) return; const absent = !enLigne(p); if (absent && !j.bot) { j.bot = true; j.remplace = true; G.journal.unshift(`${j.nom} ne répond plus : un robot joue pour lui.`); } else if (!absent && j.remplace) { j.bot = false; j.remplace = false; } });
+}
+// ce que tout le monde voit (sans les cartes secrètes)
+function etatPublic() {
+  return { code: H.code, solo: H.solo, phase: H.phase, opt: H.opt, nomHote: (H.joueurs.find(p => p.id === 'hote') || {}).nom,
+    joueurs: H.joueurs.map(p => ({ id: p.id, nom: p.nom, bot: !!p.bot, en_ligne: enLigne(p) })), G: H.G ? X.public(H.G) : null, lot: H.lot };
+}
+function diffuser() {
+  if (!H) return;
+  envoyer({ type: 'etat', etat: etatPublic() });
+  // et chacun reçoit ses cartes en privé
+  if (H.G) H.G.joueurs.forEach(j => { if (j.id !== 'hote' && !(H.joueurs.find(p => p.id === j.id) || {}).bot) envoyer({ type: 'prive', pour: j.id, p: X.prive(H.G, j.id) }); });
+  sauver('mm_hote', Object.assign({}, H, { maj: Date.now() }));
+}
+/* Après chaque changement : on emballe les événements (pour les sons et animations), on affiche, on envoie */
+function maj() {
+  if (H.G && H.G.evts.length) { H.lot = { n: H.lot.n + 1, l: H.G.evts }; H.G.evts = []; }
+  diffuser(); rendre();
+}
+function recevoirHote(m) {
+  if (!H || !m || typeof m !== 'object') return false;
+  const id = typeof m.id === 'string' ? m.id.slice(0, 20) : null; if (!id) return false;
+  const p = H.joueurs.find(x => x.id === id);
+  if (p && !p.bot) p.vu = Date.now();
+  if (m.type === 'rejoindre') {
+    const nom = String(m.nom || '').trim().slice(0, 14) || 'Joueur';
+    if (p) p.nom = nom;
+    else { if (H.phase !== 'salon' || H.joueurs.length >= 6) { envoyer({ type: 'refus', id }); return false; } H.joueurs.push({ id, nom, vu: Date.now() }); bip(660, .15); }
+    diffuser(); H.phase === 'salon' ? majSalon() : rendre(); return true;
+  }
+  if (m.type === 'quitter') { if (p && p.id !== 'hote' && H.phase === 'salon') { H.joueurs = H.joueurs.filter(x => x.id !== id); diffuser(); majSalon(); } return true; }
+  if (m.type !== 'act' || !p || !H.G) return false;
+  if (m.a === 'nouvelle') { if (id === 'hote') { if (H.solo) lancerPartie(); else { H.phase = 'salon'; H.G = null; diffuser(); rendre(true); } } return true; }
+  const j = H.G.joueurs.find(x => x.id === id);
+  if (j && j.remplace) { j.bot = false; j.remplace = false; } // il est revenu
+  const err = X.action(H.G, id, m.a, m.d || {});
+  if (err) { if (id === 'hote') alerte(err); else envoyer({ type: 'refusAct', id, texte: err }); return false; }
+  maj(); return true;
+}
+function lancerPartie() {
+  if (H.joueurs.length < 2) return alerte('Il faut au moins 2 joueurs (ajoute des robots !)');
+  sauver('mm_reglages', { opt: H.opt, nom: (H.joueurs.find(p => p.id === 'hote') || {}).nom, robots: charger('mm_reglages', {}).robots });
+  const ordre = H.joueurs.slice().sort(() => Math.random() - .5);
+  H.G = X.creer(H.opt.edition, { mode: H.opt.mode, robots: H.opt.robots, aide: H.opt.aide }, ordre.map(p => ({ id: p.id, nom: p.nom, bot: p.bot })));
+  H.phase = 'jeu'; H.lot = { n: H.lot.n + 1, l: [{ k: 'debut' }] }; H.G.evts = [];
+  vuMontre = -1; diffuser(); rendre(true);
+}
+/* Les robots jouent l'un après l'autre, avec un temps de réflexion (pour qu'on puisse suivre) */
+function piloter() {
+  if (!H || !H.G || H_robot || H.G.phase === 'termine') return;
+  const G = H.G;
+  const concerne = (G.phase === 'refuter' && G.joueurs[G.hyp.attente].bot) || (G.phase !== 'refuter' && G.joueurs[G.tour].bot);
+  if (!concerne) return;
+  const attente = { deplacer: 1200, choisir: 1500, hypothese: 1700, refuter: 1100, apres: 2200 }[G.phase] || 1000;
+  H_robot = setTimeout(() => { H_robot = null; if (!H || !H.G) return; if (X.robot(H.G)) maj(); piloter(); }, attente);
+}
+
+/* =====================================================================
+   4. LE JOUEUR (sur les autres téléphones)
+   ===================================================================== */
+let J_battement = null;
+function rejoindre(code, nom, id) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nom = (nom || '').trim().slice(0, 14);
+  if (code.length !== 4) return alerte('Le code fait 4 lettres'); if (!nom) return alerte('Entre ton prénom');
+  H = null; sauver('mm_prenom', nom);
+  J = { code, nom, id: id || idAuHasard(), E: null, P: null, recuA: 0 };
+  sauver('mm_joueur', { code, nom, id: J.id, maj: Date.now() });
+  ouvrirCanal(code, recevoirJoueur);
+  canal.surConnexion = () => envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  envoyer({ type: 'rejoindre', id: J.id, nom: J.nom });
+  garderEcranAllume(); history.replaceState(null, '', location.pathname + '?code=' + code);
+  clearInterval(J_battement);
+  J_battement = setInterval(() => {
+    if (!J) return clearInterval(J_battement);
+    const connu = J.E && J.E.joueurs.some(p => p.id === J.id);
+    envoyer(connu ? { type: 'coucou', id: J.id } : { type: 'rejoindre', id: J.id, nom: J.nom });
+    sauver('mm_joueur', { code: J.code, nom: J.nom, id: J.id, maj: Date.now() });
+    if (Date.now() - J.recuA > 8000) rendre();
+  }, 3000);
+  rendre(true);
+}
+function recevoirJoueur(m) {
+  if (!J || !m || typeof m !== 'object') return;
+  if (m.type === 'refus' && m.id === J.id) { alerte('La partie est complète ou déjà commencée'); return quitterJoueur(); }
+  if (m.type === 'refusAct' && m.id === J.id) return alerte(m.texte);
+  if (m.type === 'prive' && m.pour === J.id) { if (m.v === VERSION_JEU) { J.P = m.p; rendre(); } return; }
+  if (m.type !== 'etat' || !m.etat || !Array.isArray(m.etat.joueurs)) return;
+  if (m.v !== VERSION_JEU) { J.versionDiff = true; return rendre(); }
+  J.versionDiff = false; J.E = m.etat; J.recuA = Date.now(); rendre();
+}
+function quitterJoueur() {
+  if (J) envoyer({ type: 'quitter', id: J.id });
+  clearInterval(J_battement); fermerCanal(); J = null; effacer('mm_joueur'); bandeau('');
+  history.replaceState(null, '', location.pathname); ecranAccueil();
+}
+function agir(a, d) { if (H) return recevoirHote({ type: 'act', id: 'hote', a, d: d || {} }); if (J) envoyer({ type: 'act', id: J.id, a, d: d || {} }); }
+const monId = () => H ? 'hote' : J && J.id;
+function etatCourant() { return H ? etatPublic() : J && J.E; }
+// mes informations privées (mes cartes, ce qu'on m'a montré…)
+function monPrive() { if (H && H.G) return X.prive(H.G, 'hote'); return J && J.P; }
+
+/* =====================================================================
+   5. RÉACTIONS : sons et petites animations à chaque événement
+   ===================================================================== */
+let lotVu = -1, vuMontre = -1, vuJaiMontre = -1;
+function reagir(E) {
+  const G = E.G; if (!G || !E.lot || E.lot.n === lotVu) return;
+  const premier = lotVu === -1; lotVu = E.lot.n; if (premier) return;
+  const moi = G.joueurs.findIndex(j => j.id === monId());
+  E.lot.l.forEach(e => {
+    if (e.k === 'des') son.des();
+    else if (e.k === 'entre' || e.k === 'avance') setTimeout(son.pas, 150);
+    else if (e.k === 'passage') son.grince();
+    else if (e.k === 'hypothese') son.suspense();
+    else if (e.k === 'montre') { son.carte(); if (e.a !== moi && e.de !== moi) alerte(`${G.joueurs[e.de].nom} a montré une carte à ${G.joueurs[e.a].nom}`); }
+    else if (e.k === 'personne') son.personne();
+    else if (e.k === 'accuse') { if (e.juste) { son.victoire(); if (e.qui === moi) confettis(); else son.faux(); } else { son.faux(); vibrer([80, 60, 80]); alerte(`❌ ${G.joueurs[e.qui].nom} s’est trompé !`); } }
+    else if (e.k === 'tour' && e.qui === moi) { son.tour(); vibrer(120); }
+  });
+  // quelqu'un doit me montrer une carte ? c'est à moi de choisir laquelle
+  if (G.phase === 'refuter' && G.hyp && G.hyp.attente === moi) { son.tour(); vibrer([60, 40, 60]); }
+}
+// une carte vient de m'être montrée : on l'affiche en grand
+function verifierCarteMontree(E, P) {
+  if (!P || !P.montre || P.montre.n === vuMontre) return;
+  vuMontre = P.montre.n;
+  const G = E.G;
+  fenetre(`<h3>🤫 En secret…</h3><p class="note" style="font-size:15px;opacity:1"><b>${esc(G.joueurs[P.montre.de].nom)}</b> te montre cette carte :</p>
+    <div class="cartes">${carteHTML(G, P.montre.c, 'grande retourne')}</div>
+    <p class="legende" style="text-align:center">Elle n’est donc pas dans l’enveloppe. Elle est notée dans ton carnet 📒.</p>
+    <button class="btn" data-a="fermer">Compris</button>`);
+}
+
+/* =====================================================================
+   6. L'ÉCRAN
+   ===================================================================== */
+let dernierHTML = '';
+function poser(html) { if (html === dernierHTML) return; $('#app').innerHTML = html; dernierHTML = html; }
+function rendre(complet) {
+  if (complet) { dernierHTML = ''; zonesVues = {}; squelette = ''; }
+  const E = etatCourant();
+  if (H && H.phase === 'salon') { if (complet || !$('#salon')) rendreSalon(); return; }
+  if (J && J.versionDiff) return poser(`<div class="bloc" style="margin-top:20vh;text-align:center"><h3>Nouvelle version du jeu</h3><p class="note">Recharge la page pour jouer avec les autres.</p><button class="btn" data-a="recharger">Recharger</button></div>`);
+  if (!E) return poser(`<div class="bloc" style="margin-top:20vh;text-align:center"><h3>Connexion…</h3><p class="note">On cherche la partie ${esc(J ? J.code : '')}. Vérifie que celui qui l’a créée a toujours la page ouverte.</p><button class="btn sombre" data-a="quitterJoueur">Annuler</button></div>`);
+  if (E.phase === 'salon') {
+    const moi = E.joueurs.find(p => p.id === J.id);
+    const edi = EDITIONS[E.opt.edition] || EDITIONS.manoir;
+    document.body.style.setProperty('--fond', edi.fond);
+    return poser(`<div class="bloc" style="margin-top:8vh;text-align:center"><h3>${edi.ico} ${esc(edi.nom)}</h3><p class="note">Partie <b>${esc(E.code)}</b> de ${esc(E.nomHote)}</p>
+      <p class="intro-ed">${esc(edi.intro)}</p>
+      <div class="liste-j" style="justify-content:center">${E.joueurs.map(p => `<span class="${p.en_ligne ? '' : 'hors'}">${esc(p.nom)}</span>`).join('')}</div>
+      <p class="note">${moi ? 'Tu es dans la partie ! On attend que l’hôte lance l’enquête…' : 'Connexion…'}</p>
+      <button class="btn sombre petit" data-a="quitterJoueur">Quitter</button></div>`);
+  }
+  reagir(E);
+  ecranJeu(E);
+}
+
+/* ----- L'écran de jeu : on construit une fois le cadre, puis on met à jour les morceaux ----- */
+let squelette = '', zonesVues = {};
+function zone(id, html) { if (zonesVues[id] !== html) { const el = document.getElementById(id); if (el) el.innerHTML = html; zonesVues[id] = html; } }
+function ecranJeu(E) {
+  const G = E.G, EDI = ed(G), P = monPrive() || {}, moi = G.joueurs.findIndex(j => j.id === monId());
+  const cle = G.id + '|' + G.edition;
+  if (squelette !== cle || !$('#plateau')) {
+    squelette = cle; zonesVues = {}; dernierHTML = ''; desMontes = false;
+    document.body.style.setProperty('--fond', EDI.fond); document.body.style.setProperty('--sol', EDI.sol);
+    $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="${H ? 'quitterHote' : 'quitterJoueur'}" aria-label="Quitter">✕</button><h2>${EDI.ico} ${esc(EDI.titre)}</h2>
+        <button class="rond" data-a="carnet" aria-label="Carnet">📒</button><button class="rond" data-a="enquete" aria-label="Les hypothèses">🔎</button><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
+      <div class="joueurs" id="joueurs"></div>
+      <div class="plateau" id="plateau">${EDI.lieux.map((l, k) => { const c = X.centre(k); return `<button class="piece" id="piece${k}" data-a="piece" data-l="${k}" style="left:${(c.x + .5) / 3 * 100}%;top:${(c.y + .5) / 3 * 100}%">
+          <span class="e">${l.e}</span><span class="n">${esc(l.n)}</span><span class="armes" id="armes${k}"></span>${k in X.PASSAGES ? `<span class="passage" style="${k % 3 ? 'right:4px' : 'left:4px'};${k < 3 ? 'bottom:3px' : 'top:3px'}" title="Passage secret">🕳️</span>` : ''}<span class="dist" id="dist${k}" hidden></span></button>`; }).join('')}
+        ${EDI.suspects.map((s, i) => `<div class="pion" id="pion${i}" style="--cj:${s.c}">${s.e}</div>`).join('')}</div>
+      <div class="zone-des" id="zoneDes"></div>
+      <div class="panneau" id="panneau"></div>
+      <div class="ma-main" id="maMain"></div>`;
+  }
+  // les joueurs
+  zone('joueurs', G.joueurs.map((j, k) => { const s = EDI.suspects[j.perso]; return `<div class="jc ${k === G.tour && G.phase !== 'termine' ? 'courant' : ''} ${j.elimine ? 'elimine' : ''} ${k === moi ? 'moi' : ''}" style="--cj:${s.c}"><span class="p">${s.e}${j.bot ? '<i>🤖</i>' : ''}</span><b>${k === moi ? 'Toi' : esc(j.nom.replace(/^🤖 /, ''))}</b><span>${j.elimine ? '❌ éliminé' : j.nbCartes + ' cartes'}</span></div>`; }).join(''));
+  dessinerPlateau(G, moi);
+  afficherDes(G);
+  zone('panneau', panneau(E, G, P, moi));
+  zone('maMain', P.main ? `<span>🃏 Mes cartes (elles ne sont pas dans l’enveloppe)</span><div class="cartes">${P.main.map(c => carteHTML(G, c, 'mini')).join('')}${G.visibles.map(c => carteHTML(G, c, 'mini', '', 'opacity:.55')).join('')}</div>${G.visibles.length ? '<span style="font-weight:600;font-size:11px">(les cartes pâles sont visibles par tout le monde)</span>' : ''}` : '<span>Tu regardes la partie</span>');
+  verifierCarteMontree(E, P);
+}
+
+/* Les pions : dans une pièce, on les range en petit cercle ; dans les couloirs, ils sont là où ils se sont arrêtés */
+const PLACES = [[-.25, .2], [.25, .2], [0, .27], [-.27, -.02], [.27, -.02], [0, .06]];
+function dessinerPlateau(G, moi) {
+  const parSalle = {};
+  G.pos.forEach((p, i) => { if (p.salle >= 0) (parSalle[p.salle] = parSalle[p.salle] || []).push(i); });
+  const joueurDe = i => G.joueurs.findIndex(j => j.perso === i);
+  G.pos.forEach((p, i) => {
+    const el = $('#pion' + i); if (!el) return;
+    let x = p.x, y = p.y;
+    if (p.salle >= 0) { const rang = parSalle[p.salle].indexOf(i), o = PLACES[rang % 6]; x += o[0]; y += o[1]; }
+    else { x += ((i % 3) - 1) * .07; y += (i > 2 ? .07 : -.07); } // deux pions sur le même carrefour ne se cachent pas
+    el.style.left = (x + .5) / 3 * 100 + '%'; el.style.top = (y + .5) / 3 * 100 + '%';
+    const k = joueurDe(i);
+    el.classList.toggle('pnj', k < 0);
+    el.classList.toggle('actif', k >= 0 && k === G.tour && G.phase !== 'termine');
+  });
+  // les armes dans les pièces
+  const EDI = ed(G);
+  for (let l = 0; l < 9; l++) zone('armes' + l, G.armes.map((s, a) => s === l ? `<span title="${esc(EDI.armes[a].n)}">${EDI.armes[a].e}</span>` : '').join(''));
+  // les pièces où l'on peut aller (si c'est mon tour)
+  const cibles = piecesCibles(G, moi), p = moi >= 0 ? G.pos[G.joueurs[moi].perso] : null;
+  for (let l = 0; l < 9; l++) {
+    const el = $('#piece' + l); if (!el) continue;
+    const c = cibles.ok.includes(l), d = $('#dist' + l);
+    el.classList.toggle('cible', c); el.classList.toggle('trop', cibles.trop && cibles.trop.includes(l));
+    el.classList.toggle('ici', !!p && p.salle === l);
+    if (G.regles.mode === 'classique' && moi === G.tour && G.phase === 'choisir' && p && l !== G.depart) { d.hidden = false; d.textContent = X.pas(p, l) + ' pas'; d.style.background = c ? '' : 'rgba(0,0,0,.45)'; d.style.color = c ? '' : '#fff'; }
+    else d.hidden = true;
+  }
+}
+function piecesCibles(G, moi) {
+  if (moi < 0 || moi !== G.tour || G.phase === 'termine') return { ok: [] };
+  const p = G.pos[G.joueurs[moi].perso], toutes = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  if (G.regles.mode === 'rapide' && G.phase === 'deplacer') return { ok: toutes.filter(l => l !== p.salle) };
+  if (G.phase === 'choisir') {
+    const ok = X.atteignables(G, G.total).filter(l => l !== G.depart);
+    return ok.length ? { ok } : { ok: toutes.filter(l => l !== G.depart), trop: toutes };
+  }
+  return { ok: [] };
+}
+
+/* Les dés en 3D (ceux du Yams) */
+let plateauDes = null, desMontes = false;
+function afficherDes(G) {
+  const z = $('#zoneDes'); if (!z) return;
+  // on montre les dés pendant le tour de celui qui vient de les lancer
+  const visible = G.regles.mode === 'classique' && G.total > 0 && G.nLancer > 0 && G.phase === 'choisir';
+  const etaitCache = !z.classList.contains('on');
+  z.classList.toggle('on', visible);
+  // la zone vient d'apparaître : on recalcule la taille des dés (elle était à 0 quand la zone était cachée)
+  if (visible && etaitCache && plateauDes && plateauDes.redimensionner) requestAnimationFrame(() => plateauDes.redimensionner());
+  if (!window.creerPlateauDes) { if (visible && !z.innerHTML) z.innerHTML = `<div class="plateau2d"><b style="font-size:26px">🎲 ${G.des[0]} + ${G.des[1]} = ${G.total}</b></div>`; return; }
+  if (!desMontes) { if (!plateauDes) plateauDes = window.creerPlateauDes(2); z.innerHTML = ''; plateauDes.monter ? plateauDes.monter(z) : z.appendChild(plateauDes.el); desMontes = true; plateauDes.redimensionner && plateauDes.redimensionner(); }
+  if (visible) plateauDes.afficher({ des: G.des, gardes: [false, false], lancerN: G.nLancer, graine: G.nLancer * 7919 + 17, theme: 'ivoire' });
+}
+window.addEventListener('des3d-prets', () => { desMontes = false; if ((H && H.phase !== 'salon') || J) rendre(); }); // (seulement si une partie est affichée)
+
+/* ----- Le panneau du bas : ce que je peux faire maintenant ----- */
+let selS = -1, selA = -1, hypPreparee = -1;
+function panneau(E, G, P, moi) {
+  const EDI = ed(G), j = G.joueurs[G.tour], monTour = moi === G.tour, mj = moi >= 0 ? G.joueurs[moi] : null;
+  const nomP = l => esc(EDI.lieux[l].n);
+  if (G.phase === 'termine') return finHTML(E, G, moi);
+  const accuser = mj && !mj.elimine && monTour && ['deplacer', 'apres', 'hypothese'].includes(G.phase) ? `<button class="btn rouge petit" data-a="accuserOuvrir">⚖️ Accuser (une seule chance !)</button>` : '';
+  const derniere = G.historique[0], hypEnCours = G.hyp && ['refuter', 'apres'].includes(G.phase) && G.hyp.qui === G.tour;
+  const resume = h => `<div class="trio">${carteHTML(G, h.s, 'mini')}<small>+</small>${carteHTML(G, h.a, 'mini')}<small>+</small>${carteHTML(G, h.l, 'mini')}</div>`;
+
+  // c'est à moi de montrer une carte
+  if (G.phase === 'refuter' && G.hyp.attente === moi && P.aMontrer) {
+    return `<div class="encadre"><p><b>${esc(j.nom)}</b> soupçonne :</p>${resume(G.hyp)}
+      <p>Tu as plusieurs de ces cartes. <b>Laquelle lui montres-tu en secret ?</b></p>
+      <div class="cartes">${P.aMontrer.map(c => carteHTML(G, c, '', `data-a="montrer" data-c="${c}"`)).join('')}</div></div>`;
+  }
+  if (!monTour) {
+    let html = `<p class="message">C’est au tour de <b>${esc(j.nom)}</b> ${EDI.suspects[j.perso].e}</p>`;
+    if (G.phase === 'hypothese') html += `<p class="message" style="opacity:.75">Il réfléchit à son hypothèse dans <b>${nomP(G.pos[j.perso].salle)}</b>…</p>`;
+    if (G.hyp && ['refuter', 'apres'].includes(G.phase)) {
+      html += `<div class="encadre"><p><b>${esc(G.joueurs[G.hyp.qui].nom)}</b> soupçonne :</p>${resume(G.hyp)}`;
+      if (G.phase === 'refuter') html += `<p>⏳ ${esc(G.joueurs[G.hyp.attente].nom)} choisit une carte à montrer…</p>`;
+      else if (G.hyp.refuteur >= 0) html += `<p>${G.hyp.refuteur === moi && P.jaiMontre ? `Tu lui as montré : <b>${nomCarte(G, P.jaiMontre.c)}</b>` : `🤫 <b>${esc(G.joueurs[G.hyp.refuteur].nom)}</b> lui a montré une carte en secret.`}</p>`;
+      else html += `<p>😮 <b>Personne</b> n’a pu le contredire !</p>`;
+      if (G.hyp.passes.length) html += `<p class="legende">N’avaient aucune de ces cartes : ${G.hyp.passes.map(k => esc(G.joueurs[k].nom)).join(', ')}</p>`;
+      html += '</div>';
+    }
+    if (mj && mj.elimine) html += `<p class="note">Tu t’es trompé d’accusation : tu ne joues plus, mais tu dois toujours montrer tes cartes.</p>`;
+    if (moi < 0) html += `<p class="note">Tu regardes la partie.</p>`;
+    return html;
+  }
+  // c'est mon tour
+  const p = G.pos[mj.perso], dansPiece = p.salle >= 0;
+  if (G.phase === 'deplacer') {
+    const passage = dansPiece && (p.salle in X.PASSAGES) ? `<button class="btn sombre" data-a="passage">🕳️ Passage secret vers ${nomP(X.PASSAGES[p.salle])}</button>` : '';
+    const rester = mj.convoque && dansPiece ? `<button class="btn sombre" data-a="rester">🔍 Rester dans ${nomP(p.salle)} et enquêter</button>` : '';
+    if (G.regles.mode === 'rapide') return `<p class="message"><b>À toi !</b> Touche la pièce où tu veux aller enquêter.</p>${mj.convoque && dansPiece ? `<p class="message" style="opacity:.8">On t’a fait venir dans ${nomP(p.salle)}.</p>` : ''}${rester}${accuser}`;
+    return `<p class="message"><b>À toi de jouer !</b>${mj.convoque && dansPiece ? ` On t’a fait venir dans <b>${nomP(p.salle)}</b>.` : ''}</p>
+      <button class="btn" data-a="lancer">🎲 Lancer les dés</button>${passage}${rester}${accuser}`;
+  }
+  if (G.phase === 'choisir') {
+    const c = piecesCibles(G, moi);
+    return c.trop ? `<p class="message">Tu as fait <b>${G.total}</b> : c’est trop court pour entrer dans une pièce. <b>Touche la pièce vers laquelle tu veux avancer.</b></p>`
+      : `<p class="message">Tu as fait <b>${G.total}</b> ! <b>Touche une pièce qui brille</b> pour y entrer.</p><p class="note">Tu peux aussi toucher une pièce plus loin pour t’en rapprocher.</p>`;
+  }
+  if (G.phase === 'hypothese') {
+    if (hypPreparee !== G.tourN * 100 + G.tour) { hypPreparee = G.tourN * 100 + G.tour; selS = -1; selA = -1; }
+    const D = statutsCarnet(G, P, moi);
+    const puce = (t, i, x) => { const c = t + i, st = D[c]; return `<button class="${(t === 's' ? selS : selA) === i ? 'on' : ''} ${st === 'innocent' ? 'raye' : st === 'coupable' ? 'sur' : ''}" data-a="${t === 's' ? 'choixS' : 'choixA'}" data-v="${i}" style="${t === 's' ? '--cj:' + x.c : ''}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`; };
+    return `<p class="message">Tu es dans <b>${nomP(p.salle)}</b> ${EDI.lieux[p.salle].e}. Fais ton hypothèse !</p>
+      <div class="choisir"><span>${esc(EDI.mots.s)} : qui ?</span><div class="puces">${EDI.suspects.map((s, i) => puce('s', i, s)).join('')}</div></div>
+      <div class="choisir"><span>${esc(EDI.mots.a)} : avec quoi ?</span><div class="puces">${EDI.armes.map((a, i) => puce('a', i, a)).join('')}</div></div>
+      <button class="btn" data-a="soupconner" ${selS < 0 || selA < 0 ? 'disabled' : ''}>🔎 Je soupçonne… ${selS >= 0 ? esc(EDI.suspects[selS].n) : '?'} avec ${selA >= 0 ? esc(EDI.armes[selA].n) : '?'} dans ${nomP(p.salle)}</button>
+      <p class="note">Les noms barrés sont innocents d’après ton carnet.</p>${accuser}`;
+  }
+  if (G.phase === 'refuter') return `<div class="encadre"><p>Tu soupçonnes :</p>${resume(G.hyp)}<p>⏳ ${esc(G.joueurs[G.hyp.attente].nom)} choisit une carte à te montrer…</p></div>`;
+  if (G.phase === 'apres') {
+    let html = '';
+    if (hypEnCours && G.hyp.n === (derniere && derniere.n)) {
+      html += `<div class="encadre"><p>Tu soupçonnes :</p>${resume(G.hyp)}`;
+      if (G.hyp.refuteur >= 0 && P.montre && P.montre.n === G.hyp.n) html += `<p><b>${esc(G.joueurs[G.hyp.refuteur].nom)}</b> t’a montré :</p><div class="cartes">${carteHTML(G, P.montre.c, '', 'data-a="revoir"')}</div>`;
+      else if (G.hyp.refuteur < 0) html += `<p>😮 <b>Personne</b> n’a pu te contredire ! Ces cartes sont peut-être dans l’enveloppe… (sauf celles que tu as toi-même)</p>`;
+      html += '</div>';
+    } else html += `<p class="message">Tu avances dans les couloirs…</p>`;
+    return html + `<div class="ligne"><button class="btn vert" data-a="finTour">Fin du tour ➜</button></div>${accuser}`;
+  }
+  return '';
+}
+
+/* L'écran de fin : on ouvre l'enveloppe */
+function finHTML(E, G, moi) {
+  const S = G.solution, EDI = ed(G), g = G.gagnant >= 0 ? G.joueurs[G.gagnant] : null;
+  const titre = g ? (G.gagnant === moi ? '🎉 Bravo, détective !' : `🕵️ ${esc(g.nom)} a résolu l’énigme`) : '😶 Personne n’a trouvé…';
+  const phrase = `<b>${esc(EDI.suspects[+S.s.slice(1)].n)}</b> ${esc(EDI.verbe)} avec <b>${esc(EDI.armes[+S.a.slice(1)].n)}</b> dans <b>${esc(EDI.lieux[+S.l.slice(1)].n)}</b> !`;
+  return `<h3 class="fin-titre">${titre}</h3>${G.finTexte === 'dernier' ? '<p class="note">(tous les autres détectives s’étaient trompés)</p>' : ''}
+    <div class="encadre"><p>✉️ L’enveloppe contenait :</p><div class="cartes">${[S.s, S.a, S.l].map((c, k) => carteHTML(G, c, 'retourne', '', 'animation-delay:' + k * .35 + 's')).join('')}</div><p style="font-size:15px">${phrase}</p></div>
+    ${H ? `<button class="btn vert" data-a="nouvelle">🔁 Nouvelle enquête</button>` : '<p class="note">L’hôte peut lancer une nouvelle enquête.</p>'}
+    <button class="btn sombre petit" data-a="${H ? 'quitterHote' : 'quitterJoueur'}">Retour à l’accueil</button>`;
+}
+
+/* =====================================================================
+   7. LE CARNET DE DÉTECTIVE
+   Chaque ligne = une carte. Colonne « ? » = mon avis (innocent ✗, coupable ✓).
+   Une colonne par adversaire : ✓ s'il a la carte, ✗ s'il ne l'a pas.
+   En bleu : ce que le carnet a noté tout seul. En noir : ce que j'ai noté moi-même (toucher pour changer).
+   ===================================================================== */
+const NIV_AIDE = { aucune: 0, simple: 1, complete: 3 };
+function deductionsCarnet(G, P, moi) {
+  if (moi < 0 || !P.main) return null;
+  const niv = NIV_AIDE[G.regles.aide] ?? 1;
+  return X.deduire(G, moi, { main: P.main, vus: niv ? P.vus : [] }, Math.max(1, niv));
+}
+function statutsCarnet(G, P, moi) {
+  const D = deductionsCarnet(G, P, moi), notes = charger('mm_carnet_' + G.id, {}), r = {};
+  X.TOUTES.forEach(c => { const m = notes[c]; r[c] = D && D.statut[c] !== '?' ? D.statut[c] : m === 'x' ? 'innocent' : m === 'v' ? 'coupable' : '?'; });
+  return r;
+}
+function fenetreCarnet() {
+  const E = etatCourant(); if (!E || !E.G) return;
+  const G = E.G, P = monPrive() || {}, moi = G.joueurs.findIndex(j => j.id === monId()), EDI = ed(G);
+  if (moi < 0) return alerte('Tu ne joues pas dans cette partie');
+  const D = deductionsCarnet(G, P, moi), notes = charger('mm_carnet_' + G.id, {});
+  const autres = G.joueurs.map((j, k) => k).filter(k => k !== moi);
+  const ligne = c => {
+    const i = infoCarte(G, c), auto = D && D.statut[c] !== '?' ? D.statut[c] : null, m = notes[c];
+    const st = auto || (m === 'x' ? 'innocent' : m === 'v' ? 'coupable' : m === 'q' ? 'q' : '?');
+    const signe = st === 'innocent' ? '✗' : st === 'coupable' ? '✓' : st === 'q' ? '?' : '';
+    const cases = autres.map(k => {
+      const a = D ? D.savoir[k][c] : undefined, mm = notes[c + '|' + k];
+      // (inutile d'afficher ✗ partout pour mes propres cartes et les cartes visibles : la ligne est déjà barrée)
+      const montre = a === true ? 'v' : a === false && !P.main.includes(c) && !G.visibles.includes(c) ? 'x' : null;
+      const affiche = montre || mm;
+      return `<td class="cs ${montre ? 'auto' : 'main'} ${affiche === 'v' ? 'v' : affiche === 'x' ? 'x' : ''}" data-a="marque" data-c="${c}" data-k="${k}">${affiche === 'v' ? '✓' : affiche === 'x' ? '✗' : ''}</td>`;
+    }).join('');
+    const ici = P.main.includes(c) ? ' <small style="opacity:.6">(à moi)</small>' : G.visibles.includes(c) ? ' <small style="opacity:.6">(visible)</small>' : '';
+    return `<tr class="${st === 'innocent' ? 'raye' : st === 'coupable' ? 'coupable' : ''}"><td class="nom"><i>${i.e}</i>${esc(i.n)}${ici}</td><td class="cs ${auto ? 'auto' : 'main'} ${st === 'coupable' ? 'v' : st === 'innocent' ? 'x' : ''}" data-a="marque" data-c="${c}">${signe}</td>${cases}</tr>`;
+  };
+  const cat = (t, titre) => `<tr class="cat"><td colspan="${2 + autres.length}">${esc(titre)}</td></tr>` + X.TOUTES.filter(c => c[0] === t).map(ligne).join('');
+  fenetre(`<h3>📒 Mon carnet de détective</h3>
+    <div class="carnet"><table><tr><th></th><th>Moi</th>${autres.map(k => `<th title="${esc(G.joueurs[k].nom)}"><span class="pj" style="--cj:${EDI.suspects[G.joueurs[k].perso].c}">${EDI.suspects[G.joueurs[k].perso].e}</span></th>`).join('')}</tr>
+      ${cat('s', EDI.mots.s + 's')}${cat('a', EDI.mots.a + 's')}${cat('l', EDI.mots.l + 's')}</table></div>
+    <p class="legende">✗ = innocent · ✓ = coupable (dans l’enveloppe). Les signes <b>imprimés</b> sont notés par le carnet tout seul${G.regles.aide === 'complete' ? ' (il raisonne aussi pour toi !)' : ''}. Touche une case vide pour écrire à la main (✗, ✓ ou ?). Colonnes : ✓ si ce joueur a la carte, ✗ s’il ne l’a pas.</p>
+    <button class="btn" data-a="fermer">Fermer le carnet</button>`);
+}
+function fenetreEnquete() {
+  const E = etatCourant(); if (!E || !E.G) return;
+  const G = E.G, P = monPrive() || {}, moi = G.joueurs.findIndex(j => j.id === monId());
+  const vu = n => (P.vus || []).find(v => v.n === n);
+  fenetre(`<h3>🔎 Toutes les hypothèses</h3><div class="histo">${G.historique.length ? G.historique.map(h => {
+    const v = h.qui === moi ? vu(h.n) : null;
+    return `<div><b>${esc(G.joueurs[h.qui].nom)}</b> : ${nomCarte(G, h.s)} · ${nomCarte(G, h.a)} · ${nomCarte(G, h.l)}
+      <small>${h.refuteur >= 0 ? `🤫 ${esc(G.joueurs[h.refuteur].nom)} a montré une carte${v ? ` : <b>${nomCarte(G, v.c)}</b>` : ''}` : '😮 personne n’a pu contredire'}${h.passes.length ? ` · n’avaient rien : ${h.passes.map(k => esc(G.joueurs[k].nom)).join(', ')}` : ''}</small></div>`;
+  }).join('') : '<div>Aucune hypothèse pour l’instant.</div>'}</div>
+  <details><summary style="cursor:pointer;opacity:.8">📜 Journal de la partie</summary><div class="journal" style="margin-top:6px">${G.journal.map(t => `<div>${txt(G, t)}</div>`).join('')}</div></details>
+  <button class="btn" data-a="fermer">Fermer</button>`);
+}
+function fenetreAccuser() {
+  const E = etatCourant(), G = E.G, EDI = ed(G), P = monPrive() || {}, moi = G.joueurs.findIndex(j => j.id === monId()), D = statutsCarnet(G, P, moi);
+  const rang = (t, liste, sel) => `<div class="choisir"><span>${esc(EDI.mots[t])}</span><div class="puces">${liste.map((x, i) => `<button class="${sel === i ? 'on' : ''} ${D[t + i] === 'innocent' ? 'raye' : D[t + i] === 'coupable' ? 'sur' : ''}" data-a="accChoix" data-t="${t}" data-v="${i}" style="${t === 's' ? '--cj:' + x.c : ''}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>`;
+  fenetre(`<h3>⚖️ J’accuse !</h3><p class="legende">Attention : si tu te trompes, tu es éliminé. On ouvre l’enveloppe seulement si tu as tout juste.</p>
+    ${rang('s', EDI.suspects, acc.s)}${rang('a', EDI.armes, acc.a)}${rang('l', EDI.lieux, acc.l)}
+    <button class="btn rouge" data-a="accuserValider" ${acc.s < 0 || acc.a < 0 || acc.l < 0 ? 'disabled' : ''}>⚖️ J’accuse ${acc.s >= 0 ? esc(EDI.suspects[acc.s].n) : '…'} !</button>
+    <button class="btn sombre petit" data-a="fermer">Pas encore</button>`);
+}
+let acc = { s: -1, a: -1, l: -1 };
+
+/* ----- Accueil et salon ----- */
+function logoHTML() {
+  return `<div class="titre"><div class="enveloppe"><span class="cachet">?</span><span class="tampon">CONFIDENTIEL</span><span class="loupe">🔍</span></div>
+    <h1 class="grand-titre">Mystère au Manoir</h1></div>`;
+}
+function ecranAccueil() {
+  document.body.style.setProperty('--fond', '#2b2140');
+  const codeLien = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const aH = charger('mm_hote', null), aJ = charger('mm_joueur', null), recent = x => x && Date.now() - (x.maj || 0) < 24 * 3600e3;
+  const nomTape = $('#in-nom') ? $('#in-nom').value : charger('mm_prenom', '');
+  dernierHTML = ''; squelette = '';
+  poser(`${logoHTML()}<span class="sous">Un crime, six suspects, six armes, neuf pièces. Mène l’enquête, élimine les fausses pistes… et démasque le coupable !</span>
+    ${recent(aH) && aH.phase === 'jeu' && aH.G && aH.G.phase !== 'termine' ? `<button class="btn sombre" data-a="reprendreHote">Reprendre ${aH.solo ? 'mon enquête contre les robots' : 'la partie ' + esc(aH.code)}</button>` : ''}
+    ${recent(aJ) ? `<button class="btn sombre" data-a="reprendreJoueur">Reprendre la partie ${esc(aJ.code)}</button>` : ''}
+    <button class="btn" data-a="soloChoix">🤖 Jouer contre des robots</button>
+    <div class="bloc"><h3>Rejoindre une partie</h3>
+      <input id="in-code" placeholder="Code (4 lettres)" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(codeLien)}" style="text-transform:uppercase;font-family:'Special Elite',monospace;font-size:28px;letter-spacing:.2em;text-align:center">
+      <input id="in-nom" placeholder="Ton prénom" maxlength="14" autocomplete="given-name" value="${esc(nomTape)}">
+      <button class="btn vert" data-a="rejoindre">Rejoindre</button></div>
+    <button class="btn sombre" data-a="creer">Créer une partie en ligne (2 à 6)</button>
+    <button class="btn sombre petit" data-a="regles">Règles</button>`);
+}
+function lienPartie() { return location.origin + location.pathname + '?code=' + H.code; }
+function messageInvit() { return `🔍 Viens mener l’enquête avec moi à Mystère au Manoir ! Code : ${H.code}\n${lienPartie()}`; }
+/* Les réglages : édition, variante, niveau des robots, aide du carnet */
+function reglagesHTML(o) {
+  const choix = (k, titre, vals) => `<div class="choix"><span>${titre}</span>${vals.map(([v, l]) => `<button class="${o[k] === v ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const e = EDITIONS[o.edition] || EDITIONS.manoir;
+  return `<div class="choix"><span>Édition</span></div><div class="editions">${Object.entries(EDITIONS).map(([k, x]) => `<button class="${o.edition === k ? 'on' : ''}" data-a="opt" data-k="edition" data-v="${k}"><span>${x.ico}</span>${esc(x.nom)}</button>`).join('')}</div>
+    <p class="intro-ed">${esc(e.intro)}</p>
+    ${choix('mode', 'Variante', [['classique', '🎲 Classique (avec les dés)'], ['rapide', '⚡ Rapide (sans dés)']])}
+    <p class="note" style="text-align:left">${o.mode === 'rapide' ? '⚡ À ton tour, tu vas directement dans la pièce de ton choix : parfait pour une partie express.' : '🎲 On lance les dés pour traverser les couloirs. Les pièces des coins ont des passages secrets.'}</p>
+    ${choix('robots', 'Niveau des robots', [['facile', '🐣 Débutants'], ['moyen', '🧐 Malins'], ['fort', '🧠 Experts']])}
+    ${choix('aide', 'Le carnet de détective', [['aucune', '✍️ Je note tout'], ['simple', '📒 Il note les cartes vues'], ['complete', '🧠 Il raisonne aussi']])}`;
+}
+function rendreSalon() {
+  const qr = (() => { try { const q = qrcode(0, 'M'); q.addData(lienPartie()); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } })();
+  const moi = H.joueurs.find(p => p.id === 'hote');
+  dernierHTML = ''; zonesVues = {}; squelette = '';
+  document.body.style.setProperty('--fond', (EDITIONS[H.opt.edition] || EDITIONS.manoir).fond);
+  $('#app').innerHTML = `
+    <div id="salon" class="bloc code"><h3>Code de la partie</h3><b>${esc(H.code)}</b><div class="qr">${qr}</div><span class="lien-partie">${esc(lienPartie())}</span>
+      <button class="btn" data-a="inviter">Inviter</button>
+      <div class="invites"><a class="btn petit wa" href="https://wa.me/?text=${encodeURIComponent(messageInvit())}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn petit sms" href="sms:&body=${encodeURIComponent(messageInvit())}">SMS</a>
+        <button class="btn sombre petit" data-a="copierLien">Copier</button></div>
+      <input id="in-hote" maxlength="14" placeholder="Mon prénom" value="${esc(moi.nom === 'Moi' ? '' : moi.nom)}"></div>
+    <div class="bloc"><h3 id="titre-j"></h3><div class="liste-j" id="liste-j"></div><button class="btn sombre petit" data-a="robot">🤖 Ajouter un robot</button></div>
+    <div class="bloc"><h3>Réglages</h3>${reglagesHTML(H.opt)}</div>
+    <button class="btn vert" data-a="commencer">🔍 Commencer l’enquête</button>
+    <button class="btn sombre petit" data-a="regles">Règles</button>
+    <button class="btn sombre petit" data-a="quitterHote">Quitter</button>`;
+  const ih = $('#in-hote'); ih.addEventListener('input', () => { moi.nom = ih.value.trim().slice(0, 14) || 'Moi'; sauver('mm_prenom', moi.nom); diffuser(); majSalon(); });
+  majSalon();
+}
+function majSalon() {
+  const l = $('#liste-j'); if (!l) return;
+  $('#titre-j').textContent = `Détectives (${H.joueurs.length}/6)`;
+  const html = H.joueurs.map(p => `<span class="${enLigne(p) ? '' : 'hors'}">${esc(p.nom)}${p.id !== 'hote' ? `<button data-a="exclure" data-id="${esc(p.id)}" aria-label="Retirer">×</button>` : ''}</span>`).join('');
+  if (l.innerHTML !== html) l.innerHTML = html;
+  const r = document.querySelector('[data-a=robot]'); if (r) r.disabled = H.joueurs.length >= 6;
+}
+const TEXTE_REGLES = `<h3>Comment mener l’enquête ?</h3>
+  <p style="margin:0">Au début, <b>1 suspect, 1 arme et 1 pièce</b> sont glissés en secret dans l’enveloppe : c’est la solution. Toutes les autres cartes sont distribuées. <b>Tes cartes sont innocentes</b> (elles ne peuvent pas être dans l’enveloppe).</p>
+  <p style="margin:0">À ton tour, <b>lance les dés</b> et entre dans une pièce (ou prends un <b>passage secret</b> 🕳️ depuis une pièce de coin). Dans la pièce, fais une <b>hypothèse</b> : « je soupçonne <i>tel suspect</i> avec <i>telle arme</i> dans <i>cette pièce</i> ».</p>
+  <p style="margin:0">Les autres, chacun leur tour, doivent te <b>montrer en secret</b> une carte qui contredit ton hypothèse, s’ils en ont une. Note tout dans ton <b>carnet 📒</b> ! Si personne ne peut te contredire… tu tiens peut-être quelque chose.</p>
+  <p style="margin:0">Quand tu es sûr, <b>accuse</b> ⚖️ (à n’importe quel moment de ton tour). Tout juste : tu gagnes ! Une seule erreur : tu es éliminé, mais tu dois encore montrer tes cartes aux autres.</p>
+  <p style="margin:0">Si on t’a fait venir dans une pièce avec une hypothèse, à ton tour tu peux <b>rester</b> et enquêter sans lancer les dés.</p>
+  <button class="btn" data-a="fermer">À vos loupes !</button>`;
+
+/* ===== 8. Fenêtres et boutons ===== */
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2600); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+async function inviter() {
+  const texte = messageInvit();
+  if (navigator.share) { try { await navigator.share({ title: 'Mystère au Manoir', text: texte }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(texte); alerte('Lien copié !'); } catch (e) { alerte(lienPartie()); }
+}
+let reglagesSolo = null, confirmeQuitter = false, confirmeAccuser = false;
+const actions = {
+  regles: () => fenetre(TEXTE_REGLES), fermer,
+  soloChoix: () => { const r = charger('mm_reglages', {}); reglagesSolo = Object.assign({}, OPT_DEFAUT, r.opt || {}, { robots_n: r.robots || 3 }); dessinerSolo(); },
+  soloLancer: () => { const r = charger('mm_reglages', {}); const n = reglagesSolo.robots_n, o = Object.assign({}, reglagesSolo); delete o.robots_n; sauver('mm_reglages', Object.assign(r, { opt: o, robots: n })); reglagesSolo = null; fermer(); creerPartie(true, n); H.opt = Object.assign({}, OPT_DEFAUT, o); lancerPartie(); },
+  robotsSolo: b => { reglagesSolo.robots_n = +b.dataset.v; dessinerSolo(); },
+  creer: () => creerPartie(false),
+  rejoindre: () => rejoindre($('#in-code').value, $('#in-nom').value),
+  reprendreHote: () => { H = charger('mm_hote', null); if (H) { lotVu = -1; demarrerHote(); } },
+  reprendreJoueur: () => { const a = charger('mm_joueur', null); if (a) rejoindre(a.code, a.nom, a.id); },
+  inviter: () => inviter(),
+  copierLien: () => { try { navigator.clipboard.writeText(lienPartie()).then(() => alerte('Lien copié !'), () => alerte(lienPartie())); } catch (e) { alerte(lienPartie()); } },
+  robot: () => { if (H.joueurs.length < 6) { ajouterRobot(); bip(880, .1); diffuser(); majSalon(); } },
+  exclure: b => { H.joueurs = H.joueurs.filter(p => p.id !== b.dataset.id); diffuser(); majSalon(); },
+  opt: b => {
+    const k = b.dataset.k, v = b.dataset.v;
+    const o = reglagesSolo && $('#voile').classList.contains('on') ? reglagesSolo : H.opt;
+    o[k] = v;
+    if (k === 'edition' && EDITIONS[v].junior) { o.aide = 'complete'; o.mode = 'rapide'; o.robots = 'facile'; } // pour les petits : carnet malin, sans dés, robots gentils
+    bip(700, .05);
+    if (o === reglagesSolo) dessinerSolo(); else { rendreSalon(); diffuser(); }
+  },
+  commencer: () => lancerPartie(),
+  // le jeu
+  lancer: () => agir('lancer'), passage: () => agir('passage'), rester: () => agir('rester'), finTour: () => agir('finTour'),
+  piece: b => {
+    const E = etatCourant(); if (!E || !E.G) return;
+    const G = E.G, moi = G.joueurs.findIndex(j => j.id === monId()), l = +b.dataset.l;
+    if (piecesCibles(G, moi).ok.includes(l)) return agir('aller', { l });
+    // sinon : on montre qui est dans la pièce
+    const EDI = ed(G), dedans = G.pos.map((p, i) => p.salle === l ? EDI.suspects[i] : null).filter(Boolean), armes = G.armes.map((s, a) => s === l ? EDI.armes[a] : null).filter(Boolean);
+    alerte(`${EDI.lieux[l].e} ${EDI.lieux[l].n}${dedans.length ? ' · ' + dedans.map(s => s.e + ' ' + s.n).join(', ') : ''}${armes.length ? ' · ' + armes.map(a => a.e + ' ' + a.n).join(', ') : ''}${l in X.PASSAGES ? ' · 🕳️ passage secret vers ' + EDI.lieux[X.PASSAGES[l]].n : ''}`);
+  },
+  choixS: b => { selS = +b.dataset.v; bip(700, .05); zonesVues.panneau = null; rendre(); },
+  choixA: b => { selA = +b.dataset.v; bip(700, .05); zonesVues.panneau = null; rendre(); },
+  soupconner: () => { if (selS >= 0 && selA >= 0) agir('hypothese', { s: selS, a: selA }); },
+  montrer: b => agir('montrer', { c: b.dataset.c }),
+  revoir: () => { vuMontre = -1; const E = etatCourant(); verifierCarteMontree(E, monPrive()); },
+  carnet: () => fenetreCarnet(), enquete: () => fenetreEnquete(),
+  marque: b => {
+    const E = etatCourant(); if (!E || !E.G) return;
+    const cle = 'mm_carnet_' + E.G.id, notes = charger(cle, {}), c = b.dataset.c, k = b.dataset.k;
+    if (b.classList.contains('auto')) return alerte('Le carnet a déjà noté cette case pour toi');
+    if (k === undefined) { const cycle = { undefined: 'x', x: 'v', v: 'q', q: undefined }; notes[c] = cycle[notes[c]]; }
+    else { const cycle = { undefined: 'v', v: 'x', x: undefined }; notes[c + '|' + k] = cycle[notes[c + '|' + k]]; }
+    sauver(cle, notes); bip(900, .03); const sc = $('#fen').scrollTop; fenetreCarnet(); $('#fen').scrollTop = sc;
+  },
+  accuserOuvrir: () => { acc = { s: -1, a: -1, l: -1 }; fenetreAccuser(); },
+  accChoix: b => { acc[b.dataset.t] = +b.dataset.v; bip(700, .05); const sc = $('#fen').scrollTop; fenetreAccuser(); $('#fen').scrollTop = sc; },
+  accuserValider: () => {
+    if (!confirmeAccuser) { confirmeAccuser = true; alerte('Sûr de toi ? Touche encore pour accuser'); setTimeout(() => { confirmeAccuser = false; }, 3500); return; }
+    confirmeAccuser = false; fermer(); agir('accuser', acc);
+  },
+  nouvelle: () => agir('nouvelle'),
+  quitterHote: () => {
+    if (!confirmeQuitter && H && H.phase === 'jeu' && !H.solo && H.G && H.G.phase !== 'termine') { confirmeQuitter = true; alerte('Touche encore pour quitter (la partie s’arrête pour tout le monde)'); setTimeout(() => { confirmeQuitter = false; }, 4000); return; }
+    confirmeQuitter = false; clearInterval(H_battement); clearTimeout(H_robot); H_robot = null;
+    if (!(H && H.solo && H.G && H.G.phase !== 'termine')) effacer('mm_hote');
+    fermerCanal(); H = null; bandeau(''); ecranAccueil();
+  },
+  quitterJoueur: () => quitterJoueur(),
+  recharger: () => location.reload()
+};
+function dessinerSolo() {
+  fenetre(`<h3>🤖 Contre les robots</h3><div class="choix"><span>Nombre de robots détectives</span>${[1, 2, 3, 4, 5].map(n => `<button class="${reglagesSolo.robots_n === n ? 'on' : ''}" data-a="robotsSolo" data-v="${n}">${n}</button>`).join('')}</div>
+    ${reglagesHTML(reglagesSolo)}<button class="btn vert" data-a="soloLancer">🔍 Commencer l’enquête</button><button class="btn sombre petit" data-a="fermer">Annuler</button>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  audio(); const f = actions[b.dataset.a]; if (f) f(b);
+});
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'in-nom' || e.target.id === 'in-code')) actions.rejoindre(); });
+ecranAccueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

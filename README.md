@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Belote & Coinche (`belote/`)
+
+- `moteur.js` : 32 cartes, atout, obligation de fournir, couper et monter (sauf partenaire maître), belote-rebelote, annonces (tierce à carré), dix de der, capot ; belote classique (prise au 1er ou 2ᵉ tour, « dedans ») et coinche (contrats 80 à 160 ou capot, coinche ×2, surcoinche ×4) ; robots.
+- `index.html` : la table (4 places, les robots complètent), partie en 501, 1000 ou 2000 points, en ligne ou contre les robots.
+
 ## Les Trois Petits Cochons (`trois-cochons/`)
 
 Casse-tête original d’après le conte : sur un pré de 4 × 4, poser les 3 maisons (paille en ligne, bois en coin, briques en carré) pour abriter tous les cochons sans couvrir un loup ni un arbre. La nuit, paille et bois ne doivent pas toucher un loup.

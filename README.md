@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Les Trois Petits Cochons (`trois-cochons/`)
+
+Casse-tête original d’après le conte : sur un pré de 4 × 4, poser les 3 maisons (paille en ligne, bois en coin, briques en carré) pour abriter tous les cochons sans couvrir un loup ni un arbre. La nuit, paille et bois ne doivent pas toucher un loup.
+- `defis.js` : 125 défis fabriqués par un programme qui vérifie que chacun a une seule solution (5 niveaux de 25).
+- `index.html` : le jeu (toucher une maison, toucher le pré, tourner), indices, étoiles et progression gardées sur le téléphone.
+
 ## Quatre à la Suite (`quatre-suite/`)
 
 Le jeu des 4 jetons alignés (version originale inspirée des jeux de grille verticale).

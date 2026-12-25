@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#8fd36b">
+<!-- demande au navigateur de ne pas garder une vieille copie de la page en mémoire -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Les Trois Petits Cochons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ambiance : un livre d'histoires, une prairie, un ciel doux ===== */
+:root{--herbe:#8fd36b;--herbe2:#7cc35a;--ciel:#bfe8ff;--encre:#3b2a1a;--rose:#ff8fb1;--bord:rgba(59,42,26,.15)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{color:var(--encre);font:16px/1.4 Nunito,system-ui,sans-serif;font-weight:700;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100dvh;
+  background:linear-gradient(180deg,var(--ciel) 0,#e6f6ff 38%,#c9ec9f 38.1%,#a8dc7c 100%) fixed;transition:background .5s}
+body.nuit{--ciel:#1b2550;color:#f3eedd;background:linear-gradient(180deg,#0e1433 0,#1b2550 38%,#24432c 38.1%,#16301d 100%) fixed}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+main{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;min-height:52px;padding:11px 14px;border-radius:18px;background:linear-gradient(180deg,#ffb3c9,#ff7aa2);color:#5a0f2a;font-weight:900;font-size:17px;text-align:center;box-shadow:0 5px 0 #d14d7a,0 10px 18px rgba(0,0,0,.15)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d14d7a}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.clair{background:#fffaf0;color:var(--encre);box-shadow:0 5px 0 #d8c8a8,0 10px 18px rgba(0,0,0,.1)}
+.btn.vert{background:linear-gradient(180deg,#9be27a,#5fb83c);color:#16330a;box-shadow:0 5px 0 #3f8a22}
+.btn.petit{min-height:44px;font-size:15px}
+.ligne{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.note{font-size:14px;opacity:.75;margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* accueil */
+.titre{text-align:center;display:grid;justify-items:center;gap:4px;padding-top:2vh}
+.titre .maisons{font-size:54px;letter-spacing:6px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.titre .cochons{font-size:40px;margin-top:-10px;animation:sautille 1.4s infinite}
+@keyframes sautille{50%{transform:translateY(-6px)}}
+.titre h1{font-size:44px;color:#d14d7a;text-shadow:0 3px 0 #fff}
+.sous{font-size:15.5px;text-align:center;max-width:360px;align-self:center;background:rgba(255,255,255,.65);border-radius:16px;padding:8px 12px}
+body.nuit .sous{background:rgba(0,0,0,.3)}
+.niveaux{display:grid;gap:8px}
+.niv{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#fffaf0;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 #d8c8a8;text-align:left;color:var(--encre)}
+.niv i{font-style:normal;font-size:30px}
+.niv b{font-size:17px;display:block}.niv small{font-size:12.5px;opacity:.7}
+.niv .prog{font-size:13px;font-weight:900;background:#ffe3ec;color:#a3265a;border-radius:99px;padding:3px 9px}
+.niv.nuit{background:#26305e;color:#f3eedd;box-shadow:0 4px 0 #121a3d}.niv.nuit .prog{background:#3d4a8a;color:#fff}
+.grille-defis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grille-defis button{aspect-ratio:1;border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 #d8c8a8;font-family:'Baloo 2';font-size:22px;color:var(--encre);position:relative}
+.grille-defis button.fait{background:#c7f0b0;box-shadow:0 4px 0 #7cc35a}
+.grille-defis button.fait::after{content:"⭐";position:absolute;top:-6px;right:-4px;font-size:16px}
+body.nuit .grille-defis button{background:#26305e;color:#fff;box-shadow:0 4px 0 #121a3d}
+body.nuit .grille-defis button.fait{background:#3d6b3a}
+/* le jeu */
+.haut{display:flex;align-items:center;gap:8px}
+.haut h2{font-size:22px;flex:1;text-align:center}
+.rond{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center;font-size:18px;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.12);color:var(--encre)}
+.consigne{text-align:center;font-size:14.5px;background:rgba(255,255,255,.7);border-radius:14px;padding:7px 10px}
+body.nuit .consigne{background:rgba(0,0,0,.35)}
+.plateau{position:relative;width:min(100%,430px);aspect-ratio:1;margin:0 auto;border-radius:22px;padding:2.4%;background:#6b4a2b;box-shadow:0 12px 24px rgba(0,0,0,.25),inset 0 0 0 4px #8a6239;display:grid;grid-template-columns:repeat(4,1fr);gap:2%}
+.case{border-radius:12px;background:radial-gradient(circle at 30% 25%,#a5e27f,var(--herbe) 60%,var(--herbe2));position:relative;display:grid;place-items:center;font-size:clamp(34px,11vw,52px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+body.nuit .case{background:radial-gradient(circle at 30% 25%,#3f6e3d,#2d5530 60%,#244628)}
+.case .objet{position:relative;z-index:1;line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.case .objet.loup{animation:rode 2.4s infinite}
+@keyframes rode{50%{transform:translateX(3px) rotate(4deg)}}
+.case.choix-ok{box-shadow:inset 0 0 0 3px rgba(255,255,255,.75)}
+/* les maisons posées : chaque case de la maison est peinte avec sa matière */
+.maison{position:relative;border-radius:10px;z-index:2;display:grid;place-items:center;transition:all .2s;box-shadow:0 5px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(0,0,0,.12);cursor:pointer}
+.maison.paille{background:repeating-linear-gradient(100deg,#f7d35c 0 5px,#e8b93a 5px 7px,#ffe27a 7px 12px)}
+.maison.bois{background:repeating-linear-gradient(180deg,#b5763d 0 11px,#8d5728 11px 13px)}
+.maison.briques{background:linear-gradient(#d9d0c1 2px,transparent 2px) 0 0/22px 12px,linear-gradient(90deg,#d9d0c1 2px,transparent 2px) 0 0/22px 24px,linear-gradient(90deg,#d9d0c1 2px,transparent 2px) 11px 12px/22px 24px,#c2483a}
+.maison .fenetre{width:58%;aspect-ratio:1;border-radius:10px 10px 6px 6px;background:#ffe9a8;box-shadow:inset 0 0 0 3px #5a3a1c;display:grid;place-items:center;font-size:clamp(22px,7vw,34px);overflow:hidden}
+body.nuit .maison .fenetre{background:#ffd36b;box-shadow:inset 0 0 0 3px #5a3a1c,0 0 14px #ffd36b}
+.maison .toit{font-size:clamp(22px,7vw,32px);filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
+.maison.choisie{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #ff7aa2,0 8px 14px rgba(0,0,0,.3);z-index:3}
+.maison.mal{box-shadow:0 0 0 4px #e63946,0 5px 0 rgba(0,0,0,.25);animation:clignote .8s infinite}
+@keyframes clignote{50%{filter:brightness(1.25)}}
+.maison .souffle{position:absolute;top:-6px;right:-4px;font-size:20px;animation:souffle 1s infinite}
+@keyframes souffle{50%{transform:translateX(-4px)}}
+.plateau.gagne .maison{animation:danse .6s 3}
+@keyframes danse{50%{transform:translateY(-6px)}}
+/* le rangement des maisons */
+.reserve{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.piece{background:rgba(255,255,255,.75);border-radius:16px;padding:8px 4px 6px;display:grid;justify-items:center;gap:4px;box-shadow:0 4px 0 rgba(0,0,0,.1);border:3px solid transparent;color:var(--encre);min-height:96px;align-content:center}
+.piece.choisie{border-color:#ff7aa2;background:#fff}
+.piece.posee{opacity:.45}
+.piece small{font-size:12px;font-weight:900}
+.forme{display:grid;gap:2px}
+.forme span{width:18px;height:18px;border-radius:4px}
+.forme span.p{box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.forme .paille{background:#f2c94c}.forme .bois{background:#a86a35}.forme .briques{background:#c2483a}
+.outils{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* fin */
+.bravo{text-align:center;display:grid;gap:8px;justify-items:center;background:rgba(255,255,255,.85);border-radius:22px;padding:14px;animation:monte .4s}
+body.nuit .bravo{background:rgba(20,28,64,.9)}
+.bravo h3{font-size:34px;color:#d14d7a}
+.bravo .etoiles{font-size:34px;letter-spacing:6px}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:46;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px)}
+.voile.on{display:flex}
+.fen{background:#fffaf0;color:var(--encre);border-radius:24px;padding:18px;width:100%;max-width:540px;max-height:88dvh;overflow:auto;display:grid;gap:10px;animation:monte .25s}
+.fen h3{font-size:28px;color:#d14d7a}
+.fen p{margin:0}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+#alerte{position:fixed;left:16px;right:16px;top:14%;background:#fff;color:#111;border-radius:16px;padding:12px;text-align:center;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.3);font-weight:900;display:none;animation:monte .25s}
+@keyframes monte{from{transform:translateY(14px);opacity:0}}
+.secoue{animation:secoue .4s}
+@keyframes secoue{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="voile" id="voile"><div class="fen" id="fen"></div></div>
+<div id="alerte" role="status"></div>
+<canvas id="confettis"></canvas>
+<script src="defis.js?v=1"></script>
+<script>
+{
+/* =====================================================================
+   LES TROIS PETITS COCHONS — le casse-tête
+   Le pré : 4 × 4 cases, numérotées de 0 à 15 ligne par ligne.
+   Il faut poser les 3 maisons (paille, bois, briques) pour que TOUS les
+   cochons soient à l'abri, sans jamais couvrir un loup ni un arbre.
+   La nuit, le loup souffle : les maisons de paille et de bois ne doivent
+   pas toucher un loup (seule la maison de briques résiste).
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function charger(cle, d) { try { const v = JSON.parse(localStorage.getItem(cle)); return v ?? d; } catch (e) { return d; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+const N = 4;
+
+/* ----- Les formes des maisons, et toutes leurs façons de tourner ----- */
+const FORMES = { paille: [[0, 0], [0, 1], [0, 2]], bois: [[0, 0], [1, 0], [1, 1]], briques: [[0, 0], [0, 1], [1, 0], [1, 1]] };
+const NOMS = { paille: 'Paille', bois: 'Bois', briques: 'Briques' }, TOITS = { paille: '🛖', bois: '🏡', briques: '🏠' };
+// (exactement le même calcul que celui qui a fabriqué les défis, pour que les rotations correspondent)
+function rotations(f) { const res = []; let cur = f; for (let k = 0; k < 4; k++) { const mr = Math.min(...cur.map(p => p[0])), mc = Math.min(...cur.map(p => p[1])); const n = cur.map(([r, c]) => [r - mr, c - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); const key = JSON.stringify(n); if (!res.some(x => JSON.stringify(x) === key)) res.push(n); cur = cur.map(([r, c]) => [c, -r]); } return res; }
+const ROTS = Object.fromEntries(Object.entries(FORMES).map(([k, f]) => [k, rotations(f)]));
+const voisins = i => { const r = Math.floor(i / N), c = i % N, v = []; if (r > 0) v.push(i - N); if (r < N - 1) v.push(i + N); if (c > 0) v.push(i - 1); if (c < N - 1) v.push(i + 1); return v; };
+// les cases couvertes par une maison (rotation rot, coin en haut à gauche à la ligne r0, colonne c0)
+function cases(nom, p) { const f = ROTS[nom][p.rot]; const r = f.map(([a, b]) => [a + p.r0, b + p.c0]); return r.every(([a, b]) => a >= 0 && a < N && b >= 0 && b < N) ? r.map(([a, b]) => a * N + b) : null; }
+
+/* ----- Les niveaux ----- */
+const NIVEAUX = {
+  debutant: { nom: 'Débutant', ico: '🐣', d: 'Beaucoup d’indices pour bien commencer' },
+  confirme: { nom: 'Confirmé', ico: '🐷', d: 'Il faut réfléchir un peu plus' },
+  expert: { nom: 'Expert', ico: '🧠', d: 'Peu d’indices, beaucoup de pièges' },
+  maitre: { nom: 'Maître', ico: '👑', d: 'Pour les cerveaux les plus malins' },
+  nuit: { nom: 'La nuit', ico: '🌙', d: 'Le loup souffle : paille et bois ne doivent pas le toucher !', nuit: true }
+};
+let faits = charger('3c_faits', {});   // les défis réussis : { 'debutant-3': true, … }
+
+/* ----- La partie en cours ----- */
+let niv = null, num = 0, D = null, poses = {}, choisie = null, gagne = false, indices = 0, rotReserve = {}; // rotReserve : la rotation choisie pour une maison pas encore posée
+function ouvrirDefi(n, k) {
+  niv = n; num = k; const d = DEFIS[n][k];
+  D = { cochons: d.c, loups: d.l, arbres: d.a, nuit: !!d.n, sol: d.s };
+  poses = {}; choisie = null; gagne = false; indices = 0; rotReserve = {};
+  document.body.classList.toggle('nuit', D.nuit);
+  dessinerJeu();
+}
+// est-ce que la maison est bien placée ? (renvoie la liste des problèmes)
+function problemes(nom) {
+  const p = poses[nom]; if (!p) return [];
+  const cs = cases(nom, p), r = [];
+  if (cs.some(i => D.loups.includes(i))) r.push('loup');
+  if (cs.some(i => D.arbres.includes(i))) r.push('arbre');
+  Object.keys(poses).forEach(k => { if (k !== nom && cases(k, poses[k]).some(i => cs.includes(i))) r.push('chevauche'); });
+  if (D.nuit && nom !== 'briques' && cs.some(i => voisins(i).some(v => D.loups.includes(v)))) r.push('souffle');
+  return r;
+}
+function verifier() {
+  if (Object.keys(poses).length < 3) return false;
+  if (Object.keys(poses).some(k => problemes(k).length)) return false;
+  const couv = new Set([].concat(...Object.keys(poses).map(k => cases(k, poses[k]))));
+  return D.cochons.every(i => couv.has(i));
+}
+// poser (ou déplacer) une maison pour qu'elle couvre la case touchée ; on essaie chaque façon de la tenir
+function poserSur(nom, i, rot) {
+  const r = Math.floor(i / N), c = i % N, f = ROTS[nom][rot];
+  const essais = f.map(([a, b]) => ({ rot, r0: r - a, c0: c - b })).filter(p => cases(nom, p));
+  if (!essais.length) return false;
+  // on préfère une position sans problème
+  for (const p of essais) { poses[nom] = p; if (!problemes(nom).filter(x => x !== 'souffle').length) return true; }
+  poses[nom] = essais[0];
+  return true;
+}
+
+/* ----- L'écran du jeu ----- */
+function dessinerJeu() {
+  const n = NIVEAUX[niv], d = DEFIS[niv][num];
+  $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="retourNiveau" aria-label="Retour">←</button><h2>${n.ico} ${esc(n.nom)} · Défi ${num + 1}</h2><button class="rond" data-a="indice" aria-label="Indice">💡</button><button class="rond" data-a="regles" aria-label="Règles">?</button></div>
+    <div class="consigne" id="consigne"></div>
+    <div class="plateau" id="plateau">${Array.from({ length: N * N }, (_, i) => `<button class="case" data-a="case" data-i="${i}" style="grid-row:${Math.floor(i / N) + 1};grid-column:${i % N + 1}">${D.loups.includes(i) ? '<span class="objet loup">🐺</span>' : D.arbres.includes(i) ? '<span class="objet">🌳</span>' : D.cochons.includes(i) ? '<span class="objet">🐷</span>' : ''}</button>`).join('')}</div>
+    <div class="reserve" id="reserve"></div>
+    <div class="outils" id="outils"></div>
+    <div id="bas"></div>`;
+  majJeu();
+}
+function majJeu() {
+  const pl = $('#plateau'); if (!pl) return;
+  pl.querySelectorAll('.maison').forEach(m => m.remove());
+  pl.classList.toggle('gagne', gagne);
+  // on dessine chaque maison posée, case par case, par-dessus le pré
+  Object.entries(poses).forEach(([nom, p]) => {
+    const cs = cases(nom, p), pb = problemes(nom), toit = cs[0];
+    cs.forEach(i => {
+      const r = Math.floor(i / N), c = i % N, el = document.createElement('button');
+      el.className = `maison ${nom} ${choisie === nom ? 'choisie' : ''} ${pb.length ? 'mal' : ''}`;
+      el.dataset.a = 'maison'; el.dataset.nom = nom; el.dataset.i = i;
+      // la place de la case (en tenant compte du bord du plateau et des espaces)
+      // la maison se range dans la même case de la grille que le pré (par-dessus)
+      el.style.gridRow = r + 1; el.style.gridColumn = c + 1;
+      el.innerHTML = D.cochons.includes(i) ? `<span class="fenetre">🐷</span>` : i === toit ? `<span class="toit">${TOITS[nom]}</span>` : '';
+      if (i === toit && pb.includes('souffle')) el.innerHTML += '<span class="souffle">💨</span>';
+      pl.appendChild(el);
+    });
+  });
+  // le message
+  let msg;
+  if (gagne) msg = '🎉 Tous les cochons sont à l’abri !';
+  else if (choisie && poses[choisie]) {
+    const pb = problemes(choisie);
+    msg = pb.includes('loup') ? '🐺 On ne peut pas enfermer le loup dans une maison !' : pb.includes('arbre') ? '🌳 Il y a un arbre : la maison ne tient pas là.' : pb.includes('chevauche') ? '⚠️ Deux maisons l’une sur l’autre, impossible !' : pb.includes('souffle') ? '💨 Le loup est juste à côté : il va souffler cette maison !' : `Touche une case pour déplacer la maison de ${NOMS[choisie].toLowerCase()}, ou tourne-la.`;
+  } else if (choisie) msg = `Touche le pré pour poser la maison de <b>${NOMS[choisie].toLowerCase()}</b>.`;
+  else if (Object.keys(poses).length === 3) msg = 'Il reste un cochon dehors… ou une maison mal placée !';
+  else msg = `Choisis une maison en bas, puis touche le pré.${D.nuit ? ' 🌙 La nuit, paille et bois ne doivent pas toucher le loup !' : ''}`;
+  $('#consigne').innerHTML = msg;
+  $('#reserve').innerHTML = Object.keys(FORMES).map(nom => {
+    const f = ROTS[nom][poses[nom] ? poses[nom].rot : (rotReserve[nom] || 0)], h = Math.max(...f.map(p => p[0])) + 1, w = Math.max(...f.map(p => p[1])) + 1;
+    return `<button class="piece ${choisie === nom ? 'choisie' : ''} ${poses[nom] ? 'posee' : ''}" data-a="piece" data-nom="${nom}"><span class="forme" style="grid-template-columns:repeat(${w},18px)">${Array.from({ length: h * w }, (_, k) => `<span class="${f.some(p => p[0] === Math.floor(k / w) && p[1] === k % w) ? 'p ' + nom : ''}"></span>`).join('')}</span><small>${TOITS[nom]} ${NOMS[nom]}</small></button>`;
+  }).join('');
+  $('#outils').innerHTML = gagne ? '' : `<button class="btn clair petit" data-a="tourner" ${choisie ? '' : 'disabled'}>↻ Tourner</button><button class="btn clair petit" data-a="ranger" ${choisie && poses[choisie] ? '' : 'disabled'}>↩ Ranger</button>`;
+  const total = DEFIS[niv].length;
+  $('#bas').innerHTML = gagne ? `<div class="bravo"><h3>Bravo !</h3><div class="etoiles">${indices === 0 ? '⭐⭐⭐' : indices === 1 ? '⭐⭐' : '⭐'}</div><p class="note">${indices ? `Avec ${indices} indice${indices > 1 ? 's' : ''}.` : 'Sans aucun indice !'}</p>
+      ${num + 1 < total ? `<button class="btn vert" data-a="suivant">Défi suivant ➜</button>` : `<button class="btn vert" data-a="retourNiveau">🏆 Niveau terminé !</button>`}</div>`
+    : `<button class="btn clair petit" data-a="recommencer">🔄 Tout recommencer</button>`;
+}
+function apresCoup() {
+  if (!gagne && verifier()) {
+    gagne = true; choisie = null;
+    faits[niv + '-' + num] = Math.max(faits[niv + '-' + num] || 0, 3 - Math.min(2, indices)); sauver('3c_faits', faits);
+    son.victoire(); confettis();
+  }
+  majJeu();
+}
+
+/* ----- L'accueil et le choix des défis ----- */
+function accueil() {
+  document.body.classList.remove('nuit');
+  $('#app').innerHTML = `<div class="titre"><div class="maisons">🛖🏡🏠</div><div class="cochons">🐷🐷🐷</div><h1>Les Trois<br>Petits Cochons</h1></div>
+    <p class="sous">Le grand méchant loup rôde ! Place les trois maisons pour que <b>tous les cochons soient à l’abri</b>… sans enfermer le loup !</p>
+    <div class="niveaux">${Object.entries(NIVEAUX).map(([k, n]) => { const total = DEFIS[k].length, ok = Object.keys(faits).filter(x => x.startsWith(k + '-')).length; return `<button class="niv ${n.nuit ? 'nuit' : ''}" data-a="niveau" data-n="${k}"><i>${n.ico}</i><span><b>${esc(n.nom)}</b><small>${esc(n.d)}</small></span><span class="prog">${ok}/${total}</span></button>`; }).join('')}</div>
+    <button class="btn clair petit" data-a="regles">Comment jouer ?</button>`;
+}
+function listeDefis(n) {
+  niv = n; document.body.classList.toggle('nuit', !!NIVEAUX[n].nuit);
+  $('#app').innerHTML = `<div class="haut"><button class="rond" data-a="accueil" aria-label="Retour">←</button><h2>${NIVEAUX[n].ico} ${esc(NIVEAUX[n].nom)}</h2><span style="width:42px"></span></div>
+    <p class="sous">${esc(NIVEAUX[n].d)}. Choisis un défi :</p>
+    <div class="grille-defis">${DEFIS[n].map((_, k) => `<button class="${faits[n + '-' + k] ? 'fait' : ''}" data-a="defi" data-k="${k}">${k + 1}</button>`).join('')}</div>`;
+}
+const TEXTE_REGLES = `<h3>Comment jouer ?</h3>
+  <p>🐷 Les cochons doivent <b>tous</b> être à l’abri, sous une maison (on les voit par la fenêtre).</p>
+  <p>🐺 On ne pose jamais une maison sur le loup, ni 🌳 sur un arbre. Les trois maisons ne se chevauchent pas.</p>
+  <p>🏠 Il faut utiliser les <b>trois</b> maisons : 🛖 paille (3 cases en ligne), 🏡 bois (3 cases en coin) et 🏠 briques (4 cases en carré).</p>
+  <p>🌙 <b>La nuit</b>, le loup souffle : les maisons de paille et de bois ne doivent <b>pas toucher</b> une case du loup (par un côté). Seule la maison de briques résiste !</p>
+  <p>👆 Choisis une maison en bas, touche le pré pour la poser, puis ↻ pour la tourner. Touche une maison posée pour la déplacer. Chaque défi n’a qu’une seule solution !</p>
+  <button class="btn" data-a="fermer">J’ai compris !</button>`;
+
+/* ----- Sons et confettis ----- */
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function bip(f, d = .12, vol = .1, type = 'triangle', depart = 0) { const a = audio(); if (!a) return; const t = a.currentTime + depart, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); }
+const son = {
+  pose: () => { bip(330, .08, .08, 'sine'); bip(440, .1, .06, 'sine', .05); },
+  tourne: () => bip(660, .06, .06, 'triangle'),
+  non: () => { bip(200, .15, .08, 'square'); },
+  groin: () => { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(260, a.currentTime); o.frequency.linearRampToValueAtTime(180, a.currentTime + .18); g.gain.setValueAtTime(.07, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .22); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .25); },
+  victoire: () => { [523, 659, 784, 1047].forEach((f, k) => bip(f, .2, .1, 'triangle', k * .12)); setTimeout(() => son.groin(), 600); setTimeout(() => son.groin(), 850); }
+};
+const toile = $('#confettis'), ctx = toile.getContext('2d'); let morceaux = [], anim = false;
+function confettis(n = 140) {
+  toile.width = innerWidth * devicePixelRatio; toile.height = innerHeight * devicePixelRatio;
+  const cs = ['#ff7aa2', '#ffd36b', '#8fd36b', '#7ec8ff', '#c2483a', '#fff'];
+  for (let i = 0; i < n; i++) morceaux.push({ x: Math.random() * toile.width, y: -Math.random() * toile.height * .5, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, t: (7 + Math.random() * 8) * devicePixelRatio, c: cs[i % 6] });
+  if (!anim) { anim = true; requestAnimationFrame(boucle); }
+}
+function boucle() {
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  morceaux.forEach(m => { m.x += m.vx; m.y += m.vy; m.vy += .08; m.r += m.vr; ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.fillStyle = m.c; ctx.fillRect(-m.t / 2, -m.t / 4, m.t, m.t / 2); ctx.restore(); });
+  morceaux = morceaux.filter(m => m.y < toile.height + 40);
+  if (morceaux.length) requestAnimationFrame(boucle); else { anim = false; ctx.clearRect(0, 0, toile.width, toile.height); }
+}
+function alerte(t) { const a = $('#alerte'); a.textContent = t; a.style.display = 'block'; clearTimeout(alerte.m); alerte.m = setTimeout(() => a.style.display = 'none', 2200); }
+function fenetre(html) { $('#fen').innerHTML = html; $('#voile').classList.add('on'); }
+function fermer() { $('#voile').classList.remove('on'); }
+
+/* ----- Les boutons ----- */
+const actions = {
+  regles: () => fenetre(TEXTE_REGLES), fermer,
+  accueil: () => accueil(),
+  niveau: b => listeDefis(b.dataset.n),
+  defi: b => ouvrirDefi(niv, +b.dataset.k),
+  retourNiveau: () => listeDefis(niv),
+  suivant: () => ouvrirDefi(niv, num + 1),
+  recommencer: () => { poses = {}; choisie = null; majJeu(); },
+  piece: b => { if (gagne) return; const nom = b.dataset.nom; choisie = choisie === nom ? null : nom; son.tourne(); majJeu(); },
+  maison: b => { if (gagne) return; const nom = b.dataset.nom; if (choisie && choisie !== nom) { // une autre maison est choisie : on la pose ici si on peut
+      return actions.case({ dataset: { i: b.dataset.i } }); }
+    choisie = choisie === nom ? null : nom; son.tourne(); majJeu(); },
+  case: b => {
+    if (gagne) return;
+    const i = +b.dataset.i;
+    if (!choisie) { const sur = Object.keys(poses).find(k => cases(k, poses[k]).includes(i)); if (sur) { choisie = sur; majJeu(); return; } alerte('Choisis d’abord une maison en bas 👇'); return; }
+    if (D.loups.includes(i) || D.arbres.includes(i)) { son.non(); const p = $('#plateau'); p.classList.remove('secoue'); void p.offsetWidth; p.classList.add('secoue'); alerte(D.loups.includes(i) ? '🐺 Pas de maison sur le loup !' : '🌳 Il y a un arbre ici !'); return; }
+    const rot = poses[choisie] ? poses[choisie].rot : (rotReserve[choisie] || 0);
+    if (poserSur(choisie, i, rot)) { son.pose(); if (D.cochons.includes(i)) setTimeout(son.groin, 120); }
+    apresCoup();
+  },
+  tourner: () => {
+    if (!choisie || gagne) return;
+    const n = ROTS[choisie].length, p = poses[choisie];
+    // on tourne en gardant la maison au même endroit (autour de sa première case)
+    const ancre = p ? cases(choisie, p)[0] : null, rot = p ? (p.rot + 1) % n : 0;
+    if (p) { poserSur(choisie, ancre, rot); son.tourne(); apresCoup(); }
+    else { rotReserve[choisie] = ((rotReserve[choisie] || 0) + 1) % n; son.tourne(); majJeu(); } // pas encore posée : on tourne le modèle en bas
+  },
+  ranger: () => { if (choisie) { delete poses[choisie]; choisie = null; son.tourne(); majJeu(); } },
+  indice: () => {
+    if (gagne) return;
+    // on place correctement une maison qui n'est pas encore à sa place
+    const nom = Object.keys(FORMES).find(k => { const s = D.sol[k], p = poses[k]; return !p || p.rot !== s[0] || p.r0 !== s[1] || p.c0 !== s[2]; });
+    if (!nom) return;
+    // on libère la place si une autre maison gêne
+    const s = D.sol[nom], cible = cases(nom, { rot: s[0], r0: s[1], c0: s[2] });
+    Object.keys(poses).forEach(k => { if (k !== nom && cases(k, poses[k]).some(i => cible.includes(i))) delete poses[k]; });
+    poses[nom] = { rot: s[0], r0: s[1], c0: s[2] }; choisie = null; indices++;
+    alerte(`💡 La maison de ${NOMS[nom].toLowerCase()} va ici !`); son.pose(); apresCoup();
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; audio(); const f = actions[b.dataset.a]; if (f) f(b); });
+$('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer(); });
+accueil();
+/*TEST*/
+}
+</script>
+</body>
+</html>

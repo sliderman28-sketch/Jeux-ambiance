@@ -130,7 +130,7 @@ h1,h2,h3{font-family:'Cinzel',serif;font-weight:900}
 .titre{display:grid;justify-items:center;gap:8px;padding-top:3vh}
 .titre h1{font-size:44px;color:var(--or);text-shadow:0 3px 0 rgba(0,0,0,.35);text-align:center;line-height:1}
 .eventail{position:relative;height:140px;width:240px}
-.eventail .carte{position:absolute;left:50%;bottom:0;transform-origin:50% 120%}
+.eventail .carte,.eventail .carte.lx{position:absolute;left:50%;bottom:0;transform-origin:50% 120%}
 /* les cartes */
 .carte{width:58px;aspect-ratio:.68;background:linear-gradient(160deg,#fff,#f1ede4);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.15);color:#1b1b1b;position:relative;display:block;flex:none}
 .carte.rouge{color:#c8102e}
@@ -224,6 +224,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;back
 .main .carte{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/collection.css?v=1">
 </head>
 <body>
 <div class="bandeau" id="bandeau"></div>

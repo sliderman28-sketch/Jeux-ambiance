@@ -1,0 +1,71 @@
+/* =====================================================================
+   STYLE « COLLECTION DE TABLE » — commun à tous les jeux
+   L'esprit : un coffret de jeux de luxe. Bleu nuit, filets dorés,
+   titres gravés à l'ancienne (police Cinzel), boutons en métal doré.
+   Ce fichier est chargé en dernier : il passe par-dessus le style
+   de chaque jeu, mais chaque jeu garde son décor (feutre, bois…).
+   ===================================================================== */
+
+/* Les couleurs de la collection, rangées dans des « variables »
+   pour pouvoir les réutiliser partout */
+:root{
+  --or-clair:#f4e2a8;   /* reflet de l'or */
+  --or:#c9a85a;         /* or principal des filets */
+  --or-fonce:#8f6a26;   /* or dans l'ombre */
+  --nuit:#0f1d36;       /* bleu nuit */
+  --nuit-clair:#1d3560;
+}
+
+/* ----- Les grands titres : lettres gravées dorées ----- */
+h1{
+  font-family:Cinzel,'Playfair Display',Georgia,serif!important;
+  font-weight:700!important;letter-spacing:.04em;
+  background:linear-gradient(180deg,#fbeec2 0%,#e2bf6e 42%,#a9802f 72%,#efd592 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(233,207,138,.18));
+  text-shadow:none!important;position:relative;z-index:2;
+}
+/* les sous-titres en petites capitales dorées */
+h2,h3{font-family:Cinzel,'Playfair Display',Georgia,serif;letter-spacing:.03em}
+
+/* ----- Les boutons principaux : métal doré poli ----- */
+.btn{
+  background:linear-gradient(180deg,#fbe9b0 0%,#e4c172 38%,#c09443 62%,#e9cd85 100%);
+  color:#24190a;border:1px solid #f6e3a6;
+  box-shadow:0 3px 0 #6e4f18,0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(110,79,24,.35);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.03em;
+}
+/* les boutons « sombres » : bleu nuit cerclé d'or, comme « JOUER » */
+.btn.sombre,.btn.sec{
+  background:linear-gradient(180deg,var(--nuit-clair),var(--nuit));
+  color:var(--or-clair);border:1px solid var(--or);text-shadow:none;
+  box-shadow:0 3px 0 #050b16,0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12),0 0 12px rgba(233,207,138,.15);
+}
+/* les boutons de couleur (vert, rouge…) gardent leur couleur mais reçoivent un filet doré */
+.btn.vert,.btn.rouge,.btn.rose,.btn.blanc,.btn.clair,.btn.creme{border:1px solid rgba(244,226,168,.75);text-shadow:none}
+
+/* ----- Les panneaux : un cadre doré fin et double, comme les cartes de la collection ----- */
+.bloc{
+  border:1px solid rgba(201,168,90,.6)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 0 0 4px rgba(8,14,28,.25),inset 0 0 0 5px rgba(201,168,90,.25),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+/* les fenêtres (règles, réglages…) : bleu nuit encadré d'or */
+.fen{
+  background:linear-gradient(170deg,#1b3058,#0e1b33 70%)!important;color:#f1ead6!important;
+  border:1px solid var(--or)!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 5px rgba(8,14,28,.45),inset 0 0 0 6px rgba(201,168,90,.35)!important;
+}
+/* les petits boutons ronds du haut (fermer, aide…) : médaillons cerclés d'or */
+.rond{
+  background:radial-gradient(circle at 35% 30%,#29467a,#0f1d36 75%)!important;color:var(--or-clair)!important;
+  border:1px solid var(--or)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.15)!important;
+}
+/* les champs de saisie : filet doré quand on écrit */
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)!important;box-shadow:0 0 0 3px rgba(201,168,90,.25)}
+
+/* un ornement doré qu'on peut glisser sous un titre : <i class="orne"></i> */
+.orne{display:block;height:14px;margin:4px auto;width:min(240px,70%);
+  background:linear-gradient(90deg,transparent,var(--or) 20%,var(--or) 42%,transparent 42% 58%,var(--or) 58%,var(--or) 80%,transparent) center/100% 1px no-repeat;position:relative}
+.orne::after{content:"◆";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:var(--or);font-size:11px}

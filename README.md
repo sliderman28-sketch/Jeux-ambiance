@@ -3,6 +3,13 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Coupe le bon fil (`bon-fil/`)
+
+Le jeu de déminage de Yonel : 7 sortes de modules, 7 bombes de campagne et une bombe libre. Images d'origine non retouchées, mots du jeu en français.
+- Chacun son téléphone (2 à 8) : un démineur voit la bombe, les autres n'ont que le manuel, le chrono et les erreurs. QR code dans la même pièce, lien à distance (la voix passe par un appel à côté, une petite radio écrite est incluse).
+- La bombe vit sur le téléphone du démineur et n'est jamais envoyée aux experts ; elle est retrouvée si la page est rechargée.
+- Sur un seul téléphone : experte Vera, manuel libre ou duo.
+
 ## Piment Pile (`piment-pile/`)
 
 Le jeu de plis de Yonel : on parie son nombre de plis, chaque pli d'écart coûte un piment. 22 missions, 5 décors, de 2 à 8 joueurs.

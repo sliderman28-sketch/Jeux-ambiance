@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Coupe le bon fil</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--red:#ff2a1e;--amber:#ffb02e;--green:#37e05a;--ink:#f2ead9;--mut:#b8ab90;--panel:rgba(16,14,11,.88)}
+html,body{margin:0;padding:0;background:#0a0908;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,4,3,.55),rgba(5,4,3,.82)),url(images/fond.webp) center/cover no-repeat}
+body{background:none;min-height:100dvh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;min-height:42px}
+button:active{transform:translateY(1px)}
+.hidden{display:none!important}
+/* ---------- MENU ---------- */
+#menu{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+.hero{text-align:center;padding:26px 10px 8px;text-shadow:0 3px 18px #000}
+.hero .kick{letter-spacing:.35em;font-size:12px;color:var(--amber);text-transform:uppercase;font-family:Arial,sans-serif}
+.hero h1{font-size:clamp(34px,8vw,62px);margin:10px 0 4px;line-height:1.02;font-weight:900;text-transform:uppercase}
+.hero h1 .amp{color:var(--red)}
+.hero p{color:#e8dcc2;font-size:clamp(15px,3.6vw,19px);font-style:italic;margin:8px auto;max-width:560px}
+.card{background:var(--panel);border:1px solid #4a3d28;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 18px 50px rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+.card h2{margin:0 0 12px;font-size:19px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);font-family:Arial,sans-serif}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.modes{grid-template-columns:1fr}}
+.mode{border:2px solid #55462c;background:linear-gradient(180deg,#262017,#171310);color:var(--ink);border-radius:14px;padding:14px;text-align:left;font-size:15px;line-height:1.35}
+.mode b{display:block;font-size:17px;margin-bottom:5px;color:#fff}
+.mode.sel{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,176,46,.35),0 10px 24px rgba(0,0,0,.6)}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.level{border:1px solid #55462c;background:linear-gradient(180deg,#2b2317,#191410);color:var(--ink);border-radius:12px;padding:12px;text-align:left;font-size:14px;line-height:1.4}
+.level b{display:block;font-size:16px;color:#fff}
+.level:hover,.mode:hover{border-color:var(--amber)}
+.level .done{color:var(--green);font-weight:bold}
+.custom{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end}
+@media(max-width:640px){.custom{grid-template-columns:1fr 1fr}}
+.custom label{font-size:13px;color:var(--mut);font-family:Arial,sans-serif;display:block}
+.custom select{width:100%;margin-top:6px;min-height:44px;font-size:17px;background:#221c13;color:var(--ink);border:1px solid #55462c;border-radius:10px;padding:8px}
+.bigbtn{background:linear-gradient(180deg,#c81e12,#7d0f08);color:#fff;border:1px solid #ff7a6a;border-radius:12px;font-size:18px;font-weight:bold;padding:12px 22px;letter-spacing:.04em;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.ghostbtn{background:#262017;color:var(--ink);border:1px solid #55462c;border-radius:12px;font-size:16px;padding:10px 18px}
+.menufoot{text-align:center;color:var(--mut);font-size:14px;font-style:italic}
+/* ---------- GAME ---------- */
+#game{display:flex;flex-direction:column;height:100dvh;max-width:1180px;margin:0 auto}
+#topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(180deg,rgba(20,16,11,.96),rgba(12,10,8,.92));border-bottom:2px solid #4a3d28;flex-wrap:wrap}
+#timerBox{background:#050505;border:2px solid #3a3a3a;border-radius:10px;padding:2px 14px 4px;box-shadow:inset 0 0 24px #000}
+#timer{font-family:'Courier New',monospace;font-weight:bold;font-size:clamp(34px,9vw,52px);color:var(--red);letter-spacing:.06em;text-shadow:0 0 14px rgba(255,42,30,.85);line-height:1}
+#timer.low{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#strikes{font-size:26px;letter-spacing:.15em;color:#3d362b;font-weight:bold}
+#strikes .on{color:var(--red);text-shadow:0 0 12px rgba(255,42,30,.9)}
+#bombInfo{font-family:Arial,sans-serif;font-size:13px;color:#e8dcc2;line-height:1.5;flex:1;min-width:170px}
+#bombInfo .serial{font-family:'Courier New',monospace;font-weight:bold;font-size:17px;background:#e8e2d2;color:#141210;border-radius:4px;padding:1px 8px;letter-spacing:.12em}
+.ind{display:inline-block;border:1px solid #6b5a3a;border-radius:5px;padding:0 6px;margin:1px 2px;background:#1c1710;font-weight:bold}
+.ind .led{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a352c;margin-right:5px;vertical-align:1px}
+.ind.lit .led{background:#ffd23e;box-shadow:0 0 9px #ffd23e}
+.batt{display:inline-block;width:22px;height:11px;border:2px solid #9a8a68;border-radius:3px;vertical-align:-1px;margin:0 2px;position:relative;background:linear-gradient(90deg,#d8a03a 75%,#4a4030 75%)}
+.batt:after{content:'';position:absolute;right:-6px;top:2px;width:3px;height:4px;background:#9a8a68}
+.topbtn{background:#262017;color:var(--ink);border:1px solid #55462c;border-radius:10px;padding:8px 13px;font-size:15px}
+#layout{flex:1;display:flex;min-height:0}
+#main{flex:1;overflow-y:auto;padding:14px;min-width:0}
+#bombGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:760px;margin:0 auto}
+@media(min-width:900px){#bombGrid{grid-template-columns:repeat(3,1fr)}}
+.module{position:relative;border:2px solid #57492e;border-radius:14px;min-height:158px;padding:26px 10px 12px;color:var(--ink);text-align:center;overflow:hidden;
+ background:linear-gradient(rgba(10,9,8,.45),rgba(10,9,8,.68)),url(images/plaque.webp) center/cover;box-shadow:0 14px 34px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18)}
+.module:before,.module:after{content:'';position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8e8e8,#6a6a6a 55%,#222);box-shadow:inset 0 0 3px #000}
+.module:before{top:7px;left:7px}.module:after{top:7px;right:7px}
+.module .mname{position:absolute;top:6px;left:0;right:0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#d8c9a3}
+.module .mled{position:absolute;top:24px;right:12px;width:14px;height:14px;border-radius:50%;background:#2c2c2c;border:1px solid #000;z-index:2}
+.module.solved .mled{background:var(--green);box-shadow:0 0 14px var(--green)}
+.module.solved{border-color:#2e7d3e}
+.module .solvedTag{position:absolute;inset:auto 0 8px 0;color:var(--green);font-weight:bold;letter-spacing:.2em;font-family:Arial,sans-serif;font-size:13px;text-shadow:0 2px 8px #000}
+.mini{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:104px;gap:5px}
+.mini .wirebar{width:78%;height:11px;border-radius:6px;box-shadow:inset 0 3px 4px rgba(255,255,255,.55),inset 0 -4px 5px rgba(0,0,0,.55),0 3px 6px rgba(0,0,0,.6)}
+.mini .bigbtnCirc{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;box-shadow:0 8px 18px rgba(0,0,0,.7),inset 0 6px 12px rgba(255,255,255,.45),inset 0 -10px 16px rgba(0,0,0,.5)}
+.mini .symgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mini .symgrid span{width:46px;height:46px;background:linear-gradient(180deg,#3d382f,#211d17);border:1px solid #6b5a3a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.mini .simonmini{display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:rotate(0deg)}
+.mini .simonmini span{width:44px;height:44px;border-radius:10px;box-shadow:inset 0 5px 9px rgba(255,255,255,.4),inset 0 -8px 12px rgba(0,0,0,.5)}
+.mini .disp{font-family:'Courier New',monospace;font-size:40px;font-weight:bold;color:#7dff8a;background:#04140a;border:2px solid #1d3a24;border-radius:8px;padding:0 22px;text-shadow:0 0 12px rgba(80,255,120,.8)}
+.mini .pwletters{font-family:'Courier New',monospace;font-size:30px;letter-spacing:.18em;background:#101418;border:2px solid #33404c;border-radius:8px;padding:4px 12px;color:#bfe3ff}
+.mini .morselight{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5a5a,#1c1c1c 70%);border:3px solid #444}
+.mini .freq{font-family:'Courier New',monospace;font-size:22px;color:#ffd23e;background:#140f04;border:1px solid #4a3a10;border-radius:6px;padding:2px 10px}
+#zoomWrap{max-width:640px;margin:0 auto}
+#backBtn{margin-bottom:12px}
+.zoomPlate{position:relative;border:2px solid #57492e;border-radius:18px;padding:38px 16px 22px;overflow:hidden;
+ background:linear-gradient(rgba(10,9,8,.42),rgba(10,9,8,.66)),url(images/plaque.webp) center/cover;box-shadow:0 20px 50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.18)}
+.zoomPlate .mname{position:absolute;top:10px;left:0;right:0;text-align:center;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#d8c9a3}
+.zoomPlate .mled{position:absolute;top:34px;right:14px;width:17px;height:17px;border-radius:50%;background:#2c2c2c;border:1px solid #000}
+.zoomPlate.solved .mled{background:var(--green);box-shadow:0 0 16px var(--green)}
+.screw{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0f0f0,#6a6a6a 55%,#1c1c1c);box-shadow:inset 0 0 4px #000}
+.screw.tl{top:9px;left:9px}.screw.tr{top:9px;right:9px}.screw.bl{bottom:9px;left:9px}.screw.br{bottom:9px;right:9px}
+.wireRow{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:none;padding:7px 4px;color:var(--ink)}
+.wireRow .num{font-family:Arial,sans-serif;font-weight:bold;width:26px;color:#d8c9a3}
+.wireRow .cable{flex:1;height:26px;border-radius:13px;position:relative;box-shadow:inset 0 7px 8px rgba(255,255,255,.5),inset 0 -9px 10px rgba(0,0,0,.55),0 5px 10px rgba(0,0,0,.65)}
+.wireRow.cut .cable{opacity:.45}
+.wireRow.cut .cable:after{content:'✂ coupé';position:absolute;right:12px;top:2px;font-size:14px;color:#fff;text-shadow:0 1px 4px #000;font-family:Arial,sans-serif}
+.wireRow .conn{width:20px;height:34px;background:linear-gradient(90deg,#8a8a8a,#d9d9d9,#5c5c5c);border-radius:4px;box-shadow:0 3px 7px rgba(0,0,0,.6)}
+.bigButtonWrap{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 0}
+#bigButton{width:min(220px,58vw);height:min(220px,58vw);border-radius:50%;border:6px solid rgba(0,0,0,.45);font-family:Arial,sans-serif;font-weight:bold;font-size:clamp(20px,6vw,30px);letter-spacing:.08em;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.7);touch-action:none;user-select:none;-webkit-user-select:none;
+ box-shadow:0 18px 36px rgba(0,0,0,.8),inset 0 14px 26px rgba(255,255,255,.5),inset 0 -24px 34px rgba(0,0,0,.55)}
+#bigButton.pressed{transform:scale(.96);filter:brightness(.82)}
+#strip{width:26px;height:190px;border-radius:8px;background:#222;border:2px solid #000;box-shadow:inset 0 0 14px #000}
+.symZoom{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:380px;margin:8px auto}
+.symKey{height:118px;font-size:58px;background:linear-gradient(180deg,#454034,#241f18);border:2px solid #6b5a3a;border-radius:14px;color:#f5edd8;box-shadow:0 10px 22px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.25)}
+.symKey.pressedOk{background:linear-gradient(180deg,#2e7d3e,#17451f);border-color:var(--green)}
+.simonZoom{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:400px;margin:8px auto}
+.simonPad{height:128px;border-radius:20px;border:3px solid rgba(0,0,0,.5);box-shadow:0 12px 26px rgba(0,0,0,.75),inset 0 10px 18px rgba(255,255,255,.35),inset 0 -16px 24px rgba(0,0,0,.5);opacity:.55;transition:opacity .12s,filter .12s}
+.simonPad.flash{opacity:1;filter:brightness(1.75)}
+.memDisp{text-align:center;font-family:'Courier New',monospace;font-size:86px;font-weight:bold;color:#7dff8a;background:#04140a;border:3px solid #1d3a24;border-radius:14px;margin:6px auto 16px;max-width:300px;text-shadow:0 0 18px rgba(80,255,120,.85);line-height:1.15}
+.memBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.memBtn{height:84px;font-size:40px;font-weight:bold;background:linear-gradient(180deg,#454034,#241f18);border:2px solid #6b5a3a;border-radius:12px;color:#f5edd8;box-shadow:0 8px 18px rgba(0,0,0,.7)}
+.stageDots{text-align:center;font-size:20px;letter-spacing:.3em;color:#55462c;margin-top:12px}
+.stageDots .on{color:var(--green);text-shadow:0 0 9px var(--green)}
+.pwGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:460px;margin:0 auto}
+.pwCol{text-align:center}
+.pwArrow{width:100%;background:#262017;color:var(--amber);border:1px solid #55462c;border-radius:9px;font-size:20px}
+.pwLetter{font-family:'Courier New',monospace;font-size:clamp(30px,9vw,46px);font-weight:bold;background:#101418;border:2px solid #33404c;border-radius:10px;color:#bfe3ff;padding:8px 0;margin:6px 0;text-shadow:0 0 12px rgba(120,200,255,.7)}
+.submitBtn{display:block;margin:18px auto 4px}
+.morseLight{width:96px;height:96px;border-radius:50%;margin:10px auto;background:radial-gradient(circle at 38% 32%,#666,#1a1a1a 72%);border:5px solid #4a4a4a;box-shadow:0 12px 28px rgba(0,0,0,.8)}
+.morseLight.on{background:radial-gradient(circle at 42% 38%,#fff6c8,#ffd23e 45%,#b97e06 80%);box-shadow:0 0 55px 18px rgba(255,210,62,.55)}
+.freqBox{text-align:center;font-family:'Courier New',monospace;font-size:40px;color:#ffd23e;background:#140f04;border:2px solid #4a3a10;border-radius:12px;max-width:320px;margin:14px auto;padding:4px;text-shadow:0 0 14px rgba(255,210,62,.7)}
+.freqBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hintline{text-align:center;color:var(--mut);font-style:italic;margin-top:12px;font-size:15px}
+/* ---------- RADIO ---------- */
+#radio{width:370px;border-left:2px solid #4a3d28;background:linear-gradient(180deg,rgba(22,18,13,.97),rgba(12,10,8,.97));display:flex;flex-direction:column;min-height:0}
+#radioHead{display:flex;gap:11px;align-items:center;padding:10px 12px;border-bottom:1px solid #4a3d28}
+#radioHead img{width:58px;height:58px;object-fit:cover;object-position:top;border-radius:50%;border:2px solid var(--amber)}
+#radioHead b{font-size:17px;display:block}
+#radioHead span{font-size:13px;color:var(--mut);font-style:italic}
+#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:60px}
+.msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:16px;line-height:1.4;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+.msg.expert{background:#2c2416;border:1px solid #55462c;border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:#17301f;border:1px solid #2e7d3e;border-bottom-right-radius:4px;align-self:flex-end}
+.msg.sys{background:#3a0f0b;border:1px solid #a1261a;align-self:center;text-align:center;font-weight:bold}
+.msg .instr{font-size:19px;font-weight:bold;color:#ffd98a}
+#quick{padding:10px 12px;border-top:1px solid #4a3d28;max-height:46%;overflow-y:auto}
+#quick .qtitle{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.qbtns{display:flex;flex-wrap:wrap;gap:8px}
+.qbtn{background:linear-gradient(180deg,#38301f,#221c12);color:var(--ink);border:1.5px solid #6b5a3a;border-radius:11px;padding:9px 14px;font-size:16px}
+.qbtn:hover{border-color:var(--amber)}
+.qbtn .dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.6)}
+.qbtn.symQ{font-size:27px;padding:6px 11px;line-height:1.15}
+.qbtn.symQ small{display:block;font-size:10px;color:var(--mut);font-family:Arial,sans-serif}
+.qbtn.alphaQ{width:46px;padding:9px 0;text-align:center;font-family:'Courier New',monospace;font-weight:bold}
+.qbtn.selQ{border-color:var(--green);background:#17301f}
+#quick.builder .qbtns>.qbtn:first-child{position:sticky;top:-8px;z-index:3;background:linear-gradient(180deg,#7d5a10,#4a3608);border-color:var(--amber);font-weight:bold}
+#builderLine{font-family:'Courier New',monospace;font-size:19px;background:#0d0b09;border:1px dashed #6b5a3a;border-radius:10px;padding:9px 12px;margin-bottom:9px;min-height:46px;word-break:break-all}
+#chatForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #4a3d28}
+#chatInput{flex:1;min-height:44px;font-size:16px;background:#0d0b09;color:var(--ink);border:1px solid #55462c;border-radius:11px;padding:8px 12px;min-width:0}
+@media(max-width:820px){
+ #layout{flex-direction:column}
+ #main{flex:1}
+ #radio{width:100%;border-left:none;border-top:2px solid #4a3d28;height:46dvh;flex:none}
+ #radioHead{padding:6px 12px}
+ #radioHead img{width:38px;height:38px}
+ #radioHead span{display:none}
+ #quick{max-height:64%;padding:8px 12px}
+ #builderLine{font-size:16px;padding:7px 10px;margin-bottom:7px;min-height:40px}
+ .qbtn{padding:8px 12px;font-size:15px}
+ #topbar{padding:6px 10px;gap:7px}
+ #timer{font-size:36px}
+ #bombInfo{font-size:12px;line-height:1.45}
+ .msg{font-size:15px;padding:8px 11px}
+ .simonPad{height:70px}
+ .symKey{height:86px;font-size:44px}
+ #bigButton{width:168px;height:168px}
+ #strip{height:150px}
+ .memDisp{font-size:60px}
+ .memBtn{height:66px;font-size:32px}
+ .zoomPlate{padding:34px 12px 14px}
+ .hintline{margin-top:8px;font-size:14px}
+ .morseLight{width:84px;height:84px}
+ .freqBox{font-size:30px;padding:6px}
+}
+/* ---------- MANUAL / END ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(4,3,2,.9);overflow-y:auto;padding:18px 12px 60px}
+.manualBar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;justify-content:center;background:rgba(10,8,6,.92);padding:10px;border-radius:14px;margin-bottom:12px}
+#manualClock{font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:800;color:#ff2a1a;text-shadow:0 0 14px rgba(255,40,20,.8)}
+#manualStrikes{color:#ff2a1a;font-size:24px;font-weight:800}
+.manualPaper{max-width:760px;margin:0 auto;background:linear-gradient(180deg,#f4ecd8,#e7dcc0);color:#241d12;border-radius:8px;padding:26px 22px;box-shadow:0 30px 80px #000;font-size:16px;line-height:1.5}
+.manualPaper h2{font-size:26px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.manualPaper h3{margin:24px 0 8px;font-size:19px;border-bottom:2px solid #8a7648;padding-bottom:4px}
+.manualPaper table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px}
+.manualPaper td,.manualPaper th{border:1px solid #a08c5c;padding:5px 8px;text-align:left}
+.manualPaper .symCols{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center}
+.manualPaper .symCols div{border:1px solid #a08c5c;border-radius:6px;padding:6px 2px;font-size:24px;line-height:1.5;background:#fff8e6}
+.manualPaper .words{font-family:'Courier New',monospace;font-size:15px;line-height:1.9}
+#endOverlay{display:flex;align-items:center;justify-content:center;text-align:center;padding:0;overflow:hidden}
+#endOverlay img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#endCard{position:relative;z-index:2;background:rgba(8,6,4,.82);border:1px solid #6b5a3a;border-radius:20px;padding:30px 26px;margin:16px;max-width:560px;box-shadow:0 30px 80px #000}
+#endCard h2{font-size:clamp(32px,9vw,54px);margin:0 0 10px;text-transform:uppercase;line-height:1.05}
+#endCard p{font-size:18px;color:#e8dcc2}
+#strikeFlash{position:fixed;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 120px 40px rgba(255,30,10,.85);opacity:0;transition:opacity .15s}
+/* ---------- chacun son téléphone ---------- */
+.modes{grid-template-columns:repeat(2,1fr)}
+@media(max-width:640px){.modes{grid-template-columns:1fr}}
+.net-lab{display:block;font-family:Arial,sans-serif;font-size:13px;color:var(--mut);margin:14px 0 6px}
+.net-in{width:100%;min-width:0;min-height:50px;font-family:inherit;font-size:17px;background:#0d0b09;color:var(--ink);border:1px solid #6b5a3a;border-radius:12px;padding:10px 14px}
+.net-row{display:flex;gap:8px}.net-row>*{flex:1 1 0}.net-row>.bigbtn{flex:none;font-size:16px;padding:10px 16px}
+.net-codein{text-align:center;text-transform:uppercase;letter-spacing:.2em;font-family:'Courier New',monospace;font-weight:bold}
+.net-large{display:block;width:100%;margin-top:14px}
+.net-code{text-align:center;font-family:'Courier New',monospace;font-weight:bold;font-size:52px;letter-spacing:.16em;margin:10px 0 0 .16em;color:var(--red);text-shadow:0 0 16px rgba(255,42,30,.7);line-height:1.1}
+.net-code small{font-size:13px;letter-spacing:0;color:var(--mut)}
+.net-qr{width:min(230px,64vw);margin:6px auto 0;background:#fff;border-radius:16px;padding:10px;box-shadow:0 0 0 3px var(--amber),0 14px 34px rgba(0,0,0,.7)}
+.net-qr svg{display:block;width:100%;height:auto}
+.net-p{text-align:center;color:#e8dcc2;font-size:15px;line-height:1.5;margin:12px 0}
+.net-j{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;border:1px solid #55462c;border-radius:12px;background:rgba(38,32,23,.7)}
+.net-j.dem{border-color:var(--red);box-shadow:0 0 14px rgba(255,42,30,.3)}
+.net-j .role{font-size:26px}.net-j>div{flex:1;min-width:0}.net-j b{display:block;font-size:17px}.net-j small{color:var(--mut);font-family:Arial,sans-serif;font-size:12.5px}
+.net-x{font-size:13px;padding:6px 10px}.net-x.croix{min-width:42px}
+.net-lien{display:block;width:100%;margin-top:12px;padding:10px;background:none;border:0;color:var(--ink);font-size:15px;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.netinfo{text-align:center;color:var(--amber);font-weight:bold;margin-top:10px}.netinfo:empty{display:none}
+.boite{max-width:460px;margin:8vh auto 0;background:#17120c}
+#chatNet{display:flex;flex-direction:column;gap:8px;max-height:34dvh;overflow-y:auto;margin-bottom:10px}
+#phrases{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#bulle{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:80;max-width:92vw;background:#17301f;border:2px solid var(--green);color:#fff;border-radius:14px;padding:11px 18px;font-size:17px;font-weight:bold;box-shadow:0 14px 40px #000;opacity:0;pointer-events:none;transition:all .25s}
+#bulle.show{opacity:1;transform:translate(-50%,0)}
+/* le manuel : barre du haut avec chrono et raccourcis */
+.manualBar{display:block;max-width:760px;margin:0 auto 12px;top:-18px;padding-top:max(14px,env(safe-area-inset-top,0px));background:#0d0b08;border:1px solid #4a3d28;box-shadow:0 10px 24px rgba(0,0,0,.7)}
+.alphabet{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;font-family:'Courier New',monospace;font-size:16px;margin-top:12px}.alphabet b{display:inline-block;width:20px}
+#bulle.alerte{background:#3a0f0b;border-color:var(--red)}
+.barLigne{display:flex;align-items:center;gap:12px}.barLigne .espace{flex:1}
+#manualStrikes{letter-spacing:.1em;white-space:nowrap}#manualFaits{font-family:Arial,sans-serif;font-weight:bold;color:var(--green)}
+#manualRole{font-size:14px;color:#e8dcc2;margin-top:4px}#manualRole b{color:var(--amber)}
+#manualPerdu{background:#3a0f0b;border:1px solid #a1261a;border-radius:10px;padding:7px 10px;margin-top:6px;font-size:14px}
+#raccourcis{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+#raccourcis button{background:#262017;color:var(--ink);border:1px solid #55462c;border-radius:9px;font-size:18px;padding:4px 0;line-height:1.15;min-width:0}
+#raccourcis small{display:block;font-family:Arial,sans-serif;font-size:9.5px;color:#e8dcc2}
+#carnet{width:100%;font:16px 'Courier New',monospace;background:#fff8e6;color:#241d12;border:1px solid #a08c5c;border-radius:6px;padding:8px}
+.manualPaper .symCols div{font-size:clamp(20px,6vw,26px)}
+/* ce qui ne concerne pas l'écran en cours est caché */
+body:not(.expertNet) .manualBar .radioBtn,body:not(.expertNet) .manualBar .quitNet,body:not(.expertNet) #manualFaits,body:not(.expertNet) #manualRole{display:none}
+body.expertNet #manualClose,body.expertNet #manualCloseTop{display:none}
+body.manuelSeul #manualClock,body.manuelSeul #manualStrikes{visibility:hidden}
+.manualBar #manualCloseTop{font-size:14px;padding:8px 12px;margin-top:8px}
+.mini .bigbtnCirc{font-size:12px}
+@media(max-width:820px){#manualClock{font-size:30px}.manualPaper{padding:18px 14px}.manualPaper table{font-size:12.5px}.manualPaper td,.manualPaper th{padding:4px 5px}
+ #topbar .topbtn{padding:7px 10px;font-size:14px}}
+</style>
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+</head>
+<body>
+<div id="strikeFlash"></div>
+
+<!-- ================= MENU ================= -->
+<section id="menu">
+  <div class="hero">
+    <div class="kick">Parle… ou tout saute</div>
+    <h1>Coupe<br><span class="amp">le bon</span> fil !</h1>
+    <p>Une bombe, un chrono, des modules. Tu vois la bombe — mais pas le manuel. Décris, écoute, désamorce. Trois erreurs et… boum.</p>
+  </div>
+  <div class="card" id="modesCard">
+    <h2>1 · Qui tient le manuel ?</h2>
+    <div class="modes">
+      <button class="mode" data-mode="net"><b>📱 Chacun son téléphone</b>De 2 à 8 joueurs, dans la même pièce (QR code) ou à distance (lien). Un démineur voit la bombe, les autres ont le manuel. Parlez-vous !</button>
+      <button class="mode sel" data-mode="expert"><b>🎧 Experte IA — Vera</b>Tu es le démineur. Vera a le manuel, elle ne voit pas la bombe : décris-lui chaque module à la radio, elle te dit quoi faire. Si tu décris mal, son instruction sera fausse…</button>
+      <button class="mode" data-mode="manual"><b>📖 Manuel libre solo</b>Tu consultes le manuel français intégré pendant que le chrono tourne. Vite, mais sans faire d'erreur.</button>
+      <button class="mode" data-mode="duo"><b>👥 Duo sur un seul téléphone</b>Deux écrans à passer entre deux personnes : l'un voit la bombe, l'autre le manuel. Interdit de regarder l'écran de l'autre !</button>
+    </div>
+  </div>
+  <div class="card hidden" id="netCard"></div>
+  <div class="card choixBombe">
+    <h2>2 · Choisis ta bombe — campagne</h2>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="card choixBombe">
+    <h2>Bombe libre</h2>
+    <div class="custom">
+      <label>Modules<select id="cModules"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+      <label>Temps<select id="cTime"><option value="60">1:00</option><option value="120">2:00</option><option value="180">3:00</option><option value="300" selected>5:00</option><option value="420">7:00</option><option value="600">10:00</option></select></label>
+      <label>Erreurs avant boum<select id="cStrikes"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+    </div>
+    <p style="text-align:center;margin:16px 0 2px"><button class="bigbtn" id="customStart">💣 Armer la bombe libre</button></p>
+  </div>
+  <p style="text-align:center"><button class="ghostbtn" id="lireManuel">📖 Lire le manuel avant de jouer</button></p>
+  <p class="menufoot">Modules : Fils · Bouton · Symboles · Simon · Mémoire · Mot de passe · Morse.<br>🔊 Monte le son : le bip du chrono s'accélère après chaque erreur.<br><a class="net-lien" href="../">← Tous les jeux</a></p>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="hidden">
+  <div id="topbar">
+    <div id="timerBox"><span id="timer">5:00</span></div>
+    <div id="strikes" title="Erreurs"></div>
+    <div id="bombInfo"></div>
+    <button class="topbtn hidden" id="manualBtn">📖 Manuel</button>
+    <button class="topbtn hidden" id="duoToggle">📖 Passer au manuel</button>
+    <button class="topbtn radioBtn hidden" aria-label="Radio écrite">💬</button>
+    <button class="topbtn" id="soundBtn">🔊</button>
+    <button class="topbtn quitNet" id="quitBtn">✕ Abandonner</button>
+  </div>
+  <div id="layout">
+    <div id="main">
+      <div id="bombGrid"></div>
+      <div id="zoomWrap" class="hidden">
+        <button class="ghostbtn" id="backBtn">← Retour à la bombe</button>
+        <div id="zoomPlate"></div>
+      </div>
+    </div>
+    <aside id="radio" class="hidden">
+      <div id="radioHead">
+        <img src="images/vera.webp" alt="Vera, l'experte à la radio">
+        <div><b>Vera — experte</b><span>« Je ne vois pas la bombe. Décris-moi tout, calmement. »</span></div>
+      </div>
+      <div id="chat"></div>
+      <div id="quick"></div>
+      <form id="chatForm">
+        <input id="chatInput" autocomplete="off" placeholder="Ou tape ta réponse… (ex : rouge bleu jaune)">
+        <button class="bigbtn" type="submit" style="padding:8px 16px;font-size:16px">Radio</button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= MANUAL ================= -->
+<div id="manualOverlay" class="overlay hidden">
+  <div class="manualBar"><div class="barLigne"><span id="manualClock">5:00</span><span id="manualStrikes"></span><span id="manualFaits"></span>
+  <span class="espace"></span><button class="topbtn radioBtn">💬</button><button class="topbtn quitNet" aria-label="Quitter">✕</button></div>
+  <div id="manualRole"></div><div id="manualPerdu" class="hidden">⚠️ Plus de nouvelles du démineur… sa page est peut-être fermée.</div>
+  <div id="raccourcis"><button data-aller="man-fils">🔌<small>Fils</small></button><button data-aller="man-bouton">🔴<small>Bouton</small></button><button data-aller="man-symboles">🔣<small>Symboles</small></button><button data-aller="man-simon">🎨<small>Simon</small></button><button data-aller="man-memoire">🧠<small>Mémoire</small></button><button data-aller="man-motdepasse">🔑<small>Mot</small></button><button data-aller="man-morse">📻<small>Morse</small></button></div>
+  <button class="bigbtn" id="manualCloseTop">← Retour à la bombe</button></div>
+  <div class="manualPaper" id="manualPaper"></div>
+  <p style="text-align:center;margin-top:18px"><button class="bigbtn" id="manualClose">← Retour à la bombe (le chrono tourne !)</button></p>
+</div>
+
+<!-- ================= RADIO ÉCRITE, BULLE ET CONFIRMATION ================= -->
+<div id="bulle"></div>
+<div id="radioNet" class="overlay hidden" style="z-index:70"><div class="card boite"><h2>💬 Radio écrite</h2><div id="chatNet"></div><div id="phrases"></div>
+  <form id="radioForm" class="net-row"><input id="radioTxt" class="net-in" maxlength="160" autocomplete="off" placeholder="Écris un message…"><button class="bigbtn" type="submit">Envoyer</button></form>
+  <button class="net-lien" id="radioFermer">Fermer</button></div></div>
+<div id="quitOverlay" class="overlay hidden" style="z-index:75"><div class="card boite" style="text-align:center"><h2>Quitter la bombe ?</h2><p id="quitTxt"></p>
+  <button class="bigbtn" id="quitOui">Oui, quitter</button> <button class="ghostbtn" id="quitNon">Continuer</button></div></div>
+
+<!-- ================= END ================= -->
+<div id="endOverlay" class="overlay hidden">
+  <img class="bg" id="endBg" src="images/boum.webp" alt="">
+  <div id="endCard">
+    <h2 id="endTitle">BOUM.</h2>
+    <p id="endText"></p>
+    <p>
+      <button class="bigbtn" id="retryBtn">↻ Réessayer</button>
+      <button class="ghostbtn" id="menuBtn">Menu</button>
+      <button class="bigbtn hidden" id="nextBtn">Bombe suivante →</button>
+      <button class="ghostbtn hidden" id="swapBtn">🔁 Changer de démineur et rejouer</button>
+    </p>
+    <p id="endAttente"></p>
+  </div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ DONNÉES DU MANUEL ============ */
+const COLORS={red:{fr:'rouge',css:'linear-gradient(180deg,#ff6a5e,#c81e12 55%,#7d0f08)'},
+ blue:{fr:'bleu',css:'linear-gradient(180deg,#5ea8ff,#1450c8 55%,#0a2f7d)'},
+ yellow:{fr:'jaune',css:'linear-gradient(180deg,#ffe97a,#e8b90a 55%,#9a7604)'},
+ white:{fr:'blanc',css:'linear-gradient(180deg,#ffffff,#d8d4c8 55%,#9a968a)'},
+ black:{fr:'noir',css:'linear-gradient(180deg,#5a5a5a,#1c1c1c 55%,#000)'},
+ green:{fr:'vert',css:'linear-gradient(180deg,#6aff8a,#12a83a 55%,#07661f)'}};
+const SYMBOLS={balloon:['Ϙ','ballon'],euro:['€','euro'],copyright:['©','copyright'],six:['Ϭ','six'],pitchfork:['Ψ','fourche'],
+ at:['Ѧ','arobase'],pumpkin:['Ѭ','citrouille'],paragraph:['¶','paragraphe'],smiley:['☺','sourire'],
+ upsidedowny:['ʎ','Y inversé'],leftc:['Ͽ','C gauche'],cursive:['Ҩ','H cursif'],bt:['Ƃ','B barré'],tracks:['Җ','rails'],
+ squigglyn:['Ҋ','N ondulé'],doublek:['Ӝ','double K'],squidknife:['ϗ','calmar'],rightc:['Ͼ','C droit'],ae:['æ','æ'],
+ hollowstar:['☆','étoile creuse'],meltedthree:['Ӡ','3 fondu'],hookn:['ŋ','N crochet'],questionmark:['¿','point interrog.'],
+ dragon:['Ӿ','dragon'],nwithhat:['Ň','N chapeau'],filledstar:['★','étoile pleine'],omega:['Ω','oméga']};
+const SYM_COLS=[
+ ['balloon','at','upsidedowny','squigglyn','squidknife','hookn','leftc'],
+ ['euro','balloon','leftc','cursive','hollowstar','hookn','questionmark'],
+ ['copyright','pumpkin','cursive','doublek','meltedthree','upsidedowny','hollowstar'],
+ ['six','paragraph','bt','squidknife','doublek','questionmark','smiley'],
+ ['pitchfork','smiley','bt','rightc','paragraph','dragon','filledstar'],
+ ['six','euro','tracks','ae','pitchfork','nwithhat','omega']];
+const SIMON_MAP={ // [voyelle?][erreurs][flash] -> à appuyer
+ true:[{red:'blue',blue:'red',green:'yellow',yellow:'green'},
+       {red:'yellow',blue:'green',green:'blue',yellow:'red'},
+       {red:'green',blue:'red',green:'yellow',yellow:'blue'}],
+ false:[{red:'blue',blue:'yellow',green:'green',yellow:'red'},
+        {red:'red',blue:'blue',green:'yellow',yellow:'green'},
+        {red:'yellow',blue:'green',green:'blue',yellow:'red'}]};
+const PASSWORDS='arbre autre avant blanc bruit carte chaud chien chose corps droit ferme force forte grand heure livre monde neuve nuage outil place plage point porte rouge route salle table temps terre titre verre ville voile'.split(' ');
+const MORSE_WORDS={radio:3.505,radar:3.515,ruban:3.522,rubis:3.532,bombe:3.535,bonus:3.542,botte:3.545,brise:3.552,
+ signal:3.555,singe:3.565,sucre:3.572,furet:3.575,futur:3.582,piste:3.592,pilote:3.595,vitre:3.600};
+const MORSE_CODE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',
+ n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
+const MODULE_NAMES={wires:'Fils',button:'Bouton',symbols:'Symboles',simon:'Simon',memory:'Mémoire',password:'Mot de passe',morse:'Morse'};
+
+/* ============ RÈGLES (solveurs du manuel) ============ */
+function solveWires(w,serialOdd){const n=w.length,c=x=>w.filter(v=>v===x).length,last=w[n-1];
+ if(n===3){if(!c('red'))return 1;if(last==='white')return 2;if(c('blue')>1)return w.lastIndexOf('blue');return 2}
+ if(n===4){if(c('red')>1&&serialOdd)return w.lastIndexOf('red');if(last==='yellow'&&!c('red'))return 0;
+  if(c('blue')===1)return 0;if(c('yellow')>1)return 3;return 1}
+ if(n===5){if(last==='black'&&serialOdd)return 3;if(c('red')===1&&c('yellow')>1)return 0;if(!c('black'))return 1;return 0}
+ if(!c('yellow')&&serialOdd)return 2;if(c('yellow')===1&&c('white')>1)return 3;if(!c('red'))return 5;return 3}
+function solveButton(color,label,batteries,carLit,frkLit){
+ if(color==='blue'&&label==='Annuler')return 'hold';
+ if(batteries>1&&label==='Exploser')return 'tap';
+ if(color==='white'&&carLit)return 'hold';
+ if(batteries>2&&frkLit)return 'tap';
+ if(color==='yellow')return 'hold';
+ if(color==='red'&&label==='Tenir')return 'tap';
+ return 'hold'}
+function stripDigit(strip){return strip==='blue'?'4':strip==='yellow'?'5':'1'}
+function solveSymbols(syms){for(const col of SYM_COLS)if(syms.every(s=>col.includes(s)))
+ return [...syms].sort((a,b)=>col.indexOf(a)-col.indexOf(b));return null}
+function memoryTarget(stage,display,history){ // history: [{pos,label}] étapes réussies
+ const P=p=>({pos:p}),L=l=>({label:l});
+ const table=[null,
+  [P(2),P(2),P(3),P(4)],
+  [L(4),P(history[0]&&history[0].pos),P(1),P(history[0]&&history[0].pos)],
+  [L(history[1]&&history[1].label),L(history[0]&&history[0].label),P(3),L(4)],
+  [P(history[0]&&history[0].pos),P(1),P(history[1]&&history[1].pos),P(history[1]&&history[1].pos)],
+  [L(history[0]&&history[0].label),L(history[1]&&history[1].label),L(history[3]&&history[3].label),L(history[2]&&history[2].label)]];
+ return table[stage][display-1]}
+
+/* ============ AUDIO ============ */
+let AC=null,soundOn=true;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(freq,dur,type,vol,when){if(!soundOn)return;const ac=audio();if(!ac)return;
+ const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(vol||.12,t);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
+function noiseBurst(dur,vol,low){if(!soundOn)return;const ac=audio();if(!ac)return;
+ const len=ac.sampleRate*dur,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();
+ f.type='lowpass';f.frequency.value=low||900;const g=ac.createGain();g.gain.value=vol||.5;
+ src.connect(f).connect(g).connect(ac.destination);src.start()}
+const sfx={beep:()=>tone(1180,.07,'square',.045),click:()=>tone(2400,.04,'square',.05),
+ cut:()=>{noiseBurst(.12,.25,3200);tone(700,.1,'sawtooth',.06)},
+ ok:()=>{tone(880,.14,'sine',.12);tone(1318,.22,'sine',.12,.12)},
+ strike:()=>{tone(196,.45,'sawtooth',.2);tone(185,.45,'sawtooth',.2,.02);noiseBurst(.3,.2,700)},
+ boom:()=>{noiseBurst(2.2,.9,420);tone(48,2,'sine',.5)},
+ radio:()=>{noiseBurst(.09,.08,2600);tone(1560,.06,'square',.04,.09)},
+ simon:c=>tone({red:415,blue:310,green:252,yellow:209}[c],.32,'sine',.14)};
+
+/* ============ ÉTAT ============ */
+const LEVELS=[
+ {name:'1 · Première bombe',types:['wires','button','symbols'],time:300,strikes:3},
+ {name:'2 · Ça se corse',types:['wires','simon','password'],time:300,strikes:3},
+ {name:'3 · Mémoire courte',types:['button','memory','symbols','wires'],time:300,strikes:3},
+ {name:'4 · Signaux',types:['morse','simon','memory','wires','password'],time:360,strikes:3},
+ {name:'5 · Sans trembler',types:['wires','button','symbols','simon','memory','password'],time:360,strikes:3},
+ {name:'6 · La mallette pleine',types:['wires','button','symbols','simon','memory','password','morse','wires'],time:420,strikes:3},
+ {name:'7 · Deux erreurs, pas trois',types:['button','morse','memory','simon','symbols','password','wires','button','memory'],time:420,strikes:2}];
+let mode='expert',G=null,doneLevels={},derniere=null; // derniere = réglages de la dernière bombe lancée
+const IMG_BOUM='images/boum.webp',IMG_GAGNE='images/vera.webp';
+const IND_LABELS=['CAR','FRK','SND','CLR','IND','FRQ','SIG','NSA','MSA','TRN','BOB'];
+const PORTS=['Parallèle','PS/2','RJ-45','RCA stéréo','DVI-D','Série'];
+
+function genSerial(){const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';let s='';
+ for(let i=0;i<5;i++)s+=L[rnd(36)];return s+rnd(10)}
+function genModule(type,id){
+ const m={id,type,solved:false,expert:{}};
+ if(type==='wires'){const n=3+rnd(4);m.wires=Array.from({length:n},()=>pick(['red','blue','yellow','white','black']));m.cut=m.wires.map(()=>false)}
+ if(type==='button'){m.color=pick(['red','blue','yellow','white']);m.label=pick(['Annuler','Exploser','Tenir','Appuyer']);
+  m.strip=pick(['blue','yellow','white','red','green'])}
+ if(type==='symbols'){const col=pick(SYM_COLS);m.syms=shuffle(shuffle(col).slice(0,4));m.pressed=[]}
+ if(type==='simon'){m.seq=Array.from({length:4},()=>pick(['red','blue','green','yellow']));m.stage=1;m.input=[];m.playing=false}
+ if(type==='memory'){m.stage=1;m.history=[];newMemoryStage(m)}
+ if(type==='password')do{m.word=pick(PASSWORDS);m.cols=[...m.word].map(ch=>{const set=new Set([ch]);
+   while(set.size<6)set.add('abcdefghijklmnopqrstuvwxyz'[rnd(26)]);return shuffle([...set])});
+  m.pos=m.cols.map(c=>rnd(6))}while(PASSWORDS.filter(w=>[...w].every((ch,i)=>m.cols[i].includes(ch))).length>1)
+ if(type==='morse'){m.word=pick(Object.keys(MORSE_WORDS));m.freqs=Object.values(MORSE_WORDS).sort((a,b)=>a-b);
+  m.freqIdx=rnd(m.freqs.length)}
+ return m}
+function newMemoryStage(m){m.display=1+rnd(4);m.labels=shuffle([1,2,3,4])}
+
+/* Lance une bombe : pour tout le monde si on est l'hôte d'une partie, sinon sur ce téléphone */
+function lancer(types,time,strikes,levelIdx){
+ audio();
+ if(mode==='net'){if(NET.hote)lancerNet(types,time,strikes,levelIdx);return}
+ startBomb(types,time,strikes,levelIdx)}
+function startBomb(types,time,strikes,levelIdx){
+ audio();derniere=[types,time,strikes,levelIdx];if(G)clearInterval(G.tick);
+ const serial=genSerial();
+ G={types,time,strikes,levelIdx,mode,timeLeft:time,strikeCount:0,serial,
+  batteries:rnd(5),indicators:shuffle(IND_LABELS).slice(0,1+rnd(3)).map(l=>({label:l,lit:Math.random()<.6})),
+  ports:shuffle(PORTS).slice(0,rnd(4)),modules:types.map((t,i)=>genModule(t,i)),
+  selected:null,running:true,over:false,lastBeep:Math.ceil(time),facts:{},duoView:'bomb'};
+ afficherBombe()}
+/* Affiche la bombe G et fait partir le chrono */
+function afficherBombe(){
+ const types=G.types,time=G.time,strikes=G.strikes;
+ $('#menu').classList.add('hidden');$('#endOverlay').classList.add('hidden');
+ $$('#topbar .radioBtn').forEach(b=>b.classList.toggle('hidden',mode!=='net'));
+ $('#game').classList.remove('hidden');
+ $('#radio').classList.toggle('hidden',mode!=='expert');
+ $('#manualBtn').classList.toggle('hidden',mode!=='manual');
+ $('#duoToggle').classList.toggle('hidden',mode!=='duo');
+ $('#duoToggle').textContent='📖 Passer au manuel';
+ $('#chat').innerHTML='';$('#quick').innerHTML='';
+ renderBombInfo();renderGrid();showGrid();updateTimer(true);
+ if(mode==='expert'){expertSay('Ici Vera, je t\'entends. <b>'+types.length+' module'+(types.length>1?'s':'')+'</b>, '+
+   fmtTime(time)+' au chrono, '+strikes+' erreur'+(strikes>1?'s':'')+' tolérée'+(strikes>1?'s':'')+
+   '. Touche un module pour me le décrire — commence par celui que tu veux, et lis-moi le numéro de série quand je te le demanderai.');
+  setQuick('Choisis un module sur la bombe',[])}
+ if(mode==='manual')setTimeout(()=>{},0);
+ clearInterval(G.tick);
+ G.tick=setInterval(tick,100);
+}
+function fmtTime(s){s=Math.max(0,s);const m=Math.floor(s/60),ss=Math.floor(s%60);
+ if(s<60)return m+':'+String(ss).padStart(2,'0')+'.'+Math.floor((s%1)*10);
+ return m+':'+String(ss).padStart(2,'0')}
+function timerDigits(){return fmtTime(G.timeLeft).replace(/[^0-9]/g,'')}
+function tick(){if(!G||!G.running||G.over)return;
+ const speed=1+G.strikeCount*.25;
+ /* temps réellement écoulé depuis le dernier passage ; en solo, le chrono attend si tu quittes la page */
+ const la=performance.now();let ecoule=G.dernierTick?(la-G.dernierTick)/1000:.1;G.dernierTick=la;
+ if(mode!=='net')ecoule=Math.min(ecoule,.25);
+ G.timeLeft-=ecoule*speed;
+ if(G.timeLeft<=0){G.timeLeft=0;updateTimer();explode('Le chrono est arrivé à 0:00.');return}
+ const c=Math.ceil(G.timeLeft);
+ if(c!==G.lastBeep){G.lastBeep=c;sfx.beep()}
+ updateTimer()}
+function updateTimer(force){const t=$('#timer');t.textContent=fmtTime(G.timeLeft);const mc=$('#manualClock');if(mc)mc.textContent=fmtTime(G.timeLeft);const ms=$('#manualStrikes');if(ms)ms.textContent='✕'.repeat(G.strikeCount);
+ t.classList.toggle('low',G.timeLeft<30);
+ $('#strikes').innerHTML=Array.from({length:G.strikes},(_,i)=>
+  '<span class="'+(i<G.strikeCount?'on':'')+'">✕</span>').join('')}
+function renderBombInfo(){
+ $('#bombInfo').innerHTML='Série <span class="serial">'+G.serial+'</span> · Piles '+
+  (G.batteries?Array.from({length:G.batteries},()=>'<span class="batt"></span>').join('')+' ('+G.batteries+')':'aucune')+
+  '<br>'+G.indicators.map(i=>'<span class="ind'+(i.lit?' lit':'')+'"><span class="led"></span>'+i.label+'</span>').join('')+
+  (G.ports.length?' · Ports : '+G.ports.join(', '):' · Aucun port')}
+function eclairRouge(){const f=$('#strikeFlash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,260)}
+function strike(reason){if(G.over)return;G.strikeCount++;sfx.strike();eclairRouge();
+ if(navigator.vibrate)navigator.vibrate(180);
+ updateTimer();
+ if(G.strikeCount>=G.strikes){explode('Erreur n°'+G.strikeCount+' — la bombe ne pardonne plus.');return}
+ signaler();
+ if(mode==='expert'){sysSay('⚠ ERREUR '+G.strikeCount+'/'+G.strikes+' — le chrono accélère !');
+  expertSay('J\'ai entendu l\'alarme. Respire. '+(reason||'')+' On reprend ce module : re-décris-le-moi, on a peut-être mal lu quelque chose.');
+  if(G.selected!==null)startExpertFor(G.modules[G.selected],true)}}
+function solveModule(m){if(m.solved)return;m.solved=true;sfx.ok();
+ if(navigator.vibrate)navigator.vibrate(60);
+ renderGrid();if(G.selected===m.id)renderZoom(m);
+ if(G.modules.every(x=>x.solved)){win();return}
+ signaler();
+ if(mode==='expert')expertSay('✅ <b>'+MODULE_NAMES[m.type]+' désamorcé.</b> Plus que '+
+  G.modules.filter(x=>!x.solved).length+'. Au suivant, touche le prochain module.');
+ const g=G;setTimeout(()=>{if(G===g&&!G.over&&G.selected===m.id)showGrid()},1100)}
+function explode(reason){if(G.over)return;G.over=true;G.running=false;clearInterval(G.tick);sfx.boom();
+ if(navigator.vibrate)navigator.vibrate([300,80,500]);
+ stopMorse();
+ $('#endBg').src=IMG_BOUM;
+ $('#endTitle').textContent='💥 BOUM.';
+ $('#endText').innerHTML=esc(reason)+'<br>Modules désamorcés : '+G.modules.filter(m=>m.solved).length+'/'+G.modules.length+
+  ' · Erreurs : '+G.strikeCount;
+ finBombe(false)}
+/* Mémorise le résultat, prévient les experts et montre l'écran de fin */
+function finBombe(gagne){G.fin={gagne,texte:$('#endText').innerHTML};signaler();
+ $('#manualOverlay').classList.add('hidden');boutonsFin(gagne);$('#endOverlay').classList.remove('hidden')}
+function win(){G.over=true;G.running=false;clearInterval(G.tick);stopMorse();
+ tone(659,.2,'sine',.14);tone(880,.2,'sine',.14,.16);tone(1318,.45,'sine',.14,.32);
+ if(G.levelIdx!=null)doneLevels[G.levelIdx]=true;renderLevels();
+ $('#endBg').src=IMG_GAGNE;
+ $('#endTitle').textContent='✅ BOMBE DÉSAMORCÉE !';
+ $('#endText').innerHTML='Temps restant : <b>'+fmtTime(G.timeLeft)+'</b> · Erreurs : '+G.strikeCount+'/'+G.strikes+
+  '<br>'+(mode==='expert'?'Vera : « Beau travail, démineur. On respire. »':'Personne n\'a explosé. Beau travail.');
+ finBombe(true)}
+</script>
+<script>
+/* ============ AFFICHAGE BOMBE ============ */
+function miniHTML(m){
+ if(m.type==='wires')return m.wires.map((w,i)=>'<div class="wirebar" style="background:'+COLORS[w].css+';opacity:'+(m.cut[i]?.35:1)+'"></div>').join('');
+ if(m.type==='button')return '<div class="bigbtnCirc" style="background:'+COLORS[m.color].css+'">'+m.label.toUpperCase()+'</div>';
+ if(m.type==='symbols')return '<div class="symgrid">'+m.syms.map(s=>'<span>'+SYMBOLS[s][0]+'</span>').join('')+'</div>';
+ if(m.type==='simon')return '<div class="simonmini">'+['blue','red','yellow','green'].map(c=>'<span style="background:'+COLORS[c].css+'"></span>').join('')+'</div>';
+ if(m.type==='memory')return '<div class="disp">'+m.display+'</div><div style="font-family:Arial;font-size:13px;color:#d8c9a3">étape '+Math.min(m.stage,5)+'/5</div>';
+ if(m.type==='password')return '<div class="pwletters">'+m.cols.map((c,i)=>c[m.pos[i]].toUpperCase()).join('')+'</div>';
+ if(m.type==='morse')return '<div class="morselight"></div><div class="freq">'+m.freqs[m.freqIdx].toFixed(3)+' MHz</div>';
+ return ''}
+function renderGrid(){
+ $('#bombGrid').innerHTML=G.modules.map(m=>
+  '<button class="module'+(m.solved?' solved':'')+'" data-mod="'+m.id+'" aria-label="Module '+MODULE_NAMES[m.type]+'">'+
+  '<span class="mname">'+MODULE_NAMES[m.type]+'</span><span class="mled"></span>'+
+  '<span class="mini">'+miniHTML(m)+'</span>'+
+  (m.solved?'<span class="solvedTag">✓ DÉSAMORCÉ</span>':'')+'</button>').join('');
+ $$('#bombGrid .module').forEach(b=>b.onclick=()=>{sfx.click();selectModule(+b.dataset.mod)})}
+function showGrid(){G.selected=null;stopMorse();$('#zoomWrap').classList.add('hidden');
+ $('#bombGrid').classList.remove('hidden');renderGrid();
+ if(mode==='expert'&&!G.over)setQuick('Choisis un module sur la bombe',[])}
+function selectModule(id){G.selected=id;const m=G.modules[id];
+ $('#bombGrid').classList.add('hidden');$('#zoomWrap').classList.remove('hidden');
+ renderZoom(m);
+ if(mode==='expert'&&!m.solved)startExpertFor(m);
+ if(m.type==='simon'&&!m.solved)setTimeout(()=>playSimon(m),450);
+ if(m.type==='morse'&&!m.solved)startMorse(m);else stopMorse();
+ $('#main').scrollTop=0}
+function plate(m,inner){return '<div class="zoomPlate'+(m.solved?' solved':'')+'">'+
+ '<span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>'+
+ '<div class="mname">'+MODULE_NAMES[m.type]+'</div><span class="mled"></span>'+inner+
+ (m.solved?'<p class="hintline" style="color:var(--green);font-weight:bold">✓ Module désamorcé</p>':'')+'</div>'}
+function renderZoom(m){
+ const z=$('#zoomPlate');let h='';
+ if(m.type==='wires'){h=m.wires.map((w,i)=>
+   '<button class="wireRow'+(m.cut[i]?' cut':'')+'" data-wire="'+i+'" '+(m.solved||m.cut[i]?'disabled':'')+'>'+
+   '<span class="num">'+(i+1)+'</span><span class="conn"></span>'+
+   '<span class="cable" style="background:'+COLORS[w].css+'"></span><span class="conn"></span></button>').join('')+
+   '<p class="hintline">Touche un fil pour le couper. Un seul est le bon…</p>'}
+ if(m.type==='button'){h='<p style="text-align:center;margin:0 0 6px"><button class="ghostbtn" id="assistToggle">🖐 Maintien assisté : '+(G.assistHold?'activé (toucher = maintenir, toucher = relâcher)':'désactivé')+'</button></p>'+
+   '<div class="bigButtonWrap"><button id="bigButton" style="background:'+COLORS[m.color].css+'" '+(m.solved?'disabled':'')+'>'+m.label.toUpperCase()+'</button>'+
+   '<div id="strip" title="Bande colorée"></div></div>'+
+   '<p class="hintline">Appui bref ou appui maintenu : à toi de savoir. Si tu maintiens, une bande colorée s\'allume à droite.</p>'}
+ if(m.type==='symbols'){h='<div class="symZoom">'+m.syms.map(s=>
+   '<button class="symKey'+(m.pressed.includes(s)?' pressedOk':'')+'" data-sym="'+s+'" '+(m.solved?'disabled':'')+'>'+SYMBOLS[s][0]+'</button>').join('')+'</div>'+
+   '<p class="hintline">Quatre symboles, un ordre précis. '+m.pressed.length+'/4 appuyés.</p>'}
+ if(m.type==='simon'){h='<p style="text-align:center;margin:0 0 8px"><button class="ghostbtn" id="simonReplay">↻ Revoir la séquence (étape '+Math.min(m.stage,4)+'/4)</button></p>'+
+   '<div class="simonZoom">'+['blue','red','yellow','green'].map(c=>
+   '<button class="simonPad" data-simon="'+c+'" style="background:'+COLORS[c].css+'" aria-label="Simon '+COLORS[c].fr+'" '+(m.solved?'disabled':'')+'></button>').join('')+'</div>'+
+   '<p class="hintline">Regarde la séquence qui clignote, puis répète-la… traduite.</p>'}
+ if(m.type==='memory'){h='<div class="memDisp">'+m.display+'</div><div class="memBtns">'+
+   m.labels.map((l,i)=>'<button class="memBtn" data-mem="'+i+'" '+(m.solved?'disabled':'')+'>'+l+'</button>').join('')+'</div>'+
+   '<div class="stageDots">'+[1,2,3,4,5].map(s=>'<span class="'+(s<m.stage||m.solved?'on':'')+'">●</span>').join('')+'</div>'+
+   '<p class="hintline">Étape '+Math.min(m.stage,5)+'/5. Une erreur et tout recommence à l\'étape 1.</p>'}
+ if(m.type==='password'){h='<div class="pwGrid">'+m.cols.map((c,i)=>
+   '<div class="pwCol"><button class="pwArrow" data-pwup="'+i+'">▲</button>'+
+   '<div class="pwLetter">'+c[m.pos[i]].toUpperCase()+'</div>'+
+   '<button class="pwArrow" data-pwdown="'+i+'">▼</button></div>').join('')+'</div>'+
+   '<button class="bigbtn submitBtn" id="pwSubmit" '+(m.solved?'disabled':'')+'>Valider le mot</button>'+
+   '<p class="hintline">Fais défiler les lettres : un seul mot de la liste du manuel est possible.</p>'}
+ if(m.type==='morse'){h='<div class="morseLight" id="morseLight"></div>'+
+   '<p class="hintline">La lampe clignote en morse, en boucle. Court = point, long = trait.</p>'+
+   '<div class="freqBox">'+m.freqs[m.freqIdx].toFixed(3)+' MHz</div>'+
+   '<div class="freqBtns"><button class="ghostbtn" id="freqDown">◀ Fréquence</button>'+
+   '<button class="ghostbtn" id="freqUp">Fréquence ▶</button>'+
+   '<button class="bigbtn" id="morseTx" '+(m.solved?'disabled':'')+'>TX — Émettre</button></div>'}
+ z.innerHTML=plate(m,h);
+ bindZoom(m)}
+function bindZoom(m){
+ if(m.type==='wires')$$('#zoomPlate [data-wire]').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.wire;if(m.cut[i]||m.solved||G.over)return;m.cut[i]=true;sfx.cut();
+   const good=solveWires(m.wires,+G.serial.slice(-1)%2===1);
+   renderZoom(m);renderGrid();
+   if(i===good)solveModule(m);else strike('Ce n\'était pas le fil n°'+(i+1)+'.')});
+ if(m.type==='button'){const btn=$('#bigButton');let downAt=null,stripTimer=null;
+  const startHold=()=>{if(m.solved||G.over||downAt!==null)return;downAt=G.timeLeft;btn.classList.add('pressed');sfx.click();
+   stripTimer=setTimeout(()=>{const s=$('#strip');if(s){s.style.background=COLORS[m.strip].css;
+     s.style.boxShadow='0 0 22px '+({blue:'#3a8aff',yellow:'#ffd23e',white:'#fff',red:'#ff4a3a',green:'#37e05a'}[m.strip])}},350)};
+  const endHold=()=>{if(downAt===null)return;const held=(downAt-G.timeLeft)*1000/(1+G.strikeCount*.25);downAt=null;
+   btn.classList.remove('pressed');clearTimeout(stripTimer);
+   const s=$('#strip');if(s){s.style.background='#222';s.style.boxShadow='inset 0 0 14px #000'}
+   if(m.solved||G.over)return;
+   const car=G.indicators.some(i=>i.label==='CAR'&&i.lit),frk=G.indicators.some(i=>i.label==='FRK'&&i.lit);
+   const action=solveButton(m.color,m.label,G.batteries,car,frk);
+   if(held<350){if(action==='tap')solveModule(m);else strike('Il ne fallait pas relâcher tout de suite.')}
+   else{if(action==='hold'&&timerDigits().includes(stripDigit(m.strip)))solveModule(m);
+    else strike(action==='hold'?'Mauvais moment pour relâcher — regarde le chrono.':'Il fallait un appui bref, pas maintenu.')}};
+  let lastAssist=null;
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();
+   if(G.assistHold){if(lastAssist!==null&&Math.abs(G.timeLeft-lastAssist)<.3)return;lastAssist=G.timeLeft;
+     downAt!==null?endHold():startHold()}else startHold()});
+  btn.addEventListener('pointerup',e=>{e.preventDefault();if(!G.assistHold)endHold()});
+  btn.addEventListener('pointerleave',()=>{if(downAt!==null&&!G.assistHold)endHold()});
+  btn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();startHold()}});
+  btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();endHold()}});
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  const at=$('#assistToggle');if(at)at.onclick=()=>{G.assistHold=!G.assistHold;sfx.click();
+   at.textContent='🖐 Maintien assisté : '+(G.assistHold?'activé (toucher = maintenir, toucher = relâcher)':'désactivé')}}
+ if(m.type==='symbols')$$('#zoomPlate [data-sym]').forEach(b=>b.onclick=()=>{
+   const s=b.dataset.sym;if(m.solved||G.over||m.pressed.includes(s))return;sfx.click();
+   const order=solveSymbols(m.syms);
+   if(order[m.pressed.length]===s){m.pressed.push(s);renderZoom(m);
+     if(m.pressed.length===4)solveModule(m)}
+   else{m.pressed=[];renderZoom(m);strike('Mauvais symbole — la séquence repart de zéro.')}});
+ if(m.type==='simon'){$$('#zoomPlate [data-simon]').forEach(b=>b.onclick=()=>{
+   if(m.solved||G.over||m.playing)return;const c=b.dataset.simon;flashSimon(c);sfx.simon(c);
+   const vowel=/[AEIOU]/.test(G.serial),map=SIMON_MAP[vowel][Math.min(G.strikeCount,2)];
+   const expected=m.seq.slice(0,m.stage).map(f=>map[f]);
+   if(expected[m.input.length]===c){m.input.push(c);
+     if(m.input.length===m.stage){m.input=[];m.stage++;
+       if(m.stage>4){solveModule(m);return}
+       renderZoom(m);setTimeout(()=>playSimon(m),650)}}
+   else{m.input=[];strike('Mauvaise couleur Simon. La correspondance change avec les erreurs, attention.');
+     setTimeout(()=>{if(G&&G.modules[m.id]===m&&G.selected===m.id&&!G.over)playSimon(m)},900)}});
+  const r=$('#simonReplay');if(r)r.onclick=()=>playSimon(m)}
+ if(m.type==='memory')$$('#zoomPlate [data-mem]').forEach(b=>b.onclick=()=>{
+   if(m.solved||G.over)return;const pos=+b.dataset.mem+1,label=m.labels[pos-1];sfx.click();
+   const t=memoryTarget(m.stage,m.display,m.history);
+   const good=t.pos?t.pos===pos:t.label===label;
+   if(good){m.history.push({pos,label});m.stage++;
+     if(m.stage>5){solveModule(m);return}
+     newMemoryStage(m);renderZoom(m);renderGrid();
+     if(mode==='expert')expertMemoryNext(m)}
+   else{m.stage=1;m.history=[];newMemoryStage(m);renderZoom(m);renderGrid();
+     strike('Mémoire réinitialisée à l\'étape 1.')}});
+ if(m.type==='password'){
+  $$('#zoomPlate [data-pwup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pwup;
+    m.pos[i]=(m.pos[i]+5)%6;sfx.click();renderZoom(m);renderGrid()});
+  $$('#zoomPlate [data-pwdown]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pwdown;
+    m.pos[i]=(m.pos[i]+1)%6;sfx.click();renderZoom(m);renderGrid()});
+  $('#pwSubmit').onclick=()=>{if(m.solved||G.over)return;
+    const w=m.cols.map((c,i)=>c[m.pos[i]]).join('');
+    if(w===m.word)solveModule(m);else strike('« '+w.toUpperCase()+' » n\'est pas le mot de passe.')}};
+ if(m.type==='morse'){
+  $('#freqUp').onclick=()=>{m.freqIdx=Math.min(m.freqs.length-1,m.freqIdx+1);sfx.click();renderZoom(m);renderGrid();startMorse(m)};
+  $('#freqDown').onclick=()=>{m.freqIdx=Math.max(0,m.freqIdx-1);sfx.click();renderZoom(m);renderGrid();startMorse(m)};
+  $('#morseTx').onclick=()=>{if(m.solved||G.over)return;
+    if(Math.abs(m.freqs[m.freqIdx]-MORSE_WORDS[m.word])<.0005)solveModule(m);
+    else strike('Mauvaise fréquence.')}}}
+function flashSimon(c){const el=document.querySelector('[data-simon="'+c+'"]');
+ if(!el)return;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),380)}
+function playSimon(m){if(!G||G.modules[m.id]!==m||m.playing||m.solved||G.over)return;m.playing=true;
+ const seq=m.seq.slice(0,m.stage);let i=0;
+ const g=G,step=()=>{if(G!==g||G.selected!==m.id||G.over){m.playing=false;return}
+  if(i>=seq.length){m.playing=false;return}
+  flashSimon(seq[i]);sfx.simon(seq[i]);i++;setTimeout(step,620)};
+ setTimeout(step,350)}
+/* Morse : lampe + bip en boucle */
+let morseTimers=[];
+function stopMorse(){morseTimers.forEach(clearTimeout);morseTimers=[]}
+function startMorse(m){stopMorse();if(G.selected!==m.id)return;
+ const pattern=[...m.word].map(ch=>MORSE_CODE[ch]).join(' ');
+ let t=600;const events=[];
+ for(const ch of pattern){if(ch===' '){t+=520;continue}
+  events.push([t,ch==='-'?520:180]);t+=(ch==='-'?520:180)+190}
+ const total=t+1500;
+ const loop=()=>{if(!G||G.over||G.selected!==m.id||m.solved)return;
+  events.forEach(([at,dur])=>{morseTimers.push(setTimeout(()=>{
+    const el=$('#morseLight');if(el)el.classList.add('on');tone(880,dur/1000,'sine',.07);
+    morseTimers.push(setTimeout(()=>{const e2=$('#morseLight');if(e2)e2.classList.remove('on')},dur))},at))});
+  morseTimers.push(setTimeout(loop,total))};
+ loop()}
+</script>
+<script>
+/* ============ EXPERT IA — VERA À LA RADIO ============ */
+function chatAdd(cls,html){const c=$('#chat');const d=document.createElement('div');
+ d.className='msg '+cls;d.innerHTML=html;c.appendChild(d);c.scrollTop=c.scrollHeight;return d}
+let lastExpertMsg='';
+function expertSay(html){if(html===lastExpertMsg)return;lastExpertMsg=html;sfx.radio();chatAdd('expert','🎧 '+html)}
+function meSay(txt){lastExpertMsg='';chatAdd('me','📻 '+esc(txt))}
+function sysSay(txt){chatAdd('sys',esc(txt))}
+function setQuick(title,opts,cb,textKind){
+ G.quickCb=cb||null;G.textKind=textKind||null;$('#quick').classList.remove('builder');
+ $('#quick').innerHTML='<div class="qtitle">'+esc(title)+'</div><div class="qbtns">'+
+  (opts||[]).map((o,i)=>'<button class="qbtn '+(o.cls||'')+'" data-q="'+i+'" '+(o.disabled?'disabled style="opacity:.4"':'')+'>'+
+   (o.dot?'<span class="dot" style="background:'+o.dot+'"></span>':'')+o.label+'</button>').join('')+'</div>';
+ $$('#quick [data-q]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.q];
+   if(o.say!==false)meSay(o.sayText||o.label.replace(/<[^>]+>/g,''));
+   sfx.click();if(cb)cb(o.value,o)})}
+function setBuilder(title,line,opts,cb,textKind){
+ G.quickCb=cb||null;G.textKind=textKind||null;$('#quick').classList.add('builder');
+ $('#quick').innerHTML='<div class="qtitle">'+esc(title)+'</div><div id="builderLine">'+line+'</div><div class="qbtns">'+
+  opts.map((o,i)=>'<button class="qbtn '+(o.cls||'')+'" data-q="'+i+'" '+(o.disabled?'disabled style="opacity:.4"':'')+'>'+
+   (o.dot?'<span class="dot" style="background:'+o.dot+'"></span>':'')+o.label+'</button>').join('')+'</div>';
+ $$('#quick [data-q]').forEach(b=>b.onclick=()=>{sfx.click();if(cb)cb(opts[+b.dataset.q].value)})}
+const colorOpts=cols=>cols.map(c=>({label:COLORS[c].fr,value:c,dot:({red:'#e02618',blue:'#1a5ae0',yellow:'#f2c40a',white:'#f4f1e8',black:'#1c1c1c',green:'#18b03e'})[c]}));
+function askFact(key,question,opts,cb){
+ if(G.facts[key]!==undefined){cb(G.facts[key]);return}
+ expertSay(question);
+ setQuick('Ta réponse à Vera',opts,v=>{G.facts[key]=v;cb(v)},'options')}
+function doneOrRedo(m,redoFn){
+ setQuick('Et alors ?',[{label:'✅ C\'est fait',value:'done'},{label:'↻ Re-décrire le module',value:'redo'}],
+  v=>{if(v==='redo')redoFn();
+      else if(!m.solved)expertSay('La LED du module doit passer au vert. Si ce n\'est pas le cas, re-décris-le-moi : on a mal lu quelque chose.')})}
+
+function startExpertFor(m,restart){
+ if(mode!=='expert'||m.solved||G.over)return;
+ const intro={wires:'Module <b>Fils</b>. Compte-les et prépare leurs couleurs, de haut en bas.',
+  button:'Module <b>Bouton</b>. Sa couleur et le mot écrit dessus, s\'il te plaît.',
+  symbols:'Module <b>Symboles</b>. Quatre symboles bizarres, je suppose. Décris-les-moi.',
+  simon:'Module <b>Simon</b>. Il va clignoter des couleurs — tu me diras lesquelles, je te traduirai.',
+  memory:'Module <b>Mémoire</b>. Cinq étapes. À chaque étape : le gros chiffre, puis les quatre boutons de gauche à droite.',
+  password:'Module <b>Mot de passe</b>. On va éplucher les colonnes de lettres une par une.',
+  morse:'Module <b>Morse</b>. Écoute la lampe : court = point, long = trait. Transcris-moi les lettres.'};
+ if(!restart)expertSay(intro[m.type]);
+ ({wires:expertWires,button:expertButton,symbols:expertSymbols,simon:expertSimon,
+   memory:expertMemory,password:expertPassword,morse:expertMorse})[m.type](m,restart)}
+
+function expertWires(m){
+ askFact('odd','D\'abord : le <b>dernier chiffre du numéro de série</b> (sur la plaque de la bombe), pair ou impair ?',
+  [{label:'Pair',value:false},{label:'Impair',value:true}],odd=>{
+  m.expert.desc=[];
+  const render=()=>setBuilder('Touche les couleurs des fils, de haut en bas ('+m.expert.desc.length+'/6 max)',
+   m.expert.desc.length?m.expert.desc.map((c,i)=>(i+1)+'. '+COLORS[c].fr).join(' · '):'<span style="color:#8a7a5c">…en attente de ta description</span>',
+   [{label:'📻 Envoyer à Vera',value:'send',disabled:m.expert.desc.length<3},{label:'⌫ Effacer',value:'undo'},
+    ...colorOpts(['red','blue','yellow','white','black'])],
+   v=>{if(v==='undo'){m.expert.desc.pop();render()}
+    else if(v==='send'){const d=[...m.expert.desc];meSay(d.length+' fils : '+d.map(c=>COLORS[c].fr).join(', '));
+      const idx=solveWires(d,odd);
+      expertSay('<span class="instr">Coupe le fil n°'+(idx+1)+' ('+COLORS[d[idx]].fr+')</span>, en comptant depuis le haut. Un seul coup de pince, pas d\'hésitation.');
+      doneOrRedo(m,()=>expertWires(m))}
+    else if(m.expert.desc.length<6){m.expert.desc.push(v);render()}},'wires');
+  expertSay('Parfait. Maintenant, les fils : combien, et quelles couleurs de haut en bas ? Touche-les dans l\'ordre ci-dessous, puis envoie.');
+  render()})}
+
+function expertButton(m){
+ expertSay('Quelle est la <b>couleur du bouton</b> ?');
+ setQuick('Couleur du bouton',colorOpts(['red','blue','yellow','white']),color=>{
+  expertSay('Et le <b>mot</b> écrit dessus ?');
+  setQuick('Mot sur le bouton',['Annuler','Exploser','Tenir','Appuyer'].map(w=>({label:w,value:w})),label=>{
+   askFact('batteries','Combien de <b>piles</b> sur la bombe ? (regarde sur les côtés)',
+    [0,1,2,3].map(n=>({label:n===3?'3 ou +':String(n),value:n})),batteries=>{
+   askFact('car','Y a-t-il un indicateur <b>CAR allumé</b> ?',
+    [{label:'Oui, CAR allumé',value:true},{label:'Non',value:false}],car=>{
+   askFact('frk','Et un indicateur <b>FRK allumé</b> ?',
+    [{label:'Oui, FRK allumé',value:true},{label:'Non',value:false}],frk=>{
+     const action=solveButton(color,label,batteries,car,frk);
+     if(action==='tap'){expertSay('<span class="instr">Appuie et relâche immédiatement.</span> Un appui bref, c\'est tout.');
+       doneOrRedo(m,()=>expertButton(m))}
+     else{expertSay('<span class="instr">Maintiens le bouton enfoncé</span> — ne relâche surtout pas. Une bande colorée va s\'allumer à droite du module : dis-moi sa couleur, de l\'autre main.');
+       setQuick('Couleur de la bande allumée',colorOpts(['blue','yellow','white','red','green']),strip=>{
+         expertSay('<span class="instr">Relâche quand le chrono contient un « '+stripDigit(strip)+' »</span>, n\'importe où dans les chiffres. Pas avant, pas après.');
+         doneOrRedo(m,()=>expertButton(m))})}
+   })})})})},'options')}
+
+function expertSymbols(m){
+ m.expert.sel=m.expert.sel||[];
+ const render=()=>setBuilder('Touche les 4 symboles que tu vois ('+m.expert.sel.length+'/4)',
+  m.expert.sel.length?m.expert.sel.map(s=>SYMBOLS[s][0]).join(' '):'<span style="color:#8a7a5c">…touche les symboles dans la grille</span>',
+  [{label:'📻 Envoyer à Vera',value:'send',disabled:m.expert.sel.length!==4},
+   ...Object.keys(SYMBOLS).map(s=>({label:SYMBOLS[s][0]+'<small>'+SYMBOLS[s][1]+'</small>',value:s,
+     cls:'symQ'+(m.expert.sel.includes(s)?' selQ':''),sayText:SYMBOLS[s][1]}))],
+  v=>{if(v==='send'){const sel=[...m.expert.sel];
+      meSay('Symboles : '+sel.map(s=>SYMBOLS[s][0]+' '+SYMBOLS[s][1]).join(', '));
+      const order=solveSymbols(sel);
+      if(!order){expertSay('Hmm, aucune colonne du manuel ne contient ces quatre-là. Tu as dû confondre un symbole — revérifie et renvoie-moi la liste.');
+        m.expert.sel=[];render();return}
+      expertSay('<span class="instr">Appuie dans cet ordre : '+order.map(s=>SYMBOLS[s][0]).join(' → ')+'</span><br>'+
+        order.map(s=>SYMBOLS[s][1]).join(', puis ')+'.');
+      doneOrRedo(m,()=>{m.expert.sel=[];expertSymbols(m)})}
+    else{const i=m.expert.sel.indexOf(v);
+      if(i>=0)m.expert.sel.splice(i,1);else if(m.expert.sel.length<4)m.expert.sel.push(v);
+      render()}},'symbols');
+ render()}
+
+function expertSimon(m,restart){
+ askFact('vowel','Le <b>numéro de série</b> contient-il une voyelle (A, E, I, O, U) ?',
+  [{label:'Oui, une voyelle',value:true},{label:'Non, aucune voyelle',value:false}],vowel=>{
+  if(!m.expert.flashes)m.expert.flashes=[];
+  const giveSeq=()=>{
+    const map=SIMON_MAP[vowel][Math.min(G.strikeCount,2)];
+    const seq=m.expert.flashes.map(f=>map[f]);
+    expertSay('<span class="instr">Appuie : '+seq.map(c=>COLORS[c].fr.toUpperCase()).join(' → ')+'</span>'+
+      (G.strikeCount?' (correspondance recalculée avec '+G.strikeCount+' erreur'+(G.strikeCount>1?'s':'')+')':''));
+    setQuick('Résultat de l\'étape',[
+      {label:'✅ Étape réussie — nouveau flash',value:'next'},
+      {label:'↻ Re-donne-moi la séquence',value:'again'},
+      {label:'⌫ Recommencer la description',value:'reset'}],
+     v=>{if(v==='next')askFlash();else if(v==='again')giveSeq();
+         else{m.expert.flashes=[];askFlash()}})};
+  const askFlash=()=>{expertSay(m.expert.flashes.length?
+      'Étape suivante : quelle <b>nouvelle couleur</b> vient de clignoter en dernier ?':
+      'Regarde le premier flash : quelle <b>couleur</b> a clignoté ?');
+    setQuick('Couleur du flash',colorOpts(['red','blue','green','yellow']),c=>{
+      m.expert.flashes.push(c);giveSeq()},'options')};
+  if(restart&&m.expert.flashes.length){expertSay('On garde les flashs que tu m\'avais décrits ('+
+     m.expert.flashes.map(c=>COLORS[c].fr).join(', ')+'), mais la traduction a changé avec l\'erreur.');giveSeq()}
+  else if(m.expert.flashes.length)giveSeq();
+  else askFlash()})}
+
+function expertMemory(m,restart){
+ if(restart||!m.expert.history){m.expert.history=[];m.expert.stage=1}
+ expertMemoryStage(m)}
+function expertMemoryStage(m){
+ const st=m.expert.stage;
+ expertSay('Étape '+st+'/5 : quel est le <b>gros chiffre</b> affiché ?');
+ setQuick('Chiffre affiché',[1,2,3,4].map(n=>({label:String(n),value:n})),display=>{
+  m.expert.labels=[];
+  const render=()=>setBuilder('Les 4 boutons, de gauche à droite ('+m.expert.labels.length+'/4)',
+   m.expert.labels.length?m.expert.labels.join(' · '):'<span style="color:#8a7a5c">…touche les chiffres dans l\'ordre</span>',
+   [{label:'📻 Envoyer',value:'send',disabled:m.expert.labels.length!==4},{label:'⌫',value:'undo'},
+    ...[1,2,3,4].map(n=>({label:String(n),value:n,disabled:m.expert.labels.includes(n)}))],
+   v=>{if(v==='undo'){m.expert.labels.pop();render()}
+    else if(v==='send'){const labels=[...m.expert.labels];
+      meSay('Étape '+st+' : affichage '+display+', boutons '+labels.join('-'));
+      const t=memoryTarget(st,display,m.expert.history);
+      let pos,label;
+      if(t.pos){pos=t.pos;label=labels[pos-1]}else{label=t.label;pos=labels.indexOf(label)+1}
+      m.expert.pending={pos,label};
+      expertSay('<span class="instr">Appuie sur le bouton n°'+pos+' (le « '+label+' »)</span>, en comptant depuis la gauche. Je note ça pour les étapes suivantes.');
+      setQuick('Tu appuies…',[{label:'👆 J\'appuie',value:'press'},{label:'↻ Re-décrire l\'étape',value:'redo'}],
+       v2=>{if(v2==='redo')expertMemoryStage(m);
+            else expertSay('Vas-y. Dis-moi si ça passe à l\'étape suivante.')})}
+    else{m.expert.labels.push(v);render()}},'digits');
+  expertSay('Et les <b>quatre boutons</b> en dessous, de gauche à droite ?');
+  render()},'options')}
+function expertMemoryNext(m){
+ if(mode!=='expert'||G.selected!==m.id||m.solved)return;
+ expertSay('C\'est passé à l\'étape suivante ?');
+ setQuick('Confirmation',[{label:'✅ Oui, étape suivante',value:'yes'},{label:'↻ Non, je re-décris',value:'no'}],
+  v=>{if(v==='yes'){if(m.expert.pending)m.expert.history.push(m.expert.pending);
+      m.expert.pending=null;m.expert.stage=m.stage;expertMemoryStage(m)}
+     else expertMemoryStage(m)})}
+
+function expertPassword(m){
+ m.expert.candidates=[...PASSWORDS];m.expert.col=0;
+ const askCol=()=>{const col=m.expert.col;m.expert.letters=[];
+  expertSay('Colonne n°'+(col+1)+' : fais défiler les lettres avec les flèches et dis-moi les <b>6 lettres possibles</b> de cette colonne.');
+  const render=()=>setBuilder('Lettres de la colonne '+(col+1)+' ('+m.expert.letters.length+'/6)',
+   m.expert.letters.length?m.expert.letters.join(' ').toUpperCase():'<span style="color:#8a7a5c">…touche les 6 lettres</span>',
+   [{label:'📻 Envoyer la colonne',value:'send',disabled:m.expert.letters.length!==6},
+    ...'abcdefghijklmnopqrstuvwxyz'.split('').map(ch=>({label:ch.toUpperCase(),value:ch,
+      cls:'alphaQ'+(m.expert.letters.includes(ch)?' selQ':'')}))],
+   v=>{if(v==='send'){submitCol([...m.expert.letters])}
+    else{const i=m.expert.letters.indexOf(v);
+      if(i>=0)m.expert.letters.splice(i,1);else if(m.expert.letters.length<6)m.expert.letters.push(v);
+      render()}},'password');
+  render()};
+ const submitCol=letters=>{const col=m.expert.col;
+  meSay('Colonne '+(col+1)+' : '+letters.join('').toUpperCase());
+  m.expert.candidates=m.expert.candidates.filter(w=>letters.includes(w[col]));
+  if(m.expert.candidates.length===1){const w=m.expert.candidates[0];
+    expertSay('<span class="instr">Le mot est « '+w.toUpperCase()+' »</span>. Règle chaque colonne sur sa lettre et valide.');
+    doneOrRedo(m,()=>expertPassword(m))}
+  else if(!m.expert.candidates.length){expertSay('Aucun mot du manuel ne colle : une lettre a été mal lue. On repart de la première colonne, doucement.');
+    expertPassword(m)}
+  else{expertSay('Il reste '+m.expert.candidates.length+' mots possibles. Colonne suivante.');
+    m.expert.col++;if(m.expert.col>4){expertSay('Je sèche — re-décris-moi les colonnes.');expertPassword(m)}else askCol()}};
+ m.expert.submitCol=submitCol;
+ askCol()}
+
+function expertMorse(m){
+ m.expert.letters=[];m.expert.current='';
+ const render=()=>setBuilder('Transcris le signal de la lampe',
+  (m.expert.letters.join('').toUpperCase()||'')+' <span style="color:#ffd98a">'+
+   (m.expert.current.replace(/\./g,'•').replace(/-/g,'—')||'…')+'</span>',
+  [{label:'• court',value:'.'},{label:'— long',value:'-'},
+   {label:'⏎ Fin de lettre',value:'letter',disabled:!m.expert.current},
+   {label:'⌫ Recommencer',value:'reset'}],
+  v=>{if(v==='.'||v==='-'){m.expert.current+=v;render()}
+   else if(v==='reset'){m.expert.letters=[];m.expert.current='';render()}
+   else{const letter=Object.keys(MORSE_CODE).find(k=>MORSE_CODE[k]===m.expert.current);
+    if(!letter){expertSay('« '+m.expert.current.replace(/\./g,'•').replace(/-/g,'—')+' » ne correspond à aucune lettre. Réécoute cette lettre, le signal boucle.');
+      m.expert.current='';render();return}
+    m.expert.letters.push(letter);m.expert.current='';
+    const prefix=m.expert.letters.join('');
+    meSay('Lettres transcrites : '+prefix.toUpperCase());
+    const matches=Object.keys(MORSE_WORDS).filter(w=>w.startsWith(prefix));
+    if(matches.length===1){const w=matches[0];
+      expertSay('<span class="instr">Le mot est « '+w.toUpperCase()+' » : règle la fréquence sur '+MORSE_WORDS[w].toFixed(3)+' MHz</span> et appuie sur TX.');
+      doneOrRedo(m,()=>expertMorse(m))}
+    else if(!matches.length){expertSay('Aucun mot du tableau ne commence par « '+prefix.toUpperCase()+' ». Une lettre a été mal transcrite — on recommence, le signal boucle.');
+      expertMorse(m)}
+    else{expertSay('« '+prefix.toUpperCase()+'… » — encore '+matches.length+' mots possibles. Lettre suivante.');
+      render()}}},'morse');
+ expertSay('Le signal boucle avec une longue pause entre chaque répétition du mot. Transcris lettre par lettre : court, long, fin de lettre.');
+ render()}
+
+/* Saisie texte libre à la radio */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();
+ const inp=$('#chatInput'),txt=inp.value.trim();if(!txt||!G)return;inp.value='';
+ meSay(txt);const t=norm(txt);
+ if(G.textKind==='wires'){const map={rouge:'red',red:'red',bleu:'blue',blue:'blue',jaune:'yellow',yellow:'yellow',
+   blanc:'white',white:'white',noir:'black',black:'black'};
+  const cols=t.split(/[^a-z]+/).map(w=>map[w]).filter(Boolean);
+  if(cols.length>=3&&cols.length<=6){const m=G.modules[G.selected];
+    if(m){m.expert.desc=cols;G.quickCb&&G.quickCb('send')}return}
+  expertSay('Je n\'ai pas compris les couleurs. Écris-les dans l\'ordre, par exemple « rouge bleu jaune », ou touche les boutons.');return}
+ if(G.textKind==='password'){const letters=t.replace(/[^a-z]/g,'').split('').slice(0,6);
+  const m=G.modules[G.selected];
+  if(letters.length===6&&m&&m.expert.submitCol){m.expert.submitCol(letters);return}
+  expertSay('Donne-moi les 6 lettres de la colonne, par exemple « abcdef », ou touche-les dans la grille.');return}
+ if(G.textKind==='morse'){const seq=txt.replace(/[^.\- ]/g,'').trim();
+  if(seq){seq.split(/\s+/).forEach(part=>{[...part].forEach(ch=>G.quickCb&&G.quickCb(ch));
+    G.quickCb&&G.quickCb('letter')});return}
+  expertSay('Écris en points et traits, par exemple « ... --- », ou touche les boutons court/long.');return}
+ if(G.textKind==='digits'){const ds=txt.replace(/[^1-4]/g,'').split('').map(Number);
+  if(ds.length===4){ds.forEach(d=>G.quickCb&&G.quickCb(d));G.quickCb&&G.quickCb('send');return}
+  expertSay('Les quatre chiffres des boutons, de gauche à droite, par exemple « 3 1 4 2 ».');return}
+ /* options génériques */
+ const btns=$$('#quick [data-q]');
+ const found=btns.find(b=>{const l=norm(b.textContent);return l&&t&&l.includes(t)||t.includes(l.split(' ')[0])&&l.length>2});
+ if(found){found.click();return}
+ expertSay('Reçu… mais je n\'ai pas saisi. Réponds à ma dernière question avec les boutons, ou reformule simplement.')});
+</script>
+<script>
+/* ============ MANUEL FRANÇAIS INTÉGRÉ ============ */
+function manualHTML(){
+ const simonTable=vowel=>{const rows=SIMON_MAP[vowel];
+  return '<table><tr><th></th><th>Flash rouge</th><th>Flash bleu</th><th>Flash vert</th><th>Flash jaune</th></tr>'+
+  rows.map((r,i)=>'<tr><td><b>'+(i===0?'0 erreur':i+' erreur'+(i>1?'s':''))+'</b></td>'+
+   ['red','blue','green','yellow'].map(c=>'<td>'+COLORS[r[c]].fr+'</td>').join('')+'</tr>').join('')+'</table>'};
+ return '<h2>Manuel de désamorçage</h2><p><i>Version française — le chrono tourne pendant que tu lis. Bonne chance.</i></p>'+
+ '<p>La bombe explose à 0:00 ou quand le nombre d\'erreurs tolérées est atteint. Après chaque erreur, <b>le chrono accélère</b>. '+
+ 'Le numéro de série, les piles, les indicateurs (CAR, FRK…) et les ports sont affichés en haut de la bombe. '+
+ 'Un module est désamorcé quand sa LED passe au vert.</p>'+
+
+ '<h3 id="man-fils">🔌 Fils</h3><p>3 à 6 fils, numérotés de haut en bas. Un seul à couper.</p>'+
+ '<p><b>3 fils :</b> aucun rouge → 2<sup>e</sup> · sinon dernier blanc → dernier · sinon plus d\'un bleu → dernier bleu · sinon dernier.<br>'+
+ '<b>4 fils :</b> plus d\'un rouge et série impair → dernier rouge · sinon dernier jaune sans rouge → 1<sup>er</sup> · sinon exactement un bleu → 1<sup>er</sup> · sinon plus d\'un jaune → dernier · sinon 2<sup>e</sup>.<br>'+
+ '<b>5 fils :</b> dernier noir et série impair → 4<sup>e</sup> · sinon exactement un rouge et plus d\'un jaune → 1<sup>er</sup> · sinon aucun noir → 2<sup>e</sup> · sinon 1<sup>er</sup>.<br>'+
+ '<b>6 fils :</b> aucun jaune et série impair → 3<sup>e</sup> · sinon exactement un jaune et plus d\'un blanc → 4<sup>e</sup> · sinon aucun rouge → dernier · sinon 4<sup>e</sup>.</p>'+
+
+ '<h3 id="man-bouton">🔴 Bouton</h3><p>Applique la <b>première</b> règle qui correspond :</p><ol>'+
+ '<li>Bouton bleu « Annuler » → <b>maintenir</b>.</li>'+
+ '<li>Plus d\'1 pile et « Exploser » → <b>appui bref</b>.</li>'+
+ '<li>Bouton blanc et indicateur CAR allumé → <b>maintenir</b>.</li>'+
+ '<li>Plus de 2 piles et indicateur FRK allumé → <b>appui bref</b>.</li>'+
+ '<li>Bouton jaune → <b>maintenir</b>.</li>'+
+ '<li>Bouton rouge « Tenir » → <b>appui bref</b>.</li>'+
+ '<li>Sinon → <b>maintenir</b>.</li></ol>'+
+ '<p><b>Relâcher un bouton maintenu :</b> une bande colorée s\'allume à droite. Bande bleue → relâcher quand le chrono contient un <b>4</b> · bande jaune → un <b>5</b> · toute autre couleur → un <b>1</b>.</p>'+
+
+ '<h3 id="man-symboles">🔣 Symboles</h3><p>Une seule des colonnes ci-dessous contient les 4 symboles du module. Appuie-les dans l\'ordre où ils apparaissent dans cette colonne, de haut en bas.</p>'+
+ '<div class="symCols">'+SYM_COLS.map(col=>'<div>'+col.map(s=>SYMBOLS[s][0]).join('<br>')+'</div>').join('')+'</div>'+
+
+ '<h3 id="man-simon">🎨 Simon</h3><p>Une couleur clignote, puis la séquence s\'allonge d\'un flash à chaque étape réussie. '+
+ 'Ne répète pas les flashs tels quels : <b>traduis chaque couleur</b> avec le tableau correspondant (voyelle dans le série ? nombre d\'erreurs ?). '+
+ 'Attention : après une erreur, la traduction change !</p>'+
+ '<p><b>Le série contient une voyelle :</b></p>'+simonTable(true)+
+ '<p><b>Le série ne contient pas de voyelle :</b></p>'+simonTable(false)+
+
+ '<h3 id="man-memoire">🧠 Mémoire</h3><p>5 étapes. « Position » = de gauche à droite. Une erreur réinitialise à l\'étape 1. Note ce que tu appuies !</p>'+
+ '<table><tr><th>Étape</th><th>Affichage 1</th><th>2</th><th>3</th><th>4</th></tr>'+
+ '<tr><td><b>1</b></td><td>position 2</td><td>position 2</td><td>position 3</td><td>position 4</td></tr>'+
+ '<tr><td><b>2</b></td><td>chiffre « 4 »</td><td>même position qu\'étape 1</td><td>position 1</td><td>même position qu\'étape 1</td></tr>'+
+ '<tr><td><b>3</b></td><td>même chiffre qu\'étape 2</td><td>même chiffre qu\'étape 1</td><td>position 3</td><td>chiffre « 4 »</td></tr>'+
+ '<tr><td><b>4</b></td><td>même position qu\'étape 1</td><td>position 1</td><td>même position qu\'étape 2</td><td>même position qu\'étape 2</td></tr>'+
+ '<tr><td><b>5</b></td><td>même chiffre qu\'étape 1</td><td>même chiffre qu\'étape 2</td><td>même chiffre qu\'étape 4</td><td>même chiffre qu\'étape 3</td></tr></table>'+
+ '<p><b>Ton carnet</b> (position et chiffre appuyés à chaque étape) :</p><textarea id="carnet" rows="3" placeholder="1 : position 2, chiffre 4…"></textarea>'+
+
+ '<h3 id="man-motdepasse">🔑 Mot de passe</h3><p>Chaque colonne fait défiler 6 lettres. Une seule combinaison forme un mot de cette liste :</p>'+
+ '<p class="words">'+PASSWORDS.map(w=>w.toUpperCase()).join(' · ')+'</p>'+
+
+ '<h3 id="man-morse">📻 Morse</h3><p>La lampe émet un mot en morse, en boucle (longue pause avant répétition). Court = point, long = trait. '+
+ 'Trouve le mot, règle sa fréquence, appuie sur TX.</p>'+
+ '<table><tr><th>Mot</th><th>Fréquence</th><th>Mot</th><th>Fréquence</th></tr>'+
+ Object.keys(MORSE_WORDS).filter((_,i)=>i%2===0).map((w,i)=>{const w2=Object.keys(MORSE_WORDS)[i*2+1];
+   return '<tr><td>'+w+'</td><td>'+MORSE_WORDS[w].toFixed(3)+' MHz</td><td>'+(w2||'')+'</td><td>'+(w2?MORSE_WORDS[w2].toFixed(3)+' MHz':'')+'</td></tr>'}).join('')+'</table>'+
+ '<div class="alphabet">'+Object.keys(MORSE_CODE).map(k=>'<span><b>'+k.toUpperCase()+'</b>'+MORSE_CODE[k].replace(/\./g,'•').replace(/-/g,'—')+'</span>').join('')+'</div>'}
+$('#manualPaper').innerHTML=manualHTML();
+$$('[data-aller]').forEach(b=>b.onclick=()=>{const o=$('#manualOverlay');o.scrollTop=$('#'+b.dataset.aller).getBoundingClientRect().top+o.scrollTop-$('.manualBar').offsetHeight-14});
+function openManual(){$('#manualOverlay').classList.remove('hidden');$('#manualOverlay').scrollTop=0}
+function closeManual(){$('#manualOverlay').classList.add('hidden');document.body.classList.remove('manuelSeul');
+ if(mode==='duo'&&G){G.duoView='bomb';$('#duoToggle').textContent='📖 Passer au manuel'}}
+$('#manualBtn').onclick=()=>{sfx.click();openManual()};
+$('#manualClose').onclick=()=>{sfx.click();closeManual()};
+$('#manualCloseTop').onclick=()=>{sfx.click();closeManual()};
+$('#duoToggle').onclick=()=>{sfx.click();
+ if(G.duoView==='bomb'){G.duoView='manual';$('#duoToggle').textContent='💣 Passer à la bombe';openManual()}
+ else closeManual()};
+
+/* ============ MENU & CONTRÔLES ============ */
+$$('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;sfx.click();dessinerNet()});
+function renderLevels(){
+ $('#levels').innerHTML=LEVELS.map((l,i)=>
+  '<button class="level" data-level="'+i+'"><b>'+l.name+(doneLevels[i]?' <span class="done">✓</span>':'')+'</b>'+
+  l.types.length+' modules · '+fmtTime(l.time)+' · '+l.strikes+' erreurs<br>'+
+  [...new Set(l.types)].map(t=>MODULE_NAMES[t]).join(' · ')+'</button>').join('');
+ $$('#levels .level').forEach(b=>b.onclick=()=>{const i=+b.dataset.level,l=LEVELS[i];
+   lancer(l.types,l.time,l.strikes,i)})}
+renderLevels();
+$('#customStart').onclick=()=>{
+ const n=+$('#cModules').value,pool=Object.keys(MODULE_NAMES);
+ const types=shuffle(pool).slice(0,Math.min(n,pool.length));
+ while(types.length<n)types.push(pick(pool));
+ lancer(types, +$('#cTime').value, +$('#cStrikes').value, null)};
+$('#backBtn').onclick=()=>{sfx.click();showGrid()};
+/* Quitter : à distance, on demande confirmation */
+$$('.quitNet').forEach(b=>b.onclick=()=>{
+ if(!NET.actif){retourMenu();return}
+ $('#quitTxt').textContent=NET.hote?'Tout le monde revient dans la salle d\'attente.':suisDemineur()?'Sans démineur, la bombe s\'arrête pour tout le monde.':'Les autres continuent sans toi.';
+ $('#quitOverlay').classList.remove('hidden')});
+$('#quitNon').onclick=()=>$('#quitOverlay').classList.add('hidden');
+$('#quitOui').onclick=quitterJeu;
+$('#soundBtn').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'🔊':'🔇';if(soundOn)sfx.click()};
+/* Fin de bombe : rejouer la même, passer à la suivante, ou changer de démineur */
+const reglagesBombe=()=>NET.actif&&NET.bombe?[NET.bombe.types,NET.bombe.time,NET.bombe.strikes,NET.bombe.levelIdx]:derniere;
+$('#retryBtn').onclick=()=>lancer(...reglagesBombe());
+$('#nextBtn').onclick=()=>{const i=reglagesBombe()[3]+1,l=LEVELS[i];lancer(l.types,l.time,l.strikes,i)};
+$('#swapBtn').onclick=()=>{const p=NET.salon.filter(j=>!j.parti),k=p.findIndex(j=>j.id===NET.demineur);NET.demineur=p[(k+1)%p.length].id;lancer(...reglagesBombe())};
+$('#menuBtn').onclick=quitterJeu;
+$('#lireManuel').onclick=()=>{sfx.click();document.body.classList.add('manuelSeul');openManual()};
+document.addEventListener('pointerdown',()=>audio(),{once:true});
+/* ============================ CHACUN SON TÉLÉPHONE ============================
+   Un joueur est le DÉMINEUR : lui seul voit la bombe, qui vit sur son téléphone.
+   Tous les autres sont les EXPERTS : ils n'ont que le manuel, le chrono et le
+   nombre d'erreurs. La bombe n'est jamais envoyée aux experts : impossible de tricher.
+   - Le créateur de la partie (l'« hôte ») tient la liste des joueurs, choisit le
+     démineur et la bombe ; il peut lui-même être démineur ou expert.
+   - Le téléphone du démineur annonce régulièrement où en est le chrono.
+   ============================================================================== */
+const CF=window.CONFIG||{};
+const MODE_TEST=!CF.SUPABASE_URL||!CF.SUPABASE_KEY; // sans serveur : seulement entre onglets du même navigateur
+const MAX_JOUEURS=8;
+const NET={actif:false,hote:false,code:'',moi:'',nom:'',salon:[],demineur:'',
+ bombe:null,   // la bombe en cours : {id,types,time,strikes,levelIdx}, ou rien si on est dans la salle
+ canal:null};
+let suivi=null; // chez les experts : dernières nouvelles de la bombe (chrono, erreurs, modules désamorcés)
+
+/* Un prénom sans caractères spéciaux, qu'on peut afficher sans risque dans la page */
+const propre=t=>String(t==null?'':t).replace(/[<>&"'`]/g,'');
+/* Petite mémoire du navigateur, pour retrouver son prénom et sa partie après un rechargement */
+function lireMemoire(boite,cle){try{return window[boite].getItem(cle)||''}catch(e){return ''}}
+function ecrireMemoire(boite,cle,v){try{if(v)window[boite].setItem(cle,v);else window[boite].removeItem(cle)}catch(e){}}
+NET.moi=lireMemoire('sessionStorage','fil_id')||Math.random().toString(36).slice(2,10);
+ecrireMemoire('sessionStorage','fil_id',NET.moi);
+NET.nom=lireMemoire('localStorage','fil_nom');
+
+/* ----- La connexion entre les téléphones ----- */
+let clientSB=null;
+function ouvrirCanal(code){
+ fermerCanal();
+ const nom='bonfil-'+code,recu=m=>{if(m&&m.de!==NET.moi)recevoir(m)};
+ if(MODE_TEST){
+  const bc=new BroadcastChannel(nom);bc.onmessage=e=>recu(e.data);
+  NET.canal={envoyer:m=>bc.postMessage(m),fermer:()=>bc.close()};
+  setTimeout(connecte,50);return}
+ clientSB=clientSB||window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_KEY);
+ const ch=clientSB.channel(nom,{config:{broadcast:{self:false}}});
+ ch.on('broadcast',{event:'m'},r=>recu(r.payload));
+ ch.subscribe(statut=>{
+  if(statut==='SUBSCRIBED'){netInfo('');connecte()}
+  else if(statut==='CHANNEL_ERROR'||statut==='TIMED_OUT')netInfo('⚠️ Connexion perdue… on réessaie')});
+ NET.canal={envoyer:m=>{ch.send({type:'broadcast',event:'m',payload:m}).catch(()=>{})},fermer:()=>clientSB.removeChannel(ch)}}
+function fermerCanal(){if(NET.canal){try{NET.canal.fermer()}catch(e){}NET.canal=null}}
+function envoyer(m){m.de=NET.moi;if(NET.canal)NET.canal.envoyer(m)}
+function connecte(){if(!NET.actif)return;if(NET.hote)envoyerSalon();else envoyer({t:'salut',nom:NET.nom})}
+const idHote=()=>NET.salon[0]?NET.salon[0].id:'';
+const nomDe=id=>{const j=NET.salon.find(x=>x.id===id);return j?propre(j.nom):'?'};
+const suisDemineur=()=>NET.actif&&NET.demineur===NET.moi;
+
+/* ============ CRÉER, REJOINDRE, QUITTER ============ */
+function lirePrenom(){
+ const nom=propre($('#netNom').value).trim();
+ if(!nom){netInfo('✍️ Écris d\'abord ton prénom');$('#netNom').focus();return ''}
+ NET.nom=nom;ecrireMemoire('localStorage','fil_nom',nom);return nom}
+/* Le code est mis dans l'adresse de la page : si on la recharge, on revient dans la partie */
+function noterCode(code){
+ try{history.replaceState(null,'',location.pathname+(code?'?partie='+code:''))}catch(e){}
+ ecrireMemoire('sessionStorage','fil_partie',code)}
+function creerPartie(){
+ if(!lirePrenom())return;
+ const a='ABCDEFGHJKLMNPQRSTUVWXYZ';let code='';for(let i=0;i<4;i++)code+=pick(a);
+ Object.assign(NET,{code,actif:true,hote:true,salon:[{id:NET.moi,nom:NET.nom}],demineur:NET.moi,bombe:null});
+ noterCode(code);ouvrirCanal(code);sauverHote();dessinerNet();sfx.ok()}
+function rejoindrePartie(){
+ if(!lirePrenom())return;
+ const code=($('#netCode').value||'').trim().toUpperCase();
+ if(code.length!==4){netInfo('🔑 Le code fait 4 lettres');$('#netCode').focus();return}
+ Object.assign(NET,{code,actif:true,hote:false,salon:[],demineur:'',bombe:null});
+ noterCode(code);ouvrirCanal(code);dessinerNet();netInfo('⏳ Connexion à la partie '+code+'…');sfx.click()}
+function quitterPartie(raison){
+ if(NET.actif)envoyer({t:'quitte'});
+ fermerCanal();Object.assign(NET,{actif:false,hote:false,salon:[],demineur:'',bombe:null});
+ noterCode('');ecrireMemoire('sessionStorage','fil_hote','');
+ retourMenu();if(raison)netInfo(raison)}
+/* L'hôte garde la salle en mémoire : s'il recharge sa page, la partie continue */
+function sauverHote(){if(NET.hote)ecrireMemoire('sessionStorage','fil_hote',JSON.stringify({code:NET.code,salon:NET.salon,demineur:NET.demineur,bombe:NET.bombe}))}
+function envoyerSalon(){envoyer({t:'salon',joueurs:NET.salon,demineur:NET.demineur,bombe:NET.bombe});sauverHote();dessinerNet()}
+function nomLibre(nom){ // deux « Marie » dans la salle : la deuxième devient « Marie 2 »
+ const pris=NET.salon.map(j=>j.nom.toLowerCase());let n=nom,k=2;
+ while(pris.includes(n.toLowerCase()))n=nom.slice(0,12)+' '+(k++);return n}
+function retirerDuSalon(id){NET.salon=NET.salon.filter(j=>j.id!==id);if(NET.demineur===id)NET.demineur=NET.moi;envoyerSalon()}
+/* L'hôte lance une bombe pour tout le monde */
+function lancerNet(types,time,strikes,levelIdx){
+ NET.salon=NET.salon.filter(j=>!j.parti);
+ if(NET.salon.length<2){netInfo('👥 Il faut au moins 2 joueurs : fais scanner le QR code');$('#netCard').scrollIntoView({behavior:'smooth'});return}
+ if(!NET.salon.some(j=>j.id===NET.demineur))NET.demineur=NET.moi;
+ NET.bombe={id:Date.now(),types,time,strikes,levelIdx};
+ envoyerSalon();entrerEnJeu()}
+/* Chaque téléphone affiche l'écran qui lui revient : la bombe ou le manuel */
+let enJeuId=0;
+function entrerEnJeu(){
+ const b=NET.bombe;if(!b||enJeuId===b.id)return;
+ enJeuId=b.id;mode='net';fermerTout();veille(true);
+ $('#menu').classList.add('hidden');$('#chatNet').innerHTML='';
+ if(suisDemineur()){
+  if(!reprendreBombe(b.id)){startBomb(b.types,b.time,b.strikes,b.levelIdx);G.id=b.id}
+  signaler();
+ }else{
+  if(G)clearInterval(G.tick);G=null;stopMorse();
+  suivi={temps:b.time,erreurs:0,max:b.strikes,faits:0,total:b.types.length,recu:performance.now(),nouvelles:performance.now()};
+  $('#game').classList.add('hidden');document.body.classList.add('expertNet');openManual();
+  $('#manualRole').innerHTML='📖 Tu es <b>expert</b> · '+nomDe(NET.demineur)+' tient la bombe'}}
+/* Referme tout ce qui concerne la bombe précédente */
+function fermerTout(){
+ if(G){G.running=false;clearInterval(G.tick);stopMorse()}
+ suivi=null;document.body.classList.remove('expertNet','manuelSeul');
+ ['#endOverlay','#manualOverlay','#radioNet','#quitOverlay'].forEach(x=>$(x).classList.add('hidden'))}
+function retourMenu(){
+ fermerTout();G=null;enJeuId=0;veille(false);
+ $('#game').classList.add('hidden');$('#menu').classList.remove('hidden');dessinerNet();scrollTo(0,0)}
+/* L'hôte ramène tout le monde dans la salle ; un invité quitte la partie */
+function quitterJeu(){
+ if(!NET.actif)retourMenu();
+ else if(NET.hote){NET.bombe=null;NET.salon=NET.salon.filter(j=>!j.parti);if(!NET.salon.some(j=>j.id===NET.demineur))NET.demineur=NET.moi;retourMenu();envoyerSalon()}
+ else quitterPartie()}
+
+/* ============ LES NOUVELLES DE LA BOMBE (démineur → experts) ============ */
+function signaler(){
+ if(!suisDemineur()||!G||!NET.bombe||G.id!==NET.bombe.id)return;
+ envoyer({t:'etat',id:G.id,temps:G.timeLeft,erreurs:G.strikeCount,faits:G.modules.filter(m=>m.solved).length,fin:G.fin||null});
+ /* la bombe est aussi gardée sur ce téléphone, pour la retrouver si la page est rechargée */
+ const copie=Object.assign({},G,{tick:null,quickCb:null,selected:null,quand:Date.now()});
+ ecrireMemoire('localStorage','fil_bombe',JSON.stringify(copie))}
+setInterval(signaler,1500);
+/* Page du démineur rechargée : la même bombe revient, et le chrono a continué de tourner */
+function reprendreBombe(id){
+ let g=null;try{g=JSON.parse(lireMemoire('localStorage','fil_bombe'))}catch(e){}
+ if(!g||g.id!==id)return false;
+ g.modules.forEach(m=>{m.playing=false});
+ if(!g.over)g.timeLeft-=(Date.now()-g.quand)/1000*(1+g.strikeCount*.25);
+ G=g;G.dernierTick=0;afficherBombe();if(G.over&&G.fin)montrerFin(G.fin);return true}
+/* Chez les experts : le chrono avance tout seul entre deux nouvelles */
+setInterval(()=>{
+ if(!suivi)return;
+ const t=suivi.fin?suivi.temps:suivi.temps-(performance.now()-suivi.recu)/1000*(1+suivi.erreurs*.25);
+ $('#manualClock').textContent=fmtTime(t);
+ $('#manualStrikes').textContent='✕'.repeat(suivi.erreurs)+'·'.repeat(Math.max(0,suivi.max-suivi.erreurs));
+ $('#manualFaits').textContent='✅ '+suivi.faits+'/'+suivi.total;
+ $('#manualPerdu').classList.toggle('hidden',!!suivi.fin||performance.now()-suivi.nouvelles<9000)},100);
+function recevoirEtat(m){
+ if(!suivi||!NET.bombe||m.id!==NET.bombe.id||m.de!==NET.demineur)return;
+ if(m.erreurs>suivi.erreurs&&!m.fin){sfx.strike();eclairRouge();bulle('⚠️ Erreur '+m.erreurs+'/'+suivi.max+' : le chrono accélère !')}
+ if(m.faits>suivi.faits&&!m.fin){sfx.ok();bulle('✅ Un module désamorcé !')}
+ const dejaFini=suivi.fin;
+ Object.assign(suivi,{temps:m.temps,erreurs:m.erreurs,faits:m.faits,fin:m.fin,recu:performance.now(),nouvelles:performance.now()});
+ if(m.fin&&!dejaFini){m.fin.gagne?sfx.ok():sfx.boom();montrerFin(m.fin)}}
+/* Fin de la bombe, sur tous les téléphones */
+function montrerFin(fin){
+ if(fin.gagne&&NET.bombe&&NET.bombe.levelIdx!=null){doneLevels[NET.bombe.levelIdx]=true;renderLevels()}
+ $('#endBg').src=fin.gagne?IMG_GAGNE:IMG_BOUM;
+ $('#endTitle').textContent=fin.gagne?'✅ BOMBE DÉSAMORCÉE !':'💥 BOUM.';
+ $('#endText').innerHTML=fin.texte;
+ $('#endOverlay').classList.remove('hidden');boutonsFin(fin.gagne)}
+function boutonsFin(gagne){
+ const net=NET.actif,chef=!net||NET.hote,l=net&&NET.bombe?NET.bombe.levelIdx:derniere&&derniere[3];
+ $('#retryBtn').classList.toggle('hidden',!chef);
+ $('#nextBtn').classList.toggle('hidden',!(chef&&gagne&&l!=null&&l<LEVELS.length-1));
+ $('#swapBtn').classList.toggle('hidden',!(net&&NET.hote));
+ $('#menuBtn').textContent=!net?'Menu':NET.hote?'Salle d\'attente':'Quitter';
+ $('#endAttente').textContent=net&&!NET.hote?'⏳ '+nomDe(idHote())+' peut lancer une autre bombe.':''}
+
+/* ============ RADIO ÉCRITE (en plus de la voix) ============ */
+let bulleTimer=null;
+function bulle(txt){const b=$('#bulle');b.textContent=txt;b.classList.toggle('alerte',/^[⚠🚪]/u.test(txt));b.classList.add('show');clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>b.classList.remove('show'),3800)}
+function messageRadio(nom,txt,moi){
+ const d=document.createElement('div');d.className='msg '+(moi?'me':'expert');d.textContent=(moi?'📻 ':'🎧 '+nom+' : ')+txt;
+ $('#chatNet').appendChild(d);$('#chatNet').scrollTop=1e6}
+function direRadio(txt){txt=String(txt).trim().slice(0,160);if(!txt||!NET.actif)return;envoyer({t:'radio',txt});messageRadio('',txt,true);sfx.click()}
+function ouvrirRadio(){
+ const phrases=suisDemineur()?['C\'est fait ✅','Répète 🔁','Attends ✋','Module suivant ➡️']:['Vas-y ! ✂️','Attends ✋','Répète 🔁','Quel numéro de série ?','Combien de piles ?'];
+ $('#phrases').innerHTML=phrases.map(p=>'<button class="qbtn">'+p+'</button>').join('');
+ $$('#phrases .qbtn').forEach(b=>b.onclick=()=>{direRadio(b.textContent);$('#radioNet').classList.add('hidden')});
+ $('#radioNet').classList.remove('hidden')}
+$$('.radioBtn').forEach(b=>b.onclick=ouvrirRadio);
+$('#radioFermer').onclick=()=>$('#radioNet').classList.add('hidden');
+$('#radioForm').addEventListener('submit',e=>{e.preventDefault();direRadio($('#radioTxt').value);$('#radioTxt').value='';$('#radioNet').classList.add('hidden')});
+
+/* Empêche l'écran de s'éteindre pendant la bombe (si le téléphone le permet) */
+let verrou=null;
+async function veille(oui){try{if(verrou){verrou.release();verrou=null}if(oui&&navigator.wakeLock)verrou=await navigator.wakeLock.request('screen')}catch(e){}}
+
+/* Toutes les 4 secondes, l'hôte rappelle quelle bombe est en cours : un téléphone en retard s'en aperçoit */
+setInterval(()=>{if(NET.actif&&NET.hote)envoyer({t:'pouls',g:NET.bombe?NET.bombe.id:0})},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.actif){connecte();if(NET.bombe)veille(true)}});
+
+/* ============ RÉCEPTION DES MESSAGES ============ */
+function recevoir(m){
+ if(!NET.actif)return;
+ if(m.t==='etat'){recevoirEtat(m);return}
+ if(m.t==='radio'){const n=nomDe(m.de),txt=String(m.txt).slice(0,160);messageRadio(n,txt);sfx.radio();bulle('🎧 '+n+' : '+txt);return}
+ if(NET.hote){
+  if(m.t==='salut'){
+   let j=NET.salon.find(x=>x.id===m.de);
+   const nom=propre(m.nom).trim().slice(0,14)||'Joueur';
+   if(!j&&NET.bombe){ /* il a fermé sa page puis rescanné le QR code : on le reconnaît à son prénom */
+    const ancien=NET.salon.find(x=>x.id!==NET.moi&&x.nom.toLowerCase()===nom.toLowerCase());
+    if(ancien){envoyer({t:'identite',pour:m.de,id:ancien.id});return}}
+   if(!j){
+    if(NET.salon.length>=MAX_JOUEURS){envoyer({t:'plein',pour:m.de,raison:'La partie est complète ('+MAX_JOUEURS+' joueurs)'});return}
+    NET.salon.push({id:m.de,nom:nomLibre(nom)});sfx.ok()} /* un expert de plus peut arriver en pleine bombe */
+   else j.parti=false;
+   envoyerSalon()}
+  else if(m.t==='quitte'){
+   if(!NET.bombe)retirerDuSalon(m.de);
+   else{const j=NET.salon.find(x=>x.id===m.de);if(j)j.parti=true;bulle('🚪 '+nomDe(m.de)+' a quitté la partie');
+    if(m.de===NET.demineur){quitterJeu();netInfo('🚪 Le démineur est parti : choisis-en un autre.')}}}
+  return}
+ if(m.t==='plein'&&m.pour===NET.moi)quitterPartie('🚫 '+m.raison);
+ else if(m.t==='identite'&&m.pour===NET.moi){NET.moi=m.id;ecrireMemoire('sessionStorage','fil_id',m.id);connecte()}
+ else if(m.t==='salon'){
+  NET.salon=m.joueurs;NET.demineur=m.demineur;NET.bombe=m.bombe;
+  if(!m.bombe&&!NET.salon.some(j=>j.id===NET.moi)){if(NET.salon.length)quitterPartie('🚪 L\'hôte t\'a retiré de la partie');return}
+  if(m.bombe){dessinerNet();if(NET.salon.some(j=>j.id===NET.moi))entrerEnJeu()}
+  else if(enJeuId)retourMenu();else dessinerNet()}
+ else if(m.t==='pouls'&&m.g!==(NET.bombe?NET.bombe.id:0))envoyer({t:'salut',nom:NET.nom});
+ else if(m.t==='quitte'&&m.de===idHote())quitterPartie('🚪 L\'hôte a fermé la partie')}
+
+/* ============ L'ÉCRAN DE LA SALLE D'ATTENTE ============ */
+const lienPartie=()=>location.origin+location.pathname+'?partie='+NET.code;
+/* Dessine le QR code du lien : on le vise avec l'appareil photo et la partie s'ouvre */
+function qrSVG(){try{const q=qrcode(0,'M');q.addData(lienPartie());q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}}
+function netInfo(t){$$('.netinfo').forEach(e=>e.textContent=t||'')}
+function dessinerNet(){
+ const net=mode==='net';
+ const invite=!!new URLSearchParams(location.search).get('partie');
+ $('#modesCard').classList.toggle('hidden',NET.actif||(net&&invite)); // un invité voit tout de suite « Rejoindre »
+ $$('.mode').forEach(x=>x.classList.toggle('sel',x.dataset.mode===mode));
+ /* le choix de la bombe : en solo, ou pour l'hôte dans la salle */
+ $$('.choixBombe').forEach(x=>x.classList.toggle('hidden',net&&!NET.hote));
+ const z=$('#netCard');z.classList.toggle('hidden',!net);if(!net)return;
+ if(!NET.actif){
+  const q=propre((new URLSearchParams(location.search).get('partie')||'').toUpperCase().slice(0,4));
+  const nom='<label class="net-lab" for="netNom">Ton prénom</label><input id="netNom" class="net-in" maxlength="14" autocomplete="off" placeholder="Ton prénom" value="'+propre(NET.nom)+'">';
+  z.innerHTML=q
+   ?'<h2>Invitation à la partie</h2><div class="net-code">'+q+'</div>'+nom+'<input id="netCode" type="hidden" value="'+q+'"><button class="bigbtn net-large" id="netRejoindre">Rejoindre la partie</button><button class="net-lien" id="netAutre">Créer ma propre partie</button><div class="netinfo"></div>'
+   :'<h2>Chacun son téléphone</h2>'+nom+'<button class="bigbtn net-large" id="netCreer">Créer une partie</button><p class="net-p">Un QR code et un lien s\'afficheront pour tes amis.</p><label class="net-lab" for="netCode">Ou rejoindre avec un code</label><div class="net-row"><input id="netCode" class="net-in net-codein" maxlength="4" autocomplete="off" placeholder="CODE"><button class="ghostbtn" id="netRejoindre">Rejoindre</button></div><div class="netinfo"></div>';
+  $('#netRejoindre').onclick=rejoindrePartie;
+  if($('#netCreer'))$('#netCreer').onclick=creerPartie;
+  if($('#netAutre'))$('#netAutre').onclick=()=>{noterCode('');dessinerNet()};
+  return}
+ z.innerHTML='<h2>Salle d\'attente</h2><div class="net-qr">'+qrSVG()+'</div><div class="net-code">'+NET.code+(MODE_TEST?' <small>(test)</small>':'')+'</div>'
+  +'<p class="net-p"><b>Dans la même pièce :</b> vos amis visent ce QR code avec l\'appareil photo. Asseyez-vous dos à dos !<br><b>À distance :</b> envoie le lien, puis appelez-vous (téléphone, FaceTime, WhatsApp…) avec le haut-parleur : ce jeu se joue à la voix.</p>'
+  +'<button class="ghostbtn net-large" id="netPartager">📤 Envoyer le lien</button>'
+  +'<h2 style="margin-top:20px">Joueurs ('+NET.salon.length+'/'+MAX_JOUEURS+')</h2>'
+  +(NET.salon.map((j,k)=>{const d=j.id===NET.demineur;
+    return '<div class="net-j'+(d?' dem':'')+'"><span class="role">'+(d?'💣':'📖')+'</span><div><b>'+propre(j.nom)+(j.id===NET.moi?' (toi)':'')+(k===0?' 👑':'')+'</b><small>'+(d?'Démineur : voit la bombe':'Expert : lit le manuel')+'</small></div>'
+    +(NET.hote?(d?'':'<button class="ghostbtn net-x" data-dem="'+propre(j.id)+'">Mettre démineur</button>')+(k>0?'<button class="ghostbtn net-x croix" data-retirer="'+propre(j.id)+'" aria-label="Retirer '+propre(j.nom)+'">✕</button>':''):'')+'</div>'}).join('')||'<p class="net-p">⏳ Connexion…</p>')
+  +(NET.hote?'<p class="net-p">👇 Quand tout le monde est là, choisis une bombe ci-dessous : elle démarre pour tous.</p>':'<p class="net-p">⏳ '+nomDe(idHote())+' va choisir la bombe…</p>')
+  +'<button class="net-lien" id="netQuitter">Quitter la partie</button><div class="netinfo"></div>';
+ $('#netPartager').onclick=()=>{const url=lienPartie();
+  if(navigator.share)navigator.share({title:'Coupe le bon fil',text:'💣 Viens désamorcer une bombe avec moi ! Code : '+NET.code,url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>netInfo('📋 Lien copié !'),()=>netInfo(url));
+  else netInfo(url)};
+ $('#netQuitter').onclick=()=>quitterPartie();
+ z.querySelectorAll('[data-dem]').forEach(b=>b.onclick=()=>{NET.demineur=b.dataset.dem;sfx.click();envoyerSalon()});
+ z.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>retirerDuSalon(b.dataset.retirer))}
+
+/* ----- À l'ouverture de la page ----- */
+(function(){
+ const q=(new URLSearchParams(location.search).get('partie')||'').toUpperCase().slice(0,4);
+ if(q)mode='net';          // arrivé par le QR code ou le lien : on montre directement « Rejoindre »
+ dessinerNet();
+ if(!q||lireMemoire('sessionStorage','fil_partie')!==q||!NET.nom)return;
+ /* page rechargée pendant une partie : on y retourne tout seul */
+ let h=null;try{h=JSON.parse(lireMemoire('sessionStorage','fil_hote'))}catch(e){}
+ if(h&&h.code===q){Object.assign(NET,{code:q,actif:true,hote:true,salon:h.salon,demineur:h.demineur,bombe:h.bombe});ouvrirCanal(q);dessinerNet();if(h.bombe)entrerEnJeu()}
+ else rejoindrePartie()})();
+</script>
+</body>
+</html>

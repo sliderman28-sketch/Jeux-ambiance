@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Le Grand Camembert (`grand-camembert/`)
+
+Le quiz de Yonel : un dé lance le gros camembert, la part désignée se soulève, et une bonne réponse gagne la part. 360 questions adultes et 180 questions enfants, 6 décors, images d'origine non retouchées.
+- Sur un téléphone (humains ou ordinateur) ou à distance (jusqu'à 4, robots possibles) : hasard « à graine » et décisions numérotées par l'hôte, comme le Jeu de dada.
+- Un joueur qui recharge sa page revient tout seul dans la partie ; l'hôte peut remplacer un absent par un robot.
+
 ## Pareil Pareil (`pareil-pareil/`)
 
 La version en ligne (chacun sur son téléphone) du jeu « un seul téléphone » : mêmes règles, mêmes cartes, même look jaune, noir et blanc avec le mouton cartoon.

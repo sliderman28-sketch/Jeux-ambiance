@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Piment Pile — le jeu de plis qui pique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#fff7ea;--gold:#ffc53d;--red:#e63946;--panel:rgba(20,8,4,.72);--line:rgba(255,197,61,.35)}
+html,body{margin:0;min-height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);overflow-x:hidden;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+ background:#2a0d05;transition:background .6s}
+body[data-theme="marche"]{background:radial-gradient(1100px 600px at 50% -10%,#a33b12,#571c07 55%,#2a0d05)}
+body[data-theme="mexique"]{background:radial-gradient(1100px 600px at 50% -10%,#0e7c66,#07473c 55%,#03241f)}
+body[data-theme="jungle"]{background:radial-gradient(1100px 600px at 50% -10%,#2e7d32,#14401c 55%,#071f0c)}
+body[data-theme="volcan"]{background:radial-gradient(1100px 600px at 50% -10%,#8e1616,#42060a 55%,#1c0205)}
+body[data-theme="foire"]{background:radial-gradient(1100px 600px at 50% -10%,#7b2d8b,#3d1450 55%,#1c0826)}
+body::before{content:"🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️ 🌶️";position:fixed;inset:auto 0 -8px 0;font-size:26px;letter-spacing:34px;opacity:.16;pointer-events:none;white-space:nowrap;overflow:hidden}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+h1,h2,.fred{font-family:Fredoka,Nunito,sans-serif}
+#app{max-width:1120px;margin:0 auto;padding:10px 12px 26px;position:relative;z-index:1}
+/* ---------- setup ---------- */
+.hero{text-align:center;padding:18px 6px 4px}
+.hero .bigchili{font-size:64px;display:inline-block;animation:wob 2.2s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+@keyframes wob{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(9deg) scale(1.08)}}
+.hero h1{font-size:clamp(44px,11vw,84px);margin:0;line-height:.95;letter-spacing:1px;
+ background:linear-gradient(180deg,#ffe9a8,#ffc53d 45%,#f97316 75%,#dc2626);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 rgba(90,10,0,.85))}
+.hero p{margin:6px auto 0;max-width:560px;font-weight:800;color:#ffe3c2}
+.card-panel{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px;margin:14px auto;max-width:760px;backdrop-filter:blur(4px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.card-panel h2{margin:0 0 10px;font-size:22px;color:var(--gold)}
+.prow{display:flex;gap:8px;align-items:center;margin:8px 0}
+.prow input[type=text]{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:16px}
+.seg{display:flex;background:rgba(0,0,0,.4);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:#ffd9a0;font-weight:900;border-radius:9px;padding:8px 12px;min-height:38px}
+.seg button.on{background:linear-gradient(180deg,#f97316,#dc2626);color:#fff;box-shadow:0 3px 10px rgba(220,38,38,.5)}
+.opts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0;font-weight:800}
+.opts label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:#e63946}
+select{padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#3a1408;color:#fff;font-weight:800;font-size:15px}
+.btn{border:0;border-radius:16px;padding:14px 26px;font-family:Fredoka,sans-serif;font-size:20px;font-weight:700;color:#fff;
+ background:linear-gradient(180deg,#fb923c,#dc2626);box-shadow:0 6px 0 #7f1d1d,0 14px 26px rgba(0,0,0,.45);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #7f1d1d}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.12);box-shadow:0 4px 0 rgba(0,0,0,.4);font-size:16px;padding:11px 18px}
+.btn.small{font-size:16px;padding:10px 18px;border-radius:13px}
+.themes{display:flex;flex-wrap:wrap;gap:8px}
+.themes button{border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#ffe3c2;border-radius:999px;padding:9px 14px;font-weight:900;min-height:40px}
+.themes button.on{border-color:var(--gold);background:rgba(255,197,61,.22);color:#fff}
+/* ---------- game ---------- */
+#topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#topbar .logo{font-family:Fredoka,sans-serif;font-size:26px;font-weight:700;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+#topbar .sp{flex:1}
+.iconbtn{border:2px solid var(--line);background:rgba(0,0,0,.4);color:#ffe3c2;border-radius:12px;padding:8px 12px;font-weight:900;min-height:40px}
+#mission{margin:10px 0;padding:12px 16px;border-radius:18px;border:2px dashed var(--gold);
+ background:linear-gradient(135deg,rgba(249,115,22,.35),rgba(220,38,38,.3));display:flex;gap:14px;align-items:center}
+#mission .mt{font-family:Fredoka,sans-serif;font-size:20px;color:#fff}
+#mission .md{font-weight:800;color:#ffe3c2;font-size:14.5px}
+#mission .mhand{margin-left:auto;text-align:center;background:rgba(0,0,0,.45);border-radius:14px;padding:6px 14px;flex:none}
+#mission .mhand b{font-size:28px;font-family:Fredoka,sans-serif;color:var(--gold);display:block;line-height:1}
+#mission .mhand span{font-size:11px;font-weight:900;letter-spacing:.5px}
+#players{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pchip{flex:1 1 128px;max-width:196px;background:var(--panel);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 10px;text-align:center;transition:all .25s;position:relative}
+.pchip.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,197,61,.35),0 0 24px rgba(249,115,22,.65);transform:translateY(-3px)}
+.pchip.leader::after{content:"👑 entame";position:absolute;top:-11px;right:8px;background:var(--gold);color:#571c07;font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px}
+.pchip .av{width:42px;height:42px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:20px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.7)}
+.pchip .nm{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip .kind{font-size:11px;font-weight:900;color:#ffd9a0;letter-spacing:.4px}
+.pchip .stats{font-size:13px;font-weight:900;margin-top:2px}
+.pchip .stats .ok{color:#4ade80}.pchip .stats .over{color:#f87171}
+.pilis{font-size:15px;letter-spacing:1px;min-height:20px}
+.pilis .none{opacity:.35;font-size:12px;font-weight:800}
+.minicards{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px}
+.minicards span{background:#fff7ea;color:#7f1d1d;font-weight:900;font-size:12px;border-radius:6px;padding:1px 6px;border:1.5px solid #d97706}
+#table{margin:14px auto 0;max-width:860px;min-height:238px;border-radius:50%/42%;position:relative;
+ background:radial-gradient(ellipse at 50% 38%,rgba(255,214,150,.34),rgba(120,40,8,.55) 58%,rgba(40,10,2,.8));
+ border:6px solid rgba(255,197,61,.5);box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 22px 44px rgba(0,0,0,.5);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 18px}
+#status{font-family:Fredoka,sans-serif;font-size:clamp(19px,4.6vw,27px);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.7);max-width:640px}
+#substatus{text-align:center;font-weight:800;color:#ffe3c2;font-size:14.5px;max-width:600px;margin-top:2px}
+#trick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;min-height:118px;align-items:flex-end}
+.twrap{text-align:center;animation:drop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{transform:translateY(-46px) rotate(-7deg) scale(1.25);opacity:0}to{transform:none;opacity:1}}
+.twrap .who{font-size:12px;font-weight:900;background:rgba(0,0,0,.55);border-radius:999px;padding:2px 10px;margin-top:5px;display:inline-block}
+.twrap.win .pcard{box-shadow:0 0 0 4px var(--gold),0 0 34px 8px rgba(255,197,61,.85);transform:scale(1.14) rotate(-2deg)}
+.twrap.win .who{background:var(--gold);color:#571c07}
+/* playing cards */
+.pcard{width:76px;height:108px;border-radius:13px;background:linear-gradient(160deg,#fffdf6,#ffedd5);color:#431407;position:relative;
+ border:3px solid #b45309;box-shadow:0 10px 20px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s;flex:none}
+.pcard .val{font-family:Fredoka,sans-serif;font-size:40px;font-weight:700;line-height:1}
+.pcard .corner{position:absolute;font-weight:900;font-size:14px}
+.pcard .tl{top:5px;left:8px}.pcard .br{bottom:5px;right:8px;transform:rotate(180deg)}
+.pcard .band{position:absolute;left:0;right:0;bottom:16px;height:9px}
+.pcard .chili{font-size:19px;line-height:1}
+.pcard.t0{border-color:#16a34a}.pcard.t0 .val{color:#15803d}.pcard.t0 .band{background:#22c55e}
+.pcard.t1{border-color:#ca8a04}.pcard.t1 .val{color:#a16207}.pcard.t1 .band{background:#facc15}
+.pcard.t2{border-color:#ea580c}.pcard.t2 .val{color:#c2410c}.pcard.t2 .band{background:#fb923c}
+.pcard.t3{border-color:#dc2626}.pcard.t3 .val{color:#b91c1c}.pcard.t3 .band{background:#ef4444}
+.pcard.t4{border-color:#7e22ce}.pcard.t4 .val{color:#7e22ce}.pcard.t4 .band{background:linear-gradient(90deg,#dc2626,#7e22ce)}
+.pcard.joker{border-color:#f59e0b;background:linear-gradient(150deg,#fef3c7,#fde68a 40%,#fca5a5 75%,#c4b5fd)}
+.pcard.joker .val{font-size:25px;background:linear-gradient(90deg,#dc2626,#ea580c,#ca8a04,#16a34a,#2563eb,#7e22ce);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pcard .jval{font-family:Fredoka,sans-serif;font-size:22px;color:#7f1d1d;background:#fff;border:2px dashed #dc2626;border-radius:999px;padding:0 10px;margin-top:2px}
+.pcard.back{background:repeating-linear-gradient(45deg,#991b1b 0 10px,#7f1d1d 10px 20px);border-color:#fbbf24;color:#fff}
+.pcard.back .val{font-size:34px}
+/* hand */
+#handzone{max-width:860px;margin:6px auto 0;text-align:center}
+#handlabel{font-weight:900;color:#ffe3c2;margin:10px 0 2px}
+#hand{display:flex;justify-content:center;padding:26px 6px 8px;min-height:150px}
+#hand .pcard{margin:0 -13px;transform-origin:50% 120%}
+#hand .pcard.pick{cursor:pointer}
+#hand .pcard.pick:hover{transform:translateY(-14px) scale(1.06)!important;z-index:5}
+#hand .pcard.sel{transform:translateY(-30px) scale(1.13)!important;box-shadow:0 0 0 4px var(--gold),0 18px 30px rgba(0,0,0,.6);z-index:6}
+#action{max-width:860px;margin:8px auto 0;text-align:center;min-height:64px}
+.betrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.betbtn{width:62px;height:62px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle at 35% 30%,#fb923c,#dc2626);color:#fff;font-family:Fredoka,sans-serif;font-size:27px;font-weight:700;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.betbtn:active{transform:scale(.93)}
+.betbtn:disabled{background:#44403c;border-color:#78716c;color:#a8a29e;cursor:not-allowed;box-shadow:none}
+.note{font-weight:800;color:#ffe3c2;font-size:14.5px;max-width:620px;margin:6px auto}
+.note b{color:var(--gold)}
+input[type=range]{width:min(440px,86vw);height:44px;accent-color:#e63946}
+#log{max-width:860px;margin:14px auto 0;background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.16);border-radius:16px;padding:10px 16px;font-size:14px;font-weight:700;color:#ffe9d2;max-height:132px;overflow:auto}
+#log div{padding:2.5px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+#log div:last-child{border:0}
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(12,3,1,.82);z-index:50;display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.sheet{background:linear-gradient(165deg,#431407,#7c2d12);border:3px solid var(--gold);border-radius:26px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:24px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.7);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{font-size:32px;margin:4px 0;color:var(--gold)}
+.sheet .big{font-size:56px}
+.sheet p{font-weight:800;color:#ffe3c2;line-height:1.45}
+.scoretable{width:100%;border-collapse:collapse;margin:14px 0;font-weight:800}
+.scoretable th,.scoretable td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.18);text-align:center}
+.scoretable th{color:var(--gold);font-size:13px;letter-spacing:.4px}
+.scoretable td:first-child{text-align:left}
+.rules{text-align:left;font-weight:700;color:#ffe9d2;line-height:1.5;font-size:15px}
+.rules b{color:var(--gold)}
+#victory .sheet{background:radial-gradient(circle at 50% 0%,#b45309,#7c2d12 55%,#431407)}
+#victory .wname{font-family:Fredoka,sans-serif;font-size:clamp(46px,13vw,92px);font-weight:700;line-height:1;
+ background:linear-gradient(180deg,#fff7cc,#ffc53d 55%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(90,10,0,.8));animation:wob 1.6s ease-in-out infinite}
+.confetti{position:fixed;top:-20px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.hidden{display:none!important}
+@media(max-width:560px){
+ .pcard{width:64px;height:92px}.pcard .val{font-size:33px}
+ #hand .pcard{margin:0 -16px}
+ #table{border-radius:34px;min-height:186px;padding:16px 10px;margin-top:10px}
+ #trick{min-height:104px;margin-top:8px}
+ #hand{padding-top:18px;min-height:128px}
+ .pchip{flex-basis:104px;padding:7px 6px}
+ .pchip .av{width:34px;height:34px;font-size:16px}
+ #mission{padding:9px 12px;margin:8px 0}
+ #mission{flex-direction:column;text-align:center}#mission .mhand{margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* cartes : les piments restent sur une ligne et ne couvrent plus le chiffre */
+.pcard .chili{white-space:nowrap}
+.pcard.t2 .chili{font-size:15px}.pcard.t3 .chili,.pcard.t4 .chili{font-size:12px}
+.pcard.t4 .chili{letter-spacing:-2px}
+/* téléphone : tout tient sur un écran, de la mission à la main */
+@media(max-width:560px){
+ #app{padding:8px 10px 20px}
+ #topbar{gap:5px}#topbar .logo{font-size:17px;white-space:nowrap}#topbar .iconbtn{width:38px;min-height:38px;padding:0;font-size:15px}
+ #roundinfo{order:9;flex:1 1 100%;font-size:12.5px}
+ #mission{flex-direction:row;text-align:left;gap:9px;padding:7px 10px;margin:6px 0 10px}
+ #mission>div:first-child{font-size:24px!important}#mission .mt{font-size:15px;line-height:1.15}#mission .md{font-size:12px;line-height:1.25}
+ #mission .mhand{margin-left:auto;padding:4px 9px}#mission .mhand b{font-size:21px}#mission .mhand span{font-size:9px}
+ #players{gap:5px}.pchip{flex:1 1 82px;max-width:118px;padding:5px 3px;border-radius:12px}
+ .pchip .av{width:27px;height:27px;font-size:13px;border-width:2px}.pchip .nm{font-size:12.5px}.pchip .kind{font-size:9.5px}.pchip .stats{font-size:10px;margin-top:0;white-space:nowrap;letter-spacing:-.2px}
+ .pilis{font-size:10px;letter-spacing:0;min-height:14px}.pilis .none{font-size:9.5px}.pchip.leader::after{right:2px;font-size:9px;padding:1px 6px}
+ #table{min-height:150px;padding:10px 8px}#status{font-size:18px}#substatus{font-size:12.5px}#trick{gap:7px;min-height:100px}
+ .pcard .corner{font-size:12px}.pcard .tl{top:3px;left:6px}.pcard .br{bottom:1px;right:6px}
+ .pcard .chili{font-size:16px}.pcard.t2 .chili{font-size:13px}.pcard.t3 .chili,.pcard.t4 .chili{font-size:10px}
+ #trick .twrap br{display:none}.twrap .who{display:table;margin:4px auto 0;font-size:11px}.pcard .band{bottom:13px;height:7px}
+ #handlabel{margin:6px 0 0;font-size:13px}#hand{padding:14px 4px 6px;min-height:112px}#hand .pcard{margin:0 -6px}
+ #hand .pcard.sel{transform:translateY(-12px) scale(1.08)!important}
+ #action{margin-top:2px}.btn{font-size:18px;padding:11px 22px}.betbtn{width:52px;height:52px;font-size:23px}.betrow{gap:8px;margin:5px 0}
+}
+/* ---------- chacun son téléphone ---------- */
+[hidden]{display:none!important}
+#vueSeg{margin-bottom:16px}#vueSeg button{flex:1 1 0;padding:10px 6px}
+.net-in{width:100%;min-width:0;min-height:50px;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:800;font-size:17px}
+.net-row{display:flex;gap:8px}.net-row>*{flex:1 1 0}
+.net-codein{text-align:center;text-transform:uppercase;letter-spacing:.2em}
+.net-large{width:100%;margin-top:14px}
+#netSetup h2:not(:first-child){margin-top:18px}
+.net-invite{text-align:center;font-weight:900;font-size:17px;margin-bottom:12px}
+.net-invite b,.net-code{display:block;text-align:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:46px;letter-spacing:.14em;color:var(--gold);line-height:1.15}
+.net-code{margin-top:10px}.net-code small{font-size:13px;letter-spacing:0;color:#fff}
+.net-qr{width:min(220px,62vw);margin:6px auto 0;background:#fff;border-radius:18px;padding:10px;box-shadow:0 0 0 4px var(--gold),0 14px 30px rgba(0,0,0,.45)}
+.net-qr svg{display:block;width:100%;height:auto}
+.net-p{text-align:center;font-weight:800;color:#ffe3c2;font-size:14px;line-height:1.5;margin:10px 0}
+.net-j{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:16px;text-align:left}
+.net-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.7);flex:none}
+.net-j small{font-weight:900;color:#ffd9a0}.net-x{margin-left:auto;min-width:46px}
+.net-lien{display:block;width:100%;margin-top:14px;padding:10px;background:none;border:0;color:#ffe3c2;font-weight:900;font-size:15px;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.netinfo{text-align:center;font-weight:900;font-size:14.5px;color:var(--gold);margin-top:10px}.netinfo:empty{display:none}
+</style>
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+</head>
+<body data-theme="marche">
+<div id="app"></div>
+<div id="overlay-root"></div>
+<div id="fenetre-root"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+/* « epoque » change à chaque nouvelle partie : l'ancienne partie s'arrête alors toute seule.
+   « rapide » : on rejoue en accéléré, sans bruit (un joueur qui revient). */
+let epoque=0,rapide=false;
+const sleep=ms=>new Promise(r=>{
+ const e=epoque,fin=()=>{if(e===epoque)r()};
+ if(rapide)Promise.resolve().then(fin);
+ else setTimeout(fin,NET.actif&&NET.file.length?ms/3:ms); // les autres ont déjà avancé : on se dépêche
+});
+/* Avec la même graine de départ, tous les téléphones tirent exactement les mêmes nombres
+   (même paquet mélangé, mêmes missions, mêmes choix des robots). */
+let graine=(Math.random()*4294967296)>>>0;
+function hasard(){
+ graine=(graine+0x6D2B79F5)>>>0;
+ let t=graine;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);
+ return ((t^(t>>>14))>>>0)/4294967296;
+}
+const P=i=>G.players[i];
+/* Un prénom sans caractères spéciaux, qu'on peut afficher sans risque dans la page */
+const propre=t=>String(t==null?"":t).replace(/[<>&"'`]/g,"");
+/* Le joueur dont ce téléphone montre la main : moi à distance, sinon le premier humain */
+const monIndex=()=>NET.actif?G.players.findIndex(p=>p.id===NET.moi):G.players.findIndex(p=>p.type==="human");
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(hasard()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLORS=["#dc2626","#2563eb","#16a34a","#9333ea","#ea580c","#0891b2","#db2777","#65a30d"];
+const THEMES=[["marche","🌶️ Marché aux épices"],["mexique","🌮 Cuisine mexicaine"],["jungle","🌴 Jungle"],["volcan","🌋 Volcan"],["foire","🎡 Fête foraine"]];
+/* Les missions : titre, effet et nombre de cartes.
+   hand = cartes distribuées indiquées sur la carte (adapté si trop de joueurs). */
+const MISSIONS=[
+ {id:"passL1",hand:5,t:"Passe à gauche",d:"Après les paris, chaque joueur donne 1 carte au joueur à sa gauche."},
+ {id:"passR1",hand:5,t:"Passe à droite",d:"Après les paris, chaque joueur donne 1 carte au joueur à sa droite."},
+ {id:"passL2",hand:6,t:"Double passe à gauche",d:"Après les paris, chaque joueur donne 2 cartes au joueur à sa gauche."},
+ {id:"passR2",hand:6,t:"Double passe à droite",d:"Après les paris, chaque joueur donne 2 cartes au joueur à sa droite."},
+ {id:"passAllL",hand:4,t:"Grande rotation ←",d:"Après les paris, chaque joueur donne TOUTES ses cartes au joueur à sa gauche !"},
+ {id:"passAllR",hand:4,t:"Grande rotation →",d:"Après les paris, chaque joueur donne TOUTES ses cartes au joueur à sa droite !"},
+ {id:"forbid0",hand:5,t:"Zéro interdit",d:"Interdiction de parier 0 pli cette manche."},
+ {id:"forbid1",hand:5,t:"Un interdit",d:"Interdiction de parier 1 pli cette manche."},
+ {id:"forehead",hand:4,t:"Cartes sur le front",d:"Pariez sans regarder vos cartes… mais vous voyez celles des autres ! Vous découvrirez les vôtres après votre pari."},
+ {id:"drawExtra",hand:2,t:"Carte surprise",d:"On distribue 2 cartes, on parie… puis chacun pioche 1 carte surprise. Les paris portent donc sur 3 plis !"},
+ {id:"openHands",hand:5,t:"Cartes sur table",d:"Après les paris, tout le monde joue cartes face visible."},
+ {id:"exactBonus",hand:5,t:"Pari en or",d:"Pari réussi ? Vous défaussez autant de Piments que la valeur de votre pari !"},
+ {id:"simul",hand:5,t:"Tous en même temps",d:"À chaque pli, tous les joueurs posent leur carte en même temps. Impossible de s'adapter !"},
+ {id:"inverted",hand:5,expert:1,t:"Valeurs inversées",d:"Tout est inversé : le 55 devient la plus faible carte et le 1 la plus forte !"},
+ {id:"look3",hand:6,expert:1,t:"3 secondes chrono",d:"Vous avez 3 secondes pour regarder vos cartes avant de parier. Mémorisez bien !"},
+ {id:"firstLast",hand:5,expert:1,t:"Premier et dernier",d:"Les joueurs qui remportent le premier et/ou le dernier pli reçoivent 1 Piment en pénalité."},
+ {id:"blind5",hand:5,expert:1,t:"À l'aveugle",d:"5 secondes pour regarder vos cartes, puis paris et plis se font à l'aveugle, cartes face cachée !"},
+ {id:"noCopy",hand:5,expert:1,t:"Pas de copieur",d:"Interdiction de copier le pari du joueur précédent."},
+ {id:"designate",hand:5,expert:1,t:"Désigne ton rival",d:"Après les paris, chacun désigne un joueur : en fin de manche, vous recevrez vos Piments + ceux du joueur désigné !"},
+ {id:"extreme",hand:6,expert:1,t:"Extrêmes seulement",d:"À chaque pli, vous devez jouer votre carte la plus forte ou votre carte la plus faible. Rien entre les deux !"},
+ {id:"hotNumbers",hand:5,expert:1,t:"Numéros brûlants",d:"Remporter un pli contenant un 13 ou un 42 coûte 1 Piment de pénalité !"},
+ {id:"exchange",hand:5,expert:1,t:"Échange du vainqueur",d:"Chaque fois qu'un joueur remporte un pli, il échange une carte avec le joueur de son choix."},
+];
+/* ================= état ================= */
+let G=null;
+const cfg={count:4,players:[{name:"Slider",type:"human"},{name:"Pimentina",type:"ai"},{name:"Scoville",type:"ai"},{name:"Jalapeño",type:"ai"},{name:"Cayenne",type:"ai"},{name:"Habanero",type:"ai"},{name:"Tabasco",type:"ai"},{name:"Espelette",type:"ai"}],missions:true,expert:true,goal:6,theme:"marche",sound:true};
+/* ================= sons ================= */
+let AC=null;
+function beep(f,d=.12,type="sine",g=.12,when=0){if(!cfg.sound||rapide)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,AC.currentTime+when);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+when+d);o.connect(gn).connect(AC.destination);o.start(AC.currentTime+when);o.stop(AC.currentTime+when+d)}catch(e){}}
+const sFlip=()=>beep(620,.07,"triangle",.08);
+const sWin=()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.16,"triangle",.12,i*.09))};
+const sBurn=()=>{beep(180,.35,"sawtooth",.1);beep(120,.4,"sawtooth",.08,.08)};
+const sBet=()=>beep(440,.1,"triangle",.1);
+/* ================= cartes ================= */
+const tier=v=>v<=11?0:v<=22?1:v<=33?2:v<=44?3:4;
+function cardHTML(card,opts={}){
+ if(opts.back)return `<div class="pcard back ${opts.cls||""}" ${opts.attrs||""}><div class="val">🌶️</div></div>`;
+ if(card.joker)return `<div class="pcard joker ${opts.cls||""}" ${opts.attrs||""}><div class="corner tl">★</div><div class="chili">🃏</div><div class="val">JOKER</div>${opts.jval!==undefined?`<div class="jval">= ${opts.jval}</div>`:`<div style="font-size:11px;font-weight:900">0 → 56</div>`}<div class="corner br">★</div></div>`;
+ const v=card.v;
+ return `<div class="pcard t${tier(v)} ${opts.cls||""}" ${opts.attrs||""}><div class="corner tl">${v}</div><div class="chili">${"🌶️".repeat(tier(v)+1)}</div><div class="val">${v}</div><div class="band"></div><div class="corner br">${v}</div></div>`;
+}
+const cardName=c=>c.joker?"le Joker":("le "+c.v);
+/* force d'une carte jouée (valeur choisie pour le Joker, inversion éventuelle) */
+function strength(entry){const v=entry.value;return (G.mission&&G.mission.id==="inverted")?56-v:v}
+function effValue(card){ /* valeur effective d'une carte en main pour l'IA */
+ if(card.joker)return 50;
+ return (G.mission&&G.mission.id==="inverted")?56-card.v:card.v;
+}
+/* ================= écran de réglages ================= */
+function showSetup(){
+ document.body.dataset.theme=cfg.theme;
+ $("#app").innerHTML=`
+ <div class="hero"><span class="bigchili">🌶️</span><h1>PIMENT PILE</h1>
+ <p>Le jeu de plis qui pique : parie combien de plis tu vas gagner, tombe pile… ou récolte des piments de pénalité !</p></div>
+ <div class="card-panel">
+  <div class="seg" id="vueSeg"><button data-vue="ici">📱 Sur ce téléphone</button><button data-vue="net">🌍 Chacun son téléphone</button></div>
+  <div id="netSetup" hidden></div>
+  <div id="locJoueurs"><h2>👥 Les joueurs</h2>
+  <div class="prow"><span style="font-weight:900">Nombre :</span>
+   <div class="seg" id="countseg">${[2,3,4,5,6,7,8].map(n=>`<button data-n="${n}" class="${n===cfg.count?"on":""}">${n}</button>`).join("")}</div></div>
+  <div id="prows"></div></div>
+  <div id="locReglages">
+  <div class="opts">
+   <label><input type="checkbox" id="opt-missions" ${cfg.missions?"checked":""}> Cartes Mission</label>
+   <label><input type="checkbox" id="opt-expert" ${cfg.expert?"checked":""}> Missions expertes</label>
+   <label><input type="checkbox" id="opt-sound" ${cfg.sound?"checked":""}> Sons</label>
+   <label>Fin de partie à
+    <select id="opt-goal"><option value="6" ${cfg.goal===6?"selected":""}>6 Piments (normale)</option><option value="4" ${cfg.goal===4?"selected":""}>4 Piments (rapide)</option></select></label>
+  </div>
+  <h2 style="margin-top:16px">🎨 Décor de la table</h2>
+  <div class="themes" id="themes">${THEMES.map(([id,label])=>`<button data-t="${id}" class="${id===cfg.theme?"on":""}">${label}</button>`).join("")}</div>
+  </div>
+  <div style="text-align:center;margin-top:20px">
+   <button class="btn" id="start">🌶️ À table, ça va piquer !</button><br>
+   <button class="btn ghost small" id="rules-btn" style="margin-top:12px">📖 Règles du jeu</button>
+   <a class="net-lien" href="../">← Tous les jeux</a>
+  </div>
+ </div>`;
+ const drawRows=()=>{$("#prows").innerHTML=cfg.players.slice(0,cfg.count).map((p,i)=>`
+  <div class="prow"><span style="width:38px;height:38px;border-radius:50%;background:${COLORS[i]};display:grid;place-items:center;font-family:Fredoka;font-weight:700;flex:none">${esc((p.name||"?")[0].toUpperCase())}</span>
+   <input type="text" data-i="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Nom du joueur ${i+1}">
+   <div class="seg" data-seg="${i}"><button data-type="human" class="${p.type==="human"?"on":""}">Humain</button><button data-type="ai" class="${p.type==="ai"?"on":""}">IA</button></div></div>`).join("");
+  document.querySelectorAll("#prows input").forEach(inp=>inp.oninput=()=>{cfg.players[+inp.dataset.i].name=inp.value});
+  document.querySelectorAll("[data-seg]").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{cfg.players[+seg.dataset.seg].type=b.dataset.type;drawRows()}));
+ };
+ drawRows();
+ document.querySelectorAll("#countseg button").forEach(b=>b.onclick=()=>{cfg.count=+b.dataset.n;showSetup()});
+ document.querySelectorAll("#themes button").forEach(b=>b.onclick=()=>{cfg.theme=b.dataset.t;document.body.dataset.theme=cfg.theme;document.querySelectorAll("#themes button").forEach(x=>x.classList.toggle("on",x===b));if(NET.hote)envoyerSalon()});
+ $("#rules-btn").onclick=showRules;
+ /* chaque option est retenue dès qu'on la change (et envoyée aux invités si on est l'hôte) */
+ ["#opt-missions","#opt-expert","#opt-sound","#opt-goal"].forEach(o=>$(o).onchange=()=>{
+  cfg.missions=$("#opt-missions").checked;cfg.expert=$("#opt-expert").checked;cfg.sound=$("#opt-sound").checked;cfg.goal=+$("#opt-goal").value;
+  if(NET.hote)envoyerSalon();
+ });
+ $("#start").onclick=()=>{
+  if(NET.actif){lancerPartie();return}
+  cfg.players.forEach((p,i)=>{if(!p.name.trim())p.name="Joueur "+(i+1)});
+  if(!cfg.players.slice(0,cfg.count).some(p=>p.type==="human"))cfg.players[0].type="human";
+  startGame();
+ };
+ document.querySelectorAll("[data-vue]").forEach(b=>b.onclick=()=>{vueSetup=b.dataset.vue;sFlip();dessinerNet()});
+ dessinerNet();
+}
+function showRules(){
+ fenetre(`<div class="big">🌶️</div><h2>Comment jouer</h2><div class="rules">
+ <p><b>But :</b> deviner exactement combien de plis tu vas gagner à chaque manche. Chaque pli d'écart avec ton pari te coûte <b>1 Piment</b> 🌶️ de pénalité. Dès qu'un joueur atteint <b>${cfg.goal} Piments</b>, la partie s'arrête : celui qui en a le <b>moins</b> gagne !</p>
+ <p><b>Le paquet :</b> 55 cartes numérotées de 1 à 55 + 1 Joker. Sans Mission, on distribue 5 cartes chacun.</p>
+ <p><b>1. La Mission</b> (si activée) : une carte Mission est révélée, son chiffre indique combien de cartes distribuer et son effet chamboule la manche.</p>
+ <p><b>2. Les paris :</b> en commençant par le donneur, chacun annonce combien de plis il pense gagner (zéro permis !). Attention : <b>le total des paris ne doit jamais égaler le nombre de cartes</b> — le dernier parieur n'a parfois pas le droit de dire le chiffre qu'il voulait. Il y a donc toujours au moins un perdant…</p>
+ <p><b>3. Les plis :</b> le donneur entame, chacun pose une carte. Aucune couleur à suivre : seule la plus grande valeur remporte le pli, et le gagnant entame le suivant. Le <b>Joker</b> vaut ce que tu veux, de 0 à 56, au moment où tu le poses : gagne n'importe quel pli… ou perds-le exprès !</p>
+ <p><b>4. Les Piments :</b> pari exact = aucun Piment. Sinon, 1 Piment par pli d'écart, en trop comme en pas assez. Gagner trop de plis pique autant que pas assez !</p></div>
+ <button class="btn" onclick="fermerFenetre()">Compris !</button>`);
+}
+/* ================= overlays ================= */
+function fenetre(html){$("#fenetre-root").innerHTML=`<div class="overlay" style="z-index:55"><div class="sheet">${html}</div></div>`}
+function fermerFenetre(){$("#fenetre-root").innerHTML=""}
+/* Une annonce à lire (mission, décompte) : à distance, c'est l'hôte qui passe à la suite */
+async function annonce(html){
+ await attendre("hote",null,null,()=>{
+  const b=overlay(html).querySelector("[data-res]"),ok=aLeDroit(NET.moi,attente);
+  b.disabled=!ok;if(!ok)b.textContent="En attente de "+nomHote()+"…";
+  b.onclick=()=>decision({k:"hote"});
+ });
+ closeOverlay();
+}
+function overlay(html,id=""){const r=$("#overlay-root");r.innerHTML=`<div class="overlay" ${id?`id="${id}"`:""}><div class="sheet">${html}</div></div>`;return r.firstElementChild}
+function closeOverlay(){$("#overlay-root").innerHTML=""}
+function overlayWait(html,id=""){return new Promise(res=>{const o=overlay(html,id);o.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>{closeOverlay();res(b.dataset.res)})})}
+function confetti(n=42){if(rapide)return;const em=["🌶️","🎉","⭐","🔥","🎊"];for(let i=0;i<n;i++){const s=document.createElement("div");s.className="confetti";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"vw";s.style.fontSize=(15+Math.random()*18)+"px";s.style.opacity=".92";s.style.animationDuration=(2.6+Math.random()*2.2)+"s";s.style.animationDelay=(Math.random()*1.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),6500)}}
+/* ================= partie ================= */
+/* Arrête la partie en cours et referme toutes les fenêtres */
+function arreterPartie(){epoque++;attente=null;etape=0;rapide=false;closeOverlay();fermerFenetre();if(G)G.over=true}
+function montrerAccueil(){arreterPartie();showSetup();window.scrollTo(0,0)}
+/* L'hôte ramène tout le monde dans la salle d'attente ; un invité quitte la partie */
+function quitterJeu(){
+ if(!NET.actif)montrerAccueil();
+ else if(NET.hote){oublierPartis();revenirEnSalle();envoyerSalon()}
+ else quitterPartie();
+}
+/* net : les réglages d'une partie à plusieurs téléphones (rien pour un seul téléphone) */
+function startGame(net){
+ arreterPartie();
+ graine=net?net.graine>>>0:(Math.random()*4294967296)>>>0;
+ NET.seq=0;NET.file=net?net.liste.slice():[];rapide=NET.file.length>0;
+ const liste=net?net.joueurs.map(j=>({name:j.nom,type:j.ia?"ai":"human",id:j.id})):cfg.players.slice(0,cfg.count);
+ const players=liste.map((p,i)=>({name:propre(p.name).trim()||"Joueur "+(i+1),type:p.type,id:p.id||"",robot:p.type==="ai",color:COLORS[i],pilis:0,hand:[],bet:null,tricks:0}));
+ G={players,dealer:Math.floor(hasard()*players.length),round:0,mission:null,missionDeck:shuffle(MISSIONS.filter(m=>cfg.expert||!m.expert)),
+    handSize:5,totalTricks:5,trick:[],leader:0,active:-1,phase:"",log:[],view:players.findIndex(p=>NET.actif?p.id===NET.moi:p.type==="human"),
+    openHands:false,blindPlay:false,hideBetHand:false,designate:{},extra:{},firstWinner:null,lastWinner:null,hot:{},lastHuman:-1,over:false};
+ document.body.dataset.theme=cfg.theme;
+ renderShell();log(`🌶️ La partie commence ! Premier à ${cfg.goal} Piments déclenche la fin, le moins de Piments gagne.`);
+ playGame();
+}
+function renderShell(){
+ $("#app").innerHTML=`
+ <div id="topbar"><span class="logo">🌶️ PIMENT PILE</span><span id="roundinfo" style="font-weight:900;color:#ffe3c2"></span><span class="sp"></span>
+  <button class="iconbtn" id="netBtn" aria-label="Joueurs et QR code" hidden>👥</button>
+  <button class="iconbtn" id="theme-btn" aria-label="Changer le décor">🎨</button>
+  <button class="iconbtn" id="sound-btn">${cfg.sound?"🔊":"🔇"}</button>
+  <button class="iconbtn" id="rules-btn2">📖</button>
+  <button class="iconbtn" id="quit-btn">✕</button></div>
+ <div id="mission" class="hidden"></div>
+ <div id="players"></div>
+ <div id="table"><div id="status"></div><div id="substatus"></div><div id="trick"></div></div>
+ <div id="handzone"><div id="handlabel"></div><div id="hand"></div></div>
+ <div id="action"></div>
+ <div id="log"></div>`;
+ $("#theme-btn").onclick=()=>{const i=THEMES.findIndex(t=>t[0]===cfg.theme);cfg.theme=THEMES[(i+1)%THEMES.length][0];document.body.dataset.theme=cfg.theme;log("🎨 Décor : "+THEMES.find(t=>t[0]===cfg.theme)[1])};
+ $("#sound-btn").onclick=e=>{cfg.sound=!cfg.sound;e.target.textContent=cfg.sound?"🔊":"🔇"};
+ $("#rules-btn2").onclick=showRules;
+ $("#netBtn").onclick=ouvrirJoueurs;
+ $("#quit-btn").onclick=()=>{
+  fenetre(`<div class="big">🌶️</div><h2>Quitter la partie ?</h2><p>${!NET.actif?"Les piments déjà récoltés seront perdus.":NET.hote?"Tout le monde revient dans la salle d'attente.":"Un robot jouera à ta place."}</p><button class="btn" id="quit-oui">Oui, quitter</button> <button class="btn ghost" onclick="fermerFenetre()">Continuer</button>`);
+  $("#quit-oui").onclick=quitterJeu;
+ };
+ render();
+}
+function log(msg){if(!G)return;G.log.unshift(msg);const el=$("#log");if(el)el.innerHTML=G.log.slice(0,30).map(m=>`<div>${m}</div>`).join("")}
+function setStatus(t,sub=""){const s=$("#status"),ss=$("#substatus");if(s)s.innerHTML=t;if(ss)ss.innerHTML=sub}
+function pilisHTML(n){return n===0?`<span class="none">aucun Piment</span>`:"🌶️".repeat(Math.min(n,10))+(n>10?" ×"+n:"")}
+function render(){
+ if(!G||!$("#players"))return;
+ $("#roundinfo").textContent=`Manche ${Math.max(G.round,1)} · donneur : ${G.players[G.dealer].name}`;
+ const m=$("#mission");
+ if(G.mission){m.classList.remove("hidden");m.innerHTML=`<div style="font-size:38px">${G.mission.expert?"🔥":"🎯"}</div><div><div class="mt">Mission${G.mission.expert?" experte":""} : ${esc(G.mission.t)}</div><div class="md">${esc(G.mission.d)}</div></div><div class="mhand"><b>${G.handSize}</b><span>CARTES</span></div>`}
+ else m.classList.add("hidden");
+ $("#players").innerHTML=G.players.map((p,i)=>{
+  const showMini=(G.openHands&&i!==G.view)||(G.mission&&G.mission.id==="forehead"&&G.phase==="bet"&&i!==G.view);
+  const betTxt=p.bet===null?"pari : ?":`pari : <b>${p.bet}</b>`;
+  const trCls=p.bet!==null&&p.tricks>p.bet?"over":(p.bet!==null&&p.tricks===p.bet?"ok":"");
+  return `<div class="pchip ${i===G.active?"active":""} ${i===G.leader&&G.phase==="play"?"leader":""}">
+   <div class="av" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</div>
+   <div class="nm">${esc(p.name)}</div><div class="kind">${NET.actif&&p.id===NET.moi?"🙂 Toi":p.type==="ai"?"🤖 IA":"🧑 Humain"}${i===G.dealer?" · donneur":""}</div>
+   <div class="stats">${betTxt} · plis : <span class="${trCls}"><b>${p.tricks}</b></span></div>
+   <div class="pilis">${pilisHTML(p.pilis)}</div>
+   ${showMini&&p.hand.length?`<div class="minicards">${p.hand.map(c=>`<span>${c.joker?"🃏":c.v}</span>`).join("")}</div>`:""}
+  </div>`}).join("");
+ /* pli en cours */
+ const winIdx=G.trickWinner;
+ $("#trick").innerHTML=G.trick.map((e,k)=>`<div class="twrap ${k===winIdx?"win":""}">${cardHTML(e.card,{jval:e.card.joker?e.value:undefined})}<br><span class="who">${esc(G.players[e.player].name)}${k===winIdx?" 🏆":""}</span></div>`).join("");
+ renderHand();
+}
+function renderHand(pickable=false,selected=new Set(),onPick=null){
+ const p=G.players[G.view];if(!p)return;
+ const hide=G.blindPlay||(G.hideBetHand&&(G.phase==="bet"||G.phase==="deal"));
+ $("#handlabel").innerHTML=p.type==="human"?`🃏 La main de <b>${esc(p.name)}</b>${hide?" (face cachée 🙈)":""} — ${p.hand.length} carte${p.hand.length>1?"s":""}`:"";
+ const sorted=[...p.hand].sort((a,b)=>(a.joker?99:a.v)-(b.joker?99:b.v));
+ $("#hand").innerHTML=sorted.map((c,i)=>{
+  const rot=(i-(sorted.length-1)/2)*4.5, lift=Math.abs(i-(sorted.length-1)/2)*3;
+  const idx=p.hand.indexOf(c);
+  return cardHTML(c,{back:hide,cls:(pickable?"pick":"")+(selected.has(idx)?" sel":""),attrs:`data-idx="${idx}" ${pickable?`role="button" tabindex="0" aria-label="Carte ${hide?"cachée":(c.joker?"Joker":c.v)}"`:""} style="transform:rotate(${rot}deg) translateY(${lift}px);z-index:${i}"`});
+ }).join("");
+ if(pickable&&onPick)document.querySelectorAll("#hand .pcard").forEach(el=>{el.onclick=()=>onPick(+el.dataset.idx);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick(+el.dataset.idx)}}});
+}
+/* ================= interactions humaines ================= */
+const humans=()=>G.players.filter(p=>p.type==="human").length;
+async function handoff(idx){
+ G.view=idx;if(NET.actif){render();return} /* chacun a son téléphone : rien à se passer */
+ if(humans()>1&&G.lastHuman!==idx&&G.lastHuman!==-1){
+  render();
+  await overlayWait(`<div class="big">🙈</div><h2>À ${esc(G.players[idx].name)} de jouer</h2><p>Passe l'appareil à ${esc(G.players[idx].name)}, les autres ferment les yeux !</p><button class="btn" data-res="ok">C'est moi, ${esc(G.players[idx].name)} !</button>`);
+ }
+ G.lastHuman=idx;render();
+}
+function actionHTML(html){$("#action").innerHTML=html}
+async function continueBtn(label="Continuer ▶"){
+ await attendre("suite",null,null,()=>{actionHTML(`<button class="btn" id="cont-btn">${label}</button>`);$("#cont-btn").onclick=()=>{$("#cont-btn").disabled=true;decision({k:"suite"})}});
+ actionHTML("");
+}
+/* Ce que voient les autres pendant qu'un joueur réfléchit sur son téléphone */
+function patienter(idx,quoi){G.view=monIndex();render();actionHTML("");setStatus(`⏳ ${esc(P(idx).name)} ${quoi}…`,"")}
+const listeOk=(x,p,n)=>Array.isArray(x)&&x.length===n&&new Set(x).size===n&&x.every(i=>!!p.hand[i]);
+const carteOk=(p,i,v,filter)=>!!p.hand[i]&&(!p.hand[i].joker||(Number.isInteger(v)&&v>=0&&v<=56))&&(!filter||filter(p.hand[i]));
+/* Une carte à jouer, avec sa valeur si c'est le Joker */
+async function choisirCarte(idx,prompt,filter,best){
+ const [i]=await humanPickCards(idx,1,prompt,filter);const c=P(idx).hand[i];
+ return{index:i,value:c.joker?await humanJokerValue(idx,best):c.v};
+}
+/* Un joueur donne des cartes */
+async function donnerCartes(idx,count,prompt){
+ const a=await attendre("cartes",idx,d=>listeOk(d.x,P(idx),count),()=>{
+  if(estLocal(idx))humanPickCards(idx,count,prompt).then(x=>decision({k:"cartes",x}));
+  else patienter(idx,"choisit une carte à donner");
+ });
+ return a.ia?aiPickGive(idx,count):a.x;
+}
+/* Un joueur en désigne un autre */
+async function choisirRival(idx,titre,sous,libelle){
+ await handoff(idx);render();setStatus(titre,sous);
+ return new Promise(res=>{
+  actionHTML(`<div class="betrow">${G.players.map((q,j)=>j===idx?"":`<button class="btn ghost small" data-j="${j}">${libelle(q)}</button>`).join("")}</div>`);
+  document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{actionHTML("");res(+b.dataset.j)});
+ });
+}
+/* À distance : tous les humains font leur choix en même temps, chacun sur son téléphone.
+   ui(i) = les boutons ; auto(i) = le choix d'un robot ; valide = le contrôle */
+async function choixEnsemble(ui,auto,valide){
+ const restants=[],choix={};
+ G.players.forEach((p,i)=>{if(p.type==="human")restants.push(i);else choix[i]=auto(i)});
+ G.active=-1;G.view=monIndex();
+ await attendre("secret",null,(a,i)=>valide(a.x,i),()=>{
+  const w=attente,moi=w.restants.find(i=>P(i).id===NET.moi);
+  if(moi===undefined){actionHTML("");renderHand();setStatus("✅ Choix faits",`On attend ${w.restants.map(i=>esc(P(i).name)).join(", ")}…`)}
+  else if(!w.ouvert){w.ouvert=true;ui(moi).then(x=>{setStatus("✅ C'est noté !","");decision({k:"secret",x})})}
+ },{restants,choix,auHasard:auto});
+ actionHTML("");return choix;
+}
+/* choix de cartes dans la main (1 ou plusieurs), renvoie les indices */
+async function humanPickCards(idx,count,prompt,filter=null){
+ await handoff(idx);const p=G.players[idx];const sel=new Set();
+ setStatus(prompt,count>1?`Touche ${count} cartes puis valide.`:"Touche une carte, puis valide.");
+ setTimeout(()=>{const h=$("#handzone");if(h)h.scrollIntoView({behavior:"smooth",block:"center"})},60);
+ return new Promise(res=>{
+  const draw=()=>{
+   renderHand(true,sel,i=>{
+    if(filter&&!filter(p.hand[i],i)){beep(160,.15,"square",.08);return}
+    if(count===1){sel.clear();sel.add(i)}else{sel.has(i)?sel.delete(i):(sel.size<count&&sel.add(i))}
+    sFlip();draw();
+   });
+   const chosen=[...sel].map(i=>G.blindPlay?"🙈":cardName(p.hand[i])).join(", ");
+   actionHTML(`${chosen?`<div class="note">Choisi : <b>${chosen}</b></div>`:""}<button class="btn" id="pick-ok" ${sel.size===count?"":"disabled"}>Valider ${sel.size}/${count}</button>`);
+   $("#pick-ok").onclick=()=>{actionHTML("");res([...sel])};
+  };draw();
+ });
+}
+/* valeur du Joker choisie par l'humain */
+async function humanJokerValue(idx,bestStrength){
+ const inverted=G.mission&&G.mission.id==="inverted";
+ setStatus("🃏 Tu poses le Joker !","Choisis sa valeur, de 0 à 56."+(inverted?" ⚠️ Valeurs inversées : plus c'est petit, plus c'est fort !":""));
+ return new Promise(res=>{
+  let val=inverted?0:56;
+  const currentMax=bestStrength===null?null:(inverted?56-bestStrength:bestStrength);
+  const winVal=bestStrength===null?null:(inverted?Math.max(0,55-bestStrength):Math.min(56,bestStrength+1));
+  const draw=()=>{
+   actionHTML(`<div class="note" style="font-size:19px">Le Joker vaudra <b style="font-size:30px">${val}</b>${currentMax!==null?` <span>(carte à battre : ${currentMax})</span>`:""}</div>
+   <input type="range" id="joker-range" min="0" max="56" value="${val}" aria-label="Valeur du Joker">
+   <div class="betrow">
+    <button class="btn ghost small" data-jv="0">0 · perdre exprès</button>
+    ${winVal!==null?`<button class="btn ghost small" data-jv="${winVal}">${winVal} · gagner le pli</button>`:""}
+    <button class="btn ghost small" data-jv="56">56 · imbattable${inverted?" (enfin… inversé !)":""}</button>
+   </div>
+   <button class="btn" id="joker-ok">Poser le Joker = ${val}</button>`);
+   $("#joker-range").oninput=e=>{val=+e.target.value;draw();const r=$("#joker-range");r.focus()};
+   document.querySelectorAll("[data-jv]").forEach(b=>b.onclick=()=>{val=+b.dataset.jv;draw()});
+   $("#joker-ok").onclick=()=>{actionHTML("");res(val)};
+  };draw();
+ });
+}
+/* ================= IA ================= */
+function aiEstimate(idx){
+ const p=G.players[idx],n=G.players.length;
+ if(G.mission&&(G.mission.id==="blind5"))return G.totalTricks/n;
+ let exp=0;
+ for(const c of p.hand){
+  if(c.joker){exp+=0.8;continue}
+  const v=effValue(c);
+  if(G.mission&&G.mission.id==="forehead"){
+   const others=G.players.filter((q,i)=>i!==idx).flatMap(q=>q.hand.map(effValue));
+   const higher=others.filter(x=>x>v).length;
+   exp+=Math.max(0,1-higher/Math.max(1,others.length)*1.6);
+  }else exp+=Math.pow((v-1)/55,n-1)*0.92+ (v>48?0.12:0);
+ }
+ return exp;
+}
+function aiBet(idx,forbidden){
+ const est=aiEstimate(idx);
+ let bet=Math.round(est+(hasard()-0.5)*0.9);
+ bet=Math.max(0,Math.min(G.totalTricks,bet));
+ if(forbidden.has(bet)){
+  const options=[];for(let b=0;b<=G.totalTricks;b++)if(!forbidden.has(b))options.push(b);
+  options.sort((a,b)=>Math.abs(a-est)-Math.abs(b-est));bet=options[0];
+ }
+ return bet;
+}
+/* l'IA choisit une carte : renvoie {index, value} */
+function aiPlay(idx){
+ const p=G.players[idx];
+ const need=p.bet-p.tricks;                 // plis encore à gagner
+ const remaining=p.hand.length;             // plis restants, celui-ci compris
+ const curMax=G.trick.length?Math.max(...G.trick.map(strength)):null;
+ const inverted=G.mission&&G.mission.id==="inverted";
+ let pool=p.hand.map((c,i)=>({c,i,v:effValue(c)}));
+ if(G.mission&&G.mission.id==="extreme"&&pool.length>1){
+  const sorted=[...pool].sort((a,b)=>a.v-b.v);pool=[sorted[0],sorted[sorted.length-1]];
+ }
+ const nums=pool.filter(x=>!x.c.joker), joker=pool.find(x=>x.c.joker);
+ const jokerPlay=wantWin=>{
+  if(wantWin){const v=curMax===null?(inverted?0:56):(inverted?Math.max(0,(inverted?56-curMax:curMax)-1):Math.min(56,curMax+1));return{index:joker.i,value:v}}
+  return{index:joker.i,value:inverted?56:0};
+ };
+ const mustWinAll=need>=remaining, mustLoseAll=need<=0;
+ let wantWin;
+ if(mustWinAll)wantWin=true;
+ else if(mustLoseAll)wantWin=false;
+ else if(curMax===null){ /* entame : gagner avec une grosse carte, sinon défausser petit */
+  const best=Math.max(...pool.map(x=>x.v));
+  wantWin=best>=44||(need>=remaining-1&&best>=34);
+ }else{ /* suivre : gagner au moindre coût si on en a encore besoin */
+  const beaters=nums.filter(x=>x.v>curMax).sort((a,b)=>a.v-b.v);
+  wantWin=beaters.length>0&&(beaters[0].v-curMax<=16||need>=remaining-1||hasard()<0.35);
+  if(G.mission&&G.mission.id==="simul")wantWin=need>0&&hasard()<0.6;
+ }
+ if(G.mission&&G.mission.id==="simul"&&curMax===null)wantWin=need>0;
+ if(wantWin){
+  if(curMax===null){
+   const strong=nums.filter(x=>x.v>=40).sort((a,b)=>a.v-b.v);
+   if(strong.length)return{index:strong[0].i,value:strong[0].c.v};
+   if(joker&&mustWinAll)return jokerPlay(true);
+   const best=[...nums].sort((a,b)=>b.v-a.v)[0];
+   if(best)return{index:best.i,value:best.c.v};
+   return jokerPlay(true);
+  }
+  const beaters=nums.filter(x=>x.v>curMax).sort((a,b)=>a.v-b.v);
+  if(beaters.length)return{index:beaters[0].i,value:beaters[0].c.v};
+  if(joker)return jokerPlay(true);
+  const low=[...nums].sort((a,b)=>a.v-b.v)[0];return{index:low.i,value:low.c.v};
+ }else{
+  if(curMax!==null){
+   const dump=nums.filter(x=>x.v<curMax).sort((a,b)=>b.v-a.v); /* se débarrasser d'une grosse carte perdante */
+   if(dump.length)return{index:dump[0].i,value:dump[0].c.v};
+   if(joker)return jokerPlay(false);
+   const low=[...nums].sort((a,b)=>a.v-b.v)[0];return{index:low.i,value:low.c.v};
+  }
+  const low=[...nums].sort((a,b)=>a.v-b.v)[0];
+  if(low)return{index:low.i,value:low.c.v};
+  return jokerPlay(false);
+ }
+}
+function aiPickGive(idx,count){ /* cartes à donner : les moyennes gênantes */
+ const p=G.players[idx];
+ return p.hand.map((c,i)=>({c,i,v:effValue(c)})).sort((a,b)=>Math.abs(a.v-30)-Math.abs(b.v-30)).slice(0,count).map(x=>x.i);
+}
+/* ================= déroulement ================= */
+async function playGame(){
+ while(!G.over){
+  G.round++;
+  await setupRound();if(G.over)return;
+  await bettingPhase();if(G.over)return;
+  await postBetMission();if(G.over)return;
+  await tricksPhase();if(G.over)return;
+  const ended=await scoringPhase();if(G.over)return;
+  if(ended)return victory();
+  G.dealer=(G.dealer+1)%G.players.length;
+ }
+}
+async function setupRound(){
+ const n=G.players.length;
+ G.mission=null;G.openHands=false;G.blindPlay=false;G.hideBetHand=false;
+ G.designate={};G.extra={};G.hot={};G.firstWinner=null;G.lastWinner=null;G.trick=[];G.trickWinner=undefined;
+ G.players.forEach(p=>{p.hand=[];p.bet=null;p.tricks=0});
+ let deck=shuffle([...Array.from({length:55},(_,i)=>({v:i+1})),{joker:true}]);
+ if(cfg.missions){
+  if(!G.missionDeck.length)G.missionDeck=shuffle(MISSIONS.filter(m=>cfg.expert||!m.expert));
+  G.mission=G.missionDeck.pop();
+  G.handSize=Math.min(G.mission.hand,Math.floor(56/n));
+  if(G.mission.id==="drawExtra")G.handSize=Math.min(2,Math.floor(56/n)-1);
+ }else G.handSize=Math.min(5,Math.floor(56/n));
+ G.totalTricks=G.handSize+(G.mission&&G.mission.id==="drawExtra"?1:0);
+ for(let k=0;k<G.handSize;k++)for(let i=0;i<n;i++)G.players[(G.dealer+i)%n].hand.push(deck.pop());
+ G.deck=deck;G.leader=G.dealer;G.active=G.dealer;G.phase="deal";
+ G.hideBetHand=!!G.mission&&["look3","blind5","forehead"].includes(G.mission.id); /* missions où l'on ne doit pas voir sa main tout de suite */
+ G.view=monIndex();
+ render();
+ if(G.mission){
+  log(`🎯 Manche ${G.round} — Mission : <b>${esc(G.mission.t)}</b> (${G.handSize} cartes chacun)`);
+  await annonce(`<div class="big">${G.mission.expert?"🔥":"🎯"}</div><h2>Mission${G.mission.expert?" experte":""} : ${esc(G.mission.t)}</h2>
+   <p>${esc(G.mission.d)}</p><p>🃏 <b>${G.handSize} cartes</b> distribuées à chacun · donneur : <b>${esc(G.players[G.dealer].name)}</b></p>
+   <button class="btn" data-res="ok">Découvrir ma main 👀</button>`);
+ }else{
+  log(`🃏 Manche ${G.round} — ${G.handSize} cartes chacun, donneur : ${esc(G.players[G.dealer].name)}`);
+  setStatus(`Manche ${G.round} : ${G.handSize} cartes chacun`,`${esc(G.players[G.dealer].name)} distribue et pariera en premier.`);
+  await sleep(900);
+ }
+ /* missions mémoire */
+ if(G.mission&&(G.mission.id==="look3"||G.mission.id==="blind5")){
+  const secs=G.mission.id==="look3"?3:5;
+  for(let i=0;i<n;i++){const p=G.players[i];if(NET.actif?i!==monIndex():p.type!=="human")continue;
+   await handoff(i);G.hideBetHand=false;render();
+   for(let s=secs;s>0;s--){setStatus(`👀 ${esc(p.name)}, mémorise tes cartes !`,`⏱️ ${s} seconde${s>1?"s":""}…`);beep(700,.08,"triangle",.08);await sleep(1000)}
+  }
+  G.hideBetHand=true;
+  if(G.mission.id==="blind5")G.blindPlay=true;
+  G.view=monIndex();render();
+  setStatus("🙈 Cartes cachées !",G.mission.id==="blind5"?"Paris et plis à l'aveugle… bonne mémoire !":"À toi de parier de mémoire !");
+  await sleep(700);
+ }
+}
+function forbiddenBets(idx,orderPos,prevBet){
+ const f=new Map();const n=G.players.length;
+ if(G.mission&&G.mission.id==="forbid0")f.set(0,"la Mission interdit de parier 0");
+ if(G.mission&&G.mission.id==="forbid1")f.set(1,"la Mission interdit de parier 1");
+ if(G.mission&&G.mission.id==="noCopy"&&prevBet!==null)f.set(prevBet,`interdit de copier le pari précédent (${prevBet})`);
+ if(orderPos===n-1){
+  const sum=G.players.reduce((s,p)=>s+(p.bet||0),0);
+  const bad=G.totalTricks-sum;
+  if(bad>=0&&bad<=G.totalTricks)f.set(bad,`le total des paris ferait ${G.totalTricks}, soit le nombre de cartes : interdit, il faut un perdant !`);
+ }
+ return f;
+}
+async function bettingPhase(){
+ G.phase="bet";const n=G.players.length;let prevBet=null;
+ for(let k=0;k<n;k++){
+  const idx=(G.dealer+k)%n,p=G.players[idx];G.active=idx;
+  const forb=forbiddenBets(idx,k,prevBet);
+  if(p.type==="ai"){
+   G.view=monIndex();render();
+   setStatus(`🤖 ${esc(p.name)} réfléchit à son pari…`,`Paris déjà annoncés : ${G.players.filter(q=>q.bet!==null).map(q=>esc(q.name)+" "+q.bet).join(" · ")||"aucun"}`);
+   await sleep(1050);
+   p.bet=aiBet(idx,new Set(forb.keys()));prevBet=p.bet;sBet();
+   log(`🎲 ${esc(p.name)} parie <b>${p.bet}</b> pli${p.bet>1?"s":""}.`);
+   render();setStatus(`🎲 ${esc(p.name)} parie ${p.bet} pli${p.bet>1?"s":""} !`,"");
+   await sleep(650);
+  }else{
+   const a=await attendre("pari",idx,d=>Number.isInteger(d.b)&&d.b>=0&&d.b<=G.totalTricks&&!forb.has(d.b),async()=>{
+    const annonces=G.players.filter(q=>q.bet!==null).map(q=>esc(q.name)+" "+q.bet).join(" · ")||"aucun";
+    if(!estLocal(idx)){patienter(idx,"réfléchit à son pari");setStatus(`⏳ ${esc(p.name)} réfléchit à son pari…`,`Paris déjà annoncés : ${annonces}`);return}
+    await handoff(idx);render();
+    const sum=G.players.reduce((s,q)=>s+(q.bet||0),0);
+    setStatus(`🎲 ${esc(p.name)}, combien de plis vas-tu gagner ?`,
+     `${k===n-1?"Tu paries en dernier ! ":""}Total des paris pour l'instant : ${sum} · il y aura ${G.totalTricks} plis.`);
+    actionHTML(`<div class="betrow">${Array.from({length:G.totalTricks+1},(_,b)=>
+      `<button class="betbtn" data-b="${b}" ${forb.has(b)?`disabled title="${esc(forb.get(b))}"`:""}>${b}</button>`).join("")}</div>
+     ${[...forb.entries()].map(([b,why])=>`<div class="note">🚫 Pari <b>${b}</b> interdit : ${esc(why)}.</div>`).join("")}`);
+    document.querySelectorAll(".betbtn:not(:disabled)").forEach(btn=>btn.onclick=()=>{actionHTML("");decision({k:"pari",b:+btn.dataset.b})});
+   });
+   actionHTML("");p.bet=a.ia?aiBet(idx,new Set(forb.keys())):a.b;
+   prevBet=p.bet;sBet();log(`🎲 ${esc(p.name)} parie <b>${p.bet}</b> pli${p.bet>1?"s":""}.`);render();
+  }
+ }
+ G.hideBetHand=false;G.phase="postbet";render();
+ const total=G.players.reduce((s,p)=>s+p.bet,0);
+ setStatus(`Paris bouclés : total ${total} pour ${G.totalTricks} plis`,total<G.totalTricks?"Il y a moins de paris que de plis : quelqu'un va gagner trop… 🌶️":"Il y a plus de paris que de plis : quelqu'un va être déçu… 🌶️");
+ log(`📊 Total des paris : <b>${total}</b> pour ${G.totalTricks} plis.`);
+ await sleep(1100);
+}
+async function postBetMission(){
+ const m=G.mission;if(!m)return;const n=G.players.length;
+ if(m.id==="forehead"){setStatus("👀 Tu découvres enfin tes cartes !","");render();await sleep(900)}
+ if(m.id==="openHands"){G.openHands=true;setStatus("🃏 Cartes sur table !","Toutes les mains sont visibles.");log("🃏 Mission : toutes les mains sont face visible.");render();await sleep(1000)}
+ if(m.id==="drawExtra"){
+  G.players.forEach(p=>p.hand.push(G.deck.pop()));
+  setStatus("🎁 Carte surprise pour tout le monde !","Les paris portaient bien sur 3 plis.");
+  log("🎁 Chacun pioche sa carte surprise : 3 cartes en main.");sFlip();render();await sleep(1200);
+ }
+ if(m.id.startsWith("pass")){
+  const dir=m.id.endsWith("L")?1:-1; /* gauche = joueur suivant dans l'ordre de jeu */
+  const all=m.id.startsWith("passAll");
+  const count=all?G.players[0].hand.length:(m.id.endsWith("2")?2:1);
+  let gifts={};
+  const demande=i=>`🔄 ${esc(P(i).name)} : donne ${count} carte${count>1?"s":""} à ${esc(P((i+dir+n)%n).name)}, à ta ${dir===1?"gauche":"droite"}`;
+  if(NET.actif&&!all)gifts=await choixEnsemble(i=>humanPickCards(i,count,demande(i)),i=>aiPickGive(i,count),(x,i)=>listeOk(x,P(i),count));
+  else for(let i=0;i<n;i++){
+   const p=G.players[i];G.active=i;
+   if(all){gifts[i]=p.hand.map((_,k)=>k)}
+   else if(p.type==="human"){gifts[i]=await donnerCartes(i,count,demande(i))}
+   else{G.view=monIndex();render();setStatus(`🤖 ${esc(p.name)} choisit ${count} carte${count>1?"s":""} à donner…`,"");await sleep(800);gifts[i]=aiPickGive(i,count)}
+  }
+  const taken=G.players.map((p,i)=>gifts[i].map(k=>p.hand[k]));
+  G.players.forEach((p,i)=>{p.hand=p.hand.filter((_,k)=>!gifts[i].includes(k))});
+  taken.forEach((cards,i)=>{G.players[(i+dir+n)%n].hand.push(...cards)});
+  setStatus(all?"🔄 Toutes les mains ont tourné !":"🔄 Cartes échangées !","Ton pari, lui, n'a pas changé… 🌶️");
+  log(`🔄 Mission appliquée : ${all?"toutes les mains ont changé de propriétaire":count+" carte(s) passée(s) à "+(dir===1?"gauche":"droite")}.`);
+  sFlip();G.view=monIndex();render();await sleep(1300);
+ }
+ if(m.id==="designate"){
+  const titre=i=>`🎯 ${esc(P(i).name)}, désigne ton rival`,sous="En fin de manche, tu recevras tes Piments + ceux de ce joueur. Choisis quelqu'un qui va réussir son pari !";
+  if(NET.actif)G.designate=await choixEnsemble(i=>choisirRival(i,titre(i),sous,q=>`${esc(q.name)} (pari ${q.bet})`),
+   i=>{const o=G.players.map((q,j)=>j).filter(j=>j!==i);return o[Math.floor(hasard()*o.length)]},(x,i)=>x!==i&&!!P(x));
+  else for(let i=0;i<n;i++){
+   const p=G.players[i];G.active=i;
+   if(p.type==="human"){
+    G.designate[i]=await choisirRival(i,titre(i),sous,q=>`${esc(q.name)} (pari ${q.bet})`);
+   }else{
+    const others=G.players.map((q,j)=>j).filter(j=>j!==i);
+    G.designate[i]=others[Math.floor(hasard()*others.length)];
+    log(`🎯 ${esc(p.name)} désigne <b>${esc(G.players[G.designate[i]].name)}</b> comme rival.`);
+    render();await sleep(600);
+   }
+  }
+  const mine=Object.entries(G.designate).filter(([i])=>NET.actif||G.players[i].type==="human");
+  if(mine.length)log("🎯 "+mine.map(([i,j])=>`${esc(G.players[i].name)} désigne <b>${esc(G.players[j].name)}</b>`).join(" · "));
+ }
+}
+async function playCard(idx){
+ const p=G.players[idx];G.active=idx;
+ const best=G.trick.length?G.trick.reduce((a,e)=>strength(e)>strength(a)?e:a):null;
+ const curMax=best?best.value:null;
+ let chosen;
+ if(p.type==="ai"){
+  G.view=monIndex();render();
+  setStatus(`🤖 ${esc(p.name)} réfléchit…`,`Pari ${p.bet} · déjà ${p.tricks} pli${p.tricks>1?"s":""} · ${p.hand.length} cartes en main`);
+  await sleep(950);
+  chosen=aiPlay(idx);
+ }else{
+  const extreme=G.mission&&G.mission.id==="extreme";
+  let filter=null;
+  if(extreme&&p.hand.length>1){
+   const vals=p.hand.map(effValue),lo=Math.min(...vals),hi=Math.max(...vals);
+   filter=c=>effValue(c)===lo||effValue(c)===hi;
+  }
+  const a=await attendre("carte",idx,d=>carteOk(p,d.i,d.v,filter),()=>{
+   if(!estLocal(idx)){patienter(idx,"choisit sa carte");return}
+   choisirCarte(idx,`🃏 ${esc(p.name)}, à toi de jouer !${curMax!==null?` Carte à battre : ${curMax}${G.mission&&G.mission.id==="inverted"?" (inversé : plus petit = plus fort)":""}`:" Tu entames le pli."}${extreme?" ⚠️ Extrêmes seulement : ta plus forte ou ta plus faible !":""}`,filter,best?strength(best):null)
+    .then(c=>decision({k:"carte",i:c.index,v:c.value}));
+  });
+  actionHTML("");
+  chosen=a.ia?aiPlay(idx):{index:a.i,value:p.hand[a.i].joker?a.v:p.hand[a.i].v};
+ }
+ const card=p.hand.splice(chosen.index,1)[0];
+ G.trick.push({player:idx,card,value:chosen.value});sFlip();render();
+ log(`${card.joker?"🃏":"🃏"} ${esc(p.name)} pose <b>${card.joker?("le Joker = "+chosen.value):card.v}</b>.`);
+ await sleep(p.type==="ai"?750:420);
+}
+async function tricksPhase(){
+ G.phase="play";const n=G.players.length;
+ for(let t=0;t<G.totalTricks;t++){
+  G.trick=[];G.trickWinner=undefined;
+  const order=Array.from({length:n},(_,k)=>(G.leader+k)%n);
+  if(G.mission&&G.mission.id==="simul"){
+   setStatus(`⚡ Pli ${t+1}/${G.totalTricks} : tous en même temps !`,"Choisis ta carte sans savoir celles des autres…");
+   let picks={};
+   if(NET.actif)picks=await choixEnsemble(i=>choisirCarte(i,`⚡ Pli ${t+1} : choisis ta carte en secret !`,null,null),aiPlay,(x,i)=>!!x&&carteOk(P(i),x.index,x.value));
+   else for(const idx of order){
+    const p=G.players[idx];
+    if(p.type==="human"){
+     picks[idx]=await choisirCarte(idx,`⚡ ${esc(p.name)}, choisis ta carte en secret !`,null,null);
+    }else picks[idx]=aiPlay(idx);
+   }
+   for(const idx of order){const card=G.players[idx].hand.splice(picks[idx].index,1)[0];G.trick.push({player:idx,card,value:picks[idx].value})}
+   sFlip();render();await sleep(900);
+  }else{
+   for(const idx of order){await playCard(idx);if(G.over)return}
+  }
+  /* vainqueur du pli */
+  let wi=0;G.trick.forEach((e,k)=>{if(strength(e)>strength(G.trick[wi]))wi=k});
+  G.trickWinner=wi;const winner=G.trick[wi].player;G.players[winner].tricks++;
+  if(t===0)G.firstWinner=winner;
+  if(t===G.totalTricks-1)G.lastWinner=winner;
+  if(G.mission&&G.mission.id==="hotNumbers"&&G.trick.some(e=>!e.card.joker&&(e.card.v===13||e.card.v===42))){
+   G.hot[winner]=(G.hot[winner]||0)+1;
+   log(`🔥 Pli brûlant ! Il contient un 13 ou un 42 : ${esc(G.players[winner].name)} récoltera 1 Piment.`);
+  }
+  const w=G.players[winner],we=G.trick[wi];
+  sWin();render();
+  setStatus(`🏆 ${esc(w.name)} remporte le pli ${t+1} avec ${we.card.joker?("le Joker = "+we.value):"le "+we.card.v} !`,
+   `Pari ${w.bet} · plis gagnés : ${w.tricks}${w.tricks>w.bet?" — déjà trop ! 🌶️":w.tricks===w.bet?" — pile son pari, il doit perdre la suite !":""}`);
+  log(`🏆 <b>${esc(w.name)}</b> remporte le pli ${t+1} (${w.tricks}/${w.bet} par rapport à son pari).`);
+  G.leader=winner;G.active=winner;
+  await continueBtn(t===G.totalTricks-1?"Voir le décompte 🌶️":"Continuer ▶");
+  /* échange du vainqueur */
+  if(G.mission&&G.mission.id==="exchange"&&t<G.totalTricks-1)await exchangeAfterTrick(winner);
+  G.trickWinner=undefined;
+ }
+ G.phase="score";G.trick=[];render();
+}
+async function exchangeAfterTrick(winner){
+ const n=G.players.length,w=G.players[winner];G.active=winner;
+ let target,giveIdx;
+ if(w.type==="human"){
+  const a=await attendre("rival",winner,d=>d.j!==winner&&!!P(d.j),()=>{
+   if(estLocal(winner))choisirRival(winner,`🔄 ${esc(w.name)}, tu as gagné le pli : échange une carte !`,"Choisis d'abord avec qui échanger.",q=>`Échanger avec ${esc(q.name)}`).then(j=>decision({k:"rival",j}));
+   else patienter(winner,"choisit avec qui échanger une carte");
+  });
+  const autres=G.players.map((q,j)=>j).filter(j=>j!==winner);
+  target=a.ia?autres[Math.floor(hasard()*autres.length)]:a.j;
+  giveIdx=a.ia?aiPickGive(winner,1)[0]:(await donnerCartes(winner,1,`🔄 Quelle carte donnes-tu à ${esc(P(target).name)} ?`))[0];
+ }else{
+  const others=G.players.map((q,j)=>j).filter(j=>j!==winner);
+  target=others[Math.floor(hasard()*others.length)];
+  giveIdx=aiPickGive(winner,1)[0];
+  setStatus(`🔄 ${esc(w.name)} échange une carte avec ${esc(G.players[target].name)}…`,"");render();await sleep(1000);
+ }
+ const t=G.players[target];let theirIdx;
+ if(t.type==="human"){
+  [theirIdx]=await donnerCartes(target,1,`🔄 ${esc(t.name)}, ${esc(w.name)} t'échange une carte : laquelle lui donnes-tu ?`);
+ }else theirIdx=aiPickGive(target,1)[0];
+ const a=w.hand.splice(giveIdx,1)[0],b=t.hand.splice(theirIdx,1)[0];
+ w.hand.push(b);t.hand.push(a);sFlip();
+ log(`🔄 ${esc(w.name)} et ${esc(t.name)} ont échangé une carte.`);
+ setStatus("🔄 Échange fait !","");G.view=monIndex();render();await sleep(800);
+}
+async function scoringPhase(){
+ const m=G.mission;
+ const base=G.players.map(p=>Math.abs(p.bet-p.tricks));
+ const rows=G.players.map((p,i)=>{
+  let delta=base[i];const notes=[];
+  if(base[i]===0)notes.push("pari exact ✅");
+  else notes.push(`${base[i]} d'écart`);
+  if(m&&m.id==="exactBonus"&&base[i]===0&&p.bet>0){delta-=p.bet;notes.push(`−${p.bet} Piments défaussés (Pari en or)`)}
+  if(m&&m.id==="firstLast"){
+   if(G.firstWinner===i){delta+=1;notes.push("+1 premier pli")}
+   if(G.lastWinner===i){delta+=1;notes.push("+1 dernier pli")}
+  }
+  if(G.hot[i]){delta+=G.hot[i];notes.push(`+${G.hot[i]} pli brûlant 🔥`)}
+  if(m&&m.id==="designate"&&G.designate[i]!==undefined){
+   delta+=base[G.designate[i]];
+   notes.push(`+${base[G.designate[i]]} de ${esc(G.players[G.designate[i]].name)} désigné`);
+  }
+  return{p,i,delta,notes};
+ });
+ rows.forEach(r=>{r.p.pilis=Math.max(0,r.p.pilis+r.delta)});
+ const burned=rows.filter(r=>r.delta>0);
+ if(burned.length)sBurn();else sWin();
+ log(`🌶️ Fin de manche ${G.round} : `+rows.map(r=>`${esc(r.p.name)} ${r.delta>0?"+"+r.delta:r.delta} Piment${Math.abs(r.delta)>1?"s":""} (total ${r.p.pilis})`).join(" · "));
+ render();
+ const ended=G.players.some(p=>p.pilis>=cfg.goal);
+ await annonce(`<div class="big">🌶️</div><h2>Manche ${G.round} terminée !</h2>
+  <table class="scoretable"><tr><th>Joueur</th><th>Pari</th><th>Plis</th><th>Piments</th><th>Total</th></tr>
+  ${rows.map(r=>`<tr><td><b>${esc(r.p.name)}</b><br><small>${r.notes.join(" · ")}</small></td><td>${r.p.bet}</td><td>${r.p.tricks}</td>
+   <td>${r.delta>0?"+"+r.delta:r.delta} ${r.delta>0?"🌶️".repeat(Math.min(r.delta,6)):""}</td><td><b>${r.p.pilis}</b></td></tr>`).join("")}
+  </table>
+  <p>${ended?`🔥 Un joueur atteint ${cfg.goal} Piments : la partie s'arrête !`:`Premier à ${cfg.goal} Piments déclenche la fin — le moins de Piments gagne.`}</p>
+  <button class="btn" data-res="ok">${ended?"🏆 Voir le vainqueur":"Manche suivante ▶"}</button>`);
+ return ended;
+}
+function victory(){
+ G.over=true;G.phase="end";rapide=false;actionHTML("");setStatus("🏆 Partie terminée !","");render();
+ const min=Math.min(...G.players.map(p=>p.pilis));
+ const winners=G.players.filter(p=>p.pilis===min);
+ const sorted=[...G.players].sort((a,b)=>a.pilis-b.pilis);
+ sWin();setTimeout(sWin,500);confetti(46);
+ const names=winners.map(p=>esc(p.name)).join(" & ");
+ overlay(`<div class="big">🏆🌶️🏆</div>
+  <p style="font-family:Fredoka;font-size:22px;margin:0">${winners.length>1?"Victoire partagée !":"Le grand vainqueur est"}</p>
+  <div class="wname">${names}</div>
+  <p>avec seulement <b>${min} Piment${min>1?"s":""}</b> ${min===0?"— pas une seule brûlure, respect ! 😎":"🌶️".repeat(Math.min(min,7))}</p>
+  <table class="scoretable"><tr><th>Classement</th><th>Piments</th></tr>
+  ${sorted.map((p,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||"🌶️"} <b>${esc(p.name)}</b></td><td>${p.pilis} ${"🌶️".repeat(Math.min(p.pilis,8))}</td></tr>`).join("")}
+  </table>
+  ${NET.actif&&!NET.hote?`<p>${nomHote()} peut relancer une partie.</p>`:`<button class="btn" id="again-btn">🔄 Rejouer</button>`}
+  <button class="btn ghost" id="menu-btn">${NET.actif?(NET.hote?"Salle d'attente":"Quitter"):"Changer les joueurs"}</button>`,"victory");
+ if($("#again-btn"))$("#again-btn").onclick=()=>{if(NET.actif)lancerPartie();else startGame()};
+ $("#menu-btn").onclick=quitterJeu;
+ log(`🏆 Victoire de <b>${names}</b> avec ${min} Piment(s) !`);
+}
+/* ============================ CHACUN SON TÉLÉPHONE ============================
+   Que l'on soit autour de la même table (on scanne le QR code) ou loin les uns
+   des autres (on ouvre le lien), le principe est le même :
+   - tous les téléphones font tourner la même partie, avec le même paquet mélangé,
+     grâce à un hasard « à graine » identique partout ;
+   - seules les décisions des joueurs circulent (« encore une carte », « je
+     m'arrête », « je vise Marie », « Continuer »…) ;
+   - le créateur de la partie (l'« hôte ») les numérote et en garde la liste.
+   Un joueur qui revient reçoit cette liste : son téléphone rejoue tout en
+   accéléré et se retrouve exactement au même point que les autres.
+   ============================================================================ */
+
+const CF=window.CONFIG||{};
+const MODE_TEST=!CF.SUPABASE_URL||!CF.SUPABASE_KEY; // sans serveur : seulement entre onglets du même navigateur
+const MAX_JOUEURS=8;
+const NET={actif:false,hote:false,code:"",moi:"",nom:"",salon:[],enJeu:false,canal:null,
+  partie:0,        // numéro de la partie en cours (c'est aussi la graine du hasard)
+  joueurs:[],      // les joueurs au début de cette partie
+  liste:[],        // hôte : toutes les décisions de la partie, dans l'ordre
+  file:[],seq:0};  // décisions reçues et pas encore jouées ; numéro de la prochaine à jouer
+let vueSetup="ici"; // onglet affiché au départ : "ici" (un seul téléphone) ou "net" (chacun le sien)
+
+/* Petite mémoire du navigateur, pour retrouver son prénom et sa partie après un rechargement */
+function lireMemoire(boite,cle){try{return window[boite].getItem(cle)||"";}catch(e){return "";}}
+function ecrireMemoire(boite,cle,v){try{if(v)window[boite].setItem(cle,v);else window[boite].removeItem(cle);}catch(e){}}
+NET.moi=lireMemoire("sessionStorage","piment_id")||Math.random().toString(36).slice(2,10);
+ecrireMemoire("sessionStorage","piment_id",NET.moi);
+NET.nom=lireMemoire("localStorage","piment_nom");
+
+/* ----- La connexion entre les téléphones ----- */
+let clientSB=null;
+function ouvrirCanal(code){
+  fermerCanal();
+  const nom="piment-"+code,recu=m=>{if(m&&m.de!==NET.moi)recevoir(m);};
+  if(MODE_TEST){
+    const bc=new BroadcastChannel(nom);bc.onmessage=e=>recu(e.data);
+    NET.canal={envoyer:m=>bc.postMessage(m),fermer:()=>bc.close()};
+    setTimeout(connecte,50);return;
+  }
+  clientSB=clientSB||window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_KEY);
+  const ch=clientSB.channel(nom,{config:{broadcast:{self:false}}});
+  ch.on("broadcast",{event:"m"},r=>recu(r.payload));
+  ch.subscribe(statut=>{
+    if(statut==="SUBSCRIBED"){netInfo("");connecte();}
+    else if(statut==="CHANNEL_ERROR"||statut==="TIMED_OUT")netInfo("⚠️ Connexion perdue… on réessaie");
+  });
+  NET.canal={envoyer:m=>{ch.send({type:"broadcast",event:"m",payload:m}).catch(()=>{});},fermer:()=>clientSB.removeChannel(ch)};
+}
+function fermerCanal(){if(NET.canal){try{NET.canal.fermer();}catch(e){}NET.canal=null;}}
+function envoyer(m){m.de=NET.moi;if(NET.canal)NET.canal.envoyer(m);}
+function connecte(){if(!NET.actif)return;if(NET.hote)envoyerSalon();else envoyer({t:"salut",nom:NET.nom});}
+
+/* ============ ATTENDRE LA DÉCISION D'UN JOUEUR ============
+   Le jeu s'arrête à chaque « point d'attente » jusqu'à ce qu'une décision arrive :
+   { k:"pari", b }        le nombre de plis annoncé
+   { k:"carte", i, v }    la carte jouée (v = valeur choisie si c'est le Joker)
+   { k:"cartes", x }      la ou les cartes données à un autre joueur
+   { k:"rival", j }       le joueur avec qui échanger une carte
+   { k:"secret", x }      un choix que tout le monde fait en même temps
+   { k:"suite" }          « Continuer » (n'importe quel joueur)
+   { k:"hote" }           passer à la suite après une annonce (hôte seulement à distance)
+   L'hôte a deux décisions en plus : { k:"ia", p } (un robot remplace le joueur p)
+   et { k:"retour", p } (le joueur p reprend sa place).                       */
+let attente=null;  // le point d'attente en cours
+let etape=0;       // numéro du point d'attente : une demande arrivée trop tard est ainsi reconnue et ignorée
+function idHote(){return NET.salon[0]?NET.salon[0].id:"";}
+function nomHote(){return NET.salon[0]?propre(NET.salon[0].nom):"l'hôte";}
+function estLocal(i){return P(i).type==="human"&&(!NET.actif||P(i).id===NET.moi);}
+function aLeDroit(qui,w){
+  if(!NET.actif)return true;
+  if(w.k==="hote")return qui===idHote();
+  if(w.k==="suite")return G.players.some(p=>p.id===qui);
+  if(w.k==="secret")return w.restants.some(i=>P(i).id===qui);
+  return w.joueur!==null&&P(w.joueur).id===qui;
+}
+/* k : décision attendue ; joueur : numéro de celui qui doit la prendre (ou null) ;
+   valide : contrôle du choix ; afficher : montre les boutons, seulement si on doit vraiment attendre */
+function attendre(k,joueur,valide,afficher,plus){
+  return new Promise(res=>{
+    etape++;attente=Object.assign({k,joueur,valide,res,afficher},plus);
+    traiterFile();
+    if(attente&&attente.res===res){rapide=false;afficher();}
+  });
+}
+function decision(a){
+  const w=attente;
+  if(!w||a.k!==w.k||!aLeDroit(NET.moi,w))return;
+  if(!NET.actif){attente=null;w.res(a);return;}  // un seul téléphone : on joue tout de suite
+  if(NET.hote){diffuser(a,NET.moi,etape);return;}
+  /* invité : on demande à l'hôte, et on redemande si rien ne bouge (message perdu) */
+  const e=etape,partie=NET.partie;
+  const demander=()=>{
+    if(!NET.actif||NET.partie!==partie||etape!==e||attente!==w||!aLeDroit(NET.moi,w))return;
+    envoyer({t:"demande",g:partie,a,e});setTimeout(demander,2500);
+  };
+  demander();
+}
+/* L'hôte numérote la décision, la garde dans la liste et l'envoie à tout le monde */
+function diffuser(a,qui,e){
+  const m={n:NET.liste.length,a,qui,e};
+  NET.liste.push(m);envoyer({t:"act",g:NET.partie,m});sauverHote();
+  NET.file.push(m);traiterFile();
+}
+/* Joue les décisions reçues, dans l'ordre, tant que le jeu en attend une */
+function traiterFile(){
+  NET.file.sort((x,y)=>x.n-y.n);
+  while(attente&&NET.file.length){
+    const m=NET.file[0];
+    if(m.n<NET.seq){NET.file.shift();continue;}                      // déjà jouée
+    if(m.n>NET.seq){envoyer({t:"salut",nom:NET.nom});return;}        // il en manque une : on redemande la liste
+    NET.file.shift();NET.seq++;
+    const w=attente,a=m.a;
+    if(a.k==="ia"||a.k==="retour"){
+      const p=G.players[a.p];
+      if(m.qui!==idHote()||!p||p.robot)continue;
+      p.type=a.k==="retour"?"human":"ai";
+      log(a.k==="ia"?"🤖 Un robot joue désormais pour <b>"+p.name+"</b>.":"🙂 <b>"+p.name+"</b> reprend sa place.");
+      render();dessinerNet();
+      if(a.k==="ia"&&w.k==="secret"&&w.restants.includes(a.p)){if(noterSecret(w,a.p,w.auHasard(a.p)))return;}
+      else if(a.k==="ia"&&w.joueur===a.p){attente=null;actionHTML("");w.res({ia:true});return;}
+      /* l'écran vient d'être redessiné : on remet les boutons du choix en cours */
+      if(!rapide){w.ouvert=false;w.afficher();}
+      continue;
+    }
+    if(m.e!==etape||a.k!==w.k||!aLeDroit(m.qui,w))continue;          // arrivée trop tard ou non permise
+    if(w.k==="secret"){
+      const i=w.restants.find(x=>P(x).id===m.qui);
+      if(w.valide(a,i)&&noterSecret(w,i,a.x))return;
+      continue;
+    }
+    if(w.valide&&!w.valide(a))continue;
+    attente=null;w.res(a);return;
+  }
+}
+/* Range le choix secret d'un joueur ; renvoie vrai quand tout le monde a choisi */
+function noterSecret(w,i,ids){
+  w.choix[i]=ids;w.restants=w.restants.filter(x=>x!==i);
+  log("🤫 "+P(i).name+" a fait son choix.");
+  if(!w.restants.length){attente=null;w.res(w.choix);return true;}
+  if(!rapide)w.afficher();
+  return false;
+}
+
+/* ============ CRÉER, REJOINDRE, QUITTER ============ */
+function lirePrenom(){
+  const nom=($("#netNom").value||"").trim();
+  if(!nom){netInfo("✍️ Écris d'abord ton prénom");$("#netNom").focus();return "";}
+  NET.nom=nom;ecrireMemoire("localStorage","piment_nom",nom);return nom;
+}
+/* Le code est mis dans l'adresse de la page : si on la recharge, on revient dans la partie */
+function noterCode(code){
+  try{history.replaceState(null,"",location.pathname+(code?"?partie="+code:""));}catch(e){}
+  ecrireMemoire("sessionStorage","piment_partie",code);
+}
+function creerPartie(){
+  if(!lirePrenom())return;
+  const a="ABCDEFGHJKLMNPQRSTUVWXYZ";let code="";for(let i=0;i<4;i++)code+=a[Math.floor(Math.random()*a.length)];
+  Object.assign(NET,{code,actif:true,hote:true,enJeu:false,salon:[{id:NET.moi,nom:NET.nom,ia:false}],liste:[],file:[]});
+  noterCode(code);ouvrirCanal(code);sauverHote();dessinerNet();sBet();
+}
+function rejoindrePartie(){
+  if(!lirePrenom())return;
+  const code=($("#netCode").value||"").trim().toUpperCase();
+  if(code.length!==4){netInfo("🔑 Le code fait 4 lettres");$("#netCode").focus();return;}
+  Object.assign(NET,{code,actif:true,hote:false,enJeu:false,salon:[],file:[]});
+  noterCode(code);ouvrirCanal(code);dessinerNet();netInfo("⏳ Connexion à la partie "+code+"…");sFlip();
+}
+function quitterPartie(raison){
+  if(NET.actif)envoyer({t:"quitte"});
+  fermerCanal();Object.assign(NET,{actif:false,hote:false,enJeu:false,salon:[],liste:[],file:[],partie:0});
+  noterCode("");ecrireMemoire("sessionStorage","piment_hote","");
+  montrerAccueil();if(raison)netInfo(raison);
+}
+/* L'hôte garde toute la partie en mémoire : s'il recharge sa page, rien n'est perdu */
+function sauverHote(){
+  if(!NET.hote)return;
+  ecrireMemoire("sessionStorage","piment_hote",JSON.stringify({code:NET.code,salon:NET.salon,enJeu:NET.enJeu,partie:NET.partie,joueurs:NET.joueurs,liste:NET.liste,reglages:reglages()}));
+}
+function envoyerSalon(){
+  envoyer({t:"salon",joueurs:NET.salon,reglages:reglages(),enJeu:NET.enJeu});
+  sauverHote();dessinerNet();
+}
+function nomLibre(nom){ // deux « Marie » dans la salle : la deuxième devient « Marie 2 »
+  const pris=NET.salon.map(j=>j.nom.toLowerCase());let n=nom,k=2;
+  while(pris.includes(n.toLowerCase()))n=nom.slice(0,12)+" "+(k++);
+  return n;
+}
+function ajouterRobot(){
+  if(NET.salon.length>=MAX_JOUEURS)return;
+  const nom=["Pimentina","Scoville","Jalapeño","Cayenne","Habanero","Tabasco","Espelette"].find(x=>!NET.salon.some(j=>j.nom===x))||"Robot";
+  NET.salon.push({id:"ia"+Math.random().toString(36).slice(2,7),nom,ia:true});sFlip();envoyerSalon();
+}
+function retirerDuSalon(id){NET.salon=NET.salon.filter(j=>j.id!==id);envoyerSalon();}
+/* ceux qui sont partis pendant la partie précédente ne sont pas repris dans la suivante */
+function oublierPartis(){NET.salon=NET.salon.filter(j=>!j.parti);}
+function lancerPartie(){
+  oublierPartis();
+  if(NET.salon.length<2){netInfo("👥 Il faut au moins 2 joueurs : fais scanner le QR code ou ajoute un robot");return;}
+  Object.assign(NET,{enJeu:true,partie:(Math.random()*4294967296)>>>0,joueurs:NET.salon.slice(),liste:[]});
+  envoyer({t:"photo",...photo()});sauverHote();demarrerAvec(photo());sBet();
+}
+/* Tout ce qu'il faut pour rejouer la partie depuis le début */
+function photo(){return {partie:NET.partie,joueurs:NET.joueurs,reglages:reglages(),liste:NET.liste};}
+/* Les options de la partie, choisies par l'hôte et les mêmes pour tous */
+function reglages(){return {missions:cfg.missions,expert:cfg.expert,goal:cfg.goal,theme:cfg.theme};}
+function prendreReglages(r){Object.assign(cfg,r);document.body.dataset.theme=cfg.theme;}
+function demarrerAvec(f){
+  NET.enJeu=true;NET.partie=f.partie;NET.joueurs=f.joueurs;prendreReglages(f.reglages);
+  startGame({graine:f.partie,joueurs:f.joueurs,liste:f.liste});
+  dessinerNet();
+}
+/* Retour dans la salle d'attente (l'hôte y ramène tout le monde) */
+function revenirEnSalle(){NET.enJeu=false;NET.file=[];montrerAccueil();}
+
+/* Toutes les 4 secondes, l'hôte dit où il en est : un téléphone qui a raté un message s'en aperçoit */
+setInterval(()=>{if(NET.actif&&NET.hote&&NET.enJeu)envoyer({t:"pouls",g:NET.partie,n:NET.liste.length});},4000);
+/* Quand on revient sur la page (après un appel, un message…), on vérifie qu'on est à jour */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NET.actif)connecte();});
+
+/* ============ RÉCEPTION DES MESSAGES ============ */
+function recevoir(m){
+  if(!NET.actif)return;
+  if(NET.hote){
+    if(m.t==="salut"){
+      let j=NET.salon.find(x=>x.id===m.de);
+      const nom=String(m.nom||"Joueur").trim().slice(0,14)||"Joueur";
+      if(!j&&NET.enJeu){
+        /* il a fermé sa page puis rescanné le QR code : on le reconnaît à son prénom */
+        j=NET.salon.find(x=>!x.ia&&x.id!==NET.moi&&x.nom.toLowerCase()===nom.toLowerCase());
+        if(j)envoyer({t:"identite",pour:m.de,id:j.id});
+        else envoyer({t:"plein",pour:m.de,raison:"La partie a déjà commencé"});
+        return;
+      }
+      if(!j){
+        if(NET.salon.length>=MAX_JOUEURS){envoyer({t:"plein",pour:m.de,raison:"La partie est complète ("+MAX_JOUEURS+" joueurs)"});return;}
+        NET.salon.push({id:m.de,nom:nomLibre(nom),ia:false});sBet();
+      }
+      if(j)j.parti=false;
+      envoyerSalon();
+      if(NET.enJeu){
+        /* s'il avait été remplacé par un robot, il reprend sa place */
+        const i=G.players.findIndex(p=>p.id===m.de);
+        if(i>=0&&!G.over&&estRemplace(i))diffuser({k:"retour",p:i},NET.moi);
+        envoyer({t:"photo",...photo()});
+      }
+    }
+    else if(m.t==="demande"&&NET.enJeu&&m.g===NET.partie){if(m.a&&!["ia","retour"].includes(m.a.k))diffuser(m.a,m.de,m.e);}
+    else if(m.t==="quitte"){
+      if(!NET.enJeu)retirerDuSalon(m.de);
+      else{const j=NET.salon.find(x=>x.id===m.de);if(j)j.parti=true;const i=G.players.findIndex(p=>p.id===m.de);if(i>=0&&!estRemplace(i))diffuser({k:"ia",p:i},NET.moi);}
+    }
+    return;
+  }
+  if(m.t==="plein"&&m.pour===NET.moi)quitterPartie("🚫 "+m.raison);
+  else if(m.t==="identite"&&m.pour===NET.moi){NET.moi=m.id;ecrireMemoire("sessionStorage","piment_id",m.id);connecte();}
+  else if(m.t==="salon"){
+    NET.salon=m.joueurs;if(!m.enJeu)prendreReglages(m.reglages);
+    if(!m.enJeu&&!NET.salon.some(j=>j.id===NET.moi)){quitterPartie("🚪 L'hôte t'a retiré de la partie");return;}
+    if(NET.enJeu&&!m.enJeu)revenirEnSalle();else dessinerNet();
+  }
+  else if(m.t==="photo"){
+    if(!m.joueurs.some(j=>j.id===NET.moi))return;
+    if(NET.enJeu&&m.partie===NET.partie){ // même partie : on complète seulement ce qui manque
+      m.liste.forEach(x=>{if(x.n>=NET.seq&&!NET.file.some(y=>y.n===x.n))NET.file.push(x);});traiterFile();
+    }else demarrerAvec(m);
+  }
+  else if(m.t==="act"&&NET.enJeu&&m.g===NET.partie){NET.file.push(m.m);traiterFile();}
+  else if(m.t==="pouls"&&(!NET.enJeu||m.g!==NET.partie||m.n>NET.seq+NET.file.length))envoyer({t:"salut",nom:NET.nom});
+  else if(m.t==="quitte"&&m.de===idHote())quitterPartie("🚪 L'hôte a fermé la partie");
+}
+/* D'après la liste des décisions, ce joueur est-il actuellement remplacé par un robot ? */
+function estRemplace(i){let r=false;NET.liste.forEach(m=>{if(m.a.p===i){if(m.a.k==="ia")r=true;if(m.a.k==="retour")r=false;}});return r;}
+
+/* ============ L'AFFICHAGE ============ */
+function lienPartie(){return location.origin+location.pathname+"?partie="+NET.code;}
+/* Dessine le QR code du lien : on le vise avec l'appareil photo et la partie s'ouvre */
+function qrSVG(){
+  try{const q=qrcode(0,"M");q.addData(lienPartie());q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true});}
+  catch(e){return "";}
+}
+function netInfo(t){document.querySelectorAll(".netinfo").forEach(e=>e.textContent=t||"");}
+function pastille(c,nom){return '<span class="net-av" style="background:'+c+'">'+esc((nom||"?")[0].toUpperCase())+'</span>';}
+function dessinerNet(){
+  if($("#netBtn"))$("#netBtn").hidden=!(NET.actif&&NET.enJeu);
+  if($("#netBox"))ouvrirJoueurs();       // la fenêtre 👥 est ouverte : on la met à jour
+  if(!$("#netSetup"))return;             // on est en pleine partie : pas d'écran de départ
+  const salle=NET.actif&&!NET.enJeu,net=vueSetup==="net"||NET.actif;
+  $("#vueSeg").hidden=NET.actif;
+  document.querySelectorAll("[data-vue]").forEach(b=>b.classList.toggle("on",(b.dataset.vue==="net")===net));
+  $("#locJoueurs").hidden=net;
+  /* options et décor : pour le jeu sur un seul téléphone, et pour l'hôte dans la salle */
+  $("#locReglages").hidden=$("#start").hidden=net&&!(salle&&NET.hote);
+  const z=$("#netSetup");z.hidden=!net;
+  if(net&&!NET.actif){
+    const q=propre((new URLSearchParams(location.search).get("partie")||"").toUpperCase().slice(0,4));
+    const champNom='<h2>🙂 Ton prénom</h2><input type="text" id="netNom" class="net-in" maxlength="14" autocomplete="off" aria-label="Ton prénom" placeholder="Ton prénom" value="'+propre(NET.nom)+'">';
+    z.innerHTML=q
+      ?'<div class="net-invite">Invitation à la partie <b>'+q+'</b></div>'+champNom+'<input id="netCode" type="hidden" value="'+q+'"><button class="btn net-large" id="netRejoindre">🌶️ Rejoindre la partie</button><button class="net-lien" id="netAutre">Créer ma propre partie</button><div class="netinfo"></div>'
+      :champNom+'<button class="btn net-large" id="netCreer">✨ Créer une partie</button><p class="net-p">Un QR code et un lien s\'afficheront pour tes amis.</p>'
+       +'<h2>🔑 Ou rejoindre avec un code</h2><div class="net-row"><input type="text" id="netCode" class="net-in net-codein" maxlength="4" autocomplete="off" aria-label="Code de la partie" placeholder="CODE"><button class="btn small" id="netRejoindre">Rejoindre</button></div><div class="netinfo"></div>';
+    $("#netRejoindre").onclick=rejoindrePartie;
+    if($("#netCreer"))$("#netCreer").onclick=creerPartie;
+    if($("#netAutre"))$("#netAutre").onclick=()=>{noterCode("");dessinerNet();};
+  }else if(salle){
+    z.innerHTML='<div class="net-qr">'+qrSVG()+'</div><div class="net-code">'+NET.code+(MODE_TEST?' <small>(test)</small>':'')+'</div>'
+      +'<p class="net-p">Autour de la table : vise ce QR code avec l\'appareil photo.<br>À distance : envoie le lien.</p>'
+      +'<button class="btn ghost net-large" id="netPartager">📤 Envoyer le lien</button>'
+      +'<h2 style="margin-top:18px">👥 Joueurs ('+NET.salon.length+'/'+MAX_JOUEURS+')</h2>'
+      +(NET.salon.map((j,k)=>'<div class="net-j">'+pastille(COLORS[k],j.nom)+'<b>'+propre(j.nom)+'</b>'
+        +(j.id===NET.moi?'<small>toi</small>':'')+(k===0?'<small>👑 hôte</small>':'')+(j.ia?'<small>🤖</small>':'')
+        +(NET.hote&&k>0?'<button class="iconbtn net-x" data-retirer="'+propre(j.id)+'" aria-label="Retirer '+propre(j.nom)+'">✕</button>':'')+'</div>').join("")||'<p class="net-p">⏳ Connexion…</p>')
+      +(NET.hote?(NET.salon.length<MAX_JOUEURS?'<button class="btn ghost net-large" id="netRobot">🤖 Ajouter un robot</button>':'')
+        :'<p class="net-p">'+(cfg.missions?(cfg.expert?"Avec toutes les missions":"Avec les missions simples"):"Sans mission")+' · fin à '+cfg.goal+' Piments<br>⏳ '+nomHote()+' va lancer la partie…</p>')
+      +'<button class="net-lien" id="netQuitter">Quitter la partie</button><div class="netinfo"></div>';
+    $("#netPartager").onclick=partager;$("#netQuitter").onclick=()=>quitterPartie();
+    if($("#netRobot"))$("#netRobot").onclick=ajouterRobot;
+    z.querySelectorAll("[data-retirer]").forEach(b=>b.onclick=()=>retirerDuSalon(b.dataset.retirer));
+  }
+}
+/* La fenêtre 👥 pendant la partie : les joueurs, le bouton « robot » de l'hôte et le QR code pour revenir */
+function ouvrirJoueurs(){
+  if(!NET.actif||!NET.enJeu){fermerFenetre();return;}
+  fenetre('<div id="netBox"><h2>👥 Partie '+NET.code+'</h2>'+G.players.map((p,i)=>'<div class="net-j">'+pastille(p.color,p.name)+'<b>'+esc(p.name)+'</b>'
+      +(p.id===NET.moi?'<small>toi</small>':'')+(p.type==="human"?'':'<small>🤖</small>')
+      +(NET.hote&&p.type==="human"&&p.id!==NET.moi?'<button class="iconbtn net-x" data-robot="'+i+'" aria-label="Un robot joue pour '+esc(p.name)+'">🤖</button>':'')+'</div>').join("")
+    +(NET.hote?'<p class="net-p">Si un ami ne répond plus, touche 🤖 : un robot joue pour lui jusqu\'à son retour.</p>':'')
+    +'<div class="net-qr">'+qrSVG()+'</div><p class="net-p">Un joueur qui a fermé sa page scanne ce QR code, remet le même prénom et reprend sa place.</p>'
+    +'<div class="netinfo"></div><button class="btn" onclick="fermerFenetre()">Fermer</button></div>');
+  document.querySelectorAll("[data-robot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.robot;if(!estRemplace(i))diffuser({k:"ia",p:i},NET.moi);});
+}
+function partager(){
+  const lien=lienPartie();
+  if(navigator.share)navigator.share({title:"Piment Pile",text:"🌶️ Viens jouer à Piment Pile avec moi ! Code : "+NET.code,url:lien}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(lien).then(()=>netInfo("📋 Lien copié !"),()=>netInfo(lien));
+  else netInfo(lien);
+}
+showSetup();
+/* ----- À l'ouverture de la page ----- */
+(function(){
+  const q=(new URLSearchParams(location.search).get("partie")||"").toUpperCase().slice(0,4);
+  if(q)vueSetup="net";       // arrivé par le QR code ou le lien : on montre directement « Rejoindre »
+  dessinerNet();
+  if(!q||lireMemoire("sessionStorage","piment_partie")!==q||!NET.nom)return;
+  /* page rechargée pendant une partie : on y retourne tout seul */
+  let h=null;try{h=JSON.parse(lireMemoire("sessionStorage","piment_hote"));}catch(e){}
+  if(h&&h.code===q){
+    Object.assign(NET,{code:q,actif:true,hote:true,salon:h.salon,enJeu:h.enJeu,partie:h.partie,joueurs:h.joueurs,liste:h.liste});
+    prendreReglages(h.reglages);ouvrirCanal(q);
+    if(h.enJeu)demarrerAvec(photo());else dessinerNet();
+  }else rejoindrePartie();
+})();
+</script>
+</body>
+</html>

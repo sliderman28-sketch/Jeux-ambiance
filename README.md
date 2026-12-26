@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Piment Pile (`piment-pile/`)
+
+Le jeu de plis de Yonel : on parie son nombre de plis, chaque pli d'écart coûte un piment. 22 missions, 5 décors, de 2 à 8 joueurs.
+- Sur un seul téléphone (humains ou ordinateur), ou chacun le sien : QR code, lien ou code, avec la même méthode que Défi 7. À distance, les choix secrets (cartes à passer, « tous en même temps », rival) se font en même temps sur chaque téléphone.
+
 ## Les Champions Barrés (`champions-barres/`)
 
 La course de Yonel : 36 athlètes aux pouvoirs farfelus, recrutement (draft ou hasard), choix secret, 4 courses sur 2 pistes. Images d'origine non retouchées.

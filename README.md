@@ -149,11 +149,10 @@ Jeu d’enquête (version originale inspirée des jeux de déduction) : un suspe
 - `index.html` : plateau de 9 pièces avec passages secrets, dés en 3D (ceux du Yams), carnet de détective, variante rapide sans dés, en ligne (2 à 6) ou contre des robots. Chaque joueur ne reçoit que ses propres cartes.
 
 ## Empire Immo (`empire-immo/`)
-Jeu de plateau immobilier original (même principe que les grands classiques du genre, avec un nom, des plateaux, des prix et des cartes propres à ce jeu), en ligne de 2 à 6 joueurs ou contre 1 à 5 robots.
-- `editions.js` : 12 éditions à thème (Paris, Tour de France, Autour du monde, Gourmand, Espace, Junior fête foraine, Noël, Les animaux, Monstres de poche, Saga galactique, Planète des sables, Arcade rétro), toutes avec des noms originaux.
-- Dés en 3D : le moteur des dés du Yams (`../yams-en-ligne/des3d.js`), avec des dés simples si le téléphone ne sait pas afficher la 3D.
-- `moteur.js` : toutes les règles (achat, enchères secrètes, loyers, quartiers, maisons et hôtels construits de façon égale avec stock limité, hypothèques, cartes Chance et Trésor, prison, doubles, échanges entre joueurs, dettes et faillite) et les robots (achats, enchères, constructions, échanges pour finir un quartier).
-- Variantes : classique, partie rapide (2 terrains au départ, durée limitée), junior (sans maisons) ; options : enchères, cagnotte au Parc gratuit, salaire doublé sur Départ, argent de départ, durée.
+La version de Yonel : plateau photoréaliste à 40 cases avec bâtiments dessinés, 6 univers (Paris, pirates, jungle, course, galaxie, champignons), dés 3D, caméra qui suit les pions, titres de propriété, cartes Chance et Caisse commune, maisons et hôtels, prison, faillite.
+- Sur un téléphone (entre humains ou contre l'IA) ou à distance, chacun sur son téléphone (jusqu'à 4, robots possibles).
+- À distance : tous les téléphones font tourner la même partie avec un hasard « à graine » ; seules les décisions des joueurs (lancer, acheter, construire…) circulent, numérotées par l'hôte. Un joueur qui revient récupère la partie ; l'hôte peut confier un absent à un robot.
+- L'ancienne version (12 éditions, enchères, hypothèques…) reste disponible dans `empire-immo-classique/`.
 
 ## Loto (`loto-en-ligne/`)
 Le loto traditionnel des salles des fêtes, en ligne (jusqu'à 30 joueurs) ou seul contre des robots.

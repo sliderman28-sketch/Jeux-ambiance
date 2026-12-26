@@ -148,6 +148,12 @@ Jeu d’enquête (version originale inspirée des jeux de déduction) : un suspe
 - `moteur.js` : les règles, et le raisonnement des robots détectives (3 niveaux) qui sert aussi au carnet automatique.
 - `index.html` : plateau de 9 pièces avec passages secrets, dés en 3D (ceux du Yams), carnet de détective, variante rapide sans dés, en ligne (2 à 6) ou contre des robots. Chaque joueur ne reçoit que ses propres cartes.
 
+## Jeu de dada (`jeu-de-dada/`)
+
+La version de Yonel des petits chevaux : 6 hippodromes photoréalistes (Longchamp, Auteuil, Vincennes, désert, western, Deauville), chevaux et jockeys dessinés, dé 3D, caméra qui suit les chevaux, captures, barrages et cases refuges.
+- Sur un téléphone (humains ou IA) ou à distance, chacun sur son téléphone (jusqu'à 4, robots possibles), avec la même méthode que le Jeu de l'oie et Empire Immo : hasard « à graine » et décisions numérotées par l'hôte.
+- L'ancien Ludo reste disponible dans `ludo-en-ligne/`.
+
 ## Empire Immo (`empire-immo/`)
 La version de Yonel : plateau photoréaliste à 40 cases avec bâtiments dessinés, 6 univers (Paris, pirates, jungle, course, galaxie, champignons), dés 3D, caméra qui suit les pions, titres de propriété, cartes Chance et Caisse commune, maisons et hôtels, prison, faillite.
 - Sur un téléphone (entre humains ou contre l'IA) ou à distance, chacun sur son téléphone (jusqu'à 4, robots possibles).

@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Jeu de dada — Courses de chevaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#10231a; --bg2:#0a1a12; --panel:#173325; --panel2:#1d4030;
+  --ink:#f5efdd; --ink-dim:#c9d4c2; --gold:#e9b949; --gold2:#c98f1d;
+  --line:rgba(233,185,73,.35); --shadow:0 14px 34px rgba(0,0,0,.45);
+  --btn-ink:#3a2703;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#dce8d8; --bg2:#c8dbc2; --panel:#f2f5e9; --panel2:#e6eedb;
+    --ink:#1d3325; --ink-dim:#4c6353; --line:rgba(120,90,20,.35);
+    --shadow:0 14px 30px rgba(40,70,45,.25); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(233,185,73,.20), transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100dvh;
+  padding:10px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+button:disabled{cursor:default;opacity:.55}
+
+/* ---------- Sélecteur de thèmes ---------- */
+.themes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.theme-btn{position:relative;border:2px solid transparent;border-radius:12px;overflow:hidden;
+  padding:0;height:58px;background:#000;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.theme-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.theme-btn span{position:absolute;left:0;right:0;bottom:0;padding:10px 1px 3px;
+  font-size:8.6px;font-weight:900;letter-spacing:0;color:#fff;text-align:center;white-space:nowrap;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));line-height:1.05}
+.theme-btn.active{border-color:var(--gold)}
+.theme-btn.active::after{content:"✓";position:absolute;top:3px;right:3px;width:16px;height:16px;
+  border-radius:50%;background:var(--gold);color:#3a2703;font-size:11px;font-weight:900;
+  display:grid;place-items:center}
+
+/* ---------- Bandeau joueurs ---------- */
+.players{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pcard{background:var(--panel);border:1.5px solid var(--line);border-radius:13px;
+  padding:6px 7px 5px;min-width:0;transition:transform .25s,border-color .25s,box-shadow .25s}
+.pcard.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(233,185,73,.35),var(--shadow);transform:translateY(-2px)}
+.pcard.off{opacity:.38}
+.pcard .pname{display:flex;align-items:center;gap:4px;font-weight:900;font-size:11px;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdot{width:13px;height:13px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pcard .pmeta{font-size:9px;white-space:nowrap;font-weight:800;color:var(--ink-dim);margin-top:1px;
+  display:flex;justify-content:space-between;gap:4px}
+.pcard .pips{letter-spacing:0;font-size:9px}
+
+/* ---------- Plateau ---------- */
+.board-viewport{position:relative;width:100%;aspect-ratio:1/1;border-radius:22px;overflow:hidden;
+  box-shadow:var(--shadow),inset 0 0 0 2px rgba(233,185,73,.45);background:#22402c}
+.board-inner{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.board-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.board-shade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%)}
+.cell{position:absolute;width:7.1%;height:6.1%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(ellipse 64% 54% at 50% 50%,rgba(255,248,225,.5),rgba(244,226,180,.22) 62%,rgba(244,226,180,0) 80%);
+  filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.cell svg{width:80%;height:96%;opacity:.82}
+.cell.home-cell svg{opacity:.95}
+.cell .star{font-size:clamp(10px,3.4vw,17px);color:#b8860b;font-weight:900;
+  text-shadow:0 1px 0 #fff8,0 0 6px #ffd75e;opacity:1}
+.cell .flag{width:66%;height:66%;opacity:.95}
+.hint{position:absolute;width:7.6%;height:7.6%;transform:translate(-50%,-50%);border-radius:50%;
+  border:3px dashed var(--gold);pointer-events:none;z-index:6;
+  animation:hintPulse .7s ease-in-out infinite alternate;
+  box-shadow:0 0 14px rgba(233,185,73,.8),inset 0 0 10px rgba(233,185,73,.5)}
+@keyframes hintPulse{from{scale:.86;opacity:.75}to{scale:1.08;opacity:1}}
+
+/* Écuries */
+.stable{position:absolute;width:40%;height:40%;pointer-events:none;z-index:2}
+.stable .ground{position:absolute;inset:2% 2% 4% 2%;
+  border-radius:46% 54% 52% 48%/50% 44% 56% 50%;
+  opacity:.2;border:2px dashed rgba(255,255,255,.4)}
+.stable .building{position:absolute;width:82%;left:9%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+.stable .slabel{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-transform:uppercase;
+  font-family:"Cinzel",serif;font-weight:800;font-size:clamp(8px,2.4vw,12px);letter-spacing:.14em;
+  color:#fff;padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.45);
+  text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.stable.inactive{filter:grayscale(.85);opacity:.5}
+
+/* Centre arrivée */
+.center-arrival{position:absolute;left:50%;top:50%;width:21%;height:21%;
+  transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+  display:grid;place-items:center;text-align:center}
+.center-arrival .wedges{position:absolute;inset:0;
+  border-radius:48% 52% 50% 50%/52% 47% 53% 48%;
+  background:conic-gradient(from 45deg,
+    rgba(46,160,67,.85) 0 90deg, rgba(232,185,35,.85) 90deg 180deg,
+    rgba(38,110,220,.85) 180deg 270deg, rgba(216,47,47,.85) 270deg 360deg);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 4px 14px rgba(0,0,0,.45);
+  opacity:.92}
+.center-arrival .trophy{position:relative;width:44%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.center-arrival .clabel{position:relative;font-family:"Cinzel",serif;font-weight:800;
+  font-size:clamp(8px,2.6vw,13px);letter-spacing:.18em;color:#fff;margin-top:-6%;
+  text-shadow:0 1px 3px rgba(0,0,0,.75)}
+
+/* Chevaux */
+.horse{position:absolute;width:8.6%;aspect-ratio:100/82;transform:translate(-50%,-72%);
+  background:none;border:none;padding:0;z-index:8;
+  transition:left .3s ease-in-out,top .3s ease-in-out;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.horse svg{width:100%;height:100%;display:block;overflow:visible}
+.horse .flip{transition:transform .2s}
+.horse.playable{z-index:12;cursor:pointer}
+.horse.playable::after{content:"";position:absolute;inset:-16% -10%;border-radius:50%;
+  border:3px solid var(--gold);box-shadow:0 0 16px rgba(233,185,73,.95);
+  animation:hintPulse .55s ease-in-out infinite alternate}
+.horse.playable svg{animation:bob .45s ease-in-out infinite alternate}
+.horse.galloping svg{animation:gallop .18s ease-in-out infinite alternate}
+.horse.captured{transition:left .85s cubic-bezier(.5,-0.2,.3,1.2),top .85s cubic-bezier(.5,-0.2,.3,1.2)}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7%)}}
+@keyframes gallop{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(-9%) rotate(2.5deg)}}
+.flash-ring{position:absolute;width:15%;height:15%;transform:translate(-50%,-50%);border-radius:50%;
+  pointer-events:none;z-index:11;border:4px solid #ff5347;
+  box-shadow:0 0 26px rgba(255,60,40,.9),inset 0 0 18px rgba(255,60,40,.55);
+  animation:ringOut .8s ease-out forwards}
+.flash-ring.gold{border-color:var(--gold);box-shadow:0 0 26px rgba(233,185,73,.95),inset 0 0 18px rgba(233,185,73,.6)}
+@keyframes ringOut{from{scale:.45;opacity:1}to{scale:1.5;opacity:0}}
+.board-banner{position:absolute;left:50%;top:7%;transform:translate(-50%,-8px) scale(.92);
+  z-index:20;pointer-events:none;opacity:0;transition:all .28s cubic-bezier(.2,1.4,.4,1);
+  font-family:"Cinzel",serif;font-weight:800;letter-spacing:.05em;text-align:center;
+  font-size:clamp(16px,5vw,26px);color:#fff;padding:8px 20px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(60,38,8,.88),rgba(38,24,4,.9));
+  border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);white-space:nowrap;max-width:94%}
+.board-banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.confetti{position:absolute;top:-4%;width:9px;height:14px;z-index:30;pointer-events:none;
+  animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(112cqh) rotate(720deg);opacity:.9}}
+.board-viewport{container-type:size}
+
+/* ---------- Panneau de contrôle ---------- */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+  border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+.turn-line{display:flex;align-items:center;gap:10px}
+.turn-dot{width:26px;height:26px;border-radius:50%;flex:none;border:3px solid rgba(255,255,255,.9);
+  box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.turn-title{font-family:"Cinzel",serif;font-weight:800;font-size:clamp(17px,5vw,22px);line-height:1.1}
+.turn-sub{font-size:12.5px;font-weight:800;color:var(--ink-dim)}
+.message{margin-top:9px;border:1.5px dashed var(--line);border-radius:13px;padding:8px 12px;
+  font-weight:800;font-size:14.5px;min-height:40px;display:flex;align-items:center}
+.controls{display:flex;align-items:center;gap:14px;margin-top:12px}
+.die-scene{width:56px;height:56px;perspective:340px;flex:none;margin-left:4px}
+.die{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.die-face{position:absolute;inset:0;border-radius:11px;
+  background:linear-gradient(145deg,#fffdf4,#e9e2cd);
+  box-shadow:inset 0 0 0 1.5px rgba(120,95,40,.35),inset 0 -6px 12px rgba(120,95,40,.18);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px}
+.die-face i{width:82%;height:82%;place-self:center;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#5a4a33,#241a0c);visibility:hidden}
+.die-face i.on{visibility:visible}
+.roll-btn{flex:1;border:none;border-radius:999px;padding:15px 14px;
+  font-size:clamp(17px,5vw,21px);font-weight:900;color:var(--btn-ink);
+  background:linear-gradient(180deg,#ffd75e,#e9a91f 60%,#d18f10);
+  box-shadow:0 6px 0 #9a6a0c,0 14px 24px rgba(0,0,0,.4);letter-spacing:.01em}
+.roll-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #9a6a0c}
+.icon-btns{display:flex;gap:7px;margin-top:11px}
+.small-btn{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:11px;font-weight:900;font-size:13px;padding:8px 6px}
+.small-btn:active{background:rgba(233,185,73,.18)}
+
+/* Journal + règles */
+.journal{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}
+.journal h3,.rules summary{font-family:"Cinzel",serif;font-size:14px;letter-spacing:.1em;margin:0 0 6px}
+.journal ul{margin:0;padding:0;list-style:none;max-height:118px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:var(--ink-dim)}
+.journal li:first-child{color:var(--ink)}
+.rules{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}
+.rules summary{cursor:pointer;margin:0;min-height:32px;display:flex;align-items:center}
+.rules p{margin:8px 0 2px;font-size:13.5px;line-height:1.55;font-weight:600;color:var(--ink-dim)}
+.rules b{color:var(--ink)}
+
+/* ---------- Modale réglages / victoire ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(6,16,10,.72);
+  backdrop-filter:blur(3px);display:none;place-items:center;padding:16px;
+  padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.overlay.show{display:grid}
+.sheet{width:min(460px,100%);max-height:92dvh;overflow-y:auto;border-radius:22px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--gold);
+  box-shadow:0 24px 60px rgba(0,0,0,.6);padding:20px 18px}
+.sheet h2{font-family:"Cinzel",serif;margin:0 0 4px;font-size:24px;text-align:center}
+.sheet .sub{text-align:center;color:var(--ink-dim);font-weight:800;font-size:13.5px;margin:0 0 14px}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px;gap:4px;margin-bottom:13px}
+.seg button{flex:1;border:none;background:transparent;color:var(--ink);font-weight:900;
+  border-radius:999px;padding:9px 4px;font-size:14px}
+.seg button.on{background:linear-gradient(180deg,#ffd75e,#e9a91f);color:var(--btn-ink);
+  box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.setup-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.setup-row .pdot{width:20px;height:20px}
+.setup-row input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:11px;
+  background:rgba(0,0,0,.16);color:var(--ink);font:inherit;font-weight:800;font-size:15px;
+  padding:10px 11px;min-height:42px}
+.type-seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:3px;gap:3px;flex:none}
+.type-seg button{border:none;background:transparent;color:var(--ink);font-weight:900;
+  border-radius:999px;padding:7px 11px;font-size:13px;min-height:36px}
+.type-seg button.on{background:var(--gold);color:var(--btn-ink)}
+.start-btn{width:100%;margin-top:8px;border:none;border-radius:999px;padding:16px;
+  font-size:19px;font-weight:900;color:var(--btn-ink);
+  background:linear-gradient(180deg,#ffd75e,#e9a91f 60%,#d18f10);
+  box-shadow:0 6px 0 #9a6a0c,0 14px 24px rgba(0,0,0,.4)}
+.cancel-btn{width:100%;margin-top:10px;border:1.5px solid var(--line);background:transparent;
+  color:var(--ink);border-radius:999px;padding:11px;font-weight:900}
+/* ---------- jouer à distance ---------- */
+.net-sep{text-align:center;color:var(--ink-dim);font-weight:900;font-size:13px;margin:16px 0 9px;display:flex;align-items:center;gap:8px}
+.net-sep::before,.net-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.net-in{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:11px;background:rgba(0,0,0,.16);color:var(--ink);font:inherit;font-weight:800;font-size:15px;padding:10px 11px;min-height:42px}
+.net-row{display:flex;gap:7px;margin-top:8px}
+.net-row .net-in{flex:1}
+.net-btn{flex:none;border:1.5px solid var(--gold);background:rgba(233,185,73,.15);color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:900;font-size:14px;min-height:42px}
+.net-code{text-align:center;font-family:"Cinzel",serif;font-size:19px;margin-bottom:10px}
+.net-code b{color:var(--gold);letter-spacing:.18em;font-size:26px}
+.net-x{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;min-width:34px;min-height:32px}
+.net-j{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.net-j .pdot{width:16px;height:16px}
+.net-j .net-x{margin-left:auto}
+.net-p{font-size:12.5px;color:var(--ink-dim);font-weight:700;margin:6px 0}
+.netinfo{text-align:center;font-weight:900;font-size:13px;color:var(--gold);margin-top:8px}
+.setup-row small{color:var(--ink-dim);font-weight:800}
+.trophy-big{width:92px;display:block;margin:2px auto 6px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+@media (prefers-reduced-motion: reduce){
+  .horse.playable svg,.horse.galloping svg,.hint{animation:none}
+}
+</style>
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="themes" id="themes" aria-label="Choisir le thème de course"></nav>
+  <section class="players" id="players" aria-label="Joueurs"></section>
+
+  <div class="board-viewport" id="viewport">
+    <div class="board-inner" id="boardInner">
+      <img class="board-bg" id="boardBg" alt="">
+      <div class="board-shade"></div>
+      <div id="stableLayer"></div>
+      <div id="cellLayer"></div>
+      <div class="center-arrival" aria-hidden="true">
+        <div class="wedges"></div>
+        <div>
+          <svg class="trophy" viewBox="0 0 100 100"><path d="M28 12h44v10c0 16-9 27-22 27S28 38 28 22z" fill="#f4c542" stroke="#9a6a0c" stroke-width="3"/><path d="M28 18H14c0 14 7 22 17 24M72 18h14c0 14-7 22-17 24" fill="none" stroke="#c98f1d" stroke-width="6" stroke-linecap="round"/><path d="M46 49h8l2 14H44z" fill="#c98f1d"/><rect x="34" y="63" width="32" height="9" rx="3" fill="#8a5d0a"/><path d="M50 20l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L50 36.4l-6.5 3.5 1.3-7.2-5.3-5.1 7.3-1z" fill="#fff3c4"/></svg>
+          <div class="clabel">ARRIVÉE</div>
+        </div>
+      </div>
+      <div id="hintLayer"></div>
+      <div id="horseLayer"></div>
+      <div id="fxLayer"></div>
+    </div>
+    <div class="board-banner" id="banner"></div>
+  </div>
+
+  <section class="panel">
+    <div class="turn-line">
+      <div class="turn-dot" id="turnDot"></div>
+      <div>
+        <div class="turn-title" id="turnTitle">Prêt pour la course ?</div>
+        <div class="turn-sub" id="turnSub">Choisissez vos casaques et partez au galop.</div>
+      </div>
+    </div>
+    <div class="message" id="message">Bienvenue aux courses ! Configurez la partie pour ouvrir les boxes.</div>
+    <div class="controls">
+      <div class="die-scene" aria-label="Dé"><div class="die" id="die"></div></div>
+      <button class="roll-btn" id="rollBtn">Lancer le dé</button>
+    </div>
+    <div class="icon-btns">
+      <button class="small-btn" id="newBtn">Nouvelle partie</button>
+      <button class="small-btn" id="soundBtn" aria-pressed="true">Son : oui</button>
+      <button class="small-btn" id="zoomBtn">Recentrer</button>
+      <a class="small-btn" href="../" style="text-decoration:none;display:grid;place-items:center">Accueil</a>
+    </div>
+  </section>
+
+  <section class="journal" id="netBox" style="display:none"></section>
+
+  <section class="journal">
+    <h3>JOURNAL DE COURSE</h3>
+    <ul id="journalList"><li>Les chevaux piaffent dans les boxes…</li></ul>
+  </section>
+
+  <details class="rules">
+    <summary>RÈGLES DE LA COURSE</summary>
+    <p><b>Sortie d'écurie :</b> il faut un <b>6</b> pour sortir un cheval sur la piste. Un 6 fait aussi <b>rejouer</b>.</p>
+    <p><b>Capture :</b> atterrir sur un cheval adverse le renvoie à l'écurie — sauf sur les <b>cases refuges étoilées ★</b> et les cases de départ, où personne ne peut être capturé.</p>
+    <p><b>Barrage :</b> deux chevaux de la même casaque sur une case forment un barrage <b>infranchissable</b> pour les adversaires.</p>
+    <p><b>Arrivée :</b> après un tour complet, le cheval remonte sa colonne colorée vers le centre. Il faut le <b>jet exact</b> pour entrer dans l'arrivée. Le premier qui rentre ses <b>4 chevaux</b> gagne la course !</p>
+  </details>
+</div>
+
+<div class="overlay show" id="setupOverlay" role="dialog" aria-modal="true" aria-label="Réglages de la partie">
+  <div class="sheet">
+    <h2>Au départ !</h2>
+    <p class="sub">Petits chevaux — 4 chevaux par écurie : le premier à rentrer ses 4 chevaux au centre gagne.</p>
+    <div id="localSetup">
+    <div class="seg" id="countSeg" role="group" aria-label="Nombre de joueurs">
+      <button data-count="2">2 joueurs</button>
+      <button data-count="3">3 joueurs</button>
+      <button data-count="4">4 joueurs</button>
+    </div>
+    <div id="setupRows"></div>
+    <button class="start-btn" id="startBtn">Ouvrir les boxes</button>
+    </div>
+    <div id="netSetup"></div>
+    <button class="cancel-btn" id="cancelBtn" style="display:none">Reprendre la course en cours</button>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-label="Victoire">
+  <div class="sheet">
+    <svg class="trophy-big" viewBox="0 0 100 100"><path d="M28 12h44v10c0 16-9 27-22 27S28 38 28 22z" fill="#f4c542" stroke="#9a6a0c" stroke-width="3"/><path d="M28 18H14c0 14 7 22 17 24M72 18h14c0 14-7 22-17 24" fill="none" stroke="#c98f1d" stroke-width="6" stroke-linecap="round"/><path d="M46 49h8l2 14H44z" fill="#c98f1d"/><rect x="34" y="63" width="32" height="9" rx="3" fill="#8a5d0a"/><path d="M50 20l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L50 36.4l-6.5 3.5 1.3-7.2-5.3-5.1 7.3-1z" fill="#fff3c4"/></svg>
+    <h2 id="winTitle">Victoire !</h2>
+    <p class="sub" id="winSub"></p>
+    <button class="start-btn" id="againBtn">Nouvelle course</button>
+    <button class="cancel-btn" id="admireBtn">Admirer le plateau</button>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= Données ================= */
+var THEMES=[
+ {id:"longchamp",name:"Longchamp",sub:"Plat · gazon et tribunes",img:"themes/longchamp.webp",accent:"#2ea043"},
+ {id:"auteuil",name:"Auteuil",sub:"Obstacles · haies et rivière",img:"themes/auteuil.webp",accent:"#7a9a2e"},
+ {id:"vincennes",name:"Vincennes",sub:"Trot attelé · piste en sable",img:"themes/vincennes.webp",accent:"#c98f1d"},
+ {id:"desert",name:"Désert",sub:"Endurance · dunes et oasis",img:"themes/desert.webp",accent:"#e07b2a"},
+ {id:"western",name:"Western",sub:"Rodéo · ranch et canyon",img:"themes/western.webp",accent:"#c04a2e"},
+ {id:"deauville",name:"Deauville",sub:"Plage · sable et mer",img:"themes/deauville.webp",accent:"#1f8fae"}
+];
+var PLAYERS_DEF=[
+ {color:"#d82f2f",dark:"#8f1d1d",name:"Écurie Rouge",coat:"#7a4a26",coatDark:"#54300f",mane:"#2e1a08"},
+ {color:"#2ea043",dark:"#176b2a",name:"Écurie Verte",coat:"#3c3c42",coatDark:"#232328",mane:"#101013"},
+ {color:"#e8b923",dark:"#9a7a08",name:"Écurie Jaune",coat:"#c99a55",coatDark:"#96691f",mane:"#f2e3bb"},
+ {color:"#266edc",dark:"#174a96",name:"Écurie Bleue",coat:"#9aa3ab",coatDark:"#6d767e",mane:"#e8edf0"}
+];
+/* Circuit de 52 cases, grille 15x15 (x,y) */
+var TRACK=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],
+[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],
+[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],
+[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+var STARTS=[0,13,26,39];
+var HOME_COLS=[
+ [[1,7],[2,7],[3,7],[4,7],[5,7]],
+ [[7,1],[7,2],[7,3],[7,4],[7,5]],
+ [[13,7],[12,7],[11,7],[10,7],[9,7]],
+ [[7,13],[7,12],[7,11],[7,10],[7,9]]
+];
+var SAFE={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
+var STABLE_SLOTS=[
+ [[.105,.225],[.265,.225],[.105,.34],[.265,.34]],
+ [[.735,.225],[.895,.225],[.735,.34],[.895,.34]],
+ [[.735,.66],[.895,.66],[.735,.775],[.895,.775]],
+ [[.105,.66],[.265,.66],[.105,.775],[.265,.775]]
+];
+var FINISH_DIR=[[-1,-1],[1,-1],[1,1],[-1,1]];
+var FINISH=57;
+
+function $(id){return document.getElementById(id)}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function cellPos(c){return {x:(c[0]+0.5)/15,y:(c[1]+0.5)/15}}
+
+/* ================= État ================= */
+var state={
+ theme:0, count:2, activePlayers:[0,2],
+ players:PLAYERS_DEF.map(function(d,i){return {idx:i,name:d.name,isAI:i!==0,horses:[-1,-1,-1,-1],facing:[1,1,1,1]}}),
+ turn:0, phase:"setup", die:6, legal:[], winner:-1, started:false, turnNo:0
+};
+var soundOn=true;
+
+/* ================= SVG : cheval + jockey ================= */
+function horseSVG(p,num){
+ var d=PLAYERS_DEF[p];
+ return '<svg viewBox="0 0 100 82" aria-hidden="true">'
+ +'<ellipse cx="50" cy="76" rx="30" ry="5" fill="'+d.color+'" opacity=".55"/>'
+ /* queue */
+ +'<path d="M24 30 Q6 36 8 60 Q16 52 22 44 Q26 36 24 30Z" fill="'+d.mane+'"/>'
+ /* jambes arrière (galop) */
+ +'<path d="M32 44 Q22 56 12 62" stroke="'+d.coatDark+'" stroke-width="7.5" stroke-linecap="round" fill="none"/>'
+ +'<path d="M38 46 Q34 60 26 70" stroke="'+d.coat+'" stroke-width="7.5" stroke-linecap="round" fill="none"/>'
+ /* jambes avant */
+ +'<path d="M68 44 Q78 54 90 56" stroke="'+d.coatDark+'" stroke-width="7.5" stroke-linecap="round" fill="none"/>'
+ +'<path d="M64 46 Q70 60 80 68" stroke="'+d.coat+'" stroke-width="7.5" stroke-linecap="round" fill="none"/>'
+ /* sabots */
+ +'<circle cx="11" cy="63" r="3.4" fill="#241a10"/><circle cx="25" cy="71" r="3.4" fill="#241a10"/>'
+ +'<circle cx="91" cy="57" r="3.4" fill="#241a10"/><circle cx="81" cy="69" r="3.4" fill="#241a10"/>'
+ /* corps */
+ +'<path d="M22 36 Q26 22 50 21 Q74 21 79 32 Q78 45 58 47 Q32 49 24 43 Q20 40 22 36Z" fill="'+d.coat+'"/>'
+ +'<path d="M26 40 Q44 47 72 40 Q64 47 50 47 Q34 47 26 40Z" fill="'+d.coatDark+'" opacity=".45"/>'
+ /* encolure + tête */
+ +'<path d="M66 30 Q74 13 86 7 L97 13 Q94 21 85 23 Q81 33 74 39 Q67 38 66 30Z" fill="'+d.coat+'"/>'
+ +'<path d="M84 8 L82 1 L89 5Z" fill="'+d.coatDark+'"/>'
+ +'<circle cx="88" cy="14" r="2.1" fill="#160f06"/>'
+ +'<ellipse cx="94.5" cy="17.5" rx="2" ry="1.5" fill="'+d.coatDark+'"/>'
+ /* crinière */
+ +'<path d="M84 6 Q72 12 66 28 Q62 20 68 11 Q75 3 84 6Z" fill="'+d.mane+'"/>'
+ /* tapis de selle numéroté */
+ +'<path d="M40 29 h21 l-2.5 17 h-16Z" fill="'+d.color+'" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>'
+ +'<text x="50.5" y="43" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="13" fill="#fff">'+num+'</text>'
+ /* jockey : jambe */
+ +'<path d="M50 27 Q54 38 52 47" stroke="#f4f1e6" stroke-width="6" stroke-linecap="round" fill="none"/>'
+ +'<path d="M52 47 l6 2" stroke="#241a10" stroke-width="4.5" stroke-linecap="round"/>'
+ /* jockey : casaque */
+ +'<path d="M42 27 Q44 11 56 9 Q65 9 66 17 Q64 26 54 28 Q46 29 42 27Z" fill="'+d.color+'"/>'
+ +'<path d="M47 12 Q54 10 60 13 L58 27 Q52 28 47 26Z" fill="#ffffff" opacity=".28"/>'
+ /* bras + rênes */
+ +'<path d="M60 16 Q70 18 76 24" stroke="'+d.dark+'" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+ +'<path d="M76 24 Q86 22 93 18" stroke="#3a2a16" stroke-width="1.8" fill="none"/>'
+ /* tête + toque */
+ +'<circle cx="60" cy="5.5" r="5.4" fill="#e8b58c"/>'
+ +'<path d="M54.5 5 Q55 -1 60.5 -1 Q66 -1 66 5 L69 6.5 Q60 8.5 54.5 5Z" fill="'+d.dark+'"/>'
+ +'</svg>';
+}
+/* ================= SVG : box d'écurie ================= */
+function stableSVG(p){
+ var d=PLAYERS_DEF[p],doors="";
+ for(var i=0;i<4;i++){
+   var x=14+i*45;
+   doors+='<path d="M'+x+' 108 V58 Q'+(x+17)+' 44 '+(x+34)+' 58 V108Z" fill="#2c1c0e"/>'
+     +'<path d="M'+x+' 108 V58 Q'+(x+17)+' 44 '+(x+34)+' 58 V108" fill="none" stroke="#6b4423" stroke-width="4"/>'
+     +'<path d="M'+x+' 108 L'+(x+34)+' 66 M'+(x+34)+' 108 L'+x+' 66" stroke="#8a5d33" stroke-width="3.4"/>'
+     +'<ellipse cx="'+(x+17)+'" cy="104" rx="13" ry="5" fill="#d9b45c"/>';
+ }
+ return '<svg viewBox="0 0 200 116" aria-hidden="true">'
+  +'<rect x="6" y="44" width="188" height="66" rx="5" fill="#9a6a3c"/>'
+  +'<path d="M6 58h188M6 74h188M6 90h188" stroke="#7d5427" stroke-width="3"/>'
+  +doors
+  +'<path d="M0 48 L100 6 L200 48 L186 48 L100 17 L14 48Z" fill="'+d.dark+'"/>'
+  +'<path d="M0 48 L100 6 L200 48" fill="none" stroke="'+d.color+'" stroke-width="5" stroke-linejoin="round"/>'
+  +'<circle cx="100" cy="34" r="10" fill="'+d.color+'" stroke="#fff" stroke-width="2.4"/>'
+  +'<path d="M95 38 Q96 28 103 26 L108 30 Q104 33 102 37 Q98 40 95 38Z" fill="#fff"/>'
+  +'</svg>';
+}
+function hoofSVG(color){
+ return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 33 V19 Q11 6 20 6 Q29 6 29 19 V33" fill="none" stroke="'+color+'" stroke-width="6.4" stroke-linecap="round"/><circle cx="11" cy="24" r="1.7" fill="#fff8e1"/><circle cx="13.5" cy="13" r="1.7" fill="#fff8e1"/><circle cx="20" cy="9.5" r="1.7" fill="#fff8e1"/><circle cx="26.5" cy="13" r="1.7" fill="#fff8e1"/><circle cx="29" cy="24" r="1.7" fill="#fff8e1"/></svg>';
+}
+function flagSVG(color){
+ return '<svg class="flag" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 36 V5" stroke="#5a4020" stroke-width="3.4" stroke-linecap="round"/><path d="M11 6 L31 11 L11 18Z" fill="'+color+'" stroke="rgba(255,255,255,.8)" stroke-width="1.4"/></svg>';
+}
+
+/* ================= Construction du plateau ================= */
+var BLOB=["58% 42% 55% 45%/48% 60% 40% 52%","44% 56% 48% 52%/58% 44% 56% 42%",
+ "52% 48% 60% 40%/44% 54% 46% 56%","47% 53% 43% 57%/55% 47% 53% 45%"];
+function buildCells(){
+ var layer=$("cellLayer"),html="";
+ TRACK.forEach(function(c,i){
+   var pos=cellPos(c),startOwner=STARTS.indexOf(i);
+   var inner=SAFE[i]&&startOwner<0?'<span class="star">★</span>'
+     :startOwner>=0?flagSVG(PLAYERS_DEF[startOwner].color):hoofSVG("#a5762a");
+   var bg=startOwner>=0
+     ?'background:radial-gradient(ellipse 66% 56% at 50% 50%,'+PLAYERS_DEF[startOwner].color+'c4,'+PLAYERS_DEF[startOwner].color+'59 62%,transparent 82%)'
+     :SAFE[i]?'background:radial-gradient(ellipse 66% 56% at 50% 50%,rgba(255,236,170,.88),rgba(244,205,90,.42) 62%,transparent 82%)':"";
+   html+='<div class="cell" style="left:'+(pos.x*100)+'%;top:'+(pos.y*100)+'%;border-radius:'+BLOB[i%4]+';transform:translate(-50%,-50%) rotate('+((i*37)%25-12)+'deg);'+bg+'">'+inner+'</div>';
+ });
+ HOME_COLS.forEach(function(col,p){
+   col.forEach(function(c,i){
+     var pos=cellPos(c);
+     html+='<div class="cell home-cell" style="left:'+(pos.x*100)+'%;top:'+(pos.y*100)+'%;border-radius:'+BLOB[(i+p)%4]
+       +';background:radial-gradient(ellipse 66% 56% at 50% 50%,'+PLAYERS_DEF[p].color+'b8,'+PLAYERS_DEF[p].color+'4d 62%,transparent 82%)">'
+       +hoofSVG("#ffffff")+'</div>';
+   });
+ });
+ layer.innerHTML=html;
+}
+function buildStables(){
+ var corners=[
+   {left:"0%",top:"0%",labelTop:"1.5%",buildTop:"4%"},
+   {left:"60%",top:"0%",labelTop:"1.5%",buildTop:"4%"},
+   {left:"60%",top:"60%",labelBottom:"1.5%",buildBottom:"4%"},
+   {left:"0%",top:"60%",labelBottom:"1.5%",buildBottom:"4%"}
+ ];
+ $("stableLayer").innerHTML=PLAYERS_DEF.map(function(d,p){
+   var c=corners[p];
+   var labelPos=c.labelTop?("top:"+c.labelTop):("bottom:"+c.labelBottom);
+   var buildPos=c.buildTop?("top:"+c.buildTop):("bottom:"+c.buildBottom);
+   return '<div class="stable" id="stable'+p+'" style="left:'+c.left+';top:'+c.top+'">'
+     +'<div class="ground" style="background:'+d.color+'"></div>'
+     +'<div class="building" style="'+buildPos+'">'+stableSVG(p)+'</div>'
+     +'<div class="slabel" style="'+labelPos+';background:'+d.dark+'">'+d.name.replace("Écurie ","ÉCURIE ")+'</div>'
+     +'</div>';
+ }).join("");
+}
+function buildThemes(){
+ $("themes").innerHTML=THEMES.map(function(t,i){
+   return '<button class="theme-btn'+(i===state.theme?" active":"")+'" data-theme="'+i+'" aria-label="Thème '+t.name+' — '+t.sub+'">'
+     +'<img src="'+t.img+'" alt=""><span>'+t.name+'</span></button>';
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".theme-btn"),function(b){
+   b.addEventListener("click",function(){if(NET.actif&&!NET.hote){setMessage("Seul l\u2019hôte choisit le décor.");return;}setTheme(+b.dataset.theme,true);if(NET.actif)envoyer({t:"theme",theme:+b.dataset.theme});});
+ });
+}
+function setTheme(i,announce){
+ state.theme=i;
+ $("boardBg").src=THEMES[i].img;
+ $("boardBg").alt="Décor de course : "+THEMES[i].name+", "+THEMES[i].sub;
+ Array.prototype.forEach.call(document.querySelectorAll(".theme-btn"),function(b){
+   b.classList.toggle("active",+b.dataset.theme===i);
+ });
+ if(announce&&state.started){
+   showBanner(THEMES[i].name+" — "+THEMES[i].sub.split("·")[0].trim());
+   log("Changement de décor : "+THEMES[i].name+" ("+THEMES[i].sub+").");
+   if(state.phase==="awaitRoll")setMessage("La course continue à "+THEMES[i].name+" ! Au tour de "+currentPlayer().name+" de lancer le dé.");
+ }
+}
+</script>
+<script>
+"use strict";
+/* ================= Positions & rendu des chevaux ================= */
+function horsePos(p,h){
+ var prog=state.players[p].horses[h];
+ if(prog<0){var s=STABLE_SLOTS[p][h];return{x:s[0],y:s[1],key:"s"+p+"-"+h}}
+ if(prog>=FINISH){
+   var d=FINISH_DIR[p];
+   return{x:.5+d[0]*.052+((h%2)-.5)*.038,y:.5+d[1]*.052+(Math.floor(h/2)-.5)*.038,key:"f"+p+"-"+h};
+ }
+ if(prog>=52){var c=cellPos(HOME_COLS[p][prog-52]);c.key="h"+p+"-"+prog;return c}
+ var ti=(STARTS[p]+prog)%52,c2=cellPos(TRACK[ti]);c2.key="t"+ti;return c2;
+}
+var horseEls={};
+function buildHorses(){
+ var layer=$("horseLayer");layer.innerHTML="";horseEls={};
+ state.players.forEach(function(pl,p){
+   pl.horses.forEach(function(_,h){
+     var b=document.createElement("button");
+     b.className="horse";b.id="horse-"+p+"-"+h;
+     b.setAttribute("aria-label","Cheval "+(h+1)+" de "+pl.name);
+     b.innerHTML='<div class="flip">'+horseSVG(p,h+1)+'</div>';
+     b.addEventListener("click",function(){onHorseTap(p,h)});
+     layer.appendChild(b);horseEls[p+"-"+h]=b;
+   });
+ });
+ renderHorses();
+}
+function renderHorses(){
+ var groups={};
+ state.players.forEach(function(pl,p){
+   pl.horses.forEach(function(_,h){
+     var pos=horsePos(p,h);
+     (groups[pos.key]=groups[pos.key]||[]).push({p:p,h:h,pos:pos});
+   });
+ });
+ Object.keys(groups).forEach(function(k){
+   var g=groups[k];
+   g.forEach(function(it,i){
+     var el=horseEls[it.p+"-"+it.h];if(!el)return;
+     var dx=0,dy=0,scale=1;
+     if(g.length>1){
+       var offs=[[-.016,-.012],[.016,-.012],[-.016,.014],[.016,.014],[0,-.02],[0,.02]];
+       var o=offs[i%offs.length];dx=o[0];dy=o[1];scale=g.length>2?.72:.82;
+     }
+     if(state.players[it.p].horses[it.h]>=FINISH)scale*=.78;
+     el.style.left=((it.pos.x+dx)*100)+"%";
+     el.style.top=((it.pos.y+dy)*100)+"%";
+     el.style.width=(8.6*scale)+"%";
+     el.style.zIndex=8+i+(el.classList.contains("playable")?6:0);
+     el.querySelector(".flip").style.transform=
+       state.players[it.p].facing[it.h]<0?"scaleX(-1)":"scaleX(1)";
+     el.style.display=state.activePlayers.indexOf(it.p)>=0?"":"none";
+   });
+ });
+}
+function renderPlayers(){
+ $("players").innerHTML=PLAYERS_DEF.map(function(d,p){
+   var pl=state.players[p],active=state.activePlayers.indexOf(p)>=0;
+   var finished=pl.horses.filter(function(x){return x>=FINISH}).length;
+   var out=pl.horses.filter(function(x){return x>=0&&x<FINISH}).length;
+   var pips=pl.horses.map(function(x){return x>=FINISH?"★":x>=0?"●":"○"}).join("");
+   return '<div class="pcard'+(state.turn===p&&state.started&&state.phase!=="over"?" active":"")+(active?"":" off")+'">'
+     +'<div class="pname"><span class="pdot" style="background:'+d.color+'"></span><span style="overflow:hidden;text-overflow:ellipsis">'+escapeHtml(pl.name.replace(/^Écurie /,""))+'</span></div>'
+     +'<div class="pmeta"><span>'+(pl.isAI?"IA":"Humain")+' · '+finished+'/4</span><span class="pips" style="color:'+d.color+'">'+pips+'</span></div>'
+     +'</div>';
+ }).join("");
+ PLAYERS_DEF.forEach(function(_,p){
+   var s=$("stable"+p);
+   if(s)s.classList.toggle("inactive",state.activePlayers.indexOf(p)<0);
+ });
+ var cur=state.players[state.turn];
+ $("turnDot").style.background=PLAYERS_DEF[state.turn].color;
+ if(state.started&&state.phase!=="over"){
+   $("turnTitle").textContent="À "+cur.name+" de jouer";
+   var fin=cur.horses.filter(function(x){return x>=FINISH}).length;
+   $("turnSub").textContent=(cur.isAI?"L'IA réfléchit à sa stratégie…":"À vous de lancer le dé.")
+     +" · "+fin+"/4 chevaux à l'arrivée";
+ }
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function setMessage(t){$("message").textContent=t}
+function log(t){
+ var ul=$("journalList"),li=document.createElement("li");
+ li.textContent=t;ul.insertBefore(li,ul.firstChild);
+ while(ul.children.length>30)ul.removeChild(ul.lastChild);
+}
+var bannerTimer=null;
+function showBanner(t,ms){
+ var b=$("banner");b.textContent=t;b.classList.add("show");
+ clearTimeout(bannerTimer);
+ bannerTimer=setTimeout(function(){b.classList.remove("show")},ms||1900);
+}
+function flashAt(pos,gold){
+ var f=document.createElement("div");
+ f.className="flash-ring"+(gold?" gold":"");
+ f.style.left=(pos.x*100)+"%";f.style.top=(pos.y*100)+"%";
+ $("fxLayer").appendChild(f);
+ setTimeout(function(){f.remove()},850);
+}
+
+/* ================= Caméra ================= */
+var cam={scale:1,x:.5,y:.5};
+function cameraTo(x,y,scale,ms){
+ cam={scale:scale,x:x,y:y};
+ var vp=$("viewport"),w=vp.clientWidth,h=vp.clientHeight;
+ var tx=w/2-x*w*scale,ty=h/2-y*h*scale;
+ tx=Math.min(0,Math.max(w-w*scale,tx));
+ ty=Math.min(0,Math.max(h-h*scale,ty));
+ var inner=$("boardInner");
+ inner.style.transition="transform "+(ms||650)+"ms cubic-bezier(.35,.1,.25,1)";
+ inner.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")";
+}
+function cameraReset(ms){cameraTo(.5,.5,1,ms||700)}
+window.addEventListener("resize",function(){cameraTo(cam.x,cam.y,cam.scale,0)});
+
+/* ================= Dé 3D ================= */
+var DIE_FACES={front:1,back:6,right:2,left:5,top:3,bottom:4};
+var DIE_ROT={1:[-18,24],2:[-18,-66],3:[-72,24],4:[72,24],5:[-18,114],6:[-18,204]};
+var PIP_MAP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+var dieSpin=0;
+function buildDie(){
+ var transforms={front:"rotateY(0deg)",back:"rotateY(180deg)",right:"rotateY(90deg)",
+   left:"rotateY(-90deg)",top:"rotateX(90deg)",bottom:"rotateX(-90deg)"};
+ $("die").innerHTML=Object.keys(DIE_FACES).map(function(face){
+   var v=DIE_FACES[face],pips="";
+   for(var i=0;i<9;i++)pips+='<i class="'+(PIP_MAP[v].indexOf(i)>=0?"on":"")+'"></i>';
+   return '<div class="die-face" style="transform:'+transforms[face]+' translateZ(28px)">'+pips+'</div>';
+ }).join("");
+ setDie(6,false);
+}
+function setDie(v,animate){
+ var r=DIE_ROT[v],die=$("die");
+ if(animate)dieSpin++;
+ die.style.transition=animate?"transform .85s cubic-bezier(.2,.8,.3,1)":"none";
+ die.style.transform="rotateX("+(r[0]+dieSpin*720)+"deg) rotateY("+(r[1]+dieSpin*720)+"deg)";
+}
+
+/* ================= Sons (synthétisés) ================= */
+var audioCtx=null;
+function ac(){
+ if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+ return audioCtx;
+}
+function tone(freq0,freq1,dur,type,vol,delay){
+ if(!soundOn)return;var ctx=ac();if(!ctx)return;
+ var t=ctx.currentTime+(delay||0);
+ var o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type||"sine";
+ o.frequency.setValueAtTime(freq0,t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(30,freq1),t+dur);
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol||.12,t+.02);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.05);
+}
+function noiseBurst(dur,freq,vol,delay){
+ if(!soundOn)return;var ctx=ac();if(!ctx)return;
+ var t=ctx.currentTime+(delay||0);
+ var len=Math.max(1,ctx.sampleRate*dur);
+ var buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);
+ for(var i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+ var src=ctx.createBufferSource();src.buffer=buf;
+ var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=freq;
+ var g=ctx.createGain();g.gain.value=vol;
+ src.connect(f).connect(g).connect(ctx.destination);src.start(t);
+}
+var SFX={
+ dice:function(){for(var i=0;i<5;i++)noiseBurst(.05,2600,.10,i*.13)},
+ hoof:function(){noiseBurst(.07,420,.16);noiseBurst(.06,380,.12,.09)},
+ neigh:function(){
+   if(!soundOn)return;var ctx=ac();if(!ctx)return;
+   var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+   o.type="sawtooth";
+   o.frequency.setValueAtTime(620,t);
+   o.frequency.linearRampToValueAtTime(1050,t+.16);
+   o.frequency.linearRampToValueAtTime(880,t+.34);
+   o.frequency.linearRampToValueAtTime(430,t+.68);
+   var lfo=ctx.createOscillator(),lg=ctx.createGain();
+   lfo.frequency.value=26;lg.gain.value=55;lfo.connect(lg).connect(o.frequency);
+   f.type="bandpass";f.frequency.value=1250;f.Q.value=1.1;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.06);
+   g.gain.setValueAtTime(.13,t+.42);g.gain.exponentialRampToValueAtTime(.001,t+.72);
+   o.connect(f).connect(g).connect(ctx.destination);
+   o.start(t);lfo.start(t);o.stop(t+.78);lfo.stop(t+.78);
+ },
+ capture:function(){tone(220,60,.32,"triangle",.2);SFX.neigh()},
+ fanfare:function(){[523,659,784,1047].forEach(function(f,i){tone(f,f,.34,"triangle",.14,i*.13)})},
+ win:function(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,f,.42,"triangle",.15,i*.17)})}
+};
+</script>
+<script>
+"use strict";
+/* ================= Règles ================= */
+function trackIndex(p,prog){return (STARTS[p]+prog)%52}
+function horsesAtTrack(ti){
+ var res=[];
+ state.activePlayers.forEach(function(p){
+   state.players[p].horses.forEach(function(prog,h){
+     if(prog>=0&&prog<52&&trackIndex(p,prog)===ti)res.push({p:p,h:h});
+   });
+ });
+ return res;
+}
+function isBarrageFor(p,ti){
+ var counts={};
+ horsesAtTrack(ti).forEach(function(o){if(o.p!==p)counts[o.p]=(counts[o.p]||0)+1});
+ return Object.keys(counts).some(function(k){return counts[k]>=2});
+}
+function legalMoves(p,die){
+ var moves=[];
+ state.players[p].horses.forEach(function(prog,h){
+   if(prog>=FINISH)return;
+   if(prog<0){
+     if(die===6&&!isBarrageFor(p,STARTS[p]))moves.push({h:h,from:-1,to:0,exit:true});
+     return;
+   }
+   var to=prog+die;
+   if(to>FINISH)return;
+   for(var s=prog+1;s<=Math.min(to,51);s++){
+     if(isBarrageFor(p,trackIndex(p,s)))return;
+   }
+   moves.push({h:h,from:prog,to:to,exit:false});
+ });
+ return moves;
+}
+function captureTargets(p,prog){
+ if(prog<0||prog>=52)return[];
+ var ti=trackIndex(p,prog);
+ if(SAFE[ti])return[];
+ return horsesAtTrack(ti).filter(function(o){return o.p!==p});
+}
+function aiChoose(p,moves,die){
+ var best=null,bestScore=-1e9;
+ moves.forEach(function(m){
+   var score=hasard()*6;
+   if(m.exit)score+=46;
+   var caps=captureTargets(p,m.to);
+   if(caps.length)score+=70+caps.length*12;
+   if(m.to>=FINISH)score+=90;
+   else if(m.to>=52&&m.from<52)score+=34;
+   else if(m.to>=52)score+=18;
+   /* former un barrage */
+   if(m.to<52){
+     var own=horsesAtTrack(trackIndex(p,m.to)).filter(function(o){return o.p===p}).length;
+     if(own===1)score+=22;
+     if(SAFE[trackIndex(p,m.to)])score+=10;
+     /* fuir une case menacée */
+     if(m.from>=0&&m.from<52&&!SAFE[trackIndex(p,m.from)])score+=8;
+   }
+   score+=m.to*.35;
+   if(score>bestScore){bestScore=score;best=m}
+ });
+ return best;
+}
+
+/* ================= Déroulement ================= */
+function currentPlayer(){return state.players[state.turn]}
+function updateRollBtn(){
+ var btn=$("rollBtn"),cur=currentPlayer();
+ var canRoll=state.started&&state.phase==="awaitRoll"&&estLocal(state.turn);
+ btn.disabled=!canRoll;
+ btn.textContent=state.phase==="awaitChoice"?"Choisissez un cheval"
+   :state.phase==="animating"?"La course continue…"
+   :state.phase==="over"?"Course terminée"
+   :cur.isAI&&state.started?"L'IA joue…"
+   :state.started&&!estLocal(state.turn)?"Au tour de "+cur.name:"Lancer le dé";
+}
+function refresh(){renderPlayers();renderHorses();updateRollBtn()}
+
+async function rollDie(){
+ if(state.phase!=="awaitRoll")return;
+ state.phase="animating";clearPlayable();updateRollBtn();
+ ac();SFX.dice();
+ var value=1+Math.floor(hasard()*6);
+ state.die=value;setDie(value,true);
+ var cur=currentPlayer();
+ setMessage(cur.name+" lance le dé…");
+ await sleep(920);
+ var moves=legalMoves(state.turn,value);
+ state.legal=moves;
+ log(cur.name+" obtient un "+value+".");
+ if(!moves.length){
+   var anyOut=cur.horses.some(function(x){return x>=0&&x<FINISH});
+   setMessage(anyOut
+     ?cur.name+" fait "+value+" : aucun cheval ne peut avancer (barrage ou jet exact manqué)."
+     :cur.name+" fait "+value+" : il faut un 6 pour sortir de l'écurie !");
+   showBanner(value+" — pas de sortie",1300);
+   await sleep(1250);
+   await endTurn(false);
+   return;
+ }
+ if(cur.isAI){
+   setMessage(cur.name+" fait "+value+" et choisit son cheval…");
+   await sleep(650);
+   await executeMove(aiChoose(state.turn,moves,value),value);
+   return;
+ }
+ if(moves.length===1){
+   setMessage(cur.name+" fait "+value+" : un seul cheval peut avancer, au galop !");
+   await sleep(520);
+   await executeMove(moves[0],value);
+   return;
+ }
+ state.phase="awaitChoice";
+ setMessage(estLocal(state.turn)?cur.name+" fait "+value+" ! Touchez le cheval à déplacer (cerclé d'or).":cur.name+" fait "+value+" et choisit son cheval…");
+ showHints(moves);
+ moves.forEach(function(m){
+   horseEls[state.turn+"-"+m.h].classList.add("playable");
+ });
+ renderHorses();updateRollBtn();traiterFile();
+}
+function showHints(moves){
+ var layer=$("hintLayer");layer.innerHTML="";
+ moves.forEach(function(m){
+   var pos;
+   if(m.exit)pos=cellPos(TRACK[STARTS[state.turn]]);
+   else if(m.to>=FINISH)pos={x:.5,y:.5};
+   else if(m.to>=52)pos=cellPos(HOME_COLS[state.turn][m.to-52]);
+   else pos=cellPos(TRACK[trackIndex(state.turn,m.to)]);
+   var d=document.createElement("div");
+   d.className="hint";d.style.left=(pos.x*100)+"%";d.style.top=(pos.y*100)+"%";
+   layer.appendChild(d);
+ });
+}
+function clearPlayable(){
+ $("hintLayer").innerHTML="";
+ Object.keys(horseEls).forEach(function(k){horseEls[k].classList.remove("playable")});
+}
+function onHorseTap(p,h){
+ if(state.phase!=="awaitChoice"||p!==state.turn||!estLocal(p))return;
+ if(!state.legal.some(function(m){return m.h===h}))return;
+ decision({k:"cheval",h:h});
+}
+/* avance le cheval choisi (appelé sur tous les téléphones, dans le même ordre) */
+function choisirCheval(h){
+ if(state.phase!=="awaitChoice")return;
+ var move=null;
+ state.legal.forEach(function(m){if(m.h===h)move=m});
+ if(!move)return;
+ clearPlayable();
+ executeMove(move,state.die);
+}
+
+async function executeMove(move,die){
+ state.phase="animating";clearPlayable();updateRollBtn();
+ var p=state.turn,pl=state.players[p],h=move.h;
+ var el=horseEls[p+"-"+h];
+ if(move.exit){
+   var startPos=cellPos(TRACK[STARTS[p]]);
+   cameraTo(startPos.x,startPos.y,2.05,620);
+   await sleep(480);
+   pl.horses[h]=0;pl.facing[h]=p===2?-1:1;
+   el.classList.add("galloping");renderHorses();SFX.neigh();
+   showBanner("Sortie d'écurie !");flashAt(startPos,true);
+   setMessage(pl.name+" sort son cheval n°"+(h+1)+" sur la piste !");
+   log(pl.name+" sort le cheval n°"+(h+1)+" de l'écurie.");
+   await sleep(950);el.classList.remove("galloping");
+ }else{
+   el.classList.add("galloping");
+   var steps=move.to-move.from;
+   for(var s=1;s<=steps;s++){
+     var before=horsePos(p,h);
+     pl.horses[h]=move.from+s;
+     var after=horsePos(p,h);
+     if(Math.abs(after.x-before.x)>.004)pl.facing[h]=after.x>before.x?1:-1;
+     renderHorses();
+     cameraTo(after.x,after.y,1.85,330);
+     SFX.hoof();
+     await sleep(315);
+   }
+   el.classList.remove("galloping");
+ }
+ var prog=pl.horses[h],pos=horsePos(p,h);
+ var captured=captureTargets(p,prog);
+ var finishedNow=prog>=FINISH;
+ var enteredHome=!move.exit&&move.from<52&&prog>=52&&prog<FINISH;
+ if(captured.length){
+   cameraTo(pos.x,pos.y,2.45,520);
+   flashAt(pos,false);SFX.capture();
+   showBanner("Capture !");
+   var names=captured.map(function(o){
+     return state.players[o.p].name+" n°"+(o.h+1)}).join(", ");
+   setMessage(pl.name+" capture "+names+" : retour à l'écurie !");
+   log("Capture ! "+pl.name+" renvoie "+names+" à l'écurie.");
+   await sleep(650);
+   captured.forEach(function(o){
+     horseEls[o.p+"-"+o.h].classList.add("captured");
+     state.players[o.p].horses[o.h]=-1;
+   });
+   renderHorses();
+   await sleep(950);
+   captured.forEach(function(o){horseEls[o.p+"-"+o.h].classList.remove("captured")});
+ }else if(finishedNow){
+   cameraTo(.5,.5,2.3,560);flashAt({x:.5,y:.5},true);SFX.fanfare();
+   var finCount=pl.horses.filter(function(x){return x>=FINISH}).length;
+   showBanner("Cheval à l'arrivée ! "+finCount+"/4");
+   setMessage("Le cheval n°"+(h+1)+" de "+pl.name+" entre dans l'arrivée ("+finCount+"/4) !");
+   log(pl.name+" rentre son cheval n°"+(h+1)+" à l'arrivée ("+finCount+"/4).");
+   await sleep(1150);
+ }else if(enteredHome){
+   cameraTo(pos.x,pos.y,2.15,520);flashAt(pos,true);tone(784,1047,.3,"triangle",.13);
+   showBanner("Dernière ligne droite !");
+   setMessage("Le cheval n°"+(h+1)+" de "+pl.name+" remonte sa colonne d'arrivée !");
+   log(pl.name+" : cheval n°"+(h+1)+" dans la colonne d'arrivée.");
+   await sleep(1000);
+ }else if(!move.exit){
+   log(pl.name+" avance le cheval n°"+(h+1)+" de "+die+" cases.");
+   await sleep(280);
+ }
+ refresh();
+ if(pl.horses.every(function(x){return x>=FINISH})){
+   await winGame(p);return;
+ }
+ await endTurn(die===6);
+}
+async function endTurn(replay){
+ cameraReset(680);
+ await sleep(720);
+ if(replay&&state.phase!=="over"){
+   state.phase="awaitRoll";
+   setMessage(currentPlayer().name+" a fait 6 : il rejoue !");
+   log(currentPlayer().name+" rejoue grâce au 6.");
+   refresh();maybeAI();traiterFile();return;
+ }
+ var idx=state.activePlayers.indexOf(state.turn);
+ state.turn=state.activePlayers[(idx+1)%state.activePlayers.length];
+ state.turnNo++;
+ state.phase="awaitRoll";
+ setMessage("Au tour de "+currentPlayer().name+(currentPlayer().isAI?" (IA).":" : lancez le dé !"));
+ refresh();maybeAI();traiterFile();
+}
+function maybeAI(){
+ if(state.started&&state.phase==="awaitRoll"&&currentPlayer().isAI){
+   setTimeout(function(){if(state.phase==="awaitRoll"&&currentPlayer().isAI)rollDie()},850);
+ }
+}
+async function winGame(p){
+ state.phase="over";state.winner=p;
+ cameraTo(.5,.5,1.55,800);SFX.win();confetti();
+ var pl=state.players[p];
+ showBanner(pl.name+" gagne la course !",3200);
+ setMessage(pl.name+" rentre ses 4 chevaux et remporte la course à "+THEMES[state.theme].name+" !");
+ log("Victoire de "+pl.name+" à "+THEMES[state.theme].name+" !");
+ refresh();
+ await sleep(2100);
+ $("winTitle").textContent=pl.name+" gagne !";
+ $("winSub").textContent="Ses 4 chevaux sont rentrés à l'arrivée sur le décor de "
+   +THEMES[state.theme].name+" ("+THEMES[state.theme].sub+"). Belle course !";
+ $("winOverlay").classList.add("show");
+}
+function confetti(){
+ var vp=$("viewport"),colors=["#d82f2f","#2ea043","#e8b923","#266edc","#ffffff"];
+ for(var i=0;i<70;i++){
+   var c=document.createElement("div");c.className="confetti";
+   c.style.left=(Math.random()*100)+"%";
+   c.style.background=colors[i%colors.length];
+   c.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+   c.style.animationDelay=(Math.random()*.9)+"s";
+   vp.appendChild(c);
+   (function(el){setTimeout(function(){el.remove()},5200)})(c);
+ }
+}
+</script>
+<script>
+"use strict";
+/* ================= Réglages de partie ================= */
+var setupCount=2;
+var setupTypes=[false,true,true,true]; /* false=humain, true=IA */
+function playersForCount(n){return n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3]}
+function renderSetup(){
+ Array.prototype.forEach.call(document.querySelectorAll("#countSeg button"),function(b){
+   b.classList.toggle("on",+b.dataset.count===setupCount);
+ });
+ $("setupRows").innerHTML=playersForCount(setupCount).map(function(p){
+   var d=PLAYERS_DEF[p];
+   return '<div class="setup-row">'
+     +'<span class="pdot" style="background:'+d.color+'"></span>'
+     +'<input id="name-'+p+'" maxlength="16" value="'+escapeHtml(state.players[p].name)+'" aria-label="Nom du joueur '+d.name+'">'
+     +'<div class="type-seg" data-player="'+p+'">'
+     +'<button data-ai="0" class="'+(!setupTypes[p]?"on":"")+'">Humain</button>'
+     +'<button data-ai="1" class="'+(setupTypes[p]?"on":"")+'">IA</button>'
+     +'</div></div>';
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".type-seg button"),function(b){
+   b.addEventListener("click",function(){
+     var p=+b.parentNode.dataset.player;
+     setupTypes[p]=b.dataset.ai==="1";
+     renderSetup();
+     var inp=$("name-"+p);if(inp)inp.focus();
+   });
+ });
+}
+function startGame(){
+ state.count=setupCount;
+ state.activePlayers=playersForCount(setupCount);
+ state.players.forEach(function(pl,p){
+   var inp=$("name-"+p);
+   if(inp&&inp.value.trim())pl.name=inp.value.trim();
+   pl.isAI=setupTypes[p];
+   pl.horses=[-1,-1,-1,-1];pl.facing=[1,1,1,1];
+ });
+ state.turn=state.activePlayers[0];
+ state.phase="awaitRoll";state.winner=-1;state.started=true;state.turnNo=1;
+ $("setupOverlay").classList.remove("show");
+ $("winOverlay").classList.remove("show");
+ $("cancelBtn").style.display="";
+ $("journalList").innerHTML="";
+ log("Départ de la course à "+THEMES[state.theme].name+" — "+state.activePlayers.length+" écuries en lice.");
+ setMessage("Les boxes s'ouvrent à "+THEMES[state.theme].name+" ! À "+currentPlayer().name+" de lancer : un 6 pour sortir.");
+ showBanner(THEMES[state.theme].name+" — au départ !");
+ cameraReset(500);buildHorses();refresh();SFX.neigh();
+ maybeAI();
+}
+
+/* ============================ JEU À DISTANCE ============================
+   Chaque joueur joue depuis son propre téléphone.
+   Tous les téléphones font tourner la même course : le dé et les choix
+   des robots viennent d'un hasard « à graine », identique partout.
+   Seules les décisions des joueurs humains circulent (« lancer le dé »,
+   « avancer tel cheval »), numérotées par le créateur de la partie
+   (l'« hôte ») pour que tout le monde les joue dans le même ordre.
+   ======================================================================== */
+
+/* ----- Le hasard « à graine » (le même sur tous les téléphones) ----- */
+var graine = (Math.random() * 4294967296) >>> 0;
+function hasard() {
+  graine = (graine + 0x6D2B79F5) >>> 0;
+  var t = graine; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+var CF = window.CONFIG || {};
+var MODE_TEST = !CF.SUPABASE_URL || !CF.SUPABASE_KEY; // sans serveur : seulement entre onglets du même navigateur
+var NET = { actif: false, hote: false, code: "", moi: "", nom: "", salon: [], enJeu: false, canal: null, seq: 0, file: [], photoDemandee: false };
+var prochainNumero = 0;
+try { NET.moi = sessionStorage.getItem("dada_id") || ""; } catch (e) {}
+if (!NET.moi) { NET.moi = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem("dada_id", NET.moi); } catch (e) {} }
+try { NET.nom = localStorage.getItem("dada_nom") || ""; } catch (e) {}
+
+/* ----- La connexion ----- */
+var clientSB = null;
+function ouvrirCanal(code) {
+  fermerCanal();
+  var nom = "dada2-" + code;
+  function recu(m) { if (m && m.de !== NET.moi) recevoir(m); }
+  if (MODE_TEST) {
+    var bc = new BroadcastChannel(nom); bc.onmessage = function (e) { recu(e.data); };
+    NET.canal = { envoyer: function (m) { bc.postMessage(m); }, fermer: function () { bc.close(); } };
+    setTimeout(connecte, 50); return;
+  }
+  clientSB = clientSB || window.supabase.createClient(CF.SUPABASE_URL, CF.SUPABASE_KEY);
+  var ch = clientSB.channel(nom, { config: { broadcast: { self: false } } });
+  ch.on("broadcast", { event: "m" }, function (r) { recu(r.payload); });
+  ch.subscribe(function (statut) {
+    if (statut === "SUBSCRIBED") { netInfo(""); connecte(); }
+    else if (statut === "CHANNEL_ERROR" || statut === "TIMED_OUT" || statut === "CLOSED") netInfo("⚠️ Connexion perdue… on réessaie");
+  });
+  NET.canal = { envoyer: function (m) { ch.send({ type: "broadcast", event: "m", payload: m }).catch(function () {}); }, fermer: function () { clientSB.removeChannel(ch); } };
+}
+function fermerCanal() { if (NET.canal) { try { NET.canal.fermer(); } catch (e) {} NET.canal = null; } }
+function envoyer(m) { m.de = NET.moi; if (NET.canal) NET.canal.envoyer(m); }
+function connecte() { if (NET.hote) envoyerSalon(); else envoyer({ t: "salut", nom: NET.nom }); }
+
+/* ============ LES DÉCISIONS : { k: "lancer" } ou { k: "cheval", h } ou { k: "ia", p } ============ */
+function estLocal(p) { var pl = state.players[p]; if (!pl || pl.isAI) return false; if (!NET.actif) return true; return pl.owner === NET.moi; }
+function decision(a) {
+  if (!NET.actif) { executer(a); return; }      // sur un seul téléphone : on joue tout de suite
+  if (NET.hote) diffuserDecision(a); else envoyer({ t: "demande", a: a });
+}
+function diffuserDecision(a) { var m = { t: "act", n: prochainNumero++, a: a }; envoyer(m); NET.file.push(m); traiterFile(); }
+/* La décision peut-elle être jouée maintenant ? (on attend la fin des animations) */
+function prete(a) {
+  if (a.k === "lancer") return state.phase === "awaitRoll";
+  if (a.k === "cheval") return state.phase === "awaitChoice";
+  return state.phase === "awaitRoll" || state.phase === "awaitChoice" || state.phase === "over";
+}
+function traiterFile() {
+  if (!NET.actif) return;
+  NET.file.sort(function (x, y) { return x.n - y.n; });
+  while (NET.file.length) {
+    var m = NET.file[0];
+    if (m.n < NET.seq) { NET.file.shift(); continue; }
+    if (m.n > NET.seq) { if (!NET.hote) envoyer({ t: "salut", nom: NET.nom }); return; }
+    if (!prete(m.a)) return;
+    NET.file.shift(); NET.seq++; executer(m.a);
+  }
+}
+function executer(a) {
+  if (a.k === "lancer") rollDie();
+  else if (a.k === "cheval") choisirCheval(a.h);
+  else if (a.k === "ia") {
+    var pl = state.players[a.p];
+    if (pl && !pl.isAI) { pl.isAI = true; log("Un robot court désormais pour " + pl.name + "."); refresh(); maybeAI(); }
+  }
+}
+
+/* ============ CRÉER, REJOINDRE, QUITTER ============ */
+function creerPartieDistance() {
+  var nom = ($("netNom").value || "").trim(); if (!nom) { netInfo("✍️ Écris d'abord ton prénom"); $("netNom").focus(); return; }
+  NET.nom = nom; try { localStorage.setItem("dada_nom", nom); } catch (e) {}
+  var a = "ABCDEFGHJKLMNPQRSTUVWXYZ"; NET.code = ""; for (var i = 0; i < 4; i++) NET.code += a[Math.floor(Math.random() * a.length)];
+  NET.actif = true; NET.hote = true; NET.enJeu = false; NET.salon = [{ id: NET.moi, nom: nom, ia: false }];
+  ouvrirCanal(NET.code); dessinerNet(); SFX.neigh();
+}
+function rejoindreDistance() {
+  var nom = ($("netNom").value || "").trim(), code = ($("netCode").value || "").trim().toUpperCase();
+  if (!nom) { netInfo("✍️ Écris d'abord ton prénom"); $("netNom").focus(); return; }
+  if (code.length !== 4) { netInfo("🔑 Le code fait 4 lettres"); $("netCode").focus(); return; }
+  NET.nom = nom; try { localStorage.setItem("dada_nom", nom); } catch (e) {}
+  NET.code = code; NET.actif = true; NET.hote = false; NET.enJeu = false; NET.salon = [];
+  ouvrirCanal(code); dessinerNet(); netInfo("⏳ Connexion à la partie " + code + "…");
+}
+function quitterDistance() {
+  if (NET.actif) envoyer({ t: "quitte" });
+  fermerCanal(); NET.actif = false; NET.hote = false; NET.enJeu = false; NET.salon = []; NET.file = [];
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  state.started = false; state.phase = "setup"; dessinerNet(); refresh();
+  $("setupOverlay").classList.add("show");
+}
+function envoyerSalon() { envoyer({ t: "salon", joueurs: NET.salon, theme: state.theme, enJeu: NET.enJeu }); dessinerNet(); }
+function ajouterRobotDistance() {
+  if (NET.salon.length >= 4) return;
+  var noms = ["Robot Éclair", "Robot Tonnerre", "Robot Comète"], pris = NET.salon.map(function (j) { return j.nom; });
+  NET.salon.push({ id: "ia" + Math.random().toString(36).slice(2, 7), nom: noms.filter(function (x) { return pris.indexOf(x) < 0; })[0] || "Robot", ia: true });
+  envoyerSalon();
+}
+function retirerDuSalon(id) { NET.salon = NET.salon.filter(function (j) { return j.id !== id; }); envoyerSalon(); }
+function lancerPartieDistance() {
+  if (NET.salon.length < 2) { netInfo("👥 Il faut au moins 2 joueurs (invite un ami ou ajoute un robot)"); return; }
+  var g = (Math.random() * 4294967296) >>> 0;
+  NET.enJeu = true; prochainNumero = 0;
+  envoyer({ t: "debut", joueurs: NET.salon, theme: state.theme, graine: g });
+  demarrerAvec(NET.salon, g); envoyerSalon();
+}
+/* Prépare la course avec les joueurs de la salle (pareil sur tous les téléphones) */
+function demarrerAvec(liste, g) {
+  graine = g >>> 0; NET.seq = 0; NET.file = [];
+  state.count = liste.length;
+  state.activePlayers = playersForCount(liste.length);
+  state.players.forEach(function (pl, p) { pl.horses = [-1, -1, -1, -1]; pl.facing = [1, 1, 1, 1]; pl.owner = null; pl.isAI = true; pl.name = PLAYERS_DEF[p].name; });
+  state.activePlayers.forEach(function (p, k) { var j = liste[k]; state.players[p].name = j.nom; state.players[p].isAI = !!j.ia; state.players[p].owner = j.id; });
+  state.turn = state.activePlayers[0]; state.phase = "awaitRoll"; state.winner = -1; state.started = true; state.turnNo = 1;
+  $("setupOverlay").classList.remove("show"); $("winOverlay").classList.remove("show"); $("cancelBtn").style.display = "";
+  $("journalList").innerHTML = "";
+  log("Course à distance " + NET.code + " à " + THEMES[state.theme].name + " — " + liste.length + " écuries en lice.");
+  setMessage("Les boxes s'ouvrent ! À " + currentPlayer().name + " de lancer : un 6 pour sortir.");
+  showBanner(THEMES[state.theme].name + " — au départ !");
+  cameraReset(500); buildHorses(); refresh(); SFX.neigh(); dessinerNet();
+  maybeAI();
+}
+
+/* ============ PHOTO DE LA COURSE (pour un joueur qui revient) ============ */
+function photo() {
+  return { joueurs: state.players.map(function (p) { return { name: p.name, isAI: p.isAI, owner: p.owner, horses: p.horses, facing: p.facing }; }),
+    actifs: state.activePlayers, turn: state.turn, phase: state.phase, turnNo: state.turnNo, winner: state.winner, theme: state.theme, graine: graine, seq: NET.seq };
+}
+function appliquerPhoto(s) {
+  if (state.phase === "animating") return;
+  if (s.theme !== state.theme) setTheme(s.theme, false);
+  s.joueurs.forEach(function (j, p) { var pl = state.players[p]; pl.name = j.name; pl.isAI = j.isAI; pl.owner = j.owner; pl.horses = j.horses.slice(); pl.facing = j.facing.slice(); });
+  state.activePlayers = s.actifs; state.count = s.actifs.length; state.turn = s.turn; state.phase = s.phase; state.turnNo = s.turnNo; state.winner = s.winner;
+  state.started = true; graine = s.graine >>> 0; NET.seq = s.seq; NET.enJeu = true;
+  $("setupOverlay").classList.remove("show");
+  buildHorses(); refresh(); dessinerNet(); setMessage("🔄 Course récupérée ! Au tour de " + currentPlayer().name + ".");
+  maybeAI(); traiterFile();
+}
+setInterval(function () { // l'hôte envoie la photo dès que la course est au repos
+  if (NET.actif && NET.hote && NET.enJeu && NET.photoDemandee && state.phase !== "animating" && state.phase !== "awaitChoice" && !NET.file.length) {
+    NET.photoDemandee = false; envoyer({ t: "photo", s: photo() });
+  }
+}, 400);
+
+/* ============ RÉCEPTION DES MESSAGES ============ */
+function recevoir(m) {
+  if (m.t === "salut" && NET.hote) {
+    var deja = NET.salon.filter(function (j) { return j.id === m.de; })[0];
+    if (!deja) {
+      if (NET.enJeu) { envoyer({ t: "plein", pour: m.de, raison: "La course a déjà commencé" }); return; }
+      if (NET.salon.length >= 4) { envoyer({ t: "plein", pour: m.de, raison: "La course est complète (4 écuries)" }); return; }
+      NET.salon.push({ id: m.de, nom: (m.nom || "Joueur").slice(0, 16), ia: false }); SFX.neigh();
+    }
+    envoyerSalon(); if (NET.enJeu) NET.photoDemandee = true;
+  }
+  else if (m.t === "plein" && m.pour === NET.moi) { netInfo("🚫 " + m.raison); fermerCanal(); NET.actif = false; dessinerNet(); }
+  else if (m.t === "salon" && !NET.hote) {
+    NET.salon = m.joueurs; if (m.theme !== state.theme) setTheme(m.theme, false);
+    if (!NET.salon.some(function (j) { return j.id === NET.moi; }) && !m.enJeu) envoyer({ t: "salut", nom: NET.nom });
+    dessinerNet();
+  }
+  else if (m.t === "debut" && !NET.hote) { NET.enJeu = true; NET.salon = m.joueurs; if (m.theme !== state.theme) setTheme(m.theme, false); demarrerAvec(m.joueurs, m.graine); }
+  else if (m.t === "photo" && !NET.hote) appliquerPhoto(m.s);
+  else if (m.t === "theme") setTheme(m.theme, true);
+  else if (m.t === "demande" && NET.hote && NET.enJeu) diffuserDecision(m.a);
+  else if (m.t === "act" && !NET.hote) { NET.file.push(m); traiterFile(); }
+  else if (m.t === "quitte") {
+    if (NET.hote && !NET.enJeu) retirerDuSalon(m.de);
+    else if (NET.enJeu) { state.players.forEach(function (p) { if (p.owner === m.de) log(p.name + " a quitté la course."); }); dessinerNet(); }
+    else if (!NET.hote && NET.salon[0] && m.de === NET.salon[0].id) { netInfo("🚪 L'hôte a fermé la partie"); quitterDistance(); }
+  }
+}
+
+/* ============ LE PANNEAU « JOUER À DISTANCE » (dans la fenêtre de départ et sous le plateau) ============ */
+function netInfo(t) { document.querySelectorAll(".netinfo").forEach(function (e) { e.textContent = t || ""; }); }
+function dessinerNet() {
+  var setup = $("netSetup"), box = $("netBox");
+  /* dans la fenêtre « Au départ ! » : créer / rejoindre / salle d'attente */
+  if (setup) {
+    if (!NET.actif) {
+      setup.innerHTML = '<div class="net-sep">ou jouer à distance, chacun sur son téléphone</div>' +
+        '<input id="netNom" class="net-in" maxlength="16" autocomplete="off" value="' + escapeHtml(NET.nom) + '" placeholder="Ton prénom">' +
+        '<div class="net-row"><button class="net-btn" id="netCreer">✨ Créer</button><input id="netCode" class="net-in" maxlength="4" autocomplete="off" placeholder="CODE" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"><button class="net-btn" id="netRejoindre">🔑 Rejoindre</button></div>' +
+        '<div class="netinfo"></div>';
+      $("netCreer").onclick = creerPartieDistance; $("netRejoindre").onclick = rejoindreDistance;
+      var q = new URLSearchParams(location.search).get("partie");
+      if (q) { $("netCode").value = q.toUpperCase(); netInfo("🔗 Invitation à la course " + q.toUpperCase() + " : écris ton prénom puis « Rejoindre »."); }
+      $("localSetup").style.display = "";
+    } else if (!NET.enJeu) {
+      $("localSetup").style.display = "none";
+      var liste = NET.salon.map(function (j, k) {
+        var p = playersForCount(Math.max(2, NET.salon.length))[k];
+        return '<div class="setup-row"><span class="pdot" style="background:' + PLAYERS_DEF[p === undefined ? k : p].color + '"></span><b style="flex:1">' + escapeHtml(j.nom) + '</b>' +
+          (j.id === NET.moi ? '<small>(toi)</small>' : '') + (k === 0 ? '<small>👑 hôte</small>' : '') +
+          (NET.hote && k > 0 ? '<button class="net-x" data-retirer="' + j.id + '">✕</button>' : '') + '</div>';
+      }).join("");
+      setup.innerHTML = '<div class="net-code">Course <b>' + NET.code + '</b>' + (MODE_TEST ? ' <small>(test)</small>' : '') + '</div>' + (liste || '<p class="sub">⏳ Connexion…</p>') +
+        (NET.hote ? '<div class="net-row"><button class="net-btn" id="netPartager">📤 Inviter</button>' + (NET.salon.length < 4 ? '<button class="net-btn" id="netRobot">🤖 Ajouter un robot</button>' : '') + '</div>' +
+          '<button class="start-btn" id="netLancer">Ouvrir les boxes</button><p class="sub" style="margin-top:8px">Tes amis ouvrent le lien ou tapent le code <b>' + NET.code + '</b>. Choisis le décor en haut de l\u2019écran.</p>'
+          : '<p class="sub">⏳ En attente que l\u2019hôte ouvre les boxes…</p>') +
+        '<button class="cancel-btn" id="netQuitter">Quitter</button><div class="netinfo"></div>';
+      if ($("netLancer")) $("netLancer").onclick = lancerPartieDistance;
+      if ($("netRobot")) $("netRobot").onclick = ajouterRobotDistance;
+      if ($("netPartager")) $("netPartager").onclick = partager;
+      $("netQuitter").onclick = quitterDistance;
+      setup.querySelectorAll("[data-retirer]").forEach(function (b) { b.onclick = function () { retirerDuSalon(b.dataset.retirer); }; });
+    }
+  }
+  /* sous le plateau, pendant la course : qui joue quoi, et le bouton « robot » de l'hôte */
+  if (box) {
+    if (!NET.actif || !NET.enJeu) { box.style.display = "none"; return; }
+    box.style.display = "";
+    box.innerHTML = '<h3>COURSE À DISTANCE · ' + NET.code + '</h3>' + state.activePlayers.map(function (p) {
+      var pl = state.players[p];
+      return '<div class="net-j"><span class="pdot" style="background:' + PLAYERS_DEF[p].color + '"></span><b>' + escapeHtml(pl.name) + '</b>' +
+        (pl.owner === NET.moi ? ' <small>(toi)</small>' : '') + (pl.isAI ? ' <small>🤖</small>' : '') +
+        (NET.hote && !pl.isAI && pl.owner !== NET.moi ? '<button class="net-x" data-robot="' + p + '" title="Un robot court à sa place">🤖</button>' : '') + '</div>';
+    }).join("") + (NET.hote ? '<p class="net-p">Si un ami ne répond plus, touche 🤖 : un robot court pour lui.</p>' : '') +
+      '<button class="small-btn" id="netQuitter2">Quitter la course à distance</button>';
+    $("netQuitter2").onclick = quitterDistance;
+    box.querySelectorAll("[data-robot]").forEach(function (b) { b.onclick = function () { decision({ k: "ia", p: +b.dataset.robot }); }; });
+  }
+}
+function partager() {
+  var lien = location.origin + location.pathname + "?partie=" + NET.code, txt = "🐎 Viens faire une course de petits chevaux avec moi ! Code : " + NET.code;
+  if (navigator.share) navigator.share({ title: "Jeu de dada", text: txt, url: lien }).catch(function () {});
+  else { try { navigator.clipboard.writeText(lien); netInfo("📋 Lien copié !"); } catch (e) { netInfo(lien); } }
+}
+
+/* ================= Initialisation ================= */
+buildCells();buildStables();buildThemes();buildDie();buildHorses();
+setTheme(0,false);renderPlayers();renderSetup();updateRollBtn();
+$("rollBtn").addEventListener("click",function(){
+ if(state.phase!=="awaitRoll"||!estLocal(state.turn))return;
+ $("rollBtn").disabled=true; /* évite le double appui pendant l'envoi */
+ decision({k:"lancer"});
+});
+Array.prototype.forEach.call(document.querySelectorAll("#countSeg button"),function(b){
+ b.addEventListener("click",function(){
+   /* conserver les noms déjà saisis */
+   playersForCount(setupCount).forEach(function(p){
+     var inp=$("name-"+p);if(inp&&inp.value.trim())state.players[p].name=inp.value.trim();
+   });
+   setupCount=+b.dataset.count;renderSetup();
+ });
+});
+$("startBtn").addEventListener("click",startGame);
+$("cancelBtn").addEventListener("click",function(){$("setupOverlay").classList.remove("show")});
+$("newBtn").addEventListener("click",function(){
+ if(NET.actif){if(NET.hote&&NET.enJeu&&state.phase!=="animating")lancerPartieDistance();else setMessage("Seul l\u2019hôte peut relancer la course.");return;}
+ if(state.started)$("cancelBtn").style.display="";
+ renderSetup();$("setupOverlay").classList.add("show");
+});
+$("againBtn").addEventListener("click",function(){
+ if(NET.actif){$("winOverlay").classList.remove("show");if(NET.hote)lancerPartieDistance();return;}
+ $("winOverlay").classList.remove("show");renderSetup();
+ $("setupOverlay").classList.add("show");
+});
+dessinerNet();
+$("admireBtn").addEventListener("click",function(){
+ $("winOverlay").classList.remove("show");cameraReset(700);
+});
+$("soundBtn").addEventListener("click",function(){
+ soundOn=!soundOn;
+ this.textContent="Son : "+(soundOn?"oui":"non");
+ this.setAttribute("aria-pressed",String(soundOn));
+ if(soundOn)SFX.neigh();
+});
+$("zoomBtn").addEventListener("click",function(){cameraReset(600)});
+</script>
+</body>
+</html>

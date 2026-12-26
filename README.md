@@ -3,6 +3,11 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Les Champions Barrés (`champions-barres/`)
+
+La course de Yonel : 36 athlètes aux pouvoirs farfelus, recrutement (draft ou hasard), choix secret, 4 courses sur 2 pistes. Images d'origine non retouchées.
+- Sur un seul téléphone (humains ou ordinateur), ou chacun le sien (jusqu'à 6) : QR code, lien ou code, avec la même méthode que Défi 7. À distance, le choix secret se fait en même temps sur chaque téléphone.
+
 ## Défi 7 (`defi-7/`)
 
 Le jeu de cartes de Yonel : on retourne des cartes, un doublon fait tout perdre, 7 nombres différents rapportent 15 points de bonus. 5 décors, images d'origine non retouchées.

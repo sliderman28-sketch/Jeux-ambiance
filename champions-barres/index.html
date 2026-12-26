@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Les Champions Barrés</title>
+<style>
+:root{--ink:#fff8ec;--panel:rgba(20,16,48,.92);--gold:#ffc93c;--pink:#ff5d8f;--cyan:#37d5e8;--green:#5ee06e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;margin:0;padding:0;background:#14102e;color:var(--ink);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:800}
+button:active{transform:scale(.97)}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:1100px;margin:0 auto}
+#topbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(90deg,#2a1a6e,#5b1a6e);z-index:5;flex-wrap:wrap}
+#raceInfo{font-weight:900;font-size:15px}
+#raceInfo .sub{display:block;font-size:11px;font-weight:600;opacity:.85}
+#scoreStrip{display:flex;gap:6px;flex:1;flex-wrap:wrap;justify-content:flex-end}
+.scoreChip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border:2px solid transparent;border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;font-weight:800}
+.scoreChip .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:2px solid #fff}
+.scoreChip.active{border-color:var(--gold);box-shadow:0 0 10px rgba(255,201,60,.8)}
+.iconBtn{background:rgba(255,255,255,.15);color:#fff;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:17px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#241a52}
+#bgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bgShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,40,.18),rgba(10,6,40,0) 35%,rgba(10,6,40,.28))}
+#trackSvg{position:absolute;inset:0;width:100%;height:100%}
+.spaceDisc{fill:rgba(255,255,255,.30);stroke:rgba(255,255,255,.85);stroke-width:2.5}
+.spaceDisc.special-star{fill:rgba(255,201,60,.55);stroke:#ffe9a3}
+.spaceDisc.special-oups{fill:rgba(255,80,60,.55);stroke:#ffb3a3}
+.spaceDisc.special-arrow{fill:rgba(55,213,232,.55);stroke:#bdf3fb}
+.spaceNum{fill:#fff;font-size:15px;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:rgba(20,10,60,.65);stroke-width:3px}
+.spaceIcon{font-size:20px;text-anchor:middle;font-weight:900;fill:#fff;paint-order:stroke;stroke:rgba(20,10,60,.7);stroke-width:3px}
+.pawnDisc{stroke:#fff;stroke-width:3.5;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.pawnEmoji{font-size:30px;text-anchor:middle;dominant-baseline:central}
+.pawnName{fill:#fff;font-size:13.5px;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:rgba(15,8,50,.85);stroke-width:4px}
+.pawnGroup.activePawn .pawnDisc{stroke:var(--gold);stroke-width:5}
+#banner{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(.8);background:linear-gradient(90deg,#ff5d8f,#ff9a3c);color:#fff;font-weight:900;font-size:clamp(17px,4.5vw,27px);padding:9px 22px;border-radius:999px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:all .25s;text-align:center;max-width:94%;z-index:4}
+#banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+#panel{background:var(--panel);padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;gap:7px;z-index:5}
+#turnRow{display:flex;align-items:center;gap:10px}
+#turnText{flex:1;min-width:0;overflow-wrap:break-word;font-size:15px;font-weight:700;line-height:1.3;min-height:40px;display:flex;align-items:center}
+#turnText b{color:var(--gold)}
+#actionBtn{background:linear-gradient(180deg,#ffd23c,#ff9a3c);color:#4a2400;font-size:17px;padding:12px 20px;border-radius:14px;box-shadow:0 5px 0 #b95f00,0 8px 18px rgba(0,0,0,.4);white-space:nowrap}
+#actionBtn:disabled{opacity:.45;box-shadow:none}
+#log{height:74px;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.45}
+#log div.power{color:#ffe9a3;font-weight:700}
+#log div.big{color:var(--cyan);font-weight:900}
+#log div.bad{color:#ffb3a3}
+#dieWrap{width:54px;height:54px;perspective:340px;flex:none}
+#die{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.3,1)}
+.dieFace{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff,#dfe6ff);border-radius:11px;border:2px solid #b9c4ee;display:grid;place-items:center;font-size:30px;font-weight:900;color:#2a1a6e;backface-visibility:hidden}
+.dieFace.f1{transform:rotateY(0deg) translateZ(27px)}.dieFace.f6{transform:rotateY(180deg) translateZ(27px)}
+.dieFace.f3{transform:rotateY(90deg) translateZ(27px)}.dieFace.f4{transform:rotateY(-90deg) translateZ(27px)}
+.dieFace.f2{transform:rotateX(90deg) translateZ(27px)}.dieFace.f5{transform:rotateX(-90deg) translateZ(27px)}
+.overlay{position:fixed;inset:0;background:rgba(10,6,36,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.overlay.show{display:flex}
+.sheet{background:linear-gradient(180deg,#33227d,#1d1450);border:3px solid rgba(255,255,255,.25);border-radius:22px;max-width:min(860px,100%);width:100%;min-width:0;overflow-x:hidden;max-height:94dvh;overflow-y:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.sheet h1{margin:0 0 4px;font-size:clamp(26px,6vw,40px);line-height:1.05;text-align:center;background:linear-gradient(90deg,#ffd23c,#ff5d8f,#37d5e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheet h2{margin:6px 0 10px;font-size:21px;text-align:center}
+.sheet p.center{text-align:center;opacity:.92;margin:6px 0 12px;line-height:1.45}
+.btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.primary{background:linear-gradient(180deg,#ffd23c,#ff9a3c);color:#4a2400;font-size:17px;padding:13px 26px;border-radius:14px;box-shadow:0 5px 0 #b95f00}
+.secondary{background:rgba(255,255,255,.16);color:#fff;font-size:15px;padding:12px 20px}
+.choiceBtn{background:linear-gradient(180deg,#7b5cff,#5436d6);color:#fff;font-size:16px;padding:13px 20px;border-radius:14px;box-shadow:0 4px 0 #33227d}
+.setupGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:640px){.setupGrid{grid-template-columns:minmax(0,1fr)}}
+.setupBox{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;min-width:0}
+.setupBox h3{margin:0 0 10px;font-size:15px}
+.playerRow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.playerRow .dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #fff}
+.playerRow input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:9px 10px;font:inherit;font-weight:700}
+.typeBtn{background:rgba(255,255,255,.16);color:#fff;padding:8px 12px;font-size:13px;min-width:86px}
+.typeBtn.ai{background:#ff5d8f}
+.segRow{display:flex;gap:8px;flex-wrap:wrap}
+.segRow button{flex:1 1 0;min-width:0;background:rgba(255,255,255,.14);color:#fff;font-size:14px;padding:11px 8px}
+.segRow button.sel{background:var(--gold);color:#4a2400}
+.cardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.athCard{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:3px solid rgba(255,255,255,.3);border-radius:16px;padding:10px;text-align:center;color:#fff;width:100%;min-height:0}
+.athCard .emo{font-size:44px;line-height:1.15;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.athCard .nm{font-weight:900;font-size:15px;display:block;margin:2px 0 4px}
+.athCard .pw{font-size:12px;line-height:1.35;opacity:.94;display:block;font-weight:600}
+.athCard.pickable:hover{border-color:var(--gold)}
+.athCard.picked{border-color:var(--green);background:linear-gradient(180deg,rgba(94,224,110,.4),rgba(94,224,110,.15))}
+.athCard:disabled{opacity:.55}
+.revealGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.revealWho{text-align:center;font-weight:900;margin-bottom:5px;font-size:14px}
+#victoryOverlay{background:radial-gradient(ellipse at center,rgba(80,40,160,.55),rgba(8,4,34,.92))}
+#victorySheet{text-align:center;background:transparent;border:none;box-shadow:none}
+#trophy{font-size:84px;animation:bounce 1s infinite alternate}
+@keyframes bounce{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}
+#winnerName{font-size:clamp(38px,10vw,72px);font-weight:900;line-height:1.05;background:linear-gradient(90deg,#ffd23c,#ff5d8f,#37d5e8,#5ee06e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.finalTable{margin:14px auto;max-width:420px;text-align:left}
+.finalTable div{display:flex;justify-content:space-between;background:rgba(255,255,255,.12);border-radius:10px;padding:9px 14px;margin-bottom:6px;font-weight:800}
+.confetti{position:fixed;top:-14px;z-index:60;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+.rulesText{font-size:14px;line-height:1.55}
+.rulesText b{color:var(--gold)}
+@media(max-width:640px){.sheet{padding:13px}.typeBtn{min-width:0;font-size:12px;padding:8px 7px;white-space:nowrap}.segRow button{min-width:0;font-size:13px}.cardGrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}#log{height:62px}#turnText{font-size:14px}#actionBtn{font-size:15px;padding:11px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* ---------- chacun son téléphone ---------- */
+[hidden]{display:none!important}
+/* sur téléphone : titre et boutons sur une ligne, scores dessous sur toute la largeur */
+@media(max-width:640px){#topbar{gap:6px}#raceInfo{flex:1;min-width:0}.iconBtn{width:38px;height:38px;min-height:38px;font-size:16px}
+#scoreStrip{order:9;flex:1 1 100%;justify-content:flex-start;gap:5px}.scoreChip{font-size:12px;padding:2px 9px 2px 3px;white-space:nowrap}
+#actionBtn{white-space:normal;max-width:44%}}
+.athCard:disabled{opacity:1}
+#netSetup h3{margin:14px 0 8px}#netSetup h3:first-child{margin-top:0}
+.net-in{width:100%;min-width:0;min-height:50px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);color:#fff;border-radius:12px;padding:10px 13px;font:inherit;font-size:17px;font-weight:800}
+.net-row{display:flex;gap:8px}.net-row>*{flex:1 1 0}
+.net-codein{text-align:center;text-transform:uppercase;letter-spacing:.2em}
+.net-large{width:100%;margin-top:12px}
+.net-invite{text-align:center;font-weight:800;font-size:17px;margin-bottom:12px}
+.net-invite b,.net-code{display:block;text-align:center;font-weight:900;font-size:44px;letter-spacing:.14em;color:var(--gold);line-height:1.15}
+.net-code{margin-top:10px}.net-code small{font-size:13px;letter-spacing:0;color:#fff}
+.net-qr{width:min(220px,62vw);margin:6px auto 0;background:#fff;border-radius:18px;padding:10px;box-shadow:0 0 0 4px var(--gold),0 14px 30px rgba(0,0,0,.45)}
+.net-qr svg{display:block;width:100%;height:auto}
+.net-p{text-align:center;font-weight:600;font-size:13.5px;line-height:1.5;margin:10px 0}
+.net-j{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:16px}
+.net-j .dot{width:26px;height:26px;border-radius:50%;border:2px solid #fff;flex:none}
+.net-j small{font-weight:800;opacity:.85}
+.net-x{margin-left:auto;min-width:46px;background:rgba(255,255,255,.16);color:#fff;padding:8px}
+.net-lien{display:block;width:100%;margin-top:12px;padding:10px;background:none;color:#fff;font-weight:800;font-size:15px;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.netinfo{text-align:center;font-weight:900;font-size:14px;color:var(--gold);margin-top:10px}.netinfo:empty{display:none}
+</style>
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=1"></script>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div id="raceInfo">Les Champions Barrés<span class="sub">Prépare ta partie</span></div>
+    <div id="scoreStrip"></div>
+    <button class="iconBtn" id="netBtn" aria-label="Joueurs et QR code" hidden>👥</button>
+    <button class="iconBtn" id="homeBtn" aria-label="Quitter la partie">🏠</button>
+    <button class="iconBtn" id="soundBtn" aria-label="Son">🔊</button>
+    <button class="iconBtn" id="rulesBtn" aria-label="Règles">?</button>
+  </div>
+  <div id="stage">
+    <img id="bgImg" src="images/tranquille.webp" alt="">
+    <div id="bgShade"></div>
+    <svg id="trackSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="Piste de course">
+      <g id="cameraG"><g id="trackG"></g><g id="pawnG"></g></g>
+    </svg>
+    <div id="banner"></div>
+  </div>
+  <div id="panel">
+    <div id="turnRow">
+      <div id="dieWrap"><div id="die">
+        <div class="dieFace f1">1</div><div class="dieFace f2">2</div><div class="dieFace f3">3</div>
+        <div class="dieFace f4">4</div><div class="dieFace f5">5</div><div class="dieFace f6">6</div>
+      </div></div>
+      <div id="turnText">Bienvenue sur la piste !</div>
+      <button id="actionBtn" disabled>…</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </div>
+</div>
+<div class="overlay show" id="setupOverlay"><div class="sheet">
+  <h1>🏁 Les Champions Barrés</h1>
+  <p class="center">Compose ton équipe de <b>4 athlètes</b> aux pouvoirs complètement barrés, puis lance-les dans <b>4 courses</b> : Tranquille, Casse-cou, Tranquille, Casse-cou. Seuls les <b>2 premiers</b> de chaque course marquent des points… et les pouvoirs se marchent dessus !</p>
+  <div class="segRow" id="vueSeg" style="margin-bottom:12px">
+    <button data-vue="ici">📱 Sur ce téléphone</button>
+    <button data-vue="net">🌍 Chacun son téléphone</button>
+  </div>
+  <div class="setupBox" id="netSetup" style="margin-bottom:12px" hidden></div>
+  <div class="setupGrid">
+    <div class="setupBox" id="locJoueurs"><h3>Joueurs (2 à 6)</h3>
+      <div class="segRow" id="countSeg"></div>
+      <div style="height:10px"></div><div id="playerRows"></div>
+      <p style="font-size:12px;opacity:.85;margin:4px 0 0">À 2 ou 3 joueurs : variante, équipes de 8 et <b>2 athlètes par course</b>.</p>
+    </div>
+    <div class="setupBox" id="locReglages"><h3>Recrutement de l'équipe</h3>
+      <div class="segRow" id="modeSeg">
+        <button data-mode="draft" class="sel">🐍 Draft en serpent</button>
+        <button data-mode="random">🎲 Pioche au hasard</button>
+      </div>
+      <h3 style="margin-top:16px">Les points des courses</h3>
+      <p style="font-size:13.5px;line-height:1.6;margin:0">🥇 Or : <b>3 · 4 · 4 · 5</b> pts &nbsp; 🥈 Argent : <b>1 · 2 · 2 · 3</b> pts<br>⭐ Étoiles de la piste Casse-cou : <b>+1</b> pt Bronze.<br>Les dernières courses rapportent plus : garde tes stars pour la fin !</p>
+    </div>
+  </div>
+  <div class="btnRow"><button class="primary" id="startBtn">🏃 Commencer la partie</button>
+  <button class="secondary" id="setupRulesBtn">📖 Règles &amp; les 36 athlètes</button></div>
+  <a class="net-lien" href="../">← Tous les jeux</a>
+</div></div>
+<div class="overlay" id="rulesOverlay" style="z-index:55"><div class="sheet" id="rulesSheet"></div></div>
+<div class="overlay" id="netOverlay" style="z-index:54"><div class="sheet" id="netBox" style="max-width:460px"></div></div>
+<div class="overlay" id="quitOverlay" style="z-index:56"><div class="sheet" style="max-width:420px"><h2>Quitter la course ?</h2><p class="center" id="quitTxt"></p>
+  <div class="btnRow"><button class="secondary" id="quitNon">Continuer à jouer</button><button class="primary" id="quitOui">Quitter</button></div></div></div>
+<div class="overlay" id="modalOverlay"><div class="sheet" id="modalSheet"></div></div>
+<div class="overlay" id="victoryOverlay"><div class="sheet" id="victorySheet">
+  <div id="trophy">🏆</div>
+  <div style="font-weight:900;letter-spacing:.14em;font-size:14px">VICTOIRE DE</div>
+  <div id="winnerName">—</div>
+  <div class="finalTable" id="finalTable"></div>
+  <div class="btnRow"><button class="primary" id="againBtn">🔄 Rejouer une partie</button><button class="secondary" id="salleBtn" hidden>👥 Salle d'attente</button></div>
+</div></div>
+<script>
+"use strict";
+const ATHLETES=[
+{id:"alchimiste",name:"Alchimiste",emo:"⚗️",color:"#37d5e8",power:"Si j'obtiens 1 ou 2 pour mon déplacement principal, je peux avancer de 4 cases à la place."},
+{id:"babayaga",name:"Baba Yaga",emo:"🧙‍♀️",color:"#9b5cff",power:"Je fais trébucher tout athlète qui s'arrête sur ma case, ou déjà présent sur la case où je m'arrête."},
+{id:"banane",name:"Banane",emo:"🍌",color:"#ffd23c",power:"Je fais trébucher tout athlète qui me dépasse."},
+{id:"bouche",name:"Grande Gueule",emo:"👄",color:"#ff5d8f",power:"Quand je m'arrête sur une case occupée par un seul autre athlète, il est éliminé de la course !"},
+{id:"captaine",name:"Pirate Pressé",emo:"🏴‍☠️",color:"#ff9a3c",power:"Quand un athlète obtient un 1 pour son déplacement principal, je suis le suivant à jouer."},
+{id:"centaure",name:"Centaure",emo:"🐴",color:"#c97b4a",power:"Quand je dépasse un athlète, il recule de 2 cases."},
+{id:"chenille",name:"Chenille",emo:"🐛",color:"#5ee06e",power:"Quand un autre athlète obtient un 1, il n'effectue pas son déplacement et j'avance de 1 case."},
+{id:"cinquieme",name:"Roue de Secours",emo:"🛞",color:"#8fa3c7",power:"Au début de mon tour, je peux me téléporter sur une case occupée par exactement 2 athlètes."},
+{id:"coach",name:"Coach",emo:"📣",color:"#ff6b5e",power:"Tous les athlètes sur ma case, moi compris, gagnent +1 à leur déplacement principal."},
+{id:"dirigeable",name:"Dirigeable",emo:"🎈",color:"#ff7eb6",power:"Avant le 2e virage (case 15) : +3 à mon déplacement principal. À partir de là : −1."},
+{id:"fusee",name:"Pilote Turbo",emo:"🚀",color:"#ff8c42",power:"Je peux avancer du double de mon dé pour mon déplacement principal… mais je trébuche ensuite."},
+{id:"duelliste",name:"Duelliste",emo:"🤺",color:"#e8e8f0",power:"Quand un athlète partage ma case, je peux crier « DUEL ! » : nous lançons nos dés, le plus haut avance de 2 (égalité : c'est moi)."},
+{id:"endormimie",name:"Belle au Dodo",emo:"😴",color:"#7b8cff",power:"Au début de mon tour, si je suis seule en dernière position, je gagne 1 point Bronze."},
+{id:"genie",name:"Génie",emo:"🧞",color:"#37e0c8",power:"Je peux prédire le résultat de mon dé. Si j'ai raison, je rejoue à la fin de mon tour."},
+{id:"grosbebe",name:"Bébé Boudeur",emo:"👶",color:"#ffb3d9",power:"Personne ne peut partager ma case (sauf au Départ) : on recule sur la case juste derrière moi."},
+{id:"grosfetard",name:"Roi de la Fête",emo:"🥳",color:"#c65cff",power:"Au début de mon tour, tous les athlètes avancent de 1 case vers moi. Chaque athlète sur ma case me donne +1."},
+{id:"grenouille",name:"Rainette Ressort",emo:"🐸",color:"#3ecf5e",power:"Quand je me déplace, je saute les cases occupées : elles ne comptent pas dans mon déplacement."},
+{id:"guybolles",name:"Marcheur Fou",emo:"🦵",color:"#f2c14e",power:"Je peux ne pas lancer le dé et avancer de 5 cases à la place (modificateurs en plus)."},
+{id:"hyenarquoise",name:"Hyène Moqueuse",emo:"😆",color:"#e0a458",power:"Quand un athlète finit son tour à 1 case ou moins de sa case de départ, j'avance de 2 cases."},
+{id:"hypnotiseur",name:"Hypnotiseur",emo:"🌀",color:"#9b5cff",power:"Au début de mon tour, je peux téléporter un athlète sur ma case."},
+{id:"imichateur",name:"Chat Copieur",emo:"🐱",color:"#ffa53c",power:"Je copie le pouvoir de l'athlète actuellement en tête. En cas d'égalité, je choisis."},
+{id:"jumeau",name:"Jumeau",emo:"👯",color:"#37d5e8",power:"Avant la course, je peux choisir un athlète ayant gagné une course précédente et courir avec son pouvoir."},
+{id:"larbin",name:"Majordome",emo:"🛎️",color:"#d9c27a",power:"Quand un autre athlète obtient un 6, j'avance de 2 cases avant qu'il se déplace."},
+{id:"lievrapide",name:"Lièvre Éclair",emo:"🐰",color:"#f0f0f5",power:"+2 à mon déplacement principal. Mais si je commence mon tour seul en tête, je ne me déplace pas."},
+{id:"magicien",name:"Magicien",emo:"🎩",color:"#5c6cff",power:"Je peux relancer mon dé une ou deux fois. Je dois garder le dernier résultat."},
+{id:"marchand",name:"Marchand de Dés",emo:"🛒",color:"#5ee0a0",power:"Chaque athlète peut relancer son dé une fois par tour. Quand un autre le fait, j'avance de 1 case."},
+{id:"oeuf",name:"Œuf",emo:"🥚",color:"#fff3d6",power:"Avant la course, je pioche 3 athlètes du paquet et je copie le pouvoir de l'un d'eux."},
+{id:"poisson",name:"Poisson Pot-de-Colle",emo:"🐟",color:"#42b6ff",power:"Quand un athlète sur ma case avance, je peux avancer avec lui jusqu'à sa nouvelle case."},
+{id:"pompon",name:"Pompon",emo:"🎀",color:"#ff7eb6",power:"Au début de mon tour, je peux faire avancer de 2 cases le ou les athlètes en dernière position. Si je le fais, j'avance de 1."},
+{id:"romantique",name:"Romantique",emo:"💘",color:"#ff5d8f",power:"Quand un athlète s'arrête sur une case où se trouve un seul autre athlète, j'avance de 2 cases."},
+{id:"sacpuces",name:"Moustique Agité",emo:"🦟",color:"#a8d93c",power:"Quand le pouvoir d'un autre athlète se déclenche, j'avance de 1 case."},
+{id:"sisyphe",name:"Sisyphe",emo:"🪨",color:"#b8b8c8",power:"Avant la course, je gagne 4 points Bronze. Si j'obtiens un 6, je me téléporte au Départ et je perds 1 point."},
+{id:"slime",name:"Slime",emo:"🟢",color:"#3ecf8e",power:"Tous les autres athlètes subissent −1 à leur déplacement principal."},
+{id:"tatillon",name:"Géomètre",emo:"📏",color:"#e8d44d",power:"Les autres athlètes ne peuvent franchir l'arrivée qu'en avançant exactement de la distance nécessaire. Sinon, ils n'avancent pas."},
+{id:"tong",name:"Tong",emo:"🩴",color:"#42d5c8",power:"Je peux ne pas lancer le dé et échanger ma place avec l'athlète de mon choix (téléportation)."},
+{id:"tremplin",name:"Voyant Extra",emo:"🔮",color:"#b45cff",power:"Au début de mon premier tour, je prédis qui va gagner. Si j'ai raison, la course se termine et je termine 2e."}
+];
+const ATH={};ATHLETES.forEach(a=>ATH[a.id]=a);
+const FINISH=30;
+const GOLD=[3,4,4,5],SILVER=[1,2,2,3];
+const GALERE={5:"oups",7:3,9:"star",11:2,13:"star",15:-3,17:"oups",19:3,21:"star",24:"oups",25:-2,27:"star"};
+const PCOLORS=["#ff5d5d","#37a8e8","#5ee06e","#ffc93c","#c65cff","#ff8c42"];
+const $=id=>document.getElementById(id);
+/* « epoque » change à chaque nouvelle partie : l'ancienne partie s'arrête alors toute seule.
+   « rapide » : on rejoue en accéléré, sans bruit (un joueur qui revient). */
+let epoque=0,rapide=false,sonActif=true;
+const sleep=ms=>new Promise(r=>{
+  const e=epoque,fin=()=>{if(e===epoque)r();};
+  if(rapide)Promise.resolve().then(fin);
+  else setTimeout(fin,G&&G.fast?Math.min(ms,5):NET.actif&&NET.file.length?ms/3:ms); // les autres ont déjà avancé : on se dépêche
+});
+/* Avec la même graine de départ, tous les téléphones tirent exactement les mêmes nombres
+   (mêmes dés, même paquet d'athlètes, mêmes choix des robots). */
+let graine=(Math.random()*4294967296)>>>0;
+function hasard(){
+  graine=(graine+0x6D2B79F5)>>>0;
+  let t=graine;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+}
+const rnd=n=>Math.floor(hasard()*n);          // pour les règles : identique partout
+const rndVue=n=>Math.floor(Math.random()*n);  // pour la décoration : peu importe
+/* Un prénom sans caractères spéciaux, qu'on peut afficher sans risque dans la page */
+const propre=t=>String(t==null?"":t).replace(/[<>&"'`]/g,"");
+const rollDie=()=>1+rnd(6);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================= État ================= */
+let G=null;
+function newGame(players,mode){
+  const n=players.length, variant=n<=3;
+  return {players:players.map((p,i)=>({name:propre(p.name)||("Joueur "+(i+1)),human:p.human,robot:!p.human,id:p.id||"",color:PCOLORS[i],score:0,team:[],used:[]})),
+    mode,variant,teamSize:variant?8:4,perRace:variant?2:1,
+    deck:shuffle(ATHLETES.map(a=>a.id)),raceIdx:0,track:"pepere",racers:[],finishers:[],
+    pastWinners:[],firstPlayer:0,activeUid:null,raceOver:false,chain:0,fast:false,sound:true,
+    pendingNext:null,extraTurn:null,turnCount:0,elimOrder:0};
+}
+const P=i=>G.players[i];
+const racerName=r=>ATH[r.athId].name+(r.powerId!==r.athId?" ("+ATH[r.powerId].name+")":"");
+const activeRacers=()=>G.racers.filter(r=>!r.finished&&!r.eliminated);
+const byUid=uid=>G.racers.find(r=>r.uid===uid);
+
+/* ================= Sons ================= */
+let AC=null;
+function beep(f,t0,d,type,vol){if(!sonActif||rapide||!G||!G.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(vol||.12,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d);
+  o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d);}catch(e){}}
+const sfx={
+  roll(){[300,420,360,520].forEach((f,i)=>beep(f,i*.09,.08,"square",.05));},
+  step(){beep(520+rndVue(160),0,.07,"triangle",.06);},
+  power(){[660,880,1100].forEach((f,i)=>beep(f,i*.07,.12,"triangle",.1));},
+  trip(){[500,380,260].forEach((f,i)=>beep(f,i*.1,.14,"sawtooth",.06));},
+  point(){[990,1320].forEach((f,i)=>beep(f,i*.08,.14,"sine",.12));},
+  finish(){[523,659,784,1046].forEach((f,i)=>beep(f,i*.12,.22,"triangle",.14));},
+  victory(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>beep(f,i*.16,.3,"triangle",.15));},
+  bad(){beep(200,0,.25,"sawtooth",.08);}
+};
+
+/* ================= Rendu piste ================= */
+function spaceXY(pos){
+  if(pos>=FINISH)return{x:921,y:574};
+  const row=Math.floor(pos/10),col=pos%10;
+  const x=row%2===0?75+col*94:75+(9-col)*94;
+  return{x:x,y:150+row*164};
+}
+function renderTrack(){
+  const g=$("trackG");let h="";
+  // chemin
+  let d="";for(let i=0;i<FINISH;i++){const p=spaceXY(i);d+=(i?"L":"M")+p.x+" "+p.y+" ";}
+  const fp=spaceXY(FINISH);d+="L"+fp.x+" "+fp.y;
+  h+='<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>';
+  h+='<path d="'+d+'" fill="none" stroke="rgba(30,16,80,.35)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/>';
+  for(let i=0;i<FINISH;i++){const p=spaceXY(i);let cls="spaceDisc",icon="";
+    if(G&&G.track==="galere"&&GALERE[i]!==undefined){const v=GALERE[i];
+      if(v==="star"){cls+=" special-star";icon="⭐";}
+      else if(v==="oups"){cls+=" special-oups";icon="🪨";}
+      else{cls+=" special-arrow";icon=(v>0?"➕":"➖")+Math.abs(v);}}
+    h+='<circle class="'+cls+'" cx="'+p.x+'" cy="'+p.y+'" r="34"/>';
+    if(icon)h+='<text class="spaceIcon" x="'+p.x+'" y="'+(p.y-2)+'">'+icon+'</text>';
+    h+='<text class="spaceNum" x="'+p.x+'" y="'+(p.y+(icon?24:6))+'">'+(i===0?"DÉPART":i)+'</text>';
+  }
+  // arrivée
+  h+='<g><rect x="'+(fp.x-38)+'" y="'+(fp.y-58)+'" width="76" height="52" rx="8" fill="#fff" stroke="#222" stroke-width="3"/>'
+    +'<text x="'+fp.x+'" y="'+(fp.y-24)+'" font-size="30" text-anchor="middle">🏁</text>'
+    +'<text class="spaceNum" x="'+fp.x+'" y="'+(fp.y+22)+'">ARRIVÉE</text></g>';
+  g.innerHTML=h;
+}
+function renderPawns(){
+  const g=$("pawnG");if(!G){g.innerHTML="";return;}
+  const groups={};
+  G.racers.forEach(r=>{if(r.eliminated)return;const k=r.finished?"F"+r.place:r.pos;(groups[k]=groups[k]||[]).push(r);});
+  let h="";
+  Object.keys(groups).forEach(k=>{
+    const list=groups[k];
+    list.forEach((r,idx)=>{
+      const base=r.finished?spaceXY(FINISH):spaceXY(r.pos);
+      const off=list.length>1?{x:(idx-(list.length-1)/2)*34,y:(idx%2?16:-16)}:{x:0,y:0};
+      const x=base.x+off.x,y=base.y-14+off.y+(r.finished?-34:0);
+      const rot=r.tripped?" rotate(72 "+x+" "+y+")":"";
+      h+='<g class="pawnGroup'+(G.activeUid===r.uid?" activePawn":"")+'" transform="translate(0,0)'+rot+'" data-uid="'+r.uid+'">'
+        +'<circle class="pawnDisc" cx="'+x+'" cy="'+y+'" r="27" fill="'+ATH[r.athId].color+'"/>'
+        +'<circle cx="'+x+'" cy="'+y+'" r="27" fill="none" stroke="'+P(r.player).color+'" stroke-width="7" stroke-dasharray="10 7" opacity=".95"/>'
+        +'<text class="pawnEmoji" x="'+x+'" y="'+(y+2)+'">'+ATH[r.athId].emo+'</text>'
+        +(r.tripped?'<text x="'+(x+24)+'" y="'+(y-20)+'" font-size="20">💫</text>':"")
+        +(r.finished?'<text x="'+(x+24)+'" y="'+(y-20)+'" font-size="22">'+(r.place===1?"🥇":"🥈")+'</text>':"")
+        +'<text class="pawnName" x="'+x+'" y="'+(y+44)+'">'+ATH[r.athId].name+'</text></g>';
+    });
+  });
+  g.innerHTML=h;
+}
+let cam={x:500,y:310,s:1},camTarget={x:500,y:310,s:1},camAnim=null;
+function setCamera(pos,scale){
+  const p=pos===null?{x:500,y:310}:spaceXY(Math.min(pos,FINISH));
+  camTarget={x:p.x,y:p.y,s:scale||1};
+  if(camAnim)return;
+  const step=()=>{cam.x+=(camTarget.x-cam.x)*.12;cam.y+=(camTarget.y-cam.y)*.12;cam.s+=(camTarget.s-cam.s)*.12;
+    $("cameraG").setAttribute("transform","translate("+(500-cam.x*cam.s)+" "+(310-cam.y*cam.s)+") scale("+cam.s+")");
+    if(Math.abs(camTarget.x-cam.x)>.5||Math.abs(camTarget.s-cam.s)>.005)camAnim=requestAnimationFrame(step);else camAnim=null;};
+  camAnim=requestAnimationFrame(step);
+}
+function renderScores(){
+  $("scoreStrip").innerHTML=G?G.players.map((p,i)=>
+    '<span class="scoreChip'+(G.activePlayer===i?" active":"")+'"><span class="dot" style="background:'+p.color+'">'+(p.human?"🙂":"🤖")+'</span>'+p.name+(NET.actif&&p.id===NET.moi?' (toi)':'')+' · '+p.score+' pts</span>').join(""):"";
+  if(G)$("raceInfo").innerHTML="Course "+(G.raceIdx+1)+"/4 · "+(G.track==="pepere"?"🌳 Tranquille":"🌵 Casse-cou")
+    +'<span class="sub">🥇 '+GOLD[G.raceIdx]+' pts · 🥈 '+SILVER[G.raceIdx]+' pts'+(G.track==="galere"?" · ⭐ +1 pt":"")+'</span>';
+}
+function renderAll(){renderTrack();renderPawns();renderScores();}
+function log(msg,cls){
+  const el=$("log"),d=document.createElement("div");if(cls)d.className=cls;d.innerHTML=msg;
+  el.appendChild(d);while(el.children.length>60)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;
+}
+let bannerTimer=null;
+function banner(txt,ms){const b=$("banner");b.textContent=txt;b.classList.add("show");
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove("show"),ms||2200);}
+function setTurn(html){$("turnText").innerHTML="<span>"+html+"</span>";}
+/* Le gros bouton du bas : « Lancer le dé », « Continuer »… ; texteAutre = ce que voient ceux qui ne peuvent pas appuyer */
+async function waitAction(label,k,joueur,texteAutre){
+  const b=$("actionBtn");
+  const a=await attendre(k,joueur===undefined?null:joueur,null,()=>{
+    const ok=aLeDroit(NET.moi,attente);
+    b.textContent=ok?label:texteAutre||"…";b.disabled=!ok;
+  });
+  b.disabled=true;b.textContent="…";return a;
+}
+$("actionBtn").addEventListener("click",()=>{if(attente&&["de","suite","hote"].includes(attente.k)){$("actionBtn").disabled=true;decision({k:attente.k});}});
+/* Une annonce à lire (équipes, révélation) : à distance, c'est l'hôte qui passe à la suite */
+async function annonce(html,label){
+  await attendre("hote",null,null,()=>{
+    const ok=aLeDroit(NET.moi,attente);
+    showModal(html+'<div class="btnRow"><button class="primary" id="annonceOk"'+(ok?"":" disabled style=opacity:.6")+'>'+(ok?label:"En attente de "+nomHote()+"…")+"</button></div>");
+    $("annonceOk").onclick=()=>decision({k:"hote"});
+  });
+  hideModal();
+}
+const DIE_ROT={1:"rotateX(0deg) rotateY(0deg)",2:"rotateX(-90deg) rotateY(0deg)",3:"rotateX(0deg) rotateY(-90deg)",
+ 4:"rotateX(0deg) rotateY(90deg)",5:"rotateX(90deg) rotateY(0deg)",6:"rotateX(0deg) rotateY(180deg)"};
+let dieSpin=0;
+async function showDie(v){dieSpin+=720;$("die").style.transform="rotateX("+(dieSpin+rndVue(180))+"deg) rotateY("+(dieSpin+rndVue(180))+"deg)";
+  sfx.roll();await sleep(480);$("die").style.transform=DIE_ROT[v]+" rotateZ(0deg)";await sleep(520);}
+
+/* ================= Modales / choix ================= */
+function showModal(html){$("modalSheet").innerHTML=html;$("modalOverlay").classList.add("show");}
+function hideModal(){$("modalOverlay").classList.remove("show");}
+function cardHTML(id,extra){const a=ATH[id];
+  return '<div class="athCard" style="border-color:'+a.color+'"><span class="emo">'+a.emo+'</span><span class="nm">'+a.name+'</span><span class="pw">'+a.power+'</span>'+(extra||"")+'</div>';}
+function askButtons(title,sub,options){ /* options:[{label,value}] humain uniquement */
+  return new Promise(res=>{
+    showModal("<h2>"+title+"</h2>"+(sub?'<p class="center">'+sub+"</p>":"")
+      +'<div class="btnRow">'+options.map((o,i)=>'<button class="choiceBtn" data-i="'+i+'">'+o.label+"</button>").join("")+"</div>");
+    $("modalSheet").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      hideModal();res(options[+b.dataset.i].value);}));
+  });
+}
+/* Montre des cartes d'athlètes à choisir ; opts.lecture = les autres joueurs peuvent les lire, sans toucher */
+function montrerCartes(title,sub,ids,opts,res){
+    const count=opts.count||1,picked=[];
+    function draw(){
+      showModal("<h2>"+title+"</h2>"+(sub?'<p class="center">'+sub+"</p>":"")
+        +'<div class="cardGrid">'+ids.map(id=>{const a=ATH[id];
+          return '<button class="athCard pickable'+(picked.includes(id)?" picked":"")+'" data-id="'+id+'"'+(opts.lecture?" disabled":"")+' style="border-color:'+a.color+'"><span class="emo">'+a.emo+'</span><span class="nm">'+a.name+'</span><span class="pw">'+a.power+"</span></button>";}).join("")+"</div>"
+        +(count>1&&!opts.lecture?'<div class="btnRow"><button class="primary" id="confirmPick" '+(picked.length===count?"":"disabled style=opacity:.45")+">"+(opts.confirmLabel||"Valider")+" ("+picked.length+"/"+count+")</button></div>":""));
+      $("modalSheet").querySelectorAll(".athCard").forEach(c=>c.addEventListener("click",()=>{
+        const id=c.dataset.id;
+        if(count===1){hideModal();res([id]);return;}
+        const ix=picked.indexOf(id);if(ix>=0)picked.splice(ix,1);else if(picked.length<count)picked.push(id);
+        draw();
+      }));
+      const cf=$("confirmPick");if(cf)cf.addEventListener("click",()=>{if(picked.length===count){hideModal();res(picked.slice());}});
+    }
+    draw();
+}
+/* Le joueur n° pi choisit une ou plusieurs cartes ; auHasard = le choix d'un robot */
+const cartesValides=(ids,liste,n)=>Array.isArray(ids)&&ids.length===n&&new Set(ids).size===n&&ids.every(id=>liste.includes(id));
+async function askCards(pi,title,sub,ids,opts,auHasard){
+  opts=opts||{};
+  const a=await attendre("cartes",pi,d=>cartesValides(d.ids,ids,opts.count||1),()=>{
+    if(estLocal(pi))montrerCartes(title,sub,ids,opts,choix=>decision({k:"cartes",ids:choix}));
+    else montrerCartes("⏳ "+P(pi).name+" choisit…","En attendant, tu peux lire les pouvoirs.",ids,{lecture:true});
+  });
+  hideModal();
+  return a.ia?auHasard():a.ids;
+}
+/* Choix selon joueur : humain = modale, IA = heuristique fournie */
+async function ask(playerIdx,title,sub,options,aiPick){
+  if(G.fast||!P(playerIdx).human){await sleep(350);return aiPick?aiPick():options[0].value;}
+  const avant=$("turnText").innerHTML;
+  const a=await attendre("opt",playerIdx,d=>!!options[d.i],()=>{
+    if(estLocal(playerIdx))askButtons(title,sub,options.map((o,i)=>({label:o.label,value:i}))).then(i=>decision({k:"opt",i}));
+    else setTurn("⏳ <span><b>"+P(playerIdx).name+"</b> décide… "+title+"</span>");
+  });
+  hideModal();$("turnText").innerHTML=avant;
+  return a.ia?(aiPick?aiPick():options[0].value):options[a.i].value; // « ia » : un robot vient de prendre sa place
+}
+async function askYesNo(r,title,sub,aiYes){
+  return ask(r.player,title,sub,[{label:"✅ Oui",value:true},{label:"❌ Non",value:false}],()=>aiYes);
+}
+
+/* ================= Moteur : pouvoirs ================= */
+function leaders(){const act=activeRacers();if(!act.length)return[];
+  const m=Math.max.apply(null,act.map(r=>r.pos));return act.filter(r=>r.pos===m);}
+function effPower(r){
+  if(!r||r.finished||r.eliminated)return null;
+  if(r.powerId==="imichateur"){
+    const lead=leaders().filter(x=>x.uid!==r.uid);
+    if(!lead.length)return null;
+    let target=lead.find(x=>x.uid===r.copyTargetUid)||lead[0];
+    if(target.athId==="jumeau")return "jumeau";
+    if(target.powerId==="imichateur")return null;
+    return target.powerId;
+  }
+  return r.powerId;
+}
+const hasPow=(r,id)=>effPower(r)===id;
+const withPow=id=>activeRacers().filter(r=>hasPow(r,id));
+const othersOn=(r,pos)=>activeRacers().filter(x=>x.uid!==r.uid&&x.pos===pos);
+function addPoints(playerIdx,pts,why){
+  P(playerIdx).score=Math.max(0,P(playerIdx).score+pts);
+  if(pts!==0)log((pts>0?"⭐ ":"")+P(playerIdx).name+" "+(pts>0?"gagne":"perd")+" "+Math.abs(pts)+" pt"+(Math.abs(pts)>1?"s":"")+(why?" — "+why:""),pts>0?"power":"bad");
+  renderScores();
+}
+async function triggerSac(sourceRacer){
+  if(G.raceOver)return;
+  for(const s of withPow("sacpuces")){
+    if(sourceRacer&&s.uid===sourceRacer.uid)continue;
+    if(G.chain>80){log("🔁 Boucle infinie : on joue la boucle une fois, puis on s'arrête.","bad");return;}
+    G.chain++;
+    log("🦟 <b>Moustique Agité</b> réagit au pouvoir de "+(sourceRacer?racerName(sourceRacer):"?")+" : il avance de 1 !","power");
+    sfx.power();
+    await moveRacer(s,1,{cause:"sacpuces"});
+    if(G.raceOver)return;
+  }
+}
+async function trip(r,why){
+  if(r.finished||r.eliminated||r.tripped)return;
+  r.tripped=true;sfx.trip();renderPawns();setCamera(r.pos,1.7);
+  log("💫 <b>"+racerName(r)+"</b> trébuche"+(why?" ("+why+")":"")+" ! Il sautera son prochain déplacement principal.","bad");
+  banner("💫 "+ATH[r.athId].name+" trébuche !",1500);
+  await sleep(650);
+}
+async function eliminate(r,why){
+  r.eliminated=true;r.elimSeq=++G.elimOrder;sfx.bad();renderPawns();
+  log("💀 <b>"+racerName(r)+"</b> est éliminé de la course"+(why?" — "+why:"")+" !","bad");
+  banner("💀 "+ATH[r.athId].name+" éliminé !",1800);
+  await sleep(800);
+  await checkRaceEndByAttrition();
+}
+async function finishRacer(r){
+  if(r.finished||G.raceOver)return;
+  r.finished=true;r.place=G.finishers.length+1;G.finishers.push(r);
+  sfx.finish();renderPawns();setCamera(FINISH,1.8);
+  banner((r.place===1?"🥇 ":"🥈 ")+ATH[r.athId].name+" termine "+r.place+(r.place===1?"er":"e")+" !",2400);
+  log("🏁 <b>"+racerName(r)+"</b> ("+P(r.player).name+") franchit l'arrivée en "+r.place+(r.place===1?"re":"e")+" position !","big");
+  await sleep(1000);
+  // Voyant Extra : prédiction du vainqueur
+  if(r.place===1){
+    for(const t of withPow("tremplin")){
+      if(t.predictedUid===r.uid&&!G.raceOver){
+        log("🔮 <b>Voyant Extra</b> avait prédit la victoire de "+racerName(r)+" : la course se termine, il termine 2e !","power");
+        sfx.power();await triggerSac(t);
+        t.finished=true;t.place=2;G.finishers.push(t);renderPawns();
+        banner("🔮 Voyant Extra termine 2e !",2200);await sleep(900);
+      }
+    }
+  }
+  if(G.finishers.length>=2)G.raceOver=true;
+  else await checkRaceEndByAttrition();
+}
+async function checkRaceEndByAttrition(){
+  if(G.raceOver)return;
+  const act=activeRacers();
+  if(act.length===0){G.raceOver=true;return;}
+  if(act.length===1&&G.finishers.length<2){
+    const last=act[0];
+    log("🏁 Il ne reste que <b>"+racerName(last)+"</b> en course : il prend la place encore disponible.","big");
+    last.finished=true;last.place=G.finishers.length+1;G.finishers.push(last);renderPawns();
+    await sleep(800);G.raceOver=true;
+  }
+}
+/* Déplacement (pas téléportation). opts:{main,cause,noSucker} */
+async function moveRacer(r,delta,opts){
+  opts=opts||{};
+  if(G.raceOver||r.finished||r.eliminated||delta===0)return;
+  // Géomètre : arrivée exacte ou rien
+  if(delta>0&&r.pos+delta>FINISH&&withPow("tatillon").some(t=>t.uid!==r.uid)){
+    log("📏 <b>Géomètre</b> bloque "+racerName(r)+" : il fallait avancer exactement de "+(FINISH-r.pos)+" pour franchir l'arrivée. Il n'avance pas !","power");
+    sfx.bad();await triggerSac(withPow("tatillon")[0]);await sleep(600);return;
+  }
+  const start=r.pos;
+  // Poisson Pot-de-Colle accroché ?
+  let followers=[];
+  if(delta>0&&!opts.noSucker){
+    for(const f of withPow("poisson")){
+      if(f.uid!==r.uid&&f.pos===start){
+        const yes=await askYesNo(f,"🐟 Poisson Pot-de-Colle ("+P(f.player).name+")",
+          racerName(r)+" avance de "+delta+" case(s) depuis ta case. Tu t'accroches et tu avances avec lui ?",true);
+        if(yes){followers.push(f);log("🐟 <b>Poisson Pot-de-Colle</b> s'accroche à "+racerName(r)+" !","power");}
+      }
+    }
+  }
+  // destination (Rainette Ressort saute les cases occupées)
+  let dest=start+delta,skipped=0;
+  if(hasPow(r,"grenouille")&&delta!==0){
+    const sign=delta>0?1:-1;let remaining=Math.abs(delta),p=start;
+    while(remaining>0){p+=sign;
+      if(p>=FINISH){p=FINISH;break;}
+      if(p<0){p=0;break;}
+      if(activeRacers().some(x=>x.uid!==r.uid&&x.pos===p)){skipped++;continue;}
+      remaining--;}
+    dest=p;
+  }
+  dest=Math.max(0,Math.min(FINISH,dest));
+  if(dest===start&&delta<0)return;
+  const passed=activeRacers().filter(x=>x.uid!==r.uid&&
+    ((start<x.pos&&x.pos<dest)||(dest<x.pos&&x.pos<start)));
+  // animation case par case
+  setCamera(dest,1.65);
+  const steps=Math.abs(dest-start);
+  if(steps>0&&steps<=14){
+    const sign=dest>start?1:-1;
+    for(let s=1;s<=steps;s++){r.pos=start+sign*s;followers.forEach(f=>f.pos=r.pos);
+      renderPawns();sfx.step();setCamera(r.pos,1.65);await sleep(170);}
+  }else{r.pos=dest;followers.forEach(f=>f.pos=dest);renderPawns();await sleep(450);}
+  log(ATH[r.athId].emo+" <b>"+racerName(r)+"</b> "+(dest>start?"avance":"recule")+" de "+Math.abs(dest-start)+" case(s) → case "+(dest>=FINISH?"ARRIVÉE":dest)+".");
+  if(skipped>0){log("🐸 <b>Rainette Ressort</b> a sauté "+skipped+" case(s) occupée(s).","power");
+    for(let i=0;i<skipped;i++)await triggerSac(r);}
+  // arrivée
+  if(dest>=FINISH){
+    await finishRacer(r);
+    for(const f of followers){if(!G.raceOver)await finishRacer(f);else if(!f.finished){f.finished=true;f.place=2;G.finishers.push(f);renderPawns();}}
+    return;
+  }
+  // dépassements : Banane puis Centaure
+  for(const x of passed){
+    if(hasPow(x,"banane")){log("🍌 <b>Banane</b> fait trébucher "+racerName(r)+" qui l'a dépassée !","power");
+      await triggerSac(x);await trip(r,"Banane");}
+  }
+  if(hasPow(r,"centaure")&&passed.length){
+    const ordered=passed.slice().sort((a,b)=>delta>0?a.pos-b.pos:b.pos-a.pos);
+    for(const x of ordered){
+      if(x.finished||x.eliminated)continue;
+      log("🐴 <b>Centaure</b> propulse "+racerName(x)+" de 2 cases en arrière !","power");sfx.power();
+      await triggerSac(r);
+      await moveRacer(x,-2,{cause:"centaure"});
+      if(G.raceOver)return;
+    }
+  }
+  if(followers.length)await triggerSac(followers[0]);
+  await resolveLanding(r,followers);
+}
+async function teleport(r,dest,why){
+  if(r.finished||r.eliminated||G.raceOver)return;
+  dest=Math.max(0,Math.min(FINISH-1,dest));
+  log("✨ <b>"+racerName(r)+"</b> se téléporte"+(why?" "+why:"")+" → case "+dest+" (pas de dépassement).","power");
+  sfx.power();r.pos=dest;renderPawns();setCamera(dest,1.7);await sleep(650);
+  await resolveLanding(r,[]);
+}
+/* Résolution d'un arrêt : cases de piste, puis pouvoirs */
+async function resolveLanding(r,group){
+  if(G.raceOver||r.finished||r.eliminated)return;
+  if(++G.chain>70){log("🔁 Boucle infinie détectée : on la joue une fois, puis on s'arrête .","bad");return;}
+  group=group||[];
+  // Bébé Boudeur : personne ne partage sa case
+  const bebe=activeRacers().find(x=>x.uid!==r.uid&&x.pos===r.pos&&hasPow(x,"grosbebe"));
+  if(bebe&&r.pos>0&&!group.includes(bebe)){
+    log("👶 <b>Bébé Boudeur</b> refuse de partager sa case : "+racerName(r)+" est repoussé juste derrière !","power");
+    sfx.power();await triggerSac(bebe);
+    r.pos=Math.max(0,bebe.pos-1);renderPawns();setCamera(r.pos,1.65);await sleep(550);
+    await resolveLanding(r,group);return;
+  }
+  if(hasPow(r,"grosbebe")&&r.pos>0){
+    for(const x of othersOn(r,r.pos)){
+      if(group.includes(x))continue;
+      log("👶 <b>Bébé Boudeur</b> s'installe : "+racerName(x)+" recule juste derrière lui !","power");
+      await triggerSac(r);
+      x.pos=Math.max(0,r.pos-1);renderPawns();await sleep(450);
+      await resolveLanding(x,[]);
+      if(G.raceOver)return;
+    }
+  }
+  // 1) case de piste Casse-cou
+  if(G.track==="galere"&&GALERE[r.pos]!==undefined){
+    const v=GALERE[r.pos];
+    if(v==="star"){banner("⭐ Étoile : +1 pt pour "+P(r.player).name+" !",1600);sfx.point();
+      addPoints(r.player,1,"case Étoile");await sleep(650);}
+    else if(v==="oups"){log("🪨 Case <b>OUPS !</b> : "+racerName(r)+" trébuche sur un rocher.","bad");
+      await trip(r,"case OUPS");}
+    else{log("🧭 Case <b>Flèche "+(v>0?"+"+v:v)+"</b> : déplacement bonus séparé pour "+racerName(r)+".","big");
+      banner("🧭 Flèche "+(v>0?"+"+v:v)+" !",1400);await sleep(550);
+      await moveRacer(r,v,{cause:"fleche"});return;}
+    if(G.raceOver)return;
+  }
+  const here=othersOn(r,r.pos).filter(x=>!group.includes(x));
+  // 2) Baba Yaga
+  if(hasPow(r,"babayaga")&&here.length){
+    for(const x of here){log("🧙‍♀️ <b>Baba Yaga</b> fait trébucher "+racerName(x)+" sur sa case !","power");
+      await triggerSac(r);await trip(x,"Baba Yaga");}
+  }else{
+    const baba=here.find(x=>hasPow(x,"babayaga"));
+    if(baba){log("🧙‍♀️ "+racerName(r)+" s'arrête sur la case de <b>Baba Yaga</b> et trébuche !","power");
+      await triggerSac(baba);await trip(r,"Baba Yaga");}
+  }
+  // 3) Grande Gueule
+  if(hasPow(r,"bouche")){
+    const prey=othersOn(r,r.pos).filter(x=>!group.includes(x));
+    if(prey.length===1){
+      log("👄 <b>Grande Gueule</b> dévore "+racerName(prey[0])+" !","power");sfx.power();
+      await triggerSac(r);await eliminate(prey[0],"dévoré par Grande Gueule");
+      if(G.raceOver)return;
+    }
+  }
+  // 4) Romantique : un arrêt à exactement 2 sur la case
+  const onSpace=activeRacers().filter(x=>x.pos===r.pos);
+  if(onSpace.length===2&&!group.length){
+    for(const rom of withPow("romantique")){
+      log("💘 <b>Romantique</b> voit deux athlètes se retrouver case "+r.pos+" : elle avance de 2 !","power");
+      sfx.power();await triggerSac(rom);
+      await moveRacer(rom,2,{cause:"romantique"});
+      if(G.raceOver)return;
+    }
+  }
+  // 5) Duelliste
+  await maybeDuel(r);
+}
+async function maybeDuel(mover){
+  if(G.raceOver)return;
+  for(const d of withPow("duelliste")){
+    if(d.finished||d.eliminated)continue;
+    const rivals=othersOn(d,d.pos);
+    if(!rivals.length)continue;
+    if(mover&&mover.uid!==d.uid&&mover.pos!==d.pos)continue;
+    const target=rivals[0];
+    const yes=await askYesNo(d,"🤺 DUEL ? ("+P(d.player).name+")",
+      "Duelliste partage la case "+d.pos+" avec "+racerName(target)+". Crier « DUEL ! » ? Le plus haut dé avance de 2, égalité pour Duelliste.",true);
+    if(!yes)continue;
+    const a=rollDie(),b=rollDie();
+    await showDie(a);
+    log("🤺 <b>DUEL !</b> Duelliste fait "+a+", "+racerName(target)+" fait "+b+".","power");
+    await triggerSac(d);
+    const winner=a>=b?d:target;
+    log("🤺 "+racerName(winner)+" remporte le duel et avance de 2 !","power");sfx.power();
+    await moveRacer(winner,2,{cause:"duel"});
+    if(G.raceOver)return;
+  }
+}
+
+/* ================= Tour d'un athlète ================= */
+function modifiersFor(r,baseIsFive){
+  let mod=0;const notes=[];
+  // Coach
+  for(const c of withPow("coach"))if(c.pos===r.pos){mod+=1;notes.push("Coach +1");}
+  // Slime
+  for(const s of withPow("slime"))if(s.uid!==r.uid){mod-=1;notes.push("Slime −1");}
+  if(hasPow(r,"dirigeable")){const v=r.pos<15?3:-1;mod+=v;notes.push("Dirigeable "+(v>0?"+3":"−1"));}
+  if(hasPow(r,"lievrapide")){mod+=2;notes.push("Lièvre Éclair +2");}
+  if(r.fetardBonus){mod+=r.fetardBonus;notes.push("Roi de la Fête +"+r.fetardBonus);}
+  return{mod,notes};
+}
+async function startOfTurnPowers(r){
+  // Voyant Extra : prédiction au premier tour
+  if(hasPow(r,"tremplin")&&!r.predictedUid){
+    const opts=activeRacers().map(x=>({label:ATH[x.athId].emo+" "+racerName(x),value:x.uid}));
+    const ai=()=>{const lead=leaders()[0];return lead?lead.uid:r.uid;};
+    r.predictedUid=await ask(r.player,"🔮 Voyant Extra ("+P(r.player).name+")",
+      "Prédis qui va gagner la course. Si tu as raison, la course se termine et tu termines 2e !",opts,ai);
+    log("🔮 <b>Voyant Extra</b> prédit la victoire de "+racerName(byUid(r.predictedUid))+".","power");
+    sfx.power();await triggerSac(r);
+  }
+  // Belle au Dodo
+  if(hasPow(r,"endormimie")){
+    const act=activeRacers(),min=Math.min.apply(null,act.map(x=>x.pos));
+    if(r.pos===min&&act.filter(x=>x.pos===min).length===1){
+      log("😴 <b>Belle au Dodo</b> est seule en dernière position : +1 pt Bronze.","power");
+      sfx.point();addPoints(r.player,1,"Belle au Dodo");await triggerSac(r);await sleep(500);
+    }
+  }
+  // Pompon
+  if(hasPow(r,"pompon")){
+    const yes=await askYesNo(r,"🎀 Pompon ("+P(r.player).name+")",
+      "Faire avancer de 2 cases le ou les athlètes en dernière position, puis avancer de 1 ?",true);
+    if(yes){
+      log("🎀 <b>Pompon</b> encourage les derniers : ils avancent de 2 !","power");sfx.power();
+      await triggerSac(r);
+      const act=activeRacers(),min=Math.min.apply(null,act.map(x=>x.pos));
+      const lasts=act.filter(x=>x.pos===min);
+      for(const x of lasts){await moveRacer(x,2,{cause:"pompon"});if(G.raceOver)return;}
+      if(!r.finished&&!r.eliminated)await moveRacer(r,1,{cause:"pompon"});
+      if(G.raceOver)return;
+    }
+  }
+  // Hypnotiseur
+  if(hasPow(r,"hypnotiseur")){
+    const targets=activeRacers().filter(x=>x.uid!==r.uid&&x.pos!==r.pos);
+    if(targets.length){
+      const opts=[{label:"❌ Personne",value:null}].concat(targets.map(x=>({label:ATH[x.athId].emo+" "+racerName(x)+" (case "+x.pos+")",value:x.uid})));
+      const ai=()=>{const ahead=targets.filter(x=>x.pos>r.pos).sort((a,b)=>b.pos-a.pos)[0];return ahead?ahead.uid:null;};
+      const pick=await ask(r.player,"🌀 Hypnotiseur ("+P(r.player).name+")",
+        "Téléporter un athlète sur ta case ("+r.pos+") ?",opts,ai);
+      if(pick){const t=byUid(pick);
+        log("🌀 <b>Hypnotiseur</b> attire "+racerName(t)+" sur sa case !","power");sfx.power();
+        await triggerSac(r);await teleport(t,r.pos,"chez Hypnotiseur");
+        if(G.raceOver)return;}
+    }
+  }
+  // Roue de Secours
+  if(hasPow(r,"cinquieme")){
+    const counts={};activeRacers().forEach(x=>{if(x.uid!==r.uid)counts[x.pos]=(counts[x.pos]||0)+1;});
+    const spots=Object.keys(counts).filter(p=>counts[p]===2&&+p!==r.pos).map(Number);
+    if(spots.length){
+      const opts=[{label:"❌ Rester là",value:null}].concat(spots.map(p=>({label:"🛞 Case "+p,value:p})));
+      const ai=()=>{const ahead=spots.filter(p=>p>r.pos);return ahead.length?Math.max.apply(null,ahead):null;};
+      const pick=await ask(r.player,"🛞 Roue de Secours ("+P(r.player).name+")",
+        "Te téléporter sur une case occupée par exactement 2 athlètes ?",opts,ai);
+      if(pick!==null&&pick!==undefined){
+        log("🛞 <b>Roue de Secours</b> apparaît case "+pick+" !","power");sfx.power();
+        await triggerSac(r);await teleport(r,pick,"");
+        if(G.raceOver)return;}
+    }
+  }
+  // Roi de la Fête
+  if(hasPow(r,"grosfetard")){
+    log("🥳 <b>Roi de la Fête</b> attire tout le monde de 1 case vers lui !","power");sfx.power();
+    await triggerSac(r);
+    const others=activeRacers().filter(x=>x.uid!==r.uid);
+    // mouvement simultané : on calcule puis on applique
+    const moves=others.map(x=>({x,from:x.pos,to:x.pos+(x.pos<r.pos?1:x.pos>r.pos?-1:0)}));
+    moves.forEach(m=>{m.x.pos=Math.max(0,Math.min(FINISH-1,m.to));});
+    renderPawns();await sleep(700);
+    r.fetardBonus=othersOn(r,r.pos).length;
+    if(r.fetardBonus)log("🥳 "+r.fetardBonus+" athlète(s) sur la case de Roi de la Fête : +"+r.fetardBonus+" à son déplacement.","power");
+    for(const m of moves){if(m.to!==m.from)await resolveLanding(m.x,[]);if(G.raceOver)return;}
+  }
+}
+async function doTurn(r){
+  G.chain=0;G.turnCount++;
+  G.activeUid=r.uid;G.activePlayer=r.player;renderPawns();renderScores();
+  setCamera(r.pos,1.55);
+  const startPos=r.pos;
+  setTurn("Au tour de <b>"+P(r.player).name+"</b> avec "+ATH[r.athId].emo+" <b>"+racerName(r)+"</b> (case "+r.pos+")");
+  log("— Tour de "+ATH[r.athId].emo+" <b>"+racerName(r)+"</b> ("+P(r.player).name+"), case "+r.pos+".","big");
+  await sleep(P(r.player).human?350:750);
+  await startOfTurnPowers(r);
+  if(G.raceOver||r.finished||r.eliminated)return finishTurn(r,startPos,null);
+  // Lièvre Éclair seul en tête
+  const aloneLeader=leaders().length===1&&leaders()[0].uid===r.uid;
+  if(hasPow(r,"lievrapide")&&aloneLeader){
+    log("🐰 <b>Lièvre Éclair</b> est seul en tête : il attend les autres, pas de déplacement principal !","power");
+    banner("🐰 Lièvre Éclair attend…",1600);await triggerSac(r);await sleep(700);
+    return finishTurn(r,startPos,null);
+  }
+  // Trébuché : on se relève
+  if(r.tripped){
+    r.tripped=false;renderPawns();
+    log("🧎 "+racerName(r)+" se relève : pas de déplacement principal ce tour-ci.");
+    banner("🧎 "+ATH[r.athId].name+" se relève",1400);await sleep(750);
+    return finishTurn(r,startPos,null);
+  }
+  // Alternatives au dé : Tong / Marcheur Fou
+  if(hasPow(r,"tong")){
+    const targets=activeRacers().filter(x=>x.uid!==r.uid);
+    if(targets.length){
+      const opts=[{label:"🎲 Lancer le dé",value:null}].concat(targets.map(x=>({label:"🩴 Échanger avec "+ATH[x.athId].emo+" "+racerName(x)+" (case "+x.pos+")",value:x.uid})));
+      const ai=()=>{const lead=leaders().filter(x=>x.uid!==r.uid)[0];
+        return lead&&lead.pos>r.pos+3?lead.uid:null;};
+      const pick=await ask(r.player,"🩴 Tong ("+P(r.player).name+")",
+        "Échanger ta place (case "+r.pos+") avec un athlète au lieu de lancer le dé ?",opts,ai);
+      if(pick){const t=byUid(pick),rp=r.pos,tp=t.pos;
+        log("🩴 <b>Tong</b> échange sa place avec "+racerName(t)+" ! (téléportation)","power");sfx.power();
+        await triggerSac(r);
+        r.pos=tp;t.pos=rp;renderPawns();setCamera(r.pos,1.7);await sleep(750);
+        await resolveLanding(r,[]);if(!G.raceOver)await resolveLanding(t,[]);
+        return finishTurn(r,startPos,null);}
+    }
+  }
+  let base=null,rolled=null;
+  if(hasPow(r,"guybolles")){
+    const useFive=await askYesNo(r,"🦵 Marcheur Fou ("+P(r.player).name+")",
+      "Avancer de 5 cases sans lancer le dé (modificateurs en plus) ?",r.pos>=20);
+    if(useFive){base=5;log("🦵 <b>Marcheur Fou</b> avance de 5 sans dé !","power");sfx.power();await triggerSac(r);}
+  }
+  // Génie : prédiction
+  let geniusGuess=null;
+  if(base===null&&hasPow(r,"genie")){
+    const opts=[{label:"❌ Ne pas prédire",value:null}].concat([1,2,3,4,5,6].map(v=>({label:"🧞 Je prédis "+v,value:v})));
+    geniusGuess=await ask(r.player,"🧞 Génie ("+P(r.player).name+")",
+      "Prédis ton dé : si tu as raison, tu rejoues à la fin de ton tour !",opts,()=>3+rnd(3));
+    if(geniusGuess)log("🧞 <b>Génie</b> prédit un "+geniusGuess+"…","power");
+  }
+  if(base===null){
+    if(P(r.player).human&&!G.fast)await waitAction("🎲 Lancer le dé","de",r.player,"Au tour de "+P(r.player).name);
+    rolled=rollDie();await showDie(rolled);
+    log("🎲 "+racerName(r)+" obtient un <b>"+rolled+"</b>.");
+    // Relances : Magicien (2) / Marchand (1 pour tous)
+    let rerolls=hasPow(r,"magicien")?2:0;
+    const marchand=withPow("marchand").length>0;
+    if(marchand&&!hasPow(r,"magicien"))rerolls=Math.max(rerolls,1);
+    while(rerolls>0){
+      const canMagic=hasPow(r,"magicien");
+      const want=await askYesNo(r,"🔄 Relancer ? ("+P(r.player).name+")",
+        "Tu as fait "+rolled+". "+(canMagic?"Magicien peut relancer ("+rerolls+" restante(s)).":"Marchand de Dés t'offre une relance.")+" Le nouveau résultat remplace l'ancien.",
+        rolled<=2);
+      if(!want)break;
+      rerolls--;
+      // Marchand avance avant la relance d'un autre
+      for(const m of withPow("marchand"))if(m.uid!==r.uid){
+        log("🛒 <b>Marchand de Dés</b> avance de 1 grâce à la relance !","power");sfx.power();
+        await moveRacer(m,1,{cause:"marchand"});if(G.raceOver)return finishTurn(r,startPos,rolled);}
+      if(canMagic)await triggerSac(r);
+      rolled=rollDie();await showDie(rolled);
+      log("🎲 Relance : "+racerName(r)+" obtient un <b>"+rolled+"</b> (l'ancien résultat n'a jamais existé).");
+    }
+    base=rolled;
+    // Réactions au résultat final
+    if(rolled===6){
+      for(const l of withPow("larbin"))if(l.uid!==r.uid){
+        log("🛎️ <b>Majordome</b> profite du 6 : il avance de 2 avant "+racerName(r)+" !","power");sfx.power();
+        await triggerSac(l);await moveRacer(l,2,{cause:"larbin"});
+        if(G.raceOver)return finishTurn(r,startPos,rolled);}
+      if(hasPow(r,"sisyphe")){
+        log("🪨 <b>Sisyphe</b> obtient un 6 : retour au Départ et −1 pt !","power");sfx.bad();
+        await triggerSac(r);addPoints(r.player,-1,"Sisyphe");
+        await teleport(r,0,"au Départ");
+        return finishTurn(r,startPos,rolled);
+      }
+    }
+    if(rolled===1){
+      const chenilles=withPow("chenille").filter(c=>c.uid!==r.uid);
+      if(chenilles.length){
+        for(const c of chenilles){
+          log("🐛 <b>Chenille</b> annule le déplacement de "+racerName(r)+" et avance de 1 !","power");sfx.power();
+          await triggerSac(c);await moveRacer(c,1,{cause:"chenille"});
+          if(G.raceOver)return finishTurn(r,startPos,rolled);}
+        return finishTurn(r,startPos,rolled);
+      }
+    }
+    // Alchimiste / Pilote Turbo
+    if(hasPow(r,"alchimiste")&&(rolled===1||rolled===2)){
+      const yes=await askYesNo(r,"⚗️ Alchimiste ("+P(r.player).name+")",
+        "Transformer ton "+rolled+" en déplacement de 4 cases ?",true);
+      if(yes){base=4;log("⚗️ <b>Alchimiste</b> transmute son "+rolled+" en 4 cases !","power");sfx.power();await triggerSac(r);}
+    }
+    let rocketTrip=false;
+    if(hasPow(r,"fusee")){
+      const yes=await askYesNo(r,"🚀 Pilote Turbo ("+P(r.player).name+")",
+        "Doubler ton dé ("+rolled+" → "+(rolled*2)+") ? Tu trébucheras après l'atterrissage.",rolled>=4||r.pos+rolled*2>=FINISH);
+      if(yes){base=rolled*2;rocketTrip=true;
+        log("🚀 <b>Pilote Turbo</b> met les gaz : déplacement doublé !","power");sfx.power();await triggerSac(r);}
+    }
+    var pendingRocketTrip=rocketTrip;
+  }
+  // Modificateurs puis un seul déplacement
+  const m=modifiersFor(r);
+  if(m.notes.length)log("🧮 Modificateurs : "+m.notes.join(", ")+" → déplacement de "+(base+m.mod)+".");
+  for(const s of withPow("slime"))if(s.uid!==r.uid)await triggerSac(s);
+  if(hasPow(r,"coach")||withPow("coach").some(c=>c.pos===r.pos))await triggerSac(withPow("coach")[0]);
+  const total=base+m.mod;
+  if(total===0)log("😐 Déplacement de 0 : "+racerName(r)+" ne bouge pas (ce n'est pas un déplacement).");
+  else await moveRacer(r,total,{main:true,cause:"principal"});
+  if(typeof pendingRocketTrip!=="undefined"&&pendingRocketTrip&&!r.finished&&!r.eliminated)await trip(r,"atterrissage de Pilote Turbo");
+  r.fetardBonus=0;
+  // Génie a-t-il vu juste ?
+  if(geniusGuess&&rolled===geniusGuess&&!G.raceOver){
+    log("🧞 <b>Génie</b> avait prédit juste : il rejoue !","power");sfx.power();
+    banner("🧞 Génie rejoue !",1700);await triggerSac(r);
+    G.extraTurn=r.uid;
+  }
+  return finishTurn(r,startPos,rolled);
+}
+async function finishTurn(r,startPos,rolled){
+  // Hyène Moqueuse
+  if(!G.raceOver&&Math.abs(r.pos-startPos)<=1&&!r.finished){
+    for(const h of withPow("hyenarquoise")){
+      log("😆 <b>Hyène Moqueuse</b> se moque de "+racerName(r)+" qui n'a presque pas avancé : elle avance de 2 !","power");
+      sfx.power();await triggerSac(h);await moveRacer(h,2,{cause:"hyene"});
+      if(G.raceOver)break;
+    }
+  }
+  // Pirate Pressé : un 1 conservé
+  if(rolled===1&&!G.raceOver){
+    const caps=withPow("captaine");
+    if(caps.length){G.pendingNext=caps[0].uid;
+      log("🏴‍☠️ <b>Pirate Pressé</b> passe devant tout le monde : il joue ensuite !","power");sfx.power();}
+  }
+  setCamera(null,1);
+  if(!G.raceOver&&!P(r.player).human&&!G.fast){
+    setTurn("Tour de <b>"+P(r.player).name+"</b> terminé. À toi de lire le journal !");
+    await waitAction("▶ Continuer","suite");
+  }
+}
+
+/* ================= Draft & recrutement ================= */
+async function rollFirstPlayer(candidates,why){
+  let pool=candidates.slice();
+  while(true){
+    const rolls=pool.map(i=>({i,v:rollDie()}));
+    log("🎲 "+why+" : "+rolls.map(x=>P(x.i).name+" fait "+x.v).join(", ")+".","big");
+    const max=Math.max.apply(null,rolls.map(x=>x.v));
+    const winners=rolls.filter(x=>x.v===max).map(x=>x.i);
+    if(winners.length===1)return winners[0];
+    log("🎲 Égalité, on relance !");pool=winners;await sleep(500);
+  }
+}
+async function draftSeries(firstIdx,revealCount){
+  const n=G.players.length;
+  const revealed=G.deck.splice(0,revealCount);
+  const order=[];for(let k=0;k<n;k++)order.push((firstIdx+k)%n);
+  const snake=[];let flip=false;while(snake.length<revealCount){snake.push.apply(snake,flip?order.slice().reverse():order);flip=!flip;}
+  for(const pi of snake){
+    if(!revealed.length)break;
+    setTurn("🐍 Draft : au tour de <b>"+P(pi).name+"</b> de recruter.");
+    let pick;
+    if(P(pi).human&&!G.fast){
+      pick=(await askCards(pi,"🐍 Draft en serpent — "+P(pi).name,
+        "Choisis un athlète pour ton équipe ("+P(pi).team.length+"/"+G.teamSize+"). Lis bien les pouvoirs !",revealed,null,()=>[revealed[rnd(revealed.length)]]))[0];
+    }else{
+      await sleep(650);
+      pick=revealed[rnd(revealed.length)];
+      banner("🤖 "+P(pi).name+" recrute "+ATH[pick].emo+" "+ATH[pick].name,1300);
+    }
+    revealed.splice(revealed.indexOf(pick),1);
+    P(pi).team.push(pick);
+    log("🐍 "+P(pi).name+" recrute "+ATH[pick].emo+" <b>"+ATH[pick].name+"</b>.");
+    renderScores();await sleep(300);
+  }
+}
+async function recruit(){
+  const n=G.players.length;
+  if(G.mode==="random"){
+    for(let k=0;k<G.teamSize;k++)for(let i=0;i<n;i++)P(i).team.push(G.deck.pop());
+    log("🎲 Équipes piochées au hasard : "+G.players.map(p=>p.name+" ("+p.team.map(id=>ATH[id].emo).join(" ")+")").join(" · "),"big");
+    if(!G.fast)await annonce("<h2>🎲 Équipes piochées !</h2><p class='center'>"+
+      G.players.map(p=>"<b>"+p.name+"</b> : "+p.team.map(id=>ATH[id].emo+" "+ATH[id].name).join(", ")).join("<br>")+"</p>","🏁 À la première course !");
+    return;
+  }
+  G.firstPlayer=await rollFirstPlayer(G.players.map((_,i)=>i),"Qui drafte en premier ?");
+  log("🐍 "+P(G.firstPlayer).name+" commence le draft en serpent.","big");
+  if(n>=4){
+    await draftSeries(G.firstPlayer,2*n);
+    await draftSeries((G.firstPlayer+1)%n,2*n);
+  }else if(n===3){
+    let f=G.firstPlayer;
+    for(let s=0;s<4;s++){await draftSeries(f,6);f=(f+1)%n;}
+  }else{ /* 2 joueurs */
+    await draftSeries(G.firstPlayer,8);
+    await draftSeries((G.firstPlayer+1)%n,8);
+  }
+  log("✅ Équipes complètes : "+G.players.map(p=>p.name+" ("+p.team.map(id=>ATH[id].emo).join(" ")+")").join(" · "),"big");
+}
+/* ================= Avant la course ================= */
+async function secretChoice(){
+  let chosen={};
+  const dispo=i=>P(i).team.filter(id=>!P(i).used.includes(id)),auHasard=i=>shuffle(dispo(i)).slice(0,G.perRace);
+  if(NET.actif&&!G.fast){
+    const humains=[],choix={};
+    G.players.forEach((p,i)=>{if(p.human)humains.push(i);else choix[i]=auHasard(i);});
+    let ouvert=false; // la fenêtre de choix n'est ouverte qu'une fois
+    chosen=await attendre("secret",null,(a,i)=>cartesValides(a.ids,dispo(i),G.perRace),()=>{
+      const moi=attente.restants.find(i=>P(i).id===NET.moi);
+      if(moi!==undefined){
+        if(!ouvert)montrerCartes("🤫 "+P(moi).name+", ton choix secret","Course "+(G.raceIdx+1)+" ("+(G.track==="pepere"?"🌳 Tranquille":"🌵 Casse-cou")+"). Personne d'autre ne voit ton choix. Chaque athlète ne court qu'une fois dans la partie !",
+          dispo(moi),{count:G.perRace,confirmLabel:"🤫 Valider en secret"},ids=>{setTurn("🤫 Choix envoyé…");decision({k:"secret",ids});});
+        ouvert=true;
+      }else{if(ouvert){hideModal();ouvert=false;}setTurn("🤫 <span>Choix secret : on attend <b>"+attente.restants.map(i=>P(i).name).join(", ")+"</b>…</span>");}
+    },{restants:humains,choix,auHasard});
+    hideModal();
+    G.players.forEach((p,i)=>chosen[i].forEach(id=>p.used.push(id)));
+  }else
+  for(let i=0;i<G.players.length;i++){
+    const avail=P(i).team.filter(id=>!P(i).used.includes(id));
+    if(P(i).human&&!G.fast){
+      await askButtons("🤫 Choix secret — "+P(i).name,
+        "Les autres joueurs ferment les yeux ! "+P(i).name+", choisis en secret "+(G.perRace>1?"tes "+G.perRace+" athlètes":"ton athlète")+" pour la course "+(G.raceIdx+1)+" ("+(G.track==="pepere"?"🌳 Tranquille":"🌵 Casse-cou")+"). Les courses suivantes rapportent plus…",
+        [{label:"👀 C'est moi, je choisis",value:1}]);
+      chosen[i]=await askCards(i,"🤫 "+P(i).name+", ton choix secret",
+        "Athlètes restants de ton équipe. Chacun ne court qu'une fois dans la partie !",avail,
+        {count:G.perRace,confirmLabel:"🤫 Valider en secret"},()=>auHasard(i));
+    }else{
+      chosen[i]=shuffle(avail).slice(0,G.perRace);
+      log("🤫 "+P(i).name+" a choisi en secret…");
+      await sleep(400);
+    }
+    chosen[i].forEach(id=>P(i).used.push(id));
+  }
+  // Révélation simultanée
+  G.racers=[];let uid=0;
+  for(let i=0;i<G.players.length;i++)chosen[i].forEach(id=>{
+    G.racers.push({uid:uid++,athId:id,powerId:id,player:i,pos:0,tripped:false,finished:false,eliminated:false,place:0,predictedUid:null,copyTargetUid:null,fetardBonus:0});
+  });
+  G.finishers=[];G.raceOver=false;G.pendingNext=null;G.extraTurn=null;
+  renderAll();setCamera(0,1.35);
+  sfx.power();banner("🎉 Révélation !",1600);
+  if(!G.fast){
+    await annonce("<h2>🎉 Révélation simultanée — Course "+(G.raceIdx+1)+" ("+(G.track==="pepere"?"🌳 Tranquille":"🌵 Casse-cou")+")</h2>"
+      +'<div class="revealGrid">'+G.racers.map(r=>'<div><div class="revealWho" style="color:'+P(r.player).color+'">'+P(r.player).name+"</div>"+cardHTML(r.athId)+"</div>").join("")+"</div>","🏁 Au Départ !");
+  }
+  log("🏁 Course "+(G.raceIdx+1)+" sur piste "+(G.track==="pepere"?"Tranquille 🌳":"Casse-cou 🌵")+" : "+G.racers.map(r=>ATH[r.athId].emo+" "+ATH[r.athId].name+" ("+P(r.player).name+")").join(", ")+".","big");
+  // Pouvoirs « avant la course »
+  for(const r of G.racers){
+    if(r.athId==="oeuf"){
+      const draw3=G.deck.splice(0,3);
+      let pick;
+      if(P(r.player).human&&!G.fast)pick=(await askCards(r.player,"🥚 Œuf éclot ! ("+P(r.player).name+")","Choisis le pouvoir que l'Œuf copie pour cette course.",draw3,null,()=>[draw3[rnd(draw3.length)]]))[0];
+      else pick=draw3[rnd(draw3.length)];
+      r.powerId=pick;log("🥚 <b>Œuf</b> copie le pouvoir de "+ATH[pick].emo+" <b>"+ATH[pick].name+"</b> !","power");
+      draw3.filter(id=>id!==pick).forEach(id=>G.deck.push(id));
+    }
+    if(r.athId==="jumeau"&&G.pastWinners.length){
+      const opts=[{label:"❌ Rester Jumeau",value:null}].concat(G.pastWinners.map(id=>({label:ATH[id].emo+" "+ATH[id].name,value:id})));
+      const pick=await ask(r.player,"👯 Jumeau ("+P(r.player).name+")",
+        "Copier le pouvoir d'un athlète ayant gagné une course précédente ?",opts,()=>G.pastWinners[0]);
+      if(pick){r.powerId=pick;log("👯 <b>Jumeau</b> copie le pouvoir de "+ATH[pick].emo+" <b>"+ATH[pick].name+"</b> !","power");}
+    }
+    if(r.powerId==="sisyphe"){addPoints(r.player,4,"Sisyphe avant la course");sfx.point();}
+  }
+  renderPawns();
+}
+async function runRace(){
+  G.track=G.raceIdx%2===0?"pepere":"galere";
+  $("bgImg").src=G.track==="pepere"?"images/tranquille.webp":"images/casse-cou.webp";
+  renderAll();setCamera(null,1);
+  await secretChoice();
+  // ordre des tours : à partir du premier joueur
+  const order=[];
+  for(let k=0;k<G.players.length;k++){
+    const pi=(G.firstPlayer+k)%G.players.length;
+    G.racers.filter(r=>r.player===pi).forEach(r=>order.push(r.uid));
+  }
+  let idx=0,guard=0;
+  while(!G.raceOver&&guard++<400){
+    let uid;
+    if(G.pendingNext!==null&&!byUid(G.pendingNext).finished&&!byUid(G.pendingNext).eliminated){
+      uid=G.pendingNext;G.pendingNext=null;
+      idx=order.indexOf(uid);
+    }else if(G.extraTurn!==null&&!byUid(G.extraTurn).finished&&!byUid(G.extraTurn).eliminated){
+      uid=G.extraTurn;G.extraTurn=null;idx=order.indexOf(uid);
+    }else{
+      let tries=0;
+      do{uid=order[idx%order.length];idx++;tries++;}
+      while((byUid(uid).finished||byUid(uid).eliminated)&&tries<=order.length);
+      if(byUid(uid).finished||byUid(uid).eliminated)break;
+    }
+    await doTurn(byUid(uid));
+    // après un tour imposé, on reprend après ce joueur
+    if(G.pendingNext===null&&G.extraTurn===null)idx=order.indexOf(uid)+1;
+  }
+  // Points de la course
+  const f1=G.finishers.find(r=>r.place===1),f2=G.finishers.find(r=>r.place===2);
+  if(f1){addPoints(f1.player,GOLD[G.raceIdx],"🥇 Trophée en Or course "+(G.raceIdx+1));G.pastWinners.push(f1.athId);}
+  if(f2)addPoints(f2.player,SILVER[G.raceIdx],"🥈 Médaille d'Argent course "+(G.raceIdx+1));
+  else log("🥈 Personne ne prend la Médaille d'Argent de cette course : elle est défaussée.","bad");
+  sfx.finish();confetti(50);setCamera(null,1);
+  banner("🏁 Course "+(G.raceIdx+1)+" terminée !",2600);
+  setTurn("🏁 Course "+(G.raceIdx+1)+" terminée : "+(f1?"🥇 <b>"+ATH[f1.athId].name+"</b> ("+P(f1.player).name+")":"")+(f2?" · 🥈 <b>"+ATH[f2.athId].name+"</b> ("+P(f2.player).name+")":""));
+  renderScores();
+  // premier joueur de la course suivante : le plus loin de l'arrivée
+  if(G.raceIdx<3){
+    let worst=null,worstPos=1e9;
+    G.players.forEach((p,i)=>{
+      const mine=G.racers.filter(r=>r.player===i);
+      const pos=mine.some(r=>r.eliminated)?-1:Math.min.apply(null,mine.map(r=>r.finished?FINISH:r.pos));
+      if(pos<worstPos){worstPos=pos;worst=[i];}else if(pos===worstPos)worst.push(i);
+    });
+    G.firstPlayer=worst.length===1?worst[0]:await rollFirstPlayer(worst,"Qui commence la course suivante ?");
+    log("➡️ "+P(G.firstPlayer).name+" commencera la course suivante (le plus loin de l'arrivée).","big");
+    if(!G.fast)await waitAction("▶ Course "+(G.raceIdx+2)+" : "+(G.raceIdx%2===0?"🌵 Casse-cou":"🌳 Tranquille"),"hote",null,"En attente de "+nomHote()+"…");
+  }
+}
+function confetti(n){
+  if(rapide)return;
+  const colors=["#ffd23c","#ff5d8f","#37d5e8","#5ee06e","#c65cff","#ff8c42"];
+  for(let i=0;i<n;i++){const c=document.createElement("div");c.className="confetti";
+    const s=6+rndVue(8);c.style.cssText="left:"+rndVue(100)+"vw;width:"+s+"px;height:"+(s*1.6)+"px;background:"+colors[rndVue(colors.length)]+";animation-duration:"+(2.2+Math.random()*2)+"s;animation-delay:"+(Math.random()*.8)+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5500);}
+}
+async function playGame(){
+  $("log").innerHTML="";
+  log("🏁 <b>Les Champions Barrés</b> — "+G.players.length+" joueurs, 4 courses, que le plus barré gagne !","big");
+  renderAll();
+  await recruit();
+  G.firstPlayer=await rollFirstPlayer(G.players.map((_,i)=>i),"Qui commence la première course ?");
+  log("🏃 "+P(G.firstPlayer).name+" commencera la course 1.","big");
+  for(G.raceIdx=0;G.raceIdx<4;G.raceIdx++)await runRace();
+  // Victoire
+  const max=Math.max.apply(null,G.players.map(p=>p.score));
+  const winners=G.players.filter(p=>p.score===max);
+  $("winnerName").textContent=winners.map(p=>p.name).join(" & ");
+  $("finalTable").innerHTML=G.players.slice().sort((a,b)=>b.score-a.score)
+    .map((p,i)=>"<div><span>"+(i===0?"🏆 ":"")+p.name+"</span><span>"+p.score+" pts</span></div>").join("");
+  G.fini=true;rapide=false;
+  $("againBtn").textContent=NET.actif&&!NET.hote?"Quitter":"🔄 Rejouer une partie";
+  $("salleBtn").hidden=!(NET.actif&&NET.hote);
+  $("victoryOverlay").classList.add("show");
+  sfx.victory();confetti(160);setTimeout(()=>confetti(120),900);
+  log("🏆 Victoire de <b>"+winners.map(p=>p.name).join(" et ")+"</b> avec "+max+" points !"+(winners.length>1?" Égalité : victoire partagée, on célèbre ensemble !":""),"big");
+}
+
+/* ================= Écran de préparation ================= */
+const setup={count:4,mode:"draft",names:["Slider","Mia","Leo","Zoe","Nina","Hugo"],humans:[true,false,false,false,false,false]};
+function renderSetup(){
+  $("countSeg").innerHTML=[2,3,4,5,6].map(n=>'<button data-n="'+n+'" class="'+(setup.count===n?"sel":"")+'">'+n+"</button>").join("");
+  $("countSeg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{setup.count=+b.dataset.n;renderSetup();}));
+  $("playerRows").innerHTML=Array.from({length:setup.count},(_,i)=>
+    '<div class="playerRow"><span class="dot" style="background:'+PCOLORS[i]+'"></span>'
+    +'<input data-i="'+i+'" value="'+propre(setup.names[i])+'" maxlength="14" aria-label="Nom du joueur '+(i+1)+'">'
+    +'<button class="typeBtn'+(setup.humans[i]?"":" ai")+'" data-i="'+i+'">'+(setup.humans[i]?"🙂 Humain":"🤖 Ordinateur")+"</button></div>").join("");
+  $("playerRows").querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>{setup.names[+inp.dataset.i]=inp.value;}));
+  $("playerRows").querySelectorAll(".typeBtn").forEach(b=>b.addEventListener("click",()=>{
+    const i=+b.dataset.i;setup.humans[i]=!setup.humans[i];renderSetup();}));
+  $("modeSeg").querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("sel",b.dataset.mode===setup.mode);
+    b.onclick=()=>{setup.mode=b.dataset.mode;renderSetup();if(NET.hote)envoyerSalon();};});
+}
+/* Commence une partie ; net = les réglages d'une partie à plusieurs téléphones (rien pour un seul téléphone) */
+function lancerCourses(net){
+  toutFermer();
+  graine=net?net.graine>>>0:(Math.random()*4294967296)>>>0;
+  NET.seq=0;NET.file=net?net.liste.slice():[];rapide=NET.file.length>0;
+  const players=net?net.joueurs.map(j=>({name:j.nom,human:!j.ia,id:j.id}))
+    :Array.from({length:setup.count},(_,i)=>({name:(setup.names[i]||"").trim()||("Joueur "+(i+1)),human:setup.humans[i]}));
+  G=newGame(players,setup.mode);
+  $("setupOverlay").classList.remove("show");
+  playGame();
+}
+/* Arrête la partie en cours et referme toutes les fenêtres */
+function toutFermer(){
+  epoque++;attente=null;etape=0;rapide=false;hideModal();
+  ["victoryOverlay","netOverlay","rulesOverlay"].forEach(x=>$(x).classList.remove("show"));
+  $("actionBtn").disabled=true;$("actionBtn").textContent="…";setCamera(null,1);
+}
+function montrerAccueil(){
+  toutFermer();setTurn("Bienvenue sur la piste !");
+  $("setupOverlay").classList.add("show");renderSetup();dessinerNet();
+}
+$("startBtn").addEventListener("click",()=>{if(NET.actif)lancerPartie();else lancerCourses();});
+$("againBtn").addEventListener("click",()=>{
+  if(NET.actif){if(NET.hote)lancerPartie();else quitterPartie();return;}
+  montrerAccueil();
+});
+/* L'hôte ramène tout le monde dans la salle d'attente ; un invité quitte la partie */
+function quitterCourse(){
+  if(!NET.actif)montrerAccueil();
+  else if(NET.hote){oublierPartis();revenirEnSalle();envoyerSalon();}
+  else quitterPartie();
+}
+$("salleBtn").addEventListener("click",quitterCourse);
+$("homeBtn").addEventListener("click",()=>{
+  $("quitTxt").textContent=NET.actif&&NET.hote?"Tout le monde revient dans la salle d'attente.":NET.actif?"Un robot jouera à ta place.":"La partie en cours sera perdue.";
+  $("quitOverlay").classList.add("show");
+});
+$("quitNon").addEventListener("click",()=>$("quitOverlay").classList.remove("show"));
+$("quitOui").addEventListener("click",()=>{$("quitOverlay").classList.remove("show");quitterCourse();});
+$("netBtn").addEventListener("click",()=>{dessinerNet();$("netOverlay").classList.add("show");});
+$("soundBtn").addEventListener("click",()=>{
+  sonActif=!sonActif;$("soundBtn").textContent=sonActif?"🔊":"🔇";
+});
+function showRules(){
+  $("rulesOverlay").classList.add("show");$("rulesSheet").innerHTML=("<h2>📖 Règles des Champions Barrés</h2><div class='rulesText'>"
+  +"<p><b>But :</b> marquer le plus de points sur <b>4 courses</b> (Tranquille 🌳, Casse-cou 🌵, Tranquille, Casse-cou). Chaque athlète ne court qu'<b>une fois</b>. La course s'arrête dès que le <b>2e</b> franchit l'arrivée : 🥇 Or au 1er (3·4·4·5 pts), 🥈 Argent au 2e (1·2·2·3 pts). Égalité finale = victoire partagée.</p>"
+  +"<p><b>Recrutement :</b> draft en serpent en deux séries, ou pioche au hasard. À 2-3 joueurs : équipes de 8, 2 athlètes par course.</p>"
+  +"<p><b>Avant chaque course :</b> choix <b>secret</b> d'un athlète, puis révélation simultanée. Tous partent de la case <b>Départ</b>.</p>"
+  +"<p><b>Tour :</b> lance le dé et avance d'autant de cases : c'est ton <b>déplacement principal</b>. Les modificateurs (+1, −1…) s'ajoutent avant de bouger, en un seul déplacement. Un 6 reste un 6 et un 1 reste un 1 pour les pouvoirs qui réagissent au dé.</p>"
+  +"<p><b>Dépasser :</b> commencer un déplacement derrière un athlète et le finir devant lui (aussi en reculant). Partir de sa case ne compte pas.</p>"
+  +"<p><b>Trébucher 💫 :</b> tu finis ton déplacement, puis tu tombes : au prochain tour, pas de déplacement principal, tu te relèves. Ton pouvoir reste actif.</p>"
+  +"<p><b>Téléportation ✨ :</b> tu apparais sur la nouvelle case, sans traverser la piste : aucun dépassement, mais tu t'arrêtes bien à destination.</p>"
+  +"<p><b>Piste Casse-cou 🌵 :</b> ⭐ Étoile = +1 pt Bronze · 🪨 OUPS ! = tu trébuches · 🧭 Flèche = déplacement bonus séparé.</p>"
+  +"<p><b>Ordre de résolution :</b> cases de piste, puis joueur actif, puis les autres dans le sens horaire. Boucle infinie : on la joue une fois, puis on s'arrête.</p></div>"
+  +"<h2 style='margin-top:16px'>Les 36 athlètes</h2><div class='cardGrid'>"
+  +ATHLETES.map(a=>cardHTML(a.id)).join("")+"</div>"
+  +'<div class="btnRow"><button class="primary" onclick="$(\'rulesOverlay\').classList.remove(\'show\')">Fermer</button></div>');
+}
+$("rulesBtn").addEventListener("click",showRules);
+$("setupRulesBtn").addEventListener("click",showRules);
+
+/* ================= Tests unitaires des familles de pouvoirs ================= */
+async function runTests(){
+  const results=[];
+  function check(name,cond){results.push((cond?"✅ ":"❌ ")+name);}
+  async function scenario(athIds,positions,track){
+    G=newGame(athIds.map((_,i)=>({name:"T"+i,human:false})),"random");
+    G.fast=true;G.sound=false;G.track=track||"pepere";G.raceOver=false;G.finishers=[];G.chain=0;
+    G.racers=athIds.map((id,i)=>({uid:i,athId:id,powerId:id,player:i,pos:positions[i],tripped:false,finished:false,eliminated:false,place:0,predictedUid:null,copyTargetUid:null,fetardBonus:0}));
+    renderAll();return G.racers;
+  }
+  // Dépassement : Banane + Centaure
+  let r=await scenario(["guybolles","banane"],[3,6]);await moveRacer(r[0],5,{});
+  check("Banane fait trébucher qui la dépasse",r[0].tripped&&r[0].pos===8);
+  r=await scenario(["centaure","coach"],[3,6]);await moveRacer(r[0],5,{});
+  check("Centaure repousse de 2 l'athlète dépassé",r[1].pos===4&&r[0].pos===8);
+  r=await scenario(["centaure","coach"],[6,6]);await moveRacer(r[0],3,{});
+  check("Partir de la même case n'est pas un dépassement",r[1].pos===6);
+  // Case partagée : Baba Yaga, Grande Gueule, Romantique
+  r=await scenario(["coach","babayaga"],[3,6]);await moveRacer(r[0],3,{});
+  check("Baba Yaga fait trébucher qui s'arrête sur sa case",r[0].tripped);
+  r=await scenario(["bouche","coach"],[3,6]);await moveRacer(r[0],3,{});
+  check("Grande Gueule élimine l'athlète seul sur sa case",r[1].eliminated);
+  r=await scenario(["coach","guybolles","romantique"],[3,6,10]);await moveRacer(r[0],3,{});
+  check("Romantique avance de 2 sur un arrêt à deux",r[2].pos===12);
+  // Bébé Boudeur
+  r=await scenario(["coach","grosbebe"],[3,6]);await moveRacer(r[0],3,{});
+  check("Bébé Boudeur repousse derrière lui",r[0].pos===5);
+  // Géomètre
+  r=await scenario(["coach","tatillon"],[27,10]);await moveRacer(r[0],5,{});
+  check("Géomètre bloque une arrivée non exacte",r[0].pos===27&&!r[0].finished);
+  r=await scenario(["coach","tatillon"],[27,10]);await moveRacer(r[0],3,{});
+  check("Géomètre laisse passer l'arrivée exacte",r[0].finished&&r[0].place===1);
+  // Téléportation sans dépassement
+  r=await scenario(["tong","banane"],[3,6]);await teleport(r[0],9,"test");
+  check("Téléportation ne dépasse pas Banane",!r[0].tripped&&r[0].pos===9);
+  // Casse-cou : étoile / oups / flèche
+  r=await scenario(["coach","guybolles"],[6,20],"galere");const sc0=P(0).score;await moveRacer(r[0],3,{});
+  check("Casse-cou Étoile +1 pt",P(0).score===sc0+1&&r[0].pos===9);
+  r=await scenario(["coach","guybolles"],[2,20],"galere");await moveRacer(r[0],3,{});
+  check("Casse-cou OUPS fait trébucher",r[0].tripped&&r[0].pos===5);
+  r=await scenario(["coach","guybolles"],[4,20],"galere");await moveRacer(r[0],3,{});
+  check("Casse-cou Flèche +3 en déplacement séparé",r[0].pos===10);
+  // Grenouille saute les cases occupées
+  r=await scenario(["grenouille","coach","guybolles"],[3,4,5]);await moveRacer(r[0],2,{});
+  check("Rainette Ressort saute les cases occupées",r[0].pos===7);
+  // Moustique Agité réagit à un pouvoir
+  r=await scenario(["centaure","coach","sacpuces"],[3,6,10]);await moveRacer(r[0],5,{});
+  check("Moustique Agité avance quand un pouvoir se déclenche",r[2].pos>10);
+  // Chat Copieur copie le leader
+  r=await scenario(["imichateur","slime","coach"],[5,12,8]);
+  check("Chat Copieur copie le pouvoir du leader (Slime)",effPower(r[0])==="slime");
+  // Modificateurs Coach + Slime
+  r=await scenario(["guybolles","coach","slime"],[6,6,10]);
+  check("Modificateurs Coach +1 et Slime −1 s'annulent",modifiersFor(r[0]).mod===0);
+  // Dirigeable selon position
+  r=await scenario(["dirigeable","coach"],[10,20]);
+  check("Dirigeable +3 avant la case 15",modifiersFor(r[0]).mod===3);
+  r=await scenario(["dirigeable","coach"],[16,20]);
+  check("Dirigeable −1 à partir de la case 15",modifiersFor(r[0]).mod===-1);
+  // Arrivée : Or puis Argent, fin immédiate
+  r=await scenario(["coach","guybolles","banane"],[28,27,10]);
+  await moveRacer(r[0],3,{});check("1er arrivé prend la 1re place",r[0].place===1&&!G.raceOver);
+  await moveRacer(r[1],4,{});check("2e arrivé termine la course immédiatement",r[1].place===2&&G.raceOver);
+  // Voyant Extra
+  r=await scenario(["tremplin","coach","guybolles"],[10,28,12]);r[0].predictedUid=1;
+  await moveRacer(r[1],3,{});
+  check("Voyant Extra prédit juste et termine 2e",r[0].place===2&&G.raceOver);
+  // Poisson Pot-de-Colle suit
+  r=await scenario(["coach","poisson"],[6,6]);await moveRacer(r[0],4,{});
+  check("Poisson Pot-de-Colle suit l'athlète de sa case",r[1].pos===10);
+  console.log(results.join("\n"));
+  return results;
+}
+window.ADC={runTests,ATHLETES,get G(){return G;}};
+
+/* ============================ CHACUN SON TÉLÉPHONE ============================
+   Que l'on soit autour de la même table (on scanne le QR code) ou loin les uns
+   des autres (on ouvre le lien), le principe est le même :
+   - tous les téléphones font tourner la même partie, avec le même paquet mélangé,
+     grâce à un hasard « à graine » identique partout ;
+   - seules les décisions des joueurs circulent (« encore une carte », « je
+     m'arrête », « je vise Marie », « Continuer »…) ;
+   - le créateur de la partie (l'« hôte ») les numérote et en garde la liste.
+   Un joueur qui revient reçoit cette liste : son téléphone rejoue tout en
+   accéléré et se retrouve exactement au même point que les autres.
+   ============================================================================ */
+
+const CF=window.CONFIG||{};
+const MODE_TEST=!CF.SUPABASE_URL||!CF.SUPABASE_KEY; // sans serveur : seulement entre onglets du même navigateur
+const MAX_JOUEURS=6;
+const NET={actif:false,hote:false,code:"",moi:"",nom:"",salon:[],enJeu:false,canal:null,
+  partie:0,        // numéro de la partie en cours (c'est aussi la graine du hasard)
+  joueurs:[],      // les joueurs au début de cette partie
+  liste:[],        // hôte : toutes les décisions de la partie, dans l'ordre
+  file:[],seq:0};  // décisions reçues et pas encore jouées ; numéro de la prochaine à jouer
+let vueSetup="ici"; // onglet affiché au départ : "ici" (un seul téléphone) ou "net" (chacun le sien)
+
+/* Petite mémoire du navigateur, pour retrouver son prénom et sa partie après un rechargement */
+function lireMemoire(boite,cle){try{return window[boite].getItem(cle)||"";}catch(e){return "";}}
+function ecrireMemoire(boite,cle,v){try{if(v)window[boite].setItem(cle,v);else window[boite].removeItem(cle);}catch(e){}}
+NET.moi=lireMemoire("sessionStorage","champions_id")||Math.random().toString(36).slice(2,10);
+ecrireMemoire("sessionStorage","champions_id",NET.moi);
+NET.nom=lireMemoire("localStorage","champions_nom");
+
+/* ----- La connexion entre les téléphones ----- */
+let clientSB=null;
+function ouvrirCanal(code){
+  fermerCanal();
+  const nom="champions-"+code,recu=m=>{if(m&&m.de!==NET.moi)recevoir(m);};
+  if(MODE_TEST){
+    const bc=new BroadcastChannel(nom);bc.onmessage=e=>recu(e.data);
+    NET.canal={envoyer:m=>bc.postMessage(m),fermer:()=>bc.close()};
+    setTimeout(connecte,50);return;
+  }
+  clientSB=clientSB||window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_KEY);
+  const ch=clientSB.channel(nom,{config:{broadcast:{self:false}}});
+  ch.on("broadcast",{event:"m"},r=>recu(r.payload));
+  ch.subscribe(statut=>{
+    if(statut==="SUBSCRIBED"){netInfo("");connecte();}
+    else if(statut==="CHANNEL_ERROR"||statut==="TIMED_OUT")netInfo("⚠️ Connexion perdue… on réessaie");
+  });
+  NET.canal={envoyer:m=>{ch.send({type:"broadcast",event:"m",payload:m}).catch(()=>{});},fermer:()=>clientSB.removeChannel(ch)};
+}
+function fermerCanal(){if(NET.canal){try{NET.canal.fermer();}catch(e){}NET.canal=null;}}
+function envoyer(m){m.de=NET.moi;if(NET.canal)NET.canal.envoyer(m);}
+function connecte(){if(!NET.actif)return;if(NET.hote)envoyerSalon();else envoyer({t:"salut",nom:NET.nom});}
+
+/* ============ ATTENDRE LA DÉCISION D'UN JOUEUR ============
+   Le jeu s'arrête à chaque « point d'attente » jusqu'à ce qu'une décision arrive :
+   { k:"de" }             lancer le dé
+   { k:"opt", i }         la réponse n° i à une question (pouvoir d'un athlète…)
+   { k:"cartes", ids }    le ou les athlètes choisis
+   { k:"secret", ids }    le choix secret avant une course (tous les joueurs en même temps)
+   { k:"suite" }          « Continuer » (n'importe quel joueur)
+   { k:"hote" }           passer à la suite après une annonce (hôte seulement à distance)
+   L'hôte a deux décisions en plus : { k:"ia", p } (un robot remplace le joueur p)
+   et { k:"retour", p } (le joueur p reprend sa place).                       */
+let attente=null;  // le point d'attente en cours
+let etape=0;       // numéro du point d'attente : une demande arrivée trop tard est ainsi reconnue et ignorée
+function idHote(){return NET.salon[0]?NET.salon[0].id:"";}
+function nomHote(){return NET.salon[0]?propre(NET.salon[0].nom):"l'hôte";}
+function estLocal(i){return P(i).human&&(!NET.actif||P(i).id===NET.moi);}
+function aLeDroit(qui,w){
+  if(!NET.actif)return true;
+  if(w.k==="hote")return qui===idHote();
+  if(w.k==="suite")return G.players.some(p=>p.id===qui);
+  if(w.k==="secret")return w.restants.some(i=>P(i).id===qui);
+  return w.joueur!==null&&P(w.joueur).id===qui;
+}
+/* k : décision attendue ; joueur : numéro de celui qui doit la prendre (ou null) ;
+   valide : contrôle du choix ; afficher : montre les boutons, seulement si on doit vraiment attendre */
+function attendre(k,joueur,valide,afficher,plus){
+  return new Promise(res=>{
+    etape++;attente=Object.assign({k,joueur,valide,res,afficher},plus);
+    traiterFile();
+    if(attente&&attente.res===res){rapide=false;afficher();}
+  });
+}
+function decision(a){
+  const w=attente;
+  if(!w||a.k!==w.k||!aLeDroit(NET.moi,w))return;
+  if(!NET.actif){attente=null;w.res(a);return;}  // un seul téléphone : on joue tout de suite
+  if(NET.hote){diffuser(a,NET.moi,etape);return;}
+  /* invité : on demande à l'hôte, et on redemande si rien ne bouge (message perdu) */
+  const e=etape,partie=NET.partie;
+  const demander=()=>{
+    if(!NET.actif||NET.partie!==partie||etape!==e||attente!==w||!aLeDroit(NET.moi,w))return;
+    envoyer({t:"demande",g:partie,a,e});setTimeout(demander,2500);
+  };
+  demander();
+}
+/* L'hôte numérote la décision, la garde dans la liste et l'envoie à tout le monde */
+function diffuser(a,qui,e){
+  const m={n:NET.liste.length,a,qui,e};
+  NET.liste.push(m);envoyer({t:"act",g:NET.partie,m});sauverHote();
+  NET.file.push(m);traiterFile();
+}
+/* Joue les décisions reçues, dans l'ordre, tant que le jeu en attend une */
+function traiterFile(){
+  NET.file.sort((x,y)=>x.n-y.n);
+  while(attente&&NET.file.length){
+    const m=NET.file[0];
+    if(m.n<NET.seq){NET.file.shift();continue;}                      // déjà jouée
+    if(m.n>NET.seq){envoyer({t:"salut",nom:NET.nom});return;}        // il en manque une : on redemande la liste
+    NET.file.shift();NET.seq++;
+    const w=attente,a=m.a;
+    if(a.k==="ia"||a.k==="retour"){
+      const p=G.players[a.p];
+      if(m.qui!==idHote()||!p||p.robot)continue;
+      p.human=a.k==="retour";
+      log(a.k==="ia"?"🤖 Un robot joue désormais pour <b>"+p.name+"</b>.":"🙂 <b>"+p.name+"</b> reprend sa place.");
+      renderScores();dessinerNet();
+      if(a.k==="ia"&&w.k==="secret"&&w.restants.includes(a.p)){if(noterSecret(w,a.p,w.auHasard(a.p)))return;}
+      else if(a.k==="ia"&&w.joueur===a.p){attente=null;w.res({ia:true});return;}
+      continue;
+    }
+    if(m.e!==etape||a.k!==w.k||!aLeDroit(m.qui,w))continue;          // arrivée trop tard ou non permise
+    if(w.k==="secret"){
+      const i=w.restants.find(x=>P(x).id===m.qui);
+      if(w.valide(a,i)&&noterSecret(w,i,a.ids))return;
+      continue;
+    }
+    if(w.valide&&!w.valide(a))continue;
+    attente=null;w.res(a);return;
+  }
+}
+/* Range le choix secret d'un joueur ; renvoie vrai quand tout le monde a choisi */
+function noterSecret(w,i,ids){
+  w.choix[i]=ids;w.restants=w.restants.filter(x=>x!==i);
+  log("🤫 "+P(i).name+" a choisi en secret…");
+  if(!w.restants.length){attente=null;w.res(w.choix);return true;}
+  if(!rapide)w.afficher();
+  return false;
+}
+
+/* ============ CRÉER, REJOINDRE, QUITTER ============ */
+function lirePrenom(){
+  const nom=($("netNom").value||"").trim();
+  if(!nom){netInfo("✍️ Écris d'abord ton prénom");$("netNom").focus();return "";}
+  NET.nom=nom;ecrireMemoire("localStorage","champions_nom",nom);return nom;
+}
+/* Le code est mis dans l'adresse de la page : si on la recharge, on revient dans la partie */
+function noterCode(code){
+  try{history.replaceState(null,"",location.pathname+(code?"?partie="+code:""));}catch(e){}
+  ecrireMemoire("sessionStorage","champions_partie",code);
+}
+function creerPartie(){
+  if(!lirePrenom())return;
+  const a="ABCDEFGHJKLMNPQRSTUVWXYZ";let code="";for(let i=0;i<4;i++)code+=a[Math.floor(Math.random()*a.length)];
+  Object.assign(NET,{code,actif:true,hote:true,enJeu:false,salon:[{id:NET.moi,nom:NET.nom,ia:false}],liste:[],file:[]});
+  noterCode(code);ouvrirCanal(code);sauverHote();dessinerNet();sfx.point();
+}
+function rejoindrePartie(){
+  if(!lirePrenom())return;
+  const code=($("netCode").value||"").trim().toUpperCase();
+  if(code.length!==4){netInfo("🔑 Le code fait 4 lettres");$("netCode").focus();return;}
+  Object.assign(NET,{code,actif:true,hote:false,enJeu:false,salon:[],file:[]});
+  noterCode(code);ouvrirCanal(code);dessinerNet();netInfo("⏳ Connexion à la partie "+code+"…");sfx.step();
+}
+function quitterPartie(raison){
+  if(NET.actif)envoyer({t:"quitte"});
+  fermerCanal();Object.assign(NET,{actif:false,hote:false,enJeu:false,salon:[],liste:[],file:[],partie:0});
+  noterCode("");ecrireMemoire("sessionStorage","champions_hote","");
+  montrerAccueil();if(raison)netInfo(raison);
+}
+/* L'hôte garde toute la partie en mémoire : s'il recharge sa page, rien n'est perdu */
+function sauverHote(){
+  if(!NET.hote)return;
+  ecrireMemoire("sessionStorage","champions_hote",JSON.stringify({code:NET.code,salon:NET.salon,enJeu:NET.enJeu,partie:NET.partie,joueurs:NET.joueurs,liste:NET.liste,mode:setup.mode}));
+}
+function envoyerSalon(){
+  envoyer({t:"salon",joueurs:NET.salon,mode:setup.mode,enJeu:NET.enJeu});
+  sauverHote();dessinerNet();
+}
+function nomLibre(nom){ // deux « Marie » dans la salle : la deuxième devient « Marie 2 »
+  const pris=NET.salon.map(j=>j.nom.toLowerCase());let n=nom,k=2;
+  while(pris.includes(n.toLowerCase()))n=nom.slice(0,12)+" "+(k++);
+  return n;
+}
+function ajouterRobot(){
+  if(NET.salon.length>=MAX_JOUEURS)return;
+  const nom=["Mia","Leo","Zoe","Nina","Hugo"].find(x=>!NET.salon.some(j=>j.nom===x))||"Robot";
+  NET.salon.push({id:"ia"+Math.random().toString(36).slice(2,7),nom,ia:true});sfx.step();envoyerSalon();
+}
+function retirerDuSalon(id){NET.salon=NET.salon.filter(j=>j.id!==id);envoyerSalon();}
+/* ceux qui sont partis pendant la partie précédente ne sont pas repris dans la suivante */
+function oublierPartis(){NET.salon=NET.salon.filter(j=>!j.parti);}
+function lancerPartie(){
+  oublierPartis();
+  if(NET.salon.length<2){netInfo("👥 Il faut au moins 2 joueurs : fais scanner le QR code ou ajoute un robot");return;}
+  Object.assign(NET,{enJeu:true,partie:(Math.random()*4294967296)>>>0,joueurs:NET.salon.slice(),liste:[]});
+  envoyer({t:"photo",...photo()});sauverHote();demarrerAvec(photo());sfx.point();
+}
+/* Tout ce qu'il faut pour rejouer la partie depuis le début */
+function photo(){return {partie:NET.partie,joueurs:NET.joueurs,mode:setup.mode,liste:NET.liste};}
+function demarrerAvec(f){
+  NET.enJeu=true;NET.partie=f.partie;NET.joueurs=f.joueurs;setup.mode=f.mode;
+  lancerCourses({graine:f.partie,joueurs:f.joueurs,liste:f.liste});
+  dessinerNet();
+}
+/* Retour dans la salle d'attente (l'hôte y ramène tout le monde) */
+function revenirEnSalle(){NET.enJeu=false;NET.file=[];montrerAccueil();}
+
+/* Toutes les 4 secondes, l'hôte dit où il en est : un téléphone qui a raté un message s'en aperçoit */
+setInterval(()=>{if(NET.actif&&NET.hote&&NET.enJeu)envoyer({t:"pouls",g:NET.partie,n:NET.liste.length});},4000);
+/* Quand on revient sur la page (après un appel, un message…), on vérifie qu'on est à jour */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NET.actif)connecte();});
+
+/* ============ RÉCEPTION DES MESSAGES ============ */
+function recevoir(m){
+  if(!NET.actif)return;
+  if(NET.hote){
+    if(m.t==="salut"){
+      let j=NET.salon.find(x=>x.id===m.de);
+      const nom=String(m.nom||"Joueur").trim().slice(0,14)||"Joueur";
+      if(!j&&NET.enJeu){
+        /* il a fermé sa page puis rescanné le QR code : on le reconnaît à son prénom */
+        j=NET.salon.find(x=>!x.ia&&x.id!==NET.moi&&x.nom.toLowerCase()===nom.toLowerCase());
+        if(j)envoyer({t:"identite",pour:m.de,id:j.id});
+        else envoyer({t:"plein",pour:m.de,raison:"La partie a déjà commencé"});
+        return;
+      }
+      if(!j){
+        if(NET.salon.length>=MAX_JOUEURS){envoyer({t:"plein",pour:m.de,raison:"La partie est complète ("+MAX_JOUEURS+" joueurs)"});return;}
+        NET.salon.push({id:m.de,nom:nomLibre(nom),ia:false});sfx.point();
+      }
+      if(j)j.parti=false;
+      envoyerSalon();
+      if(NET.enJeu){
+        /* s'il avait été remplacé par un robot, il reprend sa place */
+        const i=G.players.findIndex(p=>p.id===m.de);
+        if(i>=0&&!G.fini&&estRemplace(i))diffuser({k:"retour",p:i},NET.moi);
+        envoyer({t:"photo",...photo()});
+      }
+    }
+    else if(m.t==="demande"&&NET.enJeu&&m.g===NET.partie){if(m.a&&!["ia","retour"].includes(m.a.k))diffuser(m.a,m.de,m.e);}
+    else if(m.t==="quitte"){
+      if(!NET.enJeu)retirerDuSalon(m.de);
+      else{const j=NET.salon.find(x=>x.id===m.de);if(j)j.parti=true;const i=G.players.findIndex(p=>p.id===m.de);if(i>=0&&!estRemplace(i))diffuser({k:"ia",p:i},NET.moi);}
+    }
+    return;
+  }
+  if(m.t==="plein"&&m.pour===NET.moi)quitterPartie("🚫 "+m.raison);
+  else if(m.t==="identite"&&m.pour===NET.moi){NET.moi=m.id;ecrireMemoire("sessionStorage","champions_id",m.id);connecte();}
+  else if(m.t==="salon"){
+    NET.salon=m.joueurs;setup.mode=m.mode;
+    if(!m.enJeu&&!NET.salon.some(j=>j.id===NET.moi)){quitterPartie("🚪 L'hôte t'a retiré de la partie");return;}
+    if(NET.enJeu&&!m.enJeu)revenirEnSalle();else dessinerNet();
+  }
+  else if(m.t==="photo"){
+    if(!m.joueurs.some(j=>j.id===NET.moi))return;
+    if(NET.enJeu&&m.partie===NET.partie){ // même partie : on complète seulement ce qui manque
+      m.liste.forEach(x=>{if(x.n>=NET.seq&&!NET.file.some(y=>y.n===x.n))NET.file.push(x);});traiterFile();
+    }else demarrerAvec(m);
+  }
+  else if(m.t==="act"&&NET.enJeu&&m.g===NET.partie){NET.file.push(m.m);traiterFile();}
+  else if(m.t==="pouls"&&(!NET.enJeu||m.g!==NET.partie||m.n>NET.seq+NET.file.length))envoyer({t:"salut",nom:NET.nom});
+  else if(m.t==="quitte"&&m.de===idHote())quitterPartie("🚪 L'hôte a fermé la partie");
+}
+/* D'après la liste des décisions, ce joueur est-il actuellement remplacé par un robot ? */
+function estRemplace(i){let r=false;NET.liste.forEach(m=>{if(m.a.p===i){if(m.a.k==="ia")r=true;if(m.a.k==="retour")r=false;}});return r;}
+
+/* ============ L'AFFICHAGE ============ */
+function lienPartie(){return location.origin+location.pathname+"?partie="+NET.code;}
+/* Dessine le QR code du lien : on le vise avec l'appareil photo et la partie s'ouvre */
+function qrSVG(){
+  try{const q=qrcode(0,"M");q.addData(lienPartie());q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true});}
+  catch(e){return "";}
+}
+function netInfo(t){document.querySelectorAll(".netinfo").forEach(e=>e.textContent=t||"");}
+function pastille(c){return '<span class="dot" style="background:'+c+'"></span>';}
+function dessinerNet(){
+  const salle=NET.actif&&!NET.enJeu,net=vueSetup==="net"||NET.actif;
+  $("vueSeg").style.display=NET.actif?"none":"";
+  document.querySelectorAll("[data-vue]").forEach(b=>b.classList.toggle("sel",(b.dataset.vue==="net")===net));
+  $("locJoueurs").hidden=net;
+  /* le recrutement : pour le jeu sur un seul téléphone, et pour l'hôte dans la salle */
+  $("locReglages").hidden=net&&!(salle&&NET.hote);
+  $("startBtn").hidden=net&&!(salle&&NET.hote);
+  $("modeSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("sel",b.dataset.mode===setup.mode));
+  const z=$("netSetup");z.hidden=!net;
+  if(net&&!NET.actif){
+    const q=propre((new URLSearchParams(location.search).get("partie")||"").toUpperCase().slice(0,4));
+    const champNom='<h3>Ton prénom</h3><input id="netNom" class="net-in" maxlength="14" autocomplete="off" aria-label="Ton prénom" placeholder="Ton prénom" value="'+propre(NET.nom)+'">';
+    z.innerHTML=q
+      ?'<div class="net-invite">Invitation à la partie <b>'+q+'</b></div>'+champNom+'<input id="netCode" type="hidden" value="'+q+'"><button class="primary net-large" id="netRejoindre">🏃 Rejoindre la partie</button><button class="net-lien" id="netAutre">Créer ma propre partie</button><div class="netinfo"></div>'
+      :champNom+'<button class="primary net-large" id="netCreer">✨ Créer une partie</button><p class="net-p">Un QR code et un lien s\'afficheront pour tes amis.</p>'
+       +'<h3>Ou rejoindre avec un code</h3><div class="net-row"><input id="netCode" class="net-in net-codein" maxlength="4" autocomplete="off" aria-label="Code de la partie" placeholder="CODE"><button class="choiceBtn" id="netRejoindre">Rejoindre</button></div><div class="netinfo"></div>';
+    $("netRejoindre").onclick=rejoindrePartie;
+    if($("netCreer"))$("netCreer").onclick=creerPartie;
+    if($("netAutre"))$("netAutre").onclick=()=>{noterCode("");dessinerNet();};
+  }else if(salle){
+    z.innerHTML='<div class="net-qr">'+qrSVG()+'</div><div class="net-code">'+NET.code+(MODE_TEST?' <small>(test)</small>':'')+'</div>'
+      +'<p class="net-p">Autour de la table : vise ce QR code avec l\'appareil photo.<br>À distance : envoie le lien.</p>'
+      +'<button class="secondary net-large" id="netPartager">📤 Envoyer le lien</button>'
+      +'<h3>Joueurs ('+NET.salon.length+'/'+MAX_JOUEURS+')</h3>'
+      +(NET.salon.map((j,k)=>'<div class="net-j">'+pastille(PCOLORS[k])+'<b>'+propre(j.nom)+'</b>'
+        +(j.id===NET.moi?'<small>toi</small>':'')+(k===0?'<small>👑 hôte</small>':'')+(j.ia?'<small>🤖</small>':'')
+        +(NET.hote&&k>0?'<button class="net-x" data-retirer="'+propre(j.id)+'" aria-label="Retirer '+propre(j.nom)+'">✕</button>':'')+'</div>').join("")||'<p class="net-p">⏳ Connexion…</p>')
+      +(NET.hote?(NET.salon.length<MAX_JOUEURS?'<button class="secondary net-large" id="netRobot">🤖 Ajouter un robot</button>':'')
+        :'<p class="net-p">Recrutement : '+(setup.mode==="draft"?"🐍 draft en serpent":"🎲 pioche au hasard")+'<br>⏳ '+nomHote()+' va lancer la partie…</p>')
+      +(NET.salon.length<4?'<p class="net-p">À 2 ou 3 joueurs : équipes de 8 et 2 athlètes par course.</p>':'')
+      +'<button class="net-lien" id="netQuitter">Quitter la partie</button><div class="netinfo"></div>';
+    $("netPartager").onclick=partager;$("netQuitter").onclick=()=>quitterPartie();
+    if($("netRobot"))$("netRobot").onclick=ajouterRobot;
+    z.querySelectorAll("[data-retirer]").forEach(b=>b.onclick=()=>retirerDuSalon(b.dataset.retirer));
+  }
+  /* pendant la partie : la fenêtre 👥 avec les joueurs, le bouton « robot » de l'hôte et le QR code pour revenir */
+  const enCourse=NET.actif&&NET.enJeu;
+  $("netBtn").hidden=!enCourse;
+  if(!enCourse){$("netOverlay").classList.remove("show");return;}
+  const box=$("netBox");
+  box.innerHTML='<h2>👥 Partie '+NET.code+'</h2>'+G.players.map((p,i)=>'<div class="net-j">'+pastille(p.color)+'<b>'+p.name+'</b>'
+      +(p.id===NET.moi?'<small>toi</small>':'')+(p.human?'':'<small>🤖</small>')
+      +(NET.hote&&p.human&&p.id!==NET.moi?'<button class="net-x" data-robot="'+i+'" aria-label="Un robot joue pour '+p.name+'">🤖</button>':'')+'</div>').join("")
+    +(NET.hote?'<p class="net-p">Si un ami ne répond plus, touche 🤖 : un robot joue pour lui jusqu\'à son retour.</p>':'')
+    +'<div class="net-qr">'+qrSVG()+'</div><p class="net-p">Un joueur qui a fermé sa page scanne ce QR code, remet le même prénom et reprend sa place.</p>'
+    +'<div class="netinfo"></div><div class="btnRow"><button class="primary" id="netFermer">Fermer</button></div>';
+  $("netFermer").onclick=()=>$("netOverlay").classList.remove("show");
+  box.querySelectorAll("[data-robot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.robot;if(!estRemplace(i))diffuser({k:"ia",p:i},NET.moi);});
+}
+function partager(){
+  const lien=lienPartie();
+  if(navigator.share)navigator.share({title:"Les Champions Barrés",text:"🏁 Viens courir avec moi aux Champions Barrés ! Code : "+NET.code,url:lien}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(lien).then(()=>netInfo("📋 Lien copié !"),()=>netInfo(lien));
+  else netInfo(lien);
+}
+document.querySelectorAll("[data-vue]").forEach(b=>b.onclick=()=>{vueSetup=b.dataset.vue;sfx.step();dessinerNet();});
+
+/* ================= Init ================= */
+G=newGame([{name:"Slider",human:true},{name:"Mia",human:false},{name:"Leo",human:false},{name:"Zoe",human:false}],"draft");
+renderSetup();renderAll();setCamera(null,1);
+log("🏁 Bienvenue ! Configure ta partie puis lance le draft.");
+
+/* ----- À l'ouverture de la page ----- */
+(function(){
+  const q=(new URLSearchParams(location.search).get("partie")||"").toUpperCase().slice(0,4);
+  if(q)vueSetup="net";       // arrivé par le QR code ou le lien : on montre directement « Rejoindre »
+  dessinerNet();
+  if(!q||lireMemoire("sessionStorage","champions_partie")!==q||!NET.nom)return;
+  /* page rechargée pendant une partie : on y retourne tout seul */
+  let h=null;try{h=JSON.parse(lireMemoire("sessionStorage","champions_hote"));}catch(e){}
+  if(h&&h.code===q){
+    Object.assign(NET,{code:q,actif:true,hote:true,salon:h.salon,enJeu:h.enJeu,partie:h.partie,joueurs:h.joueurs,liste:h.liste});
+    setup.mode=h.mode;ouvrirCanal(q);
+    if(h.enJeu)demarrerAvec(photo());else dessinerNet();
+  }else rejoindrePartie();
+})();
+</script>
+</body>
+</html>

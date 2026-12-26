@@ -122,7 +122,9 @@ Jeu coopératif original inspiré des jeux d'indices : 13 cartes de 5 mots (mots
 
 ## La Sixième Carte (`sixieme-carte/`)
 
-Jeu de cartes original inspiré des jeux de rangées : 104 cartes à têtes de taureau, choix simultané, cartes posées une par une (1 par seconde, l'hôte s'en charge), ramassage à la 6ᵉ carte ou choix de rangée ; fin à 33, 66 ou 100 têtes ; variante tactique ; robots.
+La version de Yonel : 104 cartes à têtes de bœuf, 4 rangées, choix secret simultané ; celui qui pose la 6ᵉ carte ramasse. 5 décors photo (images d'origine non retouchées), 3 niveaux d'ordinateur, fin à 66 ou 30 têtes ou en manches fixes, variante pro.
+- Sur un seul téléphone (humains ou ordinateur), ou chacun le sien (jusqu'à 10) : QR code, lien ou code, avec la même méthode que Défi 7.
+- L'ancienne version reste disponible dans `sixieme-carte-classique/` (hors page d'accueil).
 
 ## Tarot (`tarot/`)
 

@@ -3,6 +3,12 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Défi 7 (`defi-7/`)
+
+Le jeu de cartes de Yonel : on retourne des cartes, un doublon fait tout perdre, 7 nombres différents rapportent 15 points de bonus. 5 décors, images d'origine non retouchées.
+- Sur un seul téléphone (humains ou ordinateur), ou chacun le sien (jusqu'à 6) : QR code à scanner autour de la table, lien ou code à distance.
+- Tous les téléphones rejouent la même partie (hasard « à graine » + liste des décisions tenue par l'hôte). Un joueur, ou l'hôte, qui recharge sa page reprend la partie où elle en était.
+
 ## Le Grand Camembert (`grand-camembert/`)
 
 Le quiz de Yonel : un dé lance le gros camembert, la part désignée se soulève, et une bonne réponse gagne la part. 360 questions adultes et 180 questions enfants, 6 décors, images d'origine non retouchées.

@@ -110,6 +110,11 @@
   .overlayitem.finish .lab{bottom:-4%;font-size:clamp(6px,.8vw,10px)}
   @media (max-width:700px){.overlayitem.finish .lab{display:block}}
   .tile.lit{z-index:6}
+  /* cases « fondues » dans le décor : la dalle est cachée, il ne reste qu'un voile sombre très léger, sans bord */
+  .rockwrap{display:none}
+  .tile::before{content:"";position:absolute;inset:6% 12%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.32),rgba(0,0,0,.12) 55%,transparent 100%);pointer-events:none}
+  .tile.special::before,.tile.start::before,.tile.finish::before{background:radial-gradient(closest-side,var(--glow),transparent 100%);opacity:.75}
+  .tile.fx-trap::before,.tile.fx-bonus::before,.tile.fx-teleport::before{opacity:1}
   /* effets sur cases spéciales : le rocher tremble / rebondit / tourbillonne
      et son halo s'embrase en suivant son contour détouré */
   .tile.fx-trap{animation:shake .55s ease-in-out 3;--glow:rgba(239,68,68,.95)}

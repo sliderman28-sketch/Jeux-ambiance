@@ -10,8 +10,8 @@
    Une fois donné, il reste valable 30 minutes sans activité, dans cet onglet du navigateur.
    ===================================================================== */
 window.ADULTE = (function () {
-  const SEL = '5a371268d8a67a86659ff52007da35de';
-  const EMPREINTE = 'd5f9edc53b6501732dd5e060dfa11ac054b9cfd3a61c5f541971b52a7ba9f56a';
+  const SEL = '359fef6b449d096a8894e58dce383327';
+  const EMPREINTE = '54ec4010d79e593a3b16ae63097800e09f001f629cac021f466d08f60f85d05d';
   const DUREE = 30 * 60 * 1000, CLE = 'espace_adulte';
 
   /* ----- l'accès est-il ouvert ? On retient seulement l'heure de la dernière activité ----- */

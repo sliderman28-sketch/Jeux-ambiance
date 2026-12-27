@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- jeu réservé aux adultes : la page reste cachée tant que le mot de passe n’est pas donné -->
+<script src="../commun/adulte.js?v=2"></script><script>ADULTE.proteger();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0d0407"><meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="icon" href="data:,">
+<title>52 nuits &amp; Kamasutra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0407;--panel:#1c0a10;--panel2:#2a0f16;--cream:#fff6ec;--muted:#e8cdbd;--gold:#d9a45b;--gold2:#f0c98a;--red:#c8102e;--red2:#8f0a20;--line:rgba(217,164,91,.45)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--cream);font-size:18px;line-height:1.5}
+button{font:inherit;cursor:pointer;color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.kick{letter-spacing:.28em;font-size:.8rem;font-weight:900;text-transform:uppercase;color:var(--gold2)}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(3.4rem,15vw,6rem);line-height:.95;margin:.1em 0}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(2.4rem,10vw,3.6rem);line-height:1.02;margin:.15em 0 .3em;color:#fff}
+h2 em{font-style:italic;color:#ff8b96}
+.sub{color:var(--muted);font-size:1.12rem;line-height:1.6;margin:.4em 0 1em}
+/* Gros boutons */
+.bigbtn{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:72px;padding:16px 22px;border-radius:18px;border:1.5px solid var(--line);background:rgba(20,6,10,.85);color:#fff;font-size:1.35rem;font-weight:800;text-align:left;margin-top:14px}
+.bigbtn .arr{font-size:1.6rem;color:var(--gold2);flex:none}
+.bigbtn.red{background:linear-gradient(180deg,#e01434,var(--red2));border-color:#ff5c72;box-shadow:0 12px 30px rgba(200,16,46,.35)}
+.bigbtn:active{transform:scale(.985)}
+.bigbtn small{display:block;font-size:1rem;font-weight:600;color:var(--muted)}
+.bigbtn.red small{color:#ffd9de}
+/* Porte 18+ */
+.gate{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;color:#fff}
+.gate>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,2,5,.25),rgba(10,2,5,.93) 72%)}
+.gate-in{position:relative;z-index:1;padding:26px 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:640px;margin:0 auto;width:100%}
+.gate p{font-size:1.15rem;line-height:1.6}
+body.locked header,body.locked main,body.locked nav.bottom{display:none}
+.hidden{display:none!important}
+/* Accueil */
+.hero{position:relative;min-height:58svh;display:flex;align-items:flex-end;color:#fff;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,2,5,.18) 30%,rgba(13,4,7,.96))}
+.hero-in{position:relative;z-index:1;padding:24px 20px 10px;max-width:760px;margin:0 auto;width:100%;text-align:center}
+.hero p{font-family:"Cormorant Garamond",serif;font-size:1.5rem;font-style:italic;color:#ffe9d6;margin:.2em 0 0}
+.heartline{color:var(--gold2);letter-spacing:.4em;margin-top:8px}
+.tile{position:relative;width:100%;min-height:128px;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);padding:0;margin-top:16px;text-align:left;color:#fff;display:flex;align-items:center}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,3,6,.88) 30%,rgba(12,3,6,.35))}
+.tile div{position:relative;z-index:1;padding:20px 22px;flex:1}
+.tile b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:2.1rem;line-height:1.05;display:block}
+.tile span{color:#ffe9d6;font-size:1.05rem;display:block;margin-top:4px}
+.tile .arr{position:relative;z-index:1;font-size:2rem;color:var(--gold2);padding-right:20px}
+.tile:active{transform:scale(.99)}
+/* Sections */
+section{display:none;padding-top:18px}section.on{display:block}
+.topbar{display:flex;align-items:center;gap:12px;padding:6px 0 2px}
+.topbar .back{width:56px;height:56px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:rgba(20,6,10,.8);font-size:1.7rem;color:#fff}
+.topbar .t{flex:1;text-align:center;letter-spacing:.3em;font-weight:900;font-size:.95rem;color:var(--gold2);text-transform:uppercase}
+.topbar .favb{width:56px;height:56px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:rgba(20,6,10,.8);font-size:1.5rem;color:#ff8b96}
+.turn{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.6rem;color:#ffb3ba;text-align:center;margin:14px 0 4px}
+/* Carte illustrée */
+.playcard{border:1.5px solid var(--line);border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#2a0a12,#12050a);box-shadow:0 24px 60px rgba(0,0,0,.55);margin-top:14px}
+.playcard .photo{position:relative;height:250px}
+.playcard .photo img{width:100%;height:100%;object-fit:cover}
+.playcard .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(18,5,10,.92))}
+.playcard .photo .cat{position:absolute;left:20px;bottom:14px;z-index:1;background:rgba(143,10,32,.92);border:1px solid #ff5c72;color:#fff;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;padding:8px 14px;border-radius:99px}
+.playcard .body{padding:8px 24px 26px;text-align:center}
+.playcard h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(2.1rem,8.5vw,3rem);line-height:1.08;margin:.25em 0 .35em;color:#fff}
+.playcard .txt{font-size:1.22rem;line-height:1.65;color:#ffeedd;margin:0}
+.playcard .foot{margin-top:20px;color:var(--gold2);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.85rem}
+.playcard.backcard .photo{height:340px}
+.playcard.backcard .body h3{font-size:3.2rem}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-8px) rotate(-1.4deg)}55%{transform:translateX(8px) rotate(1.4deg)}80%{transform:translateX(-4px) rotate(-.7deg)}}
+.reveal{animation:reveal .55s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+/* Minuteur */
+.timer{margin:22px auto 4px;max-width:340px;border:2px solid var(--gold);border-radius:24px;padding:14px 16px 16px;background:rgba(0,0,0,.45)}
+.timer .clock{font-size:.85rem;letter-spacing:.3em;color:var(--gold2);font-weight:900;text-transform:uppercase}
+.timer b{display:block;font-size:4.2rem;line-height:1.05;font-variant-numeric:tabular-nums;color:#fff}
+.timer .bar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.timer .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:100%;transition:width .25s linear}
+.timer .trow{display:flex;gap:10px}
+.timer .trow button{flex:1;min-height:60px;border-radius:14px;font-size:1.15rem;font-weight:900;border:1.5px solid var(--line);background:#2a0f16;color:#fff}
+.timer .trow button.go{background:linear-gradient(180deg,#e01434,var(--red2));border-color:#ff5c72}
+/* Niveaux */
+.lvl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0 4px}
+.lvl button{min-height:84px;border-radius:18px;border:1.5px solid var(--line);background:rgba(20,6,10,.85);color:#fff;font-weight:900;font-size:1.05rem;line-height:1.35;padding:10px 6px}
+.lvl button .fl{display:block;font-size:1.25rem}
+.lvl button.on{background:linear-gradient(180deg,#e01434,var(--red2));border-color:#ff5c72}
+.agree{border:1.5px solid var(--gold);border-radius:22px;padding:20px;margin-top:16px;background:var(--panel);text-align:center}
+.agree p{font-size:1.15rem;line-height:1.6;margin:.2em 0 .6em}
+.agree button.yes{background:linear-gradient(180deg,#e01434,var(--red2));border-color:#ff5c72}
+.count{text-align:center;color:var(--muted);font-size:1.05rem;margin:16px 0 0}
+/* Panneaux, listes */
+.panel{border:1.5px solid var(--line);border-radius:24px;padding:22px;margin-top:20px;background:var(--panel)}
+.panel h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:2rem;margin:.1em 0 .4em;color:#fff}
+.progress{height:14px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0;transition:width .5s}
+.nights{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+@media(min-width:640px){.nights{grid-template-columns:repeat(3,1fr)}}
+.night{min-height:118px;border-radius:18px;border:1.5px solid var(--line);background:var(--panel);color:#fff;text-align:left;padding:16px}
+.night b{font-family:"Cormorant Garamond",serif;font-size:2rem;color:var(--gold2);display:block;line-height:1}
+.night small{font-size:1rem;line-height:1.35;display:block;margin-top:6px;color:#ffeedd}
+.night.done{background:linear-gradient(180deg,#5c0716,#2a0a12);border-color:#ff5c72}
+.seq{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.seq li{background:var(--panel2);border:1px solid rgba(217,164,91,.3);border-radius:16px;padding:16px 18px;line-height:1.6;font-size:1.1rem}
+.seq b{color:#ff8b96}
+/* Kamasutra */
+.posgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media(min-width:640px){.posgrid{grid-template-columns:repeat(3,1fr)}}
+.pos{padding:0;overflow:hidden;border-radius:20px;border:1.5px solid var(--line);background:#12050a;color:#fff;text-align:left;position:relative;min-height:230px;display:flex;align-items:flex-end}
+.pos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.pos div{position:relative;z-index:1;width:100%;padding:44px 16px 16px;background:linear-gradient(180deg,transparent,rgba(8,2,4,.94))}
+.pos .num{color:var(--gold2);font-weight:900;letter-spacing:.15em;font-size:.8rem;text-transform:uppercase}
+.pos b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.45rem;line-height:1.12;display:block;margin:2px 0 4px}
+.pos small{color:#ffe9d6;font-size:.95rem}
+.dots{color:var(--gold2);letter-spacing:.18em}
+.hearts{color:#ff4d64;letter-spacing:.14em}
+.kdetail .photo{position:relative;height:300px;border-radius:26px;overflow:hidden;border:1.5px solid var(--line)}
+.kdetail .photo img{width:100%;height:100%;object-fit:cover}
+.kdetail .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(13,4,7,.95))}
+.kdetail .photo .cap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px;text-align:center}
+.kdetail .photo .cap h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(2.4rem,10vw,3.6rem);line-height:1.02;margin:.1em 0 0;color:#fff}
+.kdesc{font-size:1.3rem;line-height:1.65;text-align:center;color:#ffeedd;margin:20px 4px}
+.kh{font-family:"Cormorant Garamond",serif;font-size:1.9rem;color:var(--gold2);margin:26px 0 10px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:12px}
+ol.steps li{counter-increment:st;background:var(--panel);border:1px solid rgba(217,164,91,.3);border-radius:16px;padding:16px 18px 16px 64px;position:relative;line-height:1.6;font-size:1.12rem}
+ol.steps li::before{content:counter(st);position:absolute;left:16px;top:14px;width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,#e01434,var(--red2));color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+ul.plus{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.plus li{background:var(--panel);border:1px solid rgba(217,164,91,.3);border-radius:16px;padding:14px 18px 14px 52px;position:relative;line-height:1.55;font-size:1.1rem}
+ul.plus li::before{content:"♥";position:absolute;left:18px;top:12px;color:#ff4d64;font-size:1.2rem}
+.rate{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid rgba(217,164,91,.3);padding:16px 2px;font-size:1.2rem;font-weight:800}
+.rate .r{text-align:right;font-size:1.35rem}
+.rate .r small{display:block;font-size:.95rem;color:var(--muted);font-weight:700}
+.prevnext{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.prevnext button{min-height:72px;border-radius:18px;border:1.5px solid var(--line);background:rgba(20,6,10,.85);color:#fff;font-size:1.2rem;font-weight:900;padding:12px}
+.counter{text-align:center;color:var(--muted);font-weight:800;margin-top:16px;font-size:1.05rem}
+/* Filtres / réglages */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.filters button{min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:rgba(20,6,10,.85);color:#fff;font-weight:900;font-size:1.1rem}
+.filters button.on{background:linear-gradient(180deg,#e01434,var(--red2));border-color:#ff5c72}
+label{font-weight:900;display:block;margin:22px 0 8px;font-size:1.15rem}
+input{font:inherit;font-size:1.2rem;min-height:64px;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:#1c0a10;color:#fff;width:100%}
+.toggle{display:flex;flex-wrap:wrap;gap:10px}
+.toggle button{min-height:60px;padding:12px 20px;border-radius:99px;border:1.5px solid var(--line);background:rgba(20,6,10,.85);color:#fff;font-weight:800;font-size:1.05rem}
+.toggle button.off{background:#000;color:#ff8b96;text-decoration:line-through}
+.fav{border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:12px;background:var(--panel);line-height:1.6;font-size:1.08rem}
+.fav b{font-family:"Cormorant Garamond",serif;font-size:1.5rem;color:#fff}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--red2);color:#ffd9de;font-weight:800;font-size:.85rem;vertical-align:middle}
+.q{font-family:"Cormorant Garamond",serif;font-size:1.9rem;line-height:1.3;color:#fff}
+/* Navigation bas */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,3,6,.96);border-top:1.5px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+nav.bottom .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.bottom button{background:none;border:0;color:#cdb4a4;padding:10px 2px 8px;font-size:.82rem;font-weight:800;line-height:1.25;min-height:68px}
+nav.bottom button svg{display:block;margin:0 auto 3px;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button.on{color:var(--gold2)}
+nav.bottom button.on svg{stroke:#ff5c72}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#fff6ec;color:#3d0a12;padding:14px 22px;border-radius:99px;font-weight:900;z-index:90;opacity:0;pointer-events:none;transition:opacity .3s;max-width:92vw;text-align:center;font-size:1.05rem}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.shake,.reveal{animation:none}html{scroll-behavior:auto}}
+
+/* =====================================================================
+   AJOUTS : nuit guidée, deux téléphones, envies, souvenirs
+   ===================================================================== */
+.retour{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:14px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;background:rgba(20,6,10,.65);border:1.5px solid var(--line)}
+.gate{overflow-y:auto;align-items:flex-start}.gate>img{position:fixed}.gate::after{position:fixed}.gate-in{margin-top:auto}
+.bigbtn{line-height:1.25}.bigbtn>span:first-child{min-width:0;overflow-wrap:anywhere}.bigbtn small{margin-top:3px}
+.bigbtn.relie{border-color:rgba(130,220,160,.75);background:rgba(20,60,38,.75)}.bigbtn.perdu{border-color:#e8a04a}
+.semaine h3{margin-bottom:.1em}
+.pause{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.pause button{min-height:60px;border-radius:16px;font-weight:900;font-size:1.05rem;color:#fff;border:1.5px solid rgba(240,160,70,.75);background:rgba(120,64,10,.45)}.pause button+button{border-color:#ff5c72;background:rgba(120,8,26,.6)}
+.etapes{display:flex;gap:5px;margin:14px 0 4px}.etapes i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.16)}.etapes i.f{background:var(--red)}.etapes i.c{background:var(--gold2)}
+.playcard .photo img,.kdetail .photo img,.tile img{object-position:center 40%}
+.note{font-size:.95rem;color:var(--muted);line-height:1.55;margin-top:14px;text-align:center}
+.agree button.yes::after{content:""}.agree .bigbtn[disabled]{opacity:.6}
+.pos .ok{position:absolute;top:10px;right:10px;z-index:2;background:rgba(10,3,6,.8);border-radius:99px;padding:3px 10px;font-size:.85rem;font-weight:800;color:#ff8b96}
+.cherche{margin-top:16px}
+.quatre{grid-template-columns:repeat(2,1fr)}
+.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.trois button{min-height:70px;border-radius:18px;border:1.5px solid var(--line);background:rgba(20,6,10,.85);color:#fff;font-weight:900;font-size:1.1rem}.trois .o{background:linear-gradient(180deg,#e01434,var(--red2));border-color:#ff5c72}.trois .p{border-color:var(--gold);color:var(--gold2)}
+.coeurs{display:flex;justify-content:center;gap:6px;margin:14px 0}.coeurs button{background:none;border:0;font-size:2.5rem;color:rgba(255,255,255,.25);min-width:52px;min-height:56px}.coeurs button.on{color:#ff4d64}
+textarea{font:inherit;width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:#1c0a10;color:#fff;resize:none}
+.voile{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(8,2,4,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.voile.on{display:grid}
+.fen{width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;border:1.5px solid var(--gold);border-radius:26px;padding:24px 20px;background:linear-gradient(180deg,#2a0a12,#12050a)}
+.fen h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:2.1rem;line-height:1.1;text-align:center;margin:0 0 .4em}.fen h4{color:var(--gold2);margin:18px 0 4px;font-size:1.1rem}.fen p{margin:0 0 10px;color:#ffeedd;line-height:1.55;font-size:1.06rem}
+.qr{background:#fff;border-radius:18px;padding:10px;width:min(220px,60vw);margin:12px auto}.qr svg{display:block;width:100%;height:auto}
+.code{font-family:"Cormorant Garamond",serif;font-size:2.6rem;font-weight:700;letter-spacing:.1em;text-align:center;color:var(--gold2)}
+#leCode{text-align:center;text-transform:uppercase;letter-spacing:.16em;font-weight:800}
+.grandmot{font-family:"Cormorant Garamond",serif;font-size:1.9rem!important;line-height:1.3!important;text-align:center;overflow-wrap:anywhere}
+#lienDuo{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;display:none;gap:9px}#lienDuo.on{display:flex}
+#lienDuo button{width:50px;height:50px;border-radius:50%;font-size:22px;border:1.5px solid rgba(255,255,255,.35);background:linear-gradient(160deg,#e01434,var(--red2));box-shadow:0 8px 22px rgba(0,0,0,.55)}
+.toast{bottom:auto;top:calc(16px + env(safe-area-inset-top));width:max-content;border-radius:24px;z-index:120}
+.coeur-vol{position:fixed;bottom:-50px;z-index:110;pointer-events:none;animation:envol 3.4s ease-out forwards}
+@keyframes envol{0%{opacity:0}12%{opacity:1}100%{transform:translateY(-105vh) translateX(var(--dx));opacity:0}}
+@media(max-width:380px){.bigbtn{font-size:1.2rem;padding:14px 16px}}
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <img src="images/chambre.webp" alt="Chambre romantique aux chandelles, lit couvert de pétales de rose">
+  <div class="gate-in">
+    <div class="kick">Réservé aux adultes consentants</div>
+    <h1>52 NUITS</h1>
+    <p>Un jeu de cartes à deux, du premier message du matin à la nuit qui monte en température — avec les 49 positions du Kamasutra en fil rouge. Chaque carte est une invitation, jamais une obligation&nbsp;: <b>Passer</b> est toujours possible, sans justification.</p>
+    <button class="bigbtn red" id="enter"><span>Nous avons 18 ans et plus, nous consentons</span><span class="arr">→</span></button>
+    <p style="font-size:.95rem;color:#e8cdbd">Photos d'ambiance romantique, sans nudité. Vos prénoms, favoris et souvenirs restent sur ce téléphone.</p>
+  </div>
+</div>
+
+<header class="hero" id="hero"><a class="retour" href="../" aria-label="Tous les jeux">✕</a>
+  <img src="images/chambre.webp" alt="Chambre romantique aux chandelles, draps blancs, pétales et ruban rouge">
+  <div class="hero-in">
+    <div class="kick">Kamasutra &amp;</div>
+    <h1>52 NUITS</h1>
+    <p>Des nuits à deux, à votre rythme</p>
+    <div class="heartline">— ♥ —</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="home" class="on">
+  <button class="bigbtn" id="carteDuo" onclick="ouvrirDuo()"></button>
+  <div class="panel semaine" id="semaine"></div>
+  <button class="tile" data-go="prelim"><img src="images/cafe.webp" alt="Café du matin sur des draps blancs et pétales"><div><b>Préliminaires</b><span>Douceur &amp; désir — 30 cartes pour la journée</span></div><span class="arr">›</span></button>
+  <button class="tile" data-go="action"><img src="images/glacons.webp" alt="Glaçons sur satin rouge près d'une bougie"><div><b>Action</b><span>Jeu &amp; intensité — 70 cartes, 3 températures</span></div><span class="arr">›</span></button>
+  <button class="tile" data-go="prog"><img src="images/complices.webp" alt="Couple au sol entouré de chandelles"><div><b>52 nuits</b><span>52 idées pour vibrer, une par semaine</span></div><span class="arr">›</span></button>
+  <button class="tile" data-go="kama"><img src="images/roses.webp" alt="Roses rouges et bougies sur satin"><div><b>Kamasutra — 49 positions</b><span>Pas à pas, variantes, et vos envies communes</span></div><span class="arr">›</span></button>
+  <button class="tile" data-go="bonus"><img src="images/massage.jpg" alt="Massage en duo aux chandelles"><div><b>Les bonus</b><span>La Fin Parfaite, L'Étincelle, mini-enquêtes</span></div><span class="arr">›</span></button>
+  <button class="tile" data-go="set"><img src="images/trinquer.webp" alt="Couple trinquant aux chandelles"><div><b>Réglages &amp; favoris</b><span>Prénoms, limites, cartes gardées</span></div><span class="arr">›</span></button>
+  <div class="panel">
+    <h3>Votre progression</h3>
+    <p class="sub" id="progSummary">Aucune nuit terminée pour l'instant. La première vous attend.</p>
+    <div class="progress"><i id="progBar"></i></div>
+    <p class="sub" id="favSummary" style="margin-top:12px"></p>
+  </div>
+  <button class="bigbtn" onclick="regles()"><span>📖&nbsp; Comment jouer ?<small>Les règles, le consentement, le confort</small></span><span class="arr">→</span></button>
+</section>
+
+<section id="prelim">
+  <div class="topbar"><button class="back" data-go="home" aria-label="Retour">‹</button><div class="t">Préliminaires</div><button class="favb" id="favPre" aria-label="Mettre en favori">♡</button></div>
+  <h2 style="text-align:center">Ce soir,<br><em>tu choisis…</em></h2>
+  <div id="zPre"></div>
+</section>
+
+<section id="action">
+  <div class="topbar"><button class="back" data-go="home" aria-label="Retour">‹</button><div class="t">Action</div><button class="favb" id="favAct" aria-label="Mettre en favori">♡</button></div>
+  <div id="zNiv"></div>
+  <div id="zAct"></div>
+</section>
+
+<section id="prog">
+  <div class="topbar"><button class="back" data-go="home" aria-label="Retour">‹</button><div class="t">52 nuits</div><button class="favb" onclick="regles()" aria-label="Règles">?</button></div>
+  <h2>52 nuits, <em>une par semaine</em></h2>
+  <p class="sub">Chaque nuit est déjà composée : rituel d'ouverture, cartes enchaînées, température qui monte doucement, fin parfaite. Le jeu vous guide étape par étape.</p>
+  <div class="progress"><i id="progBar2"></i></div>
+  <p class="sub" id="progSummary2" style="margin-top:10px"></p>
+  <div id="nightPanel"></div>
+  <div class="nights" id="nights"></div>
+</section>
+
+<section id="nuit"><div id="zNuit"></div></section>
+
+<section id="kama">
+  <div class="topbar"><button class="back" data-go="home" aria-label="Retour">‹</button><div class="t">Kamasutra</div><button class="favb" onclick="regles()" aria-label="Règles">?</button></div>
+  <h2>49 positions, <em>pas à pas</em></h2>
+  <p class="sub">De l'Union de l'Abeille au Yin et Yang : description, pas à pas, variante et les plus. Les photos sont des ambiances aux chandelles, sans nudité.</p>
+  <button class="bigbtn red" onclick="go('envies')"><span>♥&nbsp; Nos envies communes<small>Chacun répond en secret, seuls les « oui » partagés s'affichent</small></span><span class="arr">→</span></button>
+  <button class="bigbtn" id="kamaRandom"><span>⇄&nbsp; Piocher une position au hasard</span><span class="arr">→</span></button>
+  <input class="cherche" id="kamaCherche" type="search" placeholder="Chercher une position…" aria-label="Chercher une position">
+  <div class="filters" id="kamaFilter"></div>
+  <p class="count" id="kamaCount"></p>
+  <div class="posgrid" id="posGrid"></div>
+</section>
+
+<section id="kamaDetail">
+  <div class="topbar"><button class="back" data-go="kama" aria-label="Retour aux positions">‹</button><div class="t">Kamasutra</div><button class="favb" id="posFavTop" aria-label="Mettre en favori">♡</button></div>
+  <div class="kdetail" id="posContent"></div>
+</section>
+
+<section id="envies">
+  <div class="topbar"><button class="back" data-go="kama" aria-label="Retour">‹</button><div class="t">Envies</div><button class="favb" onclick="regles()" aria-label="Règles">?</button></div>
+  <div id="zEnv"></div>
+</section>
+
+<section id="bonus">
+  <div class="topbar"><button class="back" data-go="home" aria-label="Retour à l'accueil">‹</button><div class="t">Bonus</div><button class="favb" data-go="set" aria-label="Favoris">♡</button></div>
+  <h2>Les <em>bonus</em></h2>
+  <button class="tile" id="tileFin"><img src="images/massage.jpg" alt="Massage en duo aux chandelles"><div><b>La Fin Parfaite</b><span>Massages de clôture pour redescendre en douceur</span></div><span class="arr">›</span></button>
+  <button class="tile" id="tileEtincelle"><img src="images/trinquer.webp" alt="Couple trinquant aux chandelles"><div><b>L'Étincelle</b><span>Rallumer le couple, un petit geste à la fois</span></div><span class="arr">›</span></button>
+  <div class="panel hidden" id="bonusPanel"></div>
+  <div class="panel">
+    <h3>Mini-enquête à deux</h3>
+    <div id="zEnq"></div>
+  </div>
+</section>
+
+<section id="set">
+  <div class="topbar"><button class="back" data-go="home" aria-label="Retour">‹</button><div class="t">Réglages</div><button class="favb" onclick="regles()" aria-label="Règles">?</button></div>
+  <h2>Réglages <em>&amp; limites</em></h2>
+  <p class="sub">Tout s'applique aussitôt aux pioches et aux nuits. À deux téléphones, chacun règle les siennes et ce sont toujours les limites les plus prudentes des deux qui comptent.</p>
+  <div id="zReg"></div>
+  <h2 style="margin-top:36px">Vos <em>favoris</em></h2>
+  <div id="favList"></div>
+  <h2 style="margin-top:36px">Vos <em>souvenirs</em></h2>
+  <div id="history"></div>
+  <button class="bigbtn" id="btEffacer" onclick="effacerTout()"><span>Tout effacer de ce téléphone</span><span class="arr">×</span></button>
+</section>
+
+</main>
+
+<nav class="bottom"><div class="in" id="bottomNav">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Accueil</button>
+  <button data-tab="prelim"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Prélim.</button>
+  <button data-tab="action"><svg viewBox="0 0 24 24"><path d="M12 3c1 4-4 5-4 9a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.5-1 2.3-2 3 .5-2.5 0-5-1-7z"/></svg>Action</button>
+  <button data-tab="prog"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>52 nuits</button>
+  <button data-tab="kama"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9c-1.2-2.8.6-6 3.6-6C9 5 11 6.5 12 8c1-1.5 3-3 5.4-3 3 0 4.8 3.2 3.6 6-2 4.4-9 9-9 9z"/></svg>Kamasutra</button>
+</div></nav>
+<div id="lienDuo"><button onclick="envoyerBaiser()" aria-label="Envoyer un baiser">💋</button><button onclick="ecrireMot()" aria-label="Écrire un mot">💌</button></div>
+<div class="voile" id="voile"><div class="fen" id="fen" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<!-- la connexion entre téléphones et le QR code, partagés avec les autres jeux du site -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=9"></script>
+<!-- les textes, puis le jeu -->
+<script src="donnees.js?v=1"></script>
+<script src="jeu.js?v=1"></script>
+</body>
+</html>

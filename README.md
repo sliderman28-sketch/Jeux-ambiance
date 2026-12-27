@@ -18,6 +18,12 @@ La mission voyage dans le lien ; quand les deux pages sont ouvertes, on suit la 
 - `jeu.js` : les écrans d'origine (éditeur et enveloppes) ; `direct.js` : la liaison, le suivi, les messages ; `images/` : les photos d'origine, non modifiées.
 - L'éditeur est dans l'espace 🔞 ; la personne invitée entre avec son lien, sans mot de passe.
 
+## 52 nuits (`52-nuits/`)
+
+Pour les couples, dans l'espace 🔞. 30 préliminaires, 70 cartes Action (et 20 à distance), 52 soirées guidées, 49 positions, bonus.
+Sur un téléphone, à deux avec un QR code, ou à distance (échanges chiffrés).
+- `donnees.js` : tous les textes, accordés avec [elle|il] ; `jeu.js` : le fonctionnement ; `images/` : les photos d'origine, non modifiées.
+
 ## Coupe le bon fil (`bon-fil/`)
 
 Le jeu de déminage de Yonel : 7 sortes de modules, 7 bombes de campagne et une bombe libre. Images d'origine non retouchées, mots du jeu en français.
@@ -397,5 +403,5 @@ Chaque jeu a un bouton « Règles », « Comment jouer ? » ou « ? ». Pour les
 
 ## L'espace 🔞
 
-Osmooz, Douce Braise et le Jeu de piste à deux sont dans l'onglet 🔞 de l'accueil, protégé par un mot de passe (`commun/adulte.js`).
+Osmooz, Douce Braise, le Jeu de piste à deux et 52 nuits sont dans l'onglet 🔞 de l'accueil, protégé par un mot de passe (`commun/adulte.js`).
 Le fichier ne contient qu'une empreinte du mot de passe. C'est une barrière familiale : le code du site étant public, elle n'arrête pas un spécialiste.

@@ -3,6 +3,14 @@
 Recréations maison de jeux d'ambiance, jouables sur téléphone.
 Page d'accueil : https://sliderman28-sketch.github.io/Jeux-ambiance/
 
+## Douce Braise (`douce-braise/`)
+
+Pour les couples, réservé aux adultes (18+). 28 expériences guidées par la voix, 5 programmes, 6 lectures et 8 jeux
+(Qui de nous deux, Tu préfères, Tu me connais, Nos envies, Les dés, Confidences, Vrai ou faux, Défis).
+Sur un téléphone, à deux téléphones avec un QR code, ou à distance avec un lien ; les échanges sont chiffrés avec le code.
+- `donnees.js` : tous les textes ; `jeu.js` : le fonctionnement ; `images/couple.jpg` : la photo d'origine, non modifiée.
+- Pour remplacer un décor : déposer une image du même nom (`canap.jpg`, `spa.jpg`…) dans `images/`.
+
 ## Coupe le bon fil (`bon-fil/`)
 
 Le jeu de déminage de Yonel : 7 sortes de modules, 7 bombes de campagne et une bombe libre. Images d'origine non retouchées, mots du jeu en français.

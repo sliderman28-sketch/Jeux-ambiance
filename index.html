@@ -180,6 +180,7 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
 <a class="jeu lg" href="loup-garou-en-ligne/" data-cat="soiree"><i class="ico">🐺</i><b>Loup-Garou pour une Nuit</b><span>Une seule nuit, un seul vote : le téléphone fait le narrateur. De 3 à 10 joueurs.</span></a>
 <a class="jeu pg" href="pigeon-en-ligne/" data-cat="soiree"><i class="ico">🐦</i><b>Pigeon Pigeon</b><span>Le jeu de bluff en équipes : inventez de fausses réponses et faites perdre ses jetons à l'autre équipe.</span></a>
 <a class="jeu os" href="osmooz-en-ligne/" data-cat="soiree"><i class="ico">💞</i><b>Osmooz</b><span>Le jeu de couple : Couples, Hot (18+), Défis à 2 et Love Battle. Sur un téléphone ou à distance.</span></a>
+<a class="jeu os" href="douce-braise/" data-cat="soiree"><i class="ico">🕯️</i><b>Douce Braise</b><span>Pour les couples (18+) : soirées guidées par la voix, dés, confidences et envies secrètes. Sur un téléphone, à deux avec un QR code, ou à distance.</span></a>
 </div>
 <p class="vide" id="vide">Aucun jeu ne correspond 🤔</p>
 <footer>Un joueur crée la partie, les autres scannent le QR code.</footer>
@@ -208,7 +209,7 @@ const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir'
   'tarot', 'rami', 'sixieme-carte', 'defi-7', 'piment-pile', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
   'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo', 'jeu-de-dada', 'champions-barres',
   'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'grand-camembert', 'bon-fil', 'meme-onde', 'dessine-devine',
-  'loto', 'infiltres', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz',
+  'loto', 'infiltres', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise',
   'mot-du-jour', 'un-seul-indice', 'agents', 'fleches-croises', 'croix', 'mots-coupes', 'lettres', '2048', 'demineur', 'sudoku', 'trois-cochons', 'invasion-galactique', 'blocs-tombants', 'mahjong', 'code-secret'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');

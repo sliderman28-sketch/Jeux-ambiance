@@ -174,6 +174,7 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
 <a class="jeu ym" href="yams-en-ligne/" data-cat="plateau"><i class="ico">🎲</i><b>Yams 3D</b><span>Cinq dés en 3D, trois lancers, une feuille à remplir. Seul, entre amis ou contre des robots. Version Classique ou 3 colonnes.</span></a>
 <a class="jeu cf" href="couleurs-en-ligne/" data-cat="cartes"><i class="ico">🌈</i><b>Couleurs Folles</b><span>Le jeu de cartes des couleurs et de la « Dernière ! ». 4 versions : Classique, Recto-Verso, Tout Joker, Sans Pitié. Robots possibles.</span></a>
 <a class="jeu inf" href="infiltres-en-ligne/" data-cat="soiree"><i class="ico">🎭</i><b>Les Infiltrés</b><span>Un mot secret pour tous… sauf les imposteurs. Donnez un indice, votez, démasquez-les. 3 à 20 joueurs.</span></a>
+<a class="jeu os" href="on-se-connait/" data-cat="soiree"><i class="ico">💬</i><b>On se connaît ?</b><span>Deux jeux de questions en grandes cartes : devine les réponses des autres, ou raconte-toi. Couples, amis, familles.</span></a>
 <a class="jeu os" href="mix-mystere/" data-cat="soiree"><i class="ico">🎧</i><b>Mix Mystère</b><span>Quiz musical : trouve le mot caché dans la chanson. 10 modes, de 1 à 16 joueurs, ensemble ou à distance.</span></a>
 <a class="jeu bt" href="blindtest-en-ligne/" data-cat="soiree"><i class="ico">🎵</i><b>Blind test</b><span>Écoute, buzze, trouve l'artiste et le titre. 9 thèmes, top du moment, playlists Deezer ou Spotify.</span></a>
 <a class="jeu mj" href="mahjong/" data-cat="solo"><i class="ico">🀄</i><b>Mahjong solitaire</b><span>Retirez les tuiles par paires. 4 dispositions, tuiles dessinées à la main, toujours possible à finir. Seul.</span></a>
@@ -227,7 +228,7 @@ const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir'
   'tarot', 'rami', 'sixieme-carte', 'defi-7', 'piment-pile', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
   'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo', 'jeu-de-dada', 'champions-barres',
   'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'grand-camembert', 'bon-fil', 'meme-onde', 'dessine-devine',
-  'loto', 'infiltres', 'mix-mystere', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise', 'jeu-de-piste', '52-nuits',
+  'loto', 'infiltres', 'mix-mystere', 'on-se-connait', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise', 'jeu-de-piste', '52-nuits',
   'mot-du-jour', 'un-seul-indice', 'agents', 'fleches-croises', 'croix', 'mots-coupes', 'lettres', '2048', 'demineur', 'sudoku', 'trois-cochons', 'invasion-galactique', 'blocs-tombants', 'mahjong', 'code-secret'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');

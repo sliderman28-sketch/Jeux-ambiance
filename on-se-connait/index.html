@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E2382B">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="icon" href="data:,">
+<title>On se connaît ?</title>
+<link rel="preload" href="polices/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* La police est dans le dossier du jeu : elle s'affiche même sans connexion rapide */
+@font-face{font-family:Brico;src:url(polices/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--encre:#2B1013;--creme:#FFF0DA;--tomate:#E2382B;--soleil:#FFC31F;--cobalt:#2348D6;--menthe:#0A7F6C;--rose:#FF8DB4;--orange:#FF7F1F;--prune:#6A1B4D;--haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px)}
+/* une couleur franche = un fond (--f) et une couleur de texte (--e) toujours très lisible */
+.k-tomate{--f:var(--tomate);--e:#fff}.k-soleil{--f:var(--soleil);--e:var(--encre)}.k-cobalt{--f:var(--cobalt);--e:#fff}.k-menthe{--f:var(--menthe);--e:#fff}.k-rose{--f:var(--rose);--e:var(--encre)}.k-orange{--f:var(--orange);--e:var(--encre)}.k-prune{--f:var(--prune);--e:#fff}.k-creme{--f:#fffaf1;--e:var(--encre)}
+html,body{margin:0;height:100%}
+body{font-family:Brico,"Avenir Next",system-ui,sans-serif;font-weight:600;color:var(--encre);background:var(--creme);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid var(--encre);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.ecran{display:none}.ecran.on{display:flex;flex-direction:column}
+.gros,.t,h1,h2,h3{font-weight:800;font-stretch:76%;line-height:.94;letter-spacing:-.012em}
+
+/* ---------- ACCUEIL : deux zones, une par jeu ---------- */
+#ec-accueil{min-height:100dvh}
+.zone{position:relative;flex:1 0 auto;display:flex;flex-direction:column;gap:9px;background:var(--f);color:var(--e);padding:16px 16px 14px;overflow:hidden}
+.zone.un{padding-top:calc(var(--haut) + 12px)}.zone.deux{padding-bottom:calc(var(--bas) + 6px)}
+.zone h2{font-size:clamp(2.9rem,14.6vw,5.4rem);text-wrap:balance}
+.zone .quoi{font-size:1.12rem;line-height:1.28;max-width:32em}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;margin-top:auto}
+.theme{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:112px;border-radius:22px;background:var(--f);color:var(--e);padding:12px 14px;text-align:left;overflow:hidden;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.zone.un .theme svg{height:calc(100% - 88px)}.zone.un .theme{min-height:128px}
+.theme:active{transform:scale(.95) rotate(-1.2deg)}
+.theme b{font-size:clamp(1.5rem,7.2vw,2.3rem);font-weight:800;font-stretch:76%;line-height:.95;position:relative}
+.theme span{font-size:.98rem;line-height:1.15;margin-top:4px;position:relative}
+.theme svg{position:absolute;right:-4px;top:8px;height:calc(100% - 72px);width:auto}
+.ligne-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rond{flex:none;display:grid;place-items:center;min-width:48px;height:48px;border-radius:24px;padding:0 14px;background:rgba(0,0,0,.18);color:inherit;font-weight:800;text-decoration:none}
+.rond svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.reprise{background:var(--encre);color:#fff;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px}.reprise p{flex:1;line-height:1.2}.reprise button{min-height:48px;border-radius:16px;padding:0 18px;background:var(--soleil);color:var(--encre);font-weight:800}.reprise .x{background:none;color:#fff;padding:0 6px}
+
+/* ---------- PRÉPARATION ---------- */
+.prep{min-height:100dvh;background:var(--creme)}
+.tete{background:var(--f);color:var(--e);padding:calc(var(--haut) + 12px) 16px 20px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.tete h2{font-size:clamp(3rem,15vw,5.6rem);margin-top:16px}.tete p{font-size:1.15rem;margin-top:6px;max-width:70%}.tete>svg{position:absolute;right:4px;bottom:-6px;height:118px}
+.contenu{padding:20px 16px 130px;display:grid;gap:26px;width:100%;max-width:820px;margin:0 auto}
+.contenu h3{font-size:1.9rem;margin-bottom:10px}
+.note{font-size:1.02rem;line-height:1.35;color:#6b4a45;margin-top:8px}
+.noms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nom{position:relative}.nom input,.champ{width:100%;height:60px;border-radius:18px;border:3px solid var(--encre);background:#fffaf1;padding:0 14px;font-size:1.3rem;font-weight:800;outline-offset:2px}
+.nom button{position:absolute;right:4px;top:8px;width:44px;height:44px;font-size:1.3rem;font-weight:800}
+.plus{height:60px;border-radius:18px;border:3px dashed var(--encre);font-weight:800;font-size:1.15rem}
+.choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.choix button{min-height:66px;border-radius:18px;background:#f6dfbf;font-weight:800;font-size:1.12rem;line-height:1.1;padding:8px}.choix button small{display:block;font-weight:600;font-size:.92rem}.choix .on{background:var(--encre);color:#fff}
+/* le tableau des thématiques : chacune sa case et sa couleur */
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.case{position:relative;min-height:112px;border-radius:22px;background:var(--f);color:var(--e);padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;overflow:hidden;transition:transform .16s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+.case:active{transform:scale(.95)}.case b{font-size:1.55rem;font-weight:800;font-stretch:78%;line-height:.95;position:relative}.case span{font-size:.95rem;margin-top:3px;position:relative}
+.case .ico{position:absolute;right:10px;top:10px;width:42px;height:42px;fill:currentColor}
+.case.large{grid-column:1/-1;min-height:104px}.case.large b{font-size:2.2rem}
+.case.off{background:#f0dcc0;color:#8d716a}.case .coche{position:absolute;left:12px;top:10px;width:30px;height:30px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;font-size:1rem;font-weight:800}
+.trois{grid-template-columns:repeat(3,1fr)}.trois .case{min-height:104px;padding:10px}.trois .case b{font-size:1.2rem}.trois .case .ico{width:30px;height:30px}
+@media(min-width:700px){.cases:not(.trois){grid-template-columns:repeat(3,1fr)}.trois{grid-template-columns:repeat(5,1fr)}.themes.quatre{grid-template-columns:repeat(4,1fr)}.noms{grid-template-columns:repeat(3,1fr)}}
+.fixe{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(var(--bas) + 14px);background:linear-gradient(transparent,var(--creme) 30%)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;border-radius:22px;padding:10px 18px;font-weight:800;font-size:1.4rem;line-height:1.1;background:var(--encre);color:#fff;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
+.btn:active{transform:scale(.96)}.btn.clair{background:rgba(0,0,0,.14);color:inherit}.btn.v{background:var(--menthe);color:#fff}.btn.r{background:var(--tomate);color:#fff}.btn.j{background:var(--soleil);color:var(--encre)}.btn:disabled{opacity:.4}
+.lien{display:block;width:100%;min-height:48px;font-weight:800;text-decoration:underline;text-underline-offset:4px;font-size:1.05rem}
+.telbloc{background:#f6dfbf;border-radius:24px;padding:18px;text-align:center}.telbloc h3{margin-bottom:6px}.telbloc .btn{margin-top:12px}
+.qr{background:#fff;border-radius:18px;padding:12px;width:min(230px,62vw);margin:12px auto}.qr svg{display:block;width:100%;height:auto}.code{font-size:2.6rem;font-weight:800;letter-spacing:.12em}
+.puces{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.puces span{background:var(--encre);color:#fff;border-radius:99px;padding:8px 14px;font-weight:800}.puces .off{opacity:.4}
+
+/* ---------- LA GRANDE CARTE ---------- */
+#ec-carte{position:fixed;inset:0;height:100dvh;padding:calc(var(--haut) + 8px) 10px calc(var(--bas) + 10px);gap:8px;background:var(--creme)}
+.barre{display:flex;align-items:center;gap:8px;min-height:48px}.barre .rond{background:#f6dfbf}
+.scores{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.scores::-webkit-scrollbar{display:none}
+.scores span{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:24px;padding:0 14px;background:#f6dfbf;font-weight:800;font-size:1.06rem;white-space:nowrap}.scores span b{font-size:1.45rem}.scores .sujet{background:var(--encre);color:#fff}
+.scene{flex:1;min-height:0;perspective:1400px}
+#carte{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.face{position:absolute;inset:0;border-radius:34px;background:var(--f);color:var(--e);padding:18px;display:flex;flex-direction:column;gap:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 0 rgba(43,16,19,.16)}
+.face.ar{transform:rotateY(180deg)}
+.face .fond{position:absolute;right:-16%;bottom:-9%;width:84%;fill:currentColor;opacity:.09;pointer-events:none}
+.cat{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:1.22rem;position:relative}.cat span{display:flex;align-items:center;gap:9px}.cat svg{width:30px;height:30px;fill:currentColor;flex:none}
+.corps{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.t{text-wrap:balance}.petit{font-size:clamp(1.25rem,5.6vw,1.9rem);line-height:1.18;font-weight:700}.t+.petit{margin-top:14px}.petit+.t{margin-top:10px}
+.pied{position:relative;display:grid;gap:10px}.pied .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.face .btn{min-height:74px}
+.glisse{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:1.12rem;min-height:48px}
+.glisse svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:pouce 1.5s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes pouce{0%,15%{transform:translateX(16px)}55%,75%{transform:translateX(-16px)}100%{transform:translateX(16px)}}
+#carte.non{animation:non .32s}@keyframes non{25%{transform:rotateY(-9deg)}60%{transform:rotateY(7deg)}}
+.face textarea{width:100%;min-height:96px;max-height:30vh;border-radius:20px;border:0;background:#fffaf1;color:var(--encre);padding:14px 16px;font-size:1.45rem;font-weight:700;resize:none;user-select:text;-webkit-user-select:text}
+.defile{overflow-y:auto;max-height:100%;display:grid;gap:10px;touch-action:pan-y}
+.rang{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;border-radius:20px;padding:8px 16px;background:rgba(0,0,0,.12);font-weight:800;font-size:1.6rem;font-stretch:80%;text-align:left}.rang i{font-style:normal;margin-left:auto;font-size:2.1rem}.rang small{font-size:1.25rem;font-weight:700}.rang.on{background:var(--encre);color:#fff}
+.infos{display:flex;flex-wrap:wrap;gap:8px}.infos span{border-radius:99px;background:rgba(0,0,0,.16);padding:9px 16px;font-weight:800;font-size:1.1rem}
+.outils{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.outils button{min-height:62px;border-radius:20px;background:#f6dfbf;font-weight:800;font-size:1.02rem;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.outils svg{width:25px;height:25px;fill:currentColor}.outils .on{background:var(--encre);color:#fff}
+.confetti{position:fixed;top:-30px;z-index:40;width:16px;height:24px;border-radius:4px;pointer-events:none;animation:tombe linear forwards}@keyframes tombe{to{transform:translateY(115vh) rotate(700deg)}}
+
+/* ---------- fenêtres et listes ---------- */
+.voile{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(43,16,19,.6)}.voile.on{display:flex}
+.fen{width:100%;max-width:640px;max-height:90dvh;overflow-y:auto;background:var(--creme);border-radius:30px 30px 0 0;padding:24px 18px calc(var(--bas) + 20px);animation:monte .26s cubic-bezier(.25,1.3,.45,1)}@keyframes monte{from{transform:translateY(60%)}}
+.fen h3{font-size:2.3rem;margin-bottom:12px}.fen h4{font-size:1.4rem;font-weight:800;margin:18px 0 4px}.fen p{font-size:1.12rem;line-height:1.4}.fen .btn{margin-top:12px}.fen .champ{margin:12px 0 0}
+.toast{position:fixed;left:50%;top:calc(var(--haut) + 6px);transform:translate(-50%,-20px);z-index:60;background:var(--encre);color:#fff;border-radius:22px;padding:14px 22px;font-weight:800;font-size:1.15rem;width:max-content;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:.18s}.toast.on{opacity:1;transform:translate(-50%,0)}
+.item{display:flex;align-items:center;gap:12px;border-radius:20px;background:#fffaf1;padding:12px 14px;margin-top:10px}.item>button:first-child{flex:1;text-align:left;font-weight:700;font-size:1.12rem;line-height:1.25;min-height:48px}.item b{font-weight:800;font-size:1.22rem}.item .c{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--encre);font-weight:800;font-size:1.4rem}.item .c.on{background:var(--menthe);border-color:var(--menthe);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* téléphone couché : la carte reste en grand, les outils se resserrent */
+@media(max-height:480px){.outils button{min-height:46px;flex-direction:row}.face{padding:12px 18px;gap:6px}.face .btn{min-height:52px}.face textarea{min-height:60px}.pied .long{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<section class="ecran" id="ec-accueil"></section>
+<section class="ecran prep" id="ec-prep"></section>
+<section class="ecran" id="ec-carte">
+ <div class="barre"><button class="rond" onclick="sortir()" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="scores" id="scores"></div></div>
+ <div class="scene"><div id="carte"><div class="face av" id="avant" data-cote="av"></div><div class="face ar" id="arriere" data-cote="ar" aria-hidden="true"></div></div></div>
+ <div class="outils" id="outils"></div>
+</section>
+<div class="voile" id="voile"><div class="fen" id="fen" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<!-- la connexion entre téléphones et le QR code, partagés avec les autres jeux du site -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=9"></script>
+<script src="donnees.js?v=1"></script>
+<script src="carte.js?v=1"></script>
+<script src="reseau.js?v=1"></script>
+<script src="jeu.js?v=1"></script>
+</body>
+</html>

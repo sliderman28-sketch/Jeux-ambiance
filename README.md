@@ -288,6 +288,19 @@ Jeu de mots et de bluff, de 3 à 20 joueurs, chacun sur son téléphone. Les Civ
 - 3 paquets : Classique, Cuisine, Enfants (les paires sont dans `mots.js` ; pour en ajouter, ajoutez une ligne « mot | mot »).
 - 6 langues, mots traduits automatiquement.
 
+## Rusé Renard (`ruse-renard/`)
+
+Jeu de dés : six dés de couleur, une feuille à cinq zones, des bonus qui s'enchaînent et des renards.
+Solo (6 manches), défi contre 1 à 3 robots (3 niveaux), ou 2 à 4 joueurs sur un ou plusieurs téléphones.
+
+- `regles.js` : les règles, le calcul des scores et les robots. Aucun affichage.
+- `jeu.js` : le menu, la feuille, les dés, les animations, les scores et les téléphones reliés.
+- `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
+- `images/` : les images d'origine, sans recompression.
+
+La partie est enregistrée sous forme de journal (la liste des choix). On peut ainsi la reprendre,
+annuler un choix, ou la rejouer à l'identique sur chaque téléphone.
+
 ## Au Plus Près (`au-plus-pres/`)
 
 Quiz d'estimation : toutes les réponses sont des nombres, la plus proche gagne la médaille du thème. 540 questions, 9 thèmes, duel d'équipes (une ardoise par téléphone possible), robots, mode cible en solo.

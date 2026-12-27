@@ -94,6 +94,7 @@ a.jeu::after{background:radial-gradient(circle,rgba(233,207,138,.1),transparent 
 footer{color:#8f9bb6}
 .csx .ico{background:#4a3121;color:#fff}
 /* ===== Les vignettes en PHOTO : l'image remplit la carte, le nom et la description sont écrits dessus ===== */
+.verrou{display:none;margin:18px auto 0;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid #c9a85a;background:#14264a;color:#f1dc9f;font:700 15px Inter,sans-serif}
 a.jeu.photo{padding:0;aspect-ratio:.78;align-content:end;gap:4px;
   background:linear-gradient(180deg,rgba(8,14,28,0) 30%,rgba(8,14,28,.78) 62%,rgba(8,14,28,.96) 100%),var(--img) center 55%/cover,#101f3a}
 a.jeu.photo .ico{position:absolute;top:8px;left:8px;width:34px;height:34px;font-size:18px}
@@ -119,7 +120,7 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
 <div class="outils">
   <div class="recherche"><input id="cherche" type="search" placeholder="Chercher un jeu…" autocomplete="off"></div>
   <div class="puces" id="puces">
-    <button class="on" data-cat="">Tous</button><button data-cat="soiree">🎉 Soirée</button><button data-cat="cartes">🃏 Cartes</button><button data-cat="plateau">♟️ Plateau</button><button data-cat="mots">🔤 Mots</button><button data-cat="solo">🧩 Solo</button><button data-cat="arcade">👾 Arcade</button>
+    <button class="on" data-cat="">Tous</button><button data-cat="soiree">🎉 Soirée</button><button data-cat="cartes">🃏 Cartes</button><button data-cat="plateau">♟️ Plateau</button><button data-cat="mots">🔤 Mots</button><button data-cat="solo">🧩 Solo</button><button data-cat="arcade">👾 Arcade</button><button data-cat="adulte" aria-label="Espace adultes">🔞</button>
   </div>
 </div>
 <div class="grille" id="grille">
@@ -179,12 +180,14 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
 <a class="jeu sk" href="skyjo-en-ligne/" data-cat="cartes"><i class="ico">🔢</i><b>Skyjo</b><span>Le jeu de cartes où il faut faire le moins de points. De 2 à 8 joueurs.</span></a>
 <a class="jeu lg" href="loup-garou-en-ligne/" data-cat="soiree"><i class="ico">🐺</i><b>Loup-Garou pour une Nuit</b><span>Une seule nuit, un seul vote : le téléphone fait le narrateur. De 3 à 10 joueurs.</span></a>
 <a class="jeu pg" href="pigeon-en-ligne/" data-cat="soiree"><i class="ico">🐦</i><b>Pigeon Pigeon</b><span>Le jeu de bluff en équipes : inventez de fausses réponses et faites perdre ses jetons à l'autre équipe.</span></a>
-<a class="jeu os" href="osmooz-en-ligne/" data-cat="soiree"><i class="ico">💞</i><b>Osmooz</b><span>Le jeu de couple : Couples, Hot (18+), Défis à 2 et Love Battle. Sur un téléphone ou à distance.</span></a>
-<a class="jeu os" href="douce-braise/" data-cat="soiree"><i class="ico">🕯️</i><b>Douce Braise</b><span>Pour les couples (18+) : soirées guidées par la voix, dés, confidences et envies secrètes. Sur un téléphone, à deux avec un QR code, ou à distance.</span></a>
+<a class="jeu os" href="osmooz-en-ligne/" data-cat="adulte"><i class="ico">💞</i><b>Osmooz</b><span>Le jeu de couple : Couples, Hot (18+), Défis à 2 et Love Battle. Sur un téléphone ou à distance.</span></a>
+<a class="jeu os" href="douce-braise/" data-cat="adulte"><i class="ico">🕯️</i><b>Douce Braise</b><span>Pour les couples (18+) : soirées guidées par la voix, dés, confidences et envies secrètes. Sur un téléphone, à deux avec un QR code, ou à distance.</span></a>
 </div>
+<button class="verrou" id="verrou">🔒 Refermer l’espace 🔞</button>
 <p class="vide" id="vide">Aucun jeu ne correspond 🤔</p>
 <footer>Un joueur crée la partie, les autres scannent le QR code.</footer>
 </main>
+<script src="commun/adulte.js?v=1"></script>
 <script>
 /* La recherche et les catégories : on montre ou on cache les cartes de jeux */
 const cartes = [...document.querySelectorAll('a.jeu')];
@@ -193,12 +196,24 @@ let cat = '';
 const sansAccent = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function filtrer() {
   const q = sansAccent(document.getElementById('cherche').value.trim()); let n = 0;
-  cartes.forEach(c => { const ok = (!cat || c.dataset.cat === cat) && (!q || sansAccent(c.textContent).includes(q)); c.classList.toggle('cache', !ok); if (ok) n++; });
+  cartes.forEach(c => { const ok = (c.dataset.cat === 'adulte' ? cat === 'adulte' && ADULTE.ouvert() : !cat || c.dataset.cat === cat) && (!q || sansAccent(c.textContent).includes(q)); c.classList.toggle('cache', !ok); if (ok) n++; });
+  document.getElementById('verrou').style.display = cat === 'adulte' ? 'block' : 'none';
   document.getElementById('vide').style.display = n ? 'none' : 'block';
   document.getElementById('compte').textContent = `${n} jeu${n > 1 ? 'x' : ''}${cat || q ? '' : ' · en ligne, à plusieurs ou en solo'}`;
 }
 document.getElementById('cherche').addEventListener('input', filtrer);
-document.getElementById('puces').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.cat; document.querySelectorAll('#puces button').forEach(x => x.classList.toggle('on', x === b)); filtrer(); });
+/* Choisir un onglet : on l'allume et on affiche ses jeux */
+function choisir(nouveau) { cat = nouveau; document.querySelectorAll('#puces button').forEach(x => x.classList.toggle('on', x.dataset.cat === cat)); filtrer(); }
+document.getElementById('puces').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  // l'onglet 🔞 demande le mot de passe ; ses jeux n'apparaissent ni dans « Tous » ni dans la recherche
+  if (b.dataset.cat === 'adulte' && !ADULTE.ouvert()) return ADULTE.demander(false, () => choisir('adulte'));
+  choisir(b.dataset.cat);
+});
+document.getElementById('verrou').addEventListener('click', () => { ADULTE.verrouiller(); choisir(''); });
+/* si on revient sur la page longtemps après, l'espace 🔞 s'est refermé tout seul */
+const refermer = () => { if (cat === 'adulte' && !ADULTE.ouvert()) choisir(''); };
+document.addEventListener('visibilitychange', refermer); addEventListener('pageshow', refermer); setInterval(refermer, 20000);
 filtrer();
 </script>
 <script>

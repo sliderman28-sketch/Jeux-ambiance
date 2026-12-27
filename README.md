@@ -387,3 +387,8 @@ Sans configuration Supabase, le jeu marche en **mode test** (entre onglets d'un 
 ## Les règles des jeux
 
 Chaque jeu a un bouton « Règles », « Comment jouer ? » ou « ? ». Pour les jeux qui n'en avaient pas, les textes sont dans `commun/regles.js` : une fiche par jeu, facile à compléter.
+
+## L'espace 🔞
+
+Osmooz et Douce Braise sont dans l'onglet 🔞 de l'accueil, protégé par un mot de passe (`commun/adulte.js`).
+Le fichier ne contient qu'une empreinte du mot de passe. C'est une barrière familiale : le code du site étant public, elle n'arrête pas un spécialiste.

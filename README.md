@@ -288,6 +288,15 @@ Jeu de mots et de bluff, de 3 à 20 joueurs, chacun sur son téléphone. Les Civ
 - 3 paquets : Classique, Cuisine, Enfants (les paires sont dans `mots.js` ; pour en ajouter, ajoutez une ligne « mot | mot »).
 - 6 langues, mots traduits automatiquement.
 
+## Mix Mystère (`mix-mystere/`)
+
+Quiz musical : on écoute un extrait et on cherche le mot caché qui relie la chanson au thème. 28 thèmes, 196 chansons, 10 modes (équipes, chacun pour soi, coopératif, solo, bande-son, mime…).
+
+- `donnees.js` : les chansons, les cartes Situation et les adresses des extraits.
+- `platine.js` : le vinyle, le son et le scratch.
+- `reseau.js` : la liaison chiffrée entre les téléphones (QR code, buzzers, son à distance).
+- `jeu.js` : les modes, les scores, l'écran des invités, les thèmes créés par les joueurs et les règles.
+
 ## Blind test en ligne (`blindtest-en-ligne/`)
 
 De 2 à 12 joueurs, chacun sur son téléphone. Extraits officiels de 30 s via l'API publique de Deezer (Apple Music en secours),

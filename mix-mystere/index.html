@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#071a3d">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="icon" href="data:,">
+<title>Mix Mystère — Quiz musical</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#071a3d;--navy2:#0a2560;--panel:#0d2b66;--cyan:#25c7f2;--pink:#ff5d8f;--yellow:#ffc93c;--green:#3ddc84;--red:#ff4757;--ink:#fff;--mut:#b9cdf5}
+html,body{margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;background:radial-gradient(900px 600px at 50% -10%,#14449e 0%,var(--navy) 55%) fixed,var(--navy);color:var(--ink);min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background:repeating-radial-gradient(circle at 85% -5%,transparent 0 46px,rgba(90,160,255,.13) 47px 48px),repeating-radial-gradient(circle at -10% 105%,transparent 0 52px,rgba(90,160,255,.10) 53px 54px)}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 40px;position:relative}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+button{font-family:inherit;cursor:pointer;border:0}
+.bigbtn{display:block;width:100%;min-height:64px;border-radius:18px;font-size:1.25rem;font-weight:900;padding:14px 18px;color:#06204d;background:var(--yellow);box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .08s}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.bigbtn.cyan{background:var(--cyan)}.bigbtn.pink{background:var(--pink);color:#fff}.bigbtn.green{background:var(--green)}.bigbtn.ghost{background:rgba(255,255,255,.10);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.bigbtn:disabled{opacity:.38;cursor:not-allowed}
+.hero{text-align:center;padding-top:6px}
+.hero img{width:min(430px,92vw);border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:block;margin:0 auto}
+.logo{font-size:clamp(3rem,11vw,5.2rem);font-weight:800;letter-spacing:.01em;text-shadow:0 4px 0 #04204d,0 8px 24px rgba(0,0,0,.5);margin-top:-34px;position:relative}
+.logo .dj{color:#fff}.logo .set{color:var(--yellow)}
+.tag{display:inline-block;background:#04204d;border:2px solid var(--cyan);color:#fff;font-weight:900;letter-spacing:.18em;padding:6px 18px;border-radius:999px;font-size:1rem;margin-top:2px}
+.slogan{font-size:clamp(1.15rem,4.4vw,1.5rem);font-weight:800;color:var(--mut);margin:14px auto 4px;max-width:640px}
+.slogan b{color:#fff}.slogan .hl{color:var(--yellow)}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-weight:900}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 6px}
+.filters label{font-weight:900;color:var(--mut);font-size:.95rem;display:block;margin-bottom:5px}
+select,input[type=text],input[type=number]{width:100%;min-height:56px;font-size:1rem;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:#0a2560;color:#fff;font-size:1.1rem;font-weight:800;padding:10px 14px;font-family:inherit}
+.modes{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.modes{grid-template-columns:1fr 1fr}}
+.mode{text-align:left;border-radius:22px;padding:18px;color:#06204d;min-height:112px;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;gap:14px;align-items:center;width:100%}
+.mode:active{transform:translateY(3px)}
+.mode .ic{font-size:2.5rem;flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center;background:rgba(255,255,255,.45);border-radius:18px}
+.mode h3{font-size:1.45rem}
+.mode p{margin:3px 0 0;font-weight:800;font-size:1rem;opacity:.85;line-height:1.25}
+.mode .who{display:inline-block;margin-top:7px;background:#06204d;color:#fff;border-radius:999px;padding:2px 11px;font-size:.85rem;font-weight:900}
+.c-cyan{background:linear-gradient(135deg,#4fd8ff,#1aa7dd)}.c-pink{background:linear-gradient(135deg,#ff8fb3,#ff4d84);color:#fff}.c-yellow{background:linear-gradient(135deg,#ffd95e,#ffb703)}.c-green{background:linear-gradient(135deg,#6bf0a5,#22c55e)}.c-violet{background:linear-gradient(135deg,#b79cff,#7c5cff);color:#fff}.c-orange{background:linear-gradient(135deg,#ffb26b,#ff7b33)}
+.panel{background:rgba(10,37,96,.82);border:2px solid rgba(120,180,255,.35);border-radius:24px;padding:20px;margin-top:16px}
+.panel h2{font-size:1.9rem;margin-bottom:8px}
+.panel p,.panel li{font-size:1.08rem;font-weight:700;color:#dbe7ff;line-height:1.45}
+details.panel summary{font-family:"Baloo 2";font-size:1.5rem;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.screen{display:none}.screen.on{display:block}
+.topbar{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.back{min-height:52px;min-width:52px;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;font-weight:900;padding:0 16px}
+.topbar h2{font-size:clamp(1.7rem,6vw,2.4rem)}
+.stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:10px 0}
+.stepper button{width:64px;height:64px;border-radius:18px;font-size:2rem;font-weight:900;background:var(--cyan);color:#06204d}
+.stepper .val{font-family:"Baloo 2";font-size:2.6rem;min-width:76px;text-align:center}
+.lbl{font-weight:900;color:var(--mut);text-align:center;font-size:1.05rem}
+.teamrow{display:flex;gap:10px;align-items:center;margin:10px 0}
+.dot{width:30px;height:30px;border-radius:10px;flex:0 0 auto;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.warn{background:rgba(255,71,87,.18);border:2px solid var(--red);border-radius:16px;padding:12px 16px;font-weight:900;font-size:1.05rem;margin:12px 0;display:none}
+.okmsg{background:rgba(61,220,132,.16);border:2px solid var(--green);border-radius:16px;padding:12px 16px;font-weight:900;margin:12px 0}
+.scorebar{position:sticky;top:8px;z-index:30;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.score{flex:1 1 120px;border-radius:16px;padding:9px 12px;color:#06204d;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35);min-width:118px}
+.score .nm{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score .pts{font-family:"Baloo 2";font-size:1.55rem;line-height:1}
+.score .sub{font-size:.82rem;opacity:.85}
+.score.dj{outline:4px solid #fff}
+.themegrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:560px){.themegrid{grid-template-columns:1fr 1fr}}
+.themecard{border-radius:24px;padding:22px 18px;text-align:center;color:#06204d;min-height:150px;box-shadow:0 7px 0 rgba(0,0,0,.35);width:100%}
+.themecard:active{transform:translateY(3px) rotate(-.5deg)}
+.themecard .th{font-size:.9rem;font-weight:900;letter-spacing:.22em;opacity:.75}
+.themecard .tn{font-family:"Baloo 2";font-size:2.15rem;font-weight:800;line-height:1.05;margin:4px 0}
+.themecard .te{font-size:2.4rem}
+.themecard .tc{font-weight:900;opacity:.8}
+.deck{position:relative;margin:16px auto;max-width:680px;border-radius:28px;padding:16px 16px 14px;background:linear-gradient(165deg,#16409b 0%,#0a2560 45%,#061638 100%);border:2px solid rgba(120,180,255,.45);box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28);overflow:hidden}
+.deck.playing{border-color:var(--cyan);box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 34px rgba(37,199,242,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.deck-lights{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:8px}
+.deck-lights i{width:13px;height:13px;border-radius:50%;background:#5b7bb8;opacity:.4;box-shadow:inset 0 -2px 3px rgba(0,0,0,.4)}
+.deck-lights i:nth-child(6n+1){background:var(--pink)}.deck-lights i:nth-child(6n+2){background:var(--yellow)}
+.deck-lights i:nth-child(6n+3){background:var(--cyan)}.deck-lights i:nth-child(6n+4){background:var(--green)}
+.deck-lights i:nth-child(6n+5){background:#8b6cff}.deck-lights i:nth-child(6n+6){background:#ff8a3d}
+.deck.playing .deck-lights i,.deck.scratching .deck-lights i{opacity:1;animation:lightPulse .42s ease-in-out infinite alternate}
+.deck-lights i:nth-child(2n){animation-delay:.14s}.deck-lights i:nth-child(3n){animation-delay:.28s}
+@keyframes lightPulse{from{transform:scale(.78);filter:brightness(.75)}to{transform:scale(1.28);filter:brightness(1.5)}}
+.platter-wrap{position:relative;width:min(330px,82vw);aspect-ratio:1;margin:4px auto 2px}
+.platter{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#26345a 0 58%,#131e3d 60% 76%,#3d4f80 78% 81%,#0a142f 83% 100%);box-shadow:0 16px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.14),inset 0 0 34px rgba(0,0,0,.65)}
+.platter:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.55) 0deg 1.6deg,transparent 1.6deg 9deg);-webkit-mask:radial-gradient(circle,transparent 0 90.5%,#000 91.5% 95.5%,transparent 96.5%);mask:radial-gradient(circle,transparent 0 90.5%,#000 91.5% 95.5%,transparent 96.5%)}
+.vinyl{position:absolute;inset:8.5%;border-radius:50%;background:radial-gradient(circle,#1a1f2b 0%,#05070d 72%,#11151f 100%);box-shadow:0 10px 30px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.10);cursor:grab;touch-action:none;will-change:transform;-webkit-user-select:none;user-select:none}
+.vinyl:active{cursor:grabbing}
+.vinyl:before{content:"";position:absolute;inset:2.5%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 5px,rgba(255,255,255,.075) 6px 7px)}
+.vinyl:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 24deg,transparent 0deg,rgba(255,255,255,.20) 38deg,transparent 78deg,transparent 196deg,rgba(120,200,255,.15) 232deg,transparent 272deg);pointer-events:none}
+.vinyl .label{position:absolute;inset:30.5%;border-radius:50%;background:var(--label,#ff5d8f);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 4px rgba(255,255,255,.9),inset 0 0 18px rgba(0,0,0,.25),0 3px 12px rgba(0,0,0,.45);z-index:2;pointer-events:none}
+.vinyl .label .num{font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(2.4rem,11vw,3.4rem);font-weight:800;line-height:.95;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.vinyl .label .label-sub{font-size:.62rem;font-weight:900;letter-spacing:.3em;color:rgba(255,255,255,.92);margin-top:2px}
+.vinyl .label:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#e8eefc;box-shadow:inset 0 0 0 3px #9fb2d8}
+.tonearm{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transform-origin:88% 12%;transform:rotate(-21deg);transition:transform 1.05s cubic-bezier(.34,1.25,.5,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.deck.playing .tonearm,.deck.cued .tonearm,.deck.scratching .tonearm{transform:rotate(0deg)}
+.notes{position:absolute;inset:0;pointer-events:none;z-index:6}
+.note-fly{position:absolute;bottom:38%;font-size:1.7rem;font-weight:900;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.6);animation:noteFly 2.3s ease-out forwards}
+@keyframes noteFly{0%{transform:translate(0,0) rotate(-8deg) scale(.7);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx,34px),-150px) rotate(26deg) scale(1.25);opacity:0}}
+.eq{display:flex;gap:4px;align-items:flex-end;height:46px;justify-content:center;margin:10px 2px 2px}
+.eq i{flex:1;max-width:20px;height:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(to top,var(--green) 0%,var(--yellow) 62%,var(--pink) 100%);transform-origin:bottom;transform:scaleY(.12);opacity:.5}
+.deck.playing .eq i,.deck.scratching .eq i{opacity:1;animation:eqBounce var(--dur,.45s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes eqBounce{from{transform:scaleY(.14)}to{transform:scaleY(var(--h,.85))}}
+.deck-status{text-align:center;margin:8px auto 2px;width:fit-content;max-width:100%;background:rgba(4,18,46,.72);border:1.5px solid rgba(140,190,255,.5);color:#dbe7ff;border-radius:999px;padding:5px 16px;font-weight:900;font-size:.98rem}
+.deck.playing .deck-status{color:#b8ffd9;border-color:var(--green)}
+.deck.error .deck-status{color:#ffd3d8;border-color:var(--red)}
+.player{display:flex;gap:10px;align-items:stretch;margin:12px 0 10px}
+.playbtn{flex:1;min-height:84px;border-radius:22px;background:linear-gradient(180deg,#5df0a0,var(--green));color:#04331a;font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(1.35rem,5.6vw,1.75rem);font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.35);padding:10px}
+.playbtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.playbtn.playing{background:linear-gradient(180deg,#ff7d9c,var(--red));color:#fff}
+.replay{width:84px;flex:0 0 84px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font-size:2.1rem;font-weight:900;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.replay:active{transform:translateY(3px)}
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress{flex:1;height:16px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--yellow));border-radius:999px}
+.ptime{font-weight:900;color:var(--mut);font-variant-numeric:tabular-nums;min-width:92px;text-align:right;font-size:.98rem}
+.audiostate{text-align:center;font-weight:900;color:#e6efff;min-height:1.5em;margin:9px 0 4px;font-size:1.06rem;line-height:1.35}
+.fallback{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.fallback a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:900;text-decoration:none;border:2px solid rgba(255,255,255,.3)}
+.fallback.attention a{border-color:var(--yellow);background:rgba(255,201,60,.22);animation:lightPulse .5s ease-in-out infinite alternate}
+.scratch-hint{text-align:center;color:var(--mut);font-weight:800;font-size:.92rem;margin-top:10px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.deck.playing .deck-lights i,.deck.playing .eq i,.note-fly{animation:none}.tonearm{transition:none}}
+.songmeta{text-align:center}
+.songmeta .theme{font-size:1.15rem;font-weight:900;letter-spacing:.14em;color:var(--yellow)}
+.songmeta .prog{font-size:1.25rem;font-weight:900;color:var(--mut)}
+.twist{background:linear-gradient(135deg,#ff8fb3,#ff4d84);border-radius:20px;padding:16px 18px;font-size:1.3rem;font-weight:900;text-align:center;margin:14px 0;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.hints{margin:12px 0;display:grid;gap:8px}
+.hint{background:rgba(255,201,60,.16);border:2px dashed var(--yellow);border-radius:16px;padding:12px 16px;font-size:1.2rem;font-weight:900;text-align:center}
+.answer{background:#fff;color:#06204d;border-radius:24px;padding:22px;text-align:center;margin:16px 0;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.answer .hidden-word{font-family:"Baloo 2";font-size:clamp(2.2rem,9vw,3.4rem);font-weight:800;color:#d81b60;line-height:1.05}
+.answer .song{font-size:1.45rem;font-weight:900;margin-top:8px}
+.answer .artist{font-size:1.2rem;font-weight:800;color:#3d5a8f}
+.answer .anec{font-size:1.08rem;font-weight:700;color:#243b63;margin-top:10px;line-height:1.4}
+.award{display:grid;gap:10px;margin-top:14px}
+.award .row{display:flex;gap:8px}
+.award .row .bigbtn{flex:1}
+.pen{flex:0 0 118px!important;background:rgba(255,71,87,.22)!important;color:#ffb3ba!important;box-shadow:inset 0 0 0 2px var(--red)!important;font-size:1rem!important}
+.timer{font-family:"Baloo 2";font-size:3rem;text-align:center;font-weight:800}
+.choices{display:grid;gap:12px;margin-top:16px}
+.choice{min-height:76px;border-radius:20px;font-size:1.5rem;font-weight:900;color:#06204d;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.choice.good{background:var(--green)!important}.choice.bad{background:var(--red)!important;color:#fff}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0}
+.rate button{min-height:72px;border-radius:18px;font-family:"Baloo 2";font-size:1.7rem;font-weight:800;color:#06204d;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.rate button.sel{outline:5px solid #fff;transform:scale(1.06)}
+.sitcard{background:#fff;color:#06204d;border-radius:26px;padding:28px 22px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.45);margin:16px 0}
+.sitcard .sit{font-family:"Baloo 2";font-size:clamp(1.7rem,6.5vw,2.4rem);font-weight:800;line-height:1.15}
+.sitcard .note{font-size:1.25rem;font-weight:900;color:#d81b60;margin-top:10px}
+.assign{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.assign button{min-height:56px;border-radius:999px;padding:8px 20px;font-size:1.15rem;font-weight:900;background:rgba(255,255,255,.13);color:#fff;border:2px solid rgba(255,255,255,.35)}
+.assign button.sel{background:var(--yellow);color:#06204d;border-color:var(--yellow)}
+.victory{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:radial-gradient(800px 600px at 50% 30%,#1b56c4,#04122e 70%);text-align:center;padding:24px;overflow:hidden}
+.victory.on{display:grid}
+.victory img{width:min(360px,80vw);border-radius:26px}
+.victory h2{font-size:clamp(2.6rem,10vw,4.6rem);margin:14px 0 4px}
+.victory .winner{font-family:"Baloo 2";font-size:clamp(2.2rem,9vw,4rem);font-weight:800;color:var(--yellow);line-height:1.05}
+.confetti{position:absolute;top:-16px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.footer{text-align:center;color:var(--mut);font-weight:700;margin-top:26px;font-size:.95rem;line-height:1.5}
+.hidden{display:none!important}
+.center{text-align:center}
+.mt{margin-top:14px}
+
+/* =====================================================================
+   AJOUTS : buzzers sur les téléphones, jugement, nos thèmes
+   ===================================================================== */
+.logo{font-size:clamp(2.5rem,12vw,5.2rem);white-space:nowrap}
+.sortie{position:absolute;z-index:5;left:14px;top:14px;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:rgba(4,32,77,.75);border:2px solid rgba(255,255,255,.3);color:#fff;font-weight:900;text-decoration:none}
+.wrap{padding-top:calc(14px + env(safe-area-inset-top))}
+.ligne{display:flex;gap:10px}.ligne input{flex:1;min-width:0}.ligne .bigbtn{width:auto;flex:none}
+#code-rejoindre{text-transform:uppercase;text-align:center;letter-spacing:.16em}
+.autre{display:block;margin:10px auto 0;background:none;color:var(--mut);text-decoration:underline;text-underline-offset:4px;font-weight:800;font-size:.95rem;min-height:44px}
+.fallback{display:none}.fallback.attention,.fallback.libre{display:flex}
+.bloc-tel{border:2px dashed rgba(120,180,255,.6);border-radius:20px;padding:16px;margin-top:18px;text-align:center}
+.bloc-tel h3{font-size:1.5rem}.bloc-tel p{margin:6px 0 10px}
+.qr{background:#fff;border-radius:18px;padding:10px;width:min(230px,64vw);margin:12px auto}.qr svg{display:block;width:100%;height:auto}
+.code{font-family:"Baloo 2";font-size:2.6rem;font-weight:800;letter-spacing:.14em;color:var(--yellow);line-height:1}
+.deuxb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.deuxb button{min-height:56px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:1.05rem;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}.deuxb .on{background:var(--cyan);color:#06204d;box-shadow:none}
+.puces-j{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.puces-j button,.puces-j span{border-radius:999px;padding:9px 15px;font-weight:900;font-size:1rem;color:#06204d;min-height:42px}.puces-j .off{opacity:.45}
+.jugement{background:#fff;color:#06204d;border-radius:24px;padding:20px;text-align:center;margin:16px 0;box-shadow:0 10px 34px rgba(0,0,0,.45);animation:pop .3s}
+.jugement h3{font-size:1.9rem;color:#d81b60}.jugement p{font-size:1.25rem;font-weight:900;margin:6px 0 14px}
+.jugement .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jugement .ghost{color:#06204d;background:#e7edf9;box-shadow:none}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.score .nm{font-size:.98rem}.pen{flex-basis:96px!important;padding:8px!important}
+#g-award .bigbtn{font-size:1.12rem;overflow-wrap:anywhere}
+.buzzer{display:grid;place-items:center;width:min(290px,76vw);aspect-ratio:1;margin:22px auto;border-radius:50%;font-family:"Baloo 2";font-size:2.7rem;font-weight:800;color:#fff;background:radial-gradient(circle at 35% 28%,#ff8fa6,#ff3355 55%,#b5102f);box-shadow:0 14px 0 #7d0a20,0 26px 40px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.28);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.buzzer:active{transform:translateY(10px);box-shadow:0 4px 0 #7d0a20,inset 0 0 0 7px rgba(255,255,255,.28)}
+.buzzer:disabled{filter:grayscale(.9) brightness(.65);font-size:1.5rem;padding:26px;text-align:center;line-height:1.15}
+#inv-corps>*+*{margin-top:14px}.inv-t{text-align:center;font-size:2rem}.inv-p{text-align:center;font-weight:800;font-size:1.15rem;color:#dbe7ff;line-height:1.4;margin:0}.inv-k{text-align:center;font-weight:900;letter-spacing:.12em;color:var(--yellow);margin:0}
+#inv-son:not(:empty){margin-bottom:16px}
+.secret{border:3px dashed var(--yellow);border-radius:22px;padding:16px;text-align:center;font-weight:900;font-size:1.15rem;background:rgba(255,201,60,.14)}.secret b{display:block;font-family:"Baloo 2";font-size:1.9rem;color:var(--yellow);line-height:1.1}
+.voile{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:14px;background:rgba(3,12,32,.82)}.voile.on{display:grid}
+.fen{width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:linear-gradient(180deg,#123a86,#0a2458);border:2px solid var(--cyan);border-radius:26px;padding:22px 20px}.fen h3{font-size:2rem;text-align:center;margin-bottom:8px}.fen h4{font-family:"Baloo 2";font-size:1.3rem;color:var(--yellow);margin:16px 0 2px}.fen p{margin:0 0 8px;font-weight:700;color:#e4edff;line-height:1.45;font-size:1.05rem}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:120;background:#fff;color:#06204d;border-radius:20px;padding:12px 20px;font-weight:900;max-width:90vw;width:max-content;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}.toast.show{opacity:1}
+.chanson-p{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:16px;padding:12px;margin-top:10px;text-align:left}.chanson-p div{flex:1;min-width:0;font-weight:800}.chanson-p b{color:var(--yellow)}.chanson-p button{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,71,87,.3);color:#fff;font-weight:900}
+.teamrow b{white-space:nowrap}
+.assign button:not(.sel){background:#dfe8fb!important;color:#06204d!important}
+.choices{grid-template-columns:1fr 1fr!important;scroll-margin-bottom:20px}.choice{min-height:74px;font-size:1.1rem!important;padding:8px!important;overflow-wrap:anywhere}
+#solo-deck-mount .scratch-hint{display:none}
+/* sur téléphone : une platine plus compacte, pour garder les boutons de réponse près du pouce */
+.deux-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.deux-g .bigbtn{min-height:60px;font-size:1.1rem}
+@media(max-width:560px){.deck .platter-wrap{width:min(62vw,250px)!important}.deck .eq{height:26px!important}.deck{padding:12px 12px 10px!important}.playbtn,.replay{min-height:60px!important}
+.themegrid{grid-template-columns:1fr 1fr!important;gap:12px!important}.themecard{min-height:150px!important;padding:12px 8px!important}.themecard .tn{font-size:1.35rem!important;line-height:1.1!important}.themecard .te{font-size:2.4rem!important}
+.scratch-hint,.autre{font-size:.86rem!important;margin-top:4px!important}}
+.victory{overflow-y:auto}.victory img{width:min(300px,62vw)}
+@media(prefers-reduced-motion:reduce){.jugement{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ACCUEIL -->
+<section id="scr-home" class="screen on">
+  <a class="sortie" href="../" aria-label="Tous les jeux">✕</a>
+  <div class="hero">
+    <img src="images/lapins.webp" alt="Trois lapins DJ : casque et boombox, micro, enceinte et lunettes de soleil">
+    <h1 class="logo"><span class="dj">Mix</span> <span class="set">Mystère</span></h1>
+    <div><span class="tag">QUIZ MUSICAL</span></div>
+    <p class="slogan">Le blind test où ce n'est <b>ni le titre, ni l'artiste</b> : crie le <span class="hl">mot caché</span> lié au thème !<br>Thème « Animaux » → <b>LA PANTHÈRE !</b></p>
+    <div class="stats"><span id="stat-themes">28 thèmes</span><span id="stat-songs">196 chansons</span><span>1 à 16 joueurs</span><span>Extraits 30 s</span></div>
+  </div>
+
+  <div id="reprise"></div>
+  <button class="bigbtn cyan mt" onclick="regles()">📖 Comment on joue ?</button>
+  <div class="filters">
+    <div><label for="f-epoch">Époque</label>
+      <select id="f-epoch"><option value="">Toutes époques</option><option value="80">Années 80</option><option value="90">Années 90</option><option value="2000">Années 2000</option><option value="recent">Récent (2010 →)</option></select></div>
+    <div><label for="f-univ">Univers</label>
+      <select id="f-univ"><option value="">Tous univers</option><option value="fr">Français</option><option value="int">International</option><option value="screen">Films &amp; séries</option></select></div>
+  </div>
+
+  <p class="lbl" id="filtre-info"></p>
+  <div class="modes" id="mode-list"></div>
+  <button class="bigbtn ghost mt" onclick="ouvrirThemes()">🎨 Créer nos propres thèmes</button>
+  <div class="panel center"><h3 style="font-size:1.5rem;margin-bottom:8px">Un ami a lancé la partie ?</h3><div class="ligne"><input type="text" id="code-rejoindre" maxlength="7" placeholder="CODE" autocapitalize="characters" autocomplete="off"><button class="bigbtn green" onclick="demanderNom($('code-rejoindre').value)">Rejoindre</button></div></div>
+
+
+  <p class="footer">Catalogue original composé pour cette version — thèmes et chansons choisis pour toutes les générations.<br>Monte le son, et que le plus malin gagne !</p>
+</section>
+
+<!-- SETUP ÉQUIPES -->
+<section id="scr-setup" class="screen">
+  <div class="topbar"><button class="back" data-go="home">←</button><h2 id="setup-title">Préparation</h2></div>
+  <div class="panel">
+    <p id="setup-desc" class="center" style="font-size:1.2rem"></p>
+    <div id="setup-teams-zone">
+      <div class="lbl">Nombre de joueurs (2 à 16)</div>
+      <div class="stepper"><button id="pl-minus">−</button><div class="val" id="pl-val">6</div><button id="pl-plus">+</button></div>
+      <div id="zone-format"><label class="lbl mt">On joue</label><div class="deuxb"><button id="fmt-eq">En équipes</button><button id="fmt-so">Chacun pour soi</button></div></div>
+      <div id="zone-equipes">
+      <div class="lbl">Nombre d'équipes</div>
+      <div class="stepper"><button id="tm-minus">−</button><div class="val" id="tm-val">2</div><button id="tm-plus">+</button></div></div>
+      <div id="zone-dj"><label class="lbl mt">Le DJ peut-il répondre ?</label><div class="deuxb"><button id="dj-non">Non, il anime</button><button id="dj-oui">Oui, comme les autres</button></div></div>
+      <p class="center" id="setup-hint"></p>
+      <div id="team-inputs"></div>
+    </div>
+    <div id="setup-solo-zone" class="hidden">
+      <div class="lbl">Ton prénom de DJ</div>
+      <input type="text" id="solo-name" value="DJ Solo" maxlength="20">
+      <p class="center">10 chansons, 4 propositions, 20 secondes par extrait. Le chrono démarre avec la musique.<br>Plus tu réponds vite, plus tu marques. Les séries de bonnes réponses rapportent un bonus !</p><p class="center" id="solo-record"></p>
+    </div>
+    <div id="setup-st-zone" class="hidden">
+      <div class="lbl">Nombre de joueurs (3 à 7)</div>
+      <div class="stepper"><button id="st-minus">−</button><div class="val" id="st-val">4</div><button id="st-plus">+</button></div>
+      <div id="st-inputs"></div>
+      <p class="center">À chaque manche, un DJ lance la musique de son choix. Les autres notent de 1 à 10 si elle colle à leur carte Situation secrète. Le DJ doit ensuite deviner à qui appartient chaque carte !</p>
+    </div>
+    <div class="bloc-tel" id="bloc-tel"></div>
+    <div class="warn" id="setup-warn"></div>
+    <button class="bigbtn green mt" id="setup-start">C'est parti !</button>
+  </div>
+</section>
+
+<!-- CHOIX THÈME -->
+<section id="scr-themes" class="screen">
+  <div class="scorebar" id="scorebar-themes"></div>
+  <h2 class="center" style="font-size:2.1rem" id="themes-title">Choisis un thème</h2>
+  <p class="center" id="themes-sub" style="font-weight:900;color:var(--mut);font-size:1.15rem"></p>
+  <div class="themegrid" id="theme-grid"></div>
+  <div id="tel-themes"></div>
+  <button class="bigbtn ghost mt" id="themes-redraw">↻ Mélanger d'autres thèmes</button>
+  <button class="bigbtn ghost mt" data-quitter>Quitter la partie</button>
+</section>
+
+<!-- JEU ÉQUIPES -->
+<section id="scr-game" class="screen">
+  <div class="scorebar" id="scorebar-game"></div>
+  <div class="songmeta">
+    <div class="theme" id="g-theme">THÈME</div>
+    <div class="prog" id="g-prog">Chanson 1 / 7</div>
+  </div>
+  <div id="g-twist" class="twist hidden"></div>
+  <div id="g-deck-mount"></div>
+  <div class="timer hidden" id="g-timer"></div>
+  <div class="hints" id="g-hints"></div>
+  <div class="deux-g mt"><button class="bigbtn cyan" id="g-hintbtn">💡 Un indice</button><button class="bigbtn pink" id="g-reveal">👁 Réponse</button></div>
+  <div id="g-answer" class="answer hidden"></div>
+  <div id="g-buzz"></div>
+  <div id="g-award-zone">
+    <h3 class="center mt" style="font-size:1.6rem" id="g-award-title">Qui a crié la bonne réponse ?</h3>
+    <div class="award" id="g-award"></div>
+  </div>
+  <button class="bigbtn ghost mt" data-quitter>Quitter la partie</button>
+</section>
+
+<!-- PASSAGE / MIME -->
+<section id="scr-pass" class="screen">
+  <div class="panel center">
+    <div style="font-size:4rem">🙈</div>
+    <h2 id="pass-title">Passe le téléphone</h2>
+    <p id="pass-text" style="font-size:1.3rem"></p>
+    <button class="bigbtn green mt" id="pass-btn">C'est moi, je regarde !</button>
+  </div>
+</section>
+
+<!-- SOLO -->
+<section id="scr-solo" class="screen">
+  <div class="scorebar"><div class="score c-yellow"><div class="nm" id="solo-nm">DJ Solo</div><div class="pts" id="solo-pts">0 pts</div><div class="sub" id="solo-sub">Chanson 1 / 10</div></div></div>
+  <div class="songmeta"><div class="theme" id="solo-theme">THÈME</div><div class="prog">Quel est le mot caché ?</div></div>
+  <div id="solo-deck-mount"></div>
+  <div class="timer" id="solo-timer">20</div>
+  <div class="choices" id="solo-choices"></div>
+  <div id="solo-answer" class="answer hidden"></div>
+  <button class="bigbtn green mt hidden" id="solo-next">Chanson suivante →</button>
+  <button class="bigbtn ghost mt" data-quitter>Quitter</button>
+</section>
+
+<!-- SOUND TRACK -->
+<section id="scr-st" class="screen">
+  <div class="scorebar" id="st-scorebar"></div>
+  <div id="st-body"></div>
+  <button class="bigbtn ghost mt" data-quitter>Quitter la partie</button>
+</section>
+
+<!-- FIN DE SET / MANCHE -->
+<section id="scr-setend" class="screen">
+  <div class="panel center">
+    <div style="font-size:4rem">🏆</div>
+    <h2 id="setend-title" style="font-size:2.3rem"></h2>
+    <p id="setend-text" style="font-size:1.25rem"></p>
+    <div id="setend-scores"></div>
+    <button class="bigbtn green mt" id="setend-next">Set suivant →</button>
+    <button class="bigbtn ghost mt" data-quitter>Retour à l'accueil</button>
+  </div>
+</section>
+
+<!-- TÉLÉPHONE D'UN JOUEUR (buzzer) -->
+<section id="scr-invite" class="screen"><div id="inv-son"></div><div id="inv-corps"></div><button class="bigbtn ghost mt" onclick="quitterInvite()">Quitter la partie</button></section>
+
+<!-- NOS THÈMES -->
+<section id="scr-perso" class="screen"><div class="topbar"><button class="back" data-go="home">←</button><h2>Nos thèmes</h2></div><div id="perso-corps"></div></section>
+
+</div>
+
+<div class="victory" id="victory">
+  <div>
+    <img src="images/lapins.webp" alt="Les lapins DJ fêtent la victoire">
+    <h2>VICTOIRE DE LA MUSIQUE !</h2>
+    <div class="winner" id="victory-name"></div>
+    <p id="victory-sub" style="font-size:1.25rem;font-weight:900;color:var(--mut)"></p>
+    <button class="bigbtn mt" id="victory-again" style="max-width:460px;margin:16px auto 0">Rejouer</button>
+    <button class="bigbtn ghost mt" id="victory-home" style="max-width:460px;margin:12px auto 0">Accueil</button>
+  </div>
+</div>
+
+<audio id="audio" preload="auto" playsinline webkit-playsinline></audio>
+<div class="voile" id="voile"><div class="fen" id="fen" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<!-- la connexion entre téléphones et le QR code, partagés avec les autres jeux du site -->
+<script src="../speedbac-en-ligne/lib/supabase-2.119.2.js"></script>
+<script src="../speedbac-en-ligne/lib/qrcode-1.5.2.js"></script>
+<script src="../speedbac-en-ligne/config.js?v=9"></script>
+<!-- les chansons, la platine, les téléphones, puis le jeu -->
+<script src="donnees.js?v=1"></script>
+<script src="platine.js?v=1"></script>
+<script src="reseau.js?v=1"></script>
+<script src="jeu.js?v=1"></script>
+</body>
+</html>

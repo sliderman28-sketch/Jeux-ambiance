@@ -375,3 +375,7 @@ Sans configuration Supabase, le jeu marche en **mode test** (entre onglets d'un 
 - `config.js` : les réglages de connexion Supabase.
 - `lib/` : bibliothèques Supabase (2.119.2) et QR code (qrcode-generator 1.5.2).
 - `sons/` : buzzer, applaudissements, foule (banque de sons Pixabay, libre d'utilisation).
+
+## Les règles des jeux
+
+Chaque jeu a un bouton « Règles », « Comment jouer ? » ou « ? ». Pour les jeux qui n'en avaient pas, les textes sont dans `commun/regles.js` : une fiche par jeu, facile à compléter.

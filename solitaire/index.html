@@ -401,7 +401,6 @@ function menu() {
     ${reglages.v === 'spider' ? choixHTML('couleurs', 'Difficulté', [[1, '♠ 1 couleur'], [2, '♠♥ 2 couleurs'], [4, '♠♥♦♣ 4 couleurs']]) : ''}
     <button class="btn" data-a="nouvelle">▶ Nouvelle partie</button>
     <p class="note" style="margin-top:4px">Statistiques de ce jeu :</p>${statsHTMLPour()}
-    <details><summary class="note">Comment jouer ?</summary><p class="note">👆 Touche une carte : elle file toute seule vers la meilleure place (les fondations en priorité). Touche une carte au milieu d’une colonne pour déplacer toute la suite.<br>↩️ Annuler revient en arrière autant que tu veux. 💡 Indice montre un coup possible. ⬆️ Ranger envoie tout ce qui peut aller sur les fondations.</p></details>
     <button class="btn sombre petit" data-a="fermer">Continuer la partie</button>`);
 }
 function statsHTMLPour() { const sauveG = G; G = { v: reglages.v, tirage: reglages.tirage, couleurs: reglages.couleurs }; const h = statsHTML(); G = sauveG; return h; }
@@ -445,5 +444,6 @@ const reprise = charger('sol_partie', null);
 if (reprise && reprise.t) { G = reprise; G.debut = 0; rendre(true); } else nouvelleDonne();
 /*TEST*/
 </script>
+<script src="../commun/regles.js?v=1"></script>
 </body>
 </html>

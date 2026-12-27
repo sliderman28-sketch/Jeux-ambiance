@@ -137,7 +137,7 @@ button:active{transform:scale(.97)}
 #banner.show #bannerBox{animation:bannerPop .55s cubic-bezier(.2,1.6,.4,1)}
 /* ---------- modals ---------- */
 .modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(3,8,16,.66);backdrop-filter:blur(5px);padding:16px;overflow-y:auto}
-.modal.show{display:grid}
+.modal.show{display:grid}#rulesModal{z-index:65}
 .sheet{background:linear-gradient(170deg,rgba(18,30,52,.97),rgba(9,16,30,.97));border:2px solid var(--line);border-radius:26px;padding:22px;max-width:560px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.7);max-height:calc(100dvh - 40px);overflow-y:auto}
 .sheet h2{font-family:'Archivo Black',sans-serif;margin:0 0 6px;font-size:27px;line-height:1.1}
 .sheet p{font-weight:600;line-height:1.5;font-size:15px}
@@ -299,6 +299,7 @@ button:active{transform:scale(.97)}
     <div class="segRow" id="setupThemes"></div>
     </div>
     <button id="startBtn">COMMENCER</button>
+    <button class="bigBtn btnGhost net-large" id="rulesBtn2">📖 Règles du jeu</button>
   </div>
   <a class="net-lien" href="../">← Tous les jeux</a>
   <div class="rulesMini">À ton tour : « Encore une carte » ou « Je m'arrête ». Un doublon et tu perds tout… sauf Seconde chance. 7 nombres différents = Défi 7 et +15 points !</div>
@@ -924,6 +925,7 @@ function confirmMenu(){
   return false;
 }
 $("rulesBtn").onclick=()=>{SFX.click();$("rulesModal").classList.add("show");};
+$("rulesBtn2").onclick=$("rulesBtn").onclick;
 $("rulesClose").onclick=()=>{SFX.click();$("rulesModal").classList.remove("show");};
 
 /* ============================ CHACUN SON TÉLÉPHONE ============================

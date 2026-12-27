@@ -249,7 +249,6 @@ function menu() {
     ${choixHTML('interro', 'Point d’interrogation ❓ (3ᵉ appui long)', [[false, 'Non'], [true, 'Oui']])}
     <button class="btn" data-a="nouvelle">▶ Nouvelle partie</button>
     ${reglages.niveau !== 'perso' ? `<p class="note">Statistiques ${NIVEAUX[reglages.niveau].nom} :</p>${statsHTML()}` : ''}
-    <details><summary class="note">Comment jouer ?</summary><p class="note">Le chiffre d’une case indique combien de mines la touchent (même en diagonale). Découvre toutes les cases sans mine pour gagner.<br>⛏️ Touche une case pour la découvrir (la première est toujours sûre). 🚩 Appui long, ou mode Drapeau, pour marquer une mine. Touche un chiffre entouré du bon nombre de drapeaux pour découvrir d’un coup ses autres voisines. 🔍 agrandit la grille.</p></details>
     ${sauveP && !sauveP.fini ? '<button class="btn clair petit" data-a="fermer">Continuer la partie</button>' : ''}`;
   P = sauveP; fenetre(h);
 }
@@ -304,5 +303,6 @@ addEventListener('resize', () => P && rendre());
 nouvellePartie();
 /*TEST*/
 </script>
+<script src="../commun/regles.js?v=1"></script>
 </body>
 </html>

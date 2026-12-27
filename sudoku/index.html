@@ -311,7 +311,6 @@ function menu() {
     ${choixHTML('sombre', 'Thème', [[false, '☀️ Clair'], [true, '🌙 Sombre']])}
     <button class="btn" data-a="nouvelle">✏️ Nouvelle grille</button>
     <p class="note">Statistiques (${VARIANTES[reglages.v]}, ${NIVEAUX[reglages.niveau]}) :</p>${statsHTML()}
-    <details><summary class="note">Comment jouer ?</summary><p class="note">👆 Touche une case, puis un chiffre. ✏️ <b>Notes</b> : écris des petits chiffres pour te souvenir des possibilités (touche longtemps ✏️ pour remplir toutes les notes automatiquement). 💡 <b>Indice</b> remplit une case. ↩️ <b>Annuler</b> revient en arrière. Le petit nombre sous chaque chiffre indique combien il en reste à placer.</p></details>
     ${sauveP && !sauveP.fini ? '<button class="btn clair petit" data-a="fermer">Continuer la grille</button>' : ''}`;
   P = sauveP; fenetre(h);
 }
@@ -363,5 +362,6 @@ const reprise = charger('su_partie', null);
 if (reprise && reprise.solution) { P = reprise; F = forme(P.v); rendre(true); demarrer(); } else nouvellePartie();
 /*TEST*/
 </script>
+<script src="../commun/regles.js?v=1"></script>
 </body>
 </html>

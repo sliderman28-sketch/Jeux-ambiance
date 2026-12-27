@@ -273,5 +273,6 @@ const reprise = charger('g2048_partie', null);
 if (reprise && reprise.tuiles && !reprise.fini) { P = reprise; prochainId = Math.max(0, ...P.tuiles.map(t => t.id)) + 1; P.tuiles.forEach(t => { t.nouv = false; t.fus = false; }); rendre(true, []); } else nouvellePartie();
 /*TEST*/
 </script>
+<script src="../commun/regles.js?v=1"></script>
 </body>
 </html>

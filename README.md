@@ -11,6 +11,13 @@ Sur un téléphone, à deux téléphones avec un QR code, ou à distance avec un
 - `donnees.js` : tous les textes ; `jeu.js` : le fonctionnement ; `images/couple.jpg` : la photo d'origine, non modifiée.
 - Pour remplacer un décor : déposer une image du même nom (`canap.jpg`, `spa.jpg`…) dans `images/`.
 
+## Jeu de piste à deux (`jeu-de-piste/`)
+
+Une personne compose une journée d'enveloppes à ouvrir à heures fixes, l'autre joue sur son téléphone jusqu'au rendez-vous secret (un lieu, ou un appel à distance).
+La mission voyage dans le lien ; quand les deux pages sont ouvertes, on suit la partie en direct et on s'écrit (échanges chiffrés).
+- `jeu.js` : les écrans d'origine (éditeur et enveloppes) ; `direct.js` : la liaison, le suivi, les messages ; `images/` : les photos d'origine, non modifiées.
+- L'éditeur est dans l'espace 🔞 ; la personne invitée entre avec son lien, sans mot de passe.
+
 ## Coupe le bon fil (`bon-fil/`)
 
 Le jeu de déminage de Yonel : 7 sortes de modules, 7 bombes de campagne et une bombe libre. Images d'origine non retouchées, mots du jeu en français.
@@ -390,5 +397,5 @@ Chaque jeu a un bouton « Règles », « Comment jouer ? » ou « ? ». Pour les
 
 ## L'espace 🔞
 
-Osmooz et Douce Braise sont dans l'onglet 🔞 de l'accueil, protégé par un mot de passe (`commun/adulte.js`).
+Osmooz, Douce Braise et le Jeu de piste à deux sont dans l'onglet 🔞 de l'accueil, protégé par un mot de passe (`commun/adulte.js`).
 Le fichier ne contient qu'une empreinte du mot de passe. C'est une barrière familiale : le code du site étant public, elle n'arrête pas un spécialiste.

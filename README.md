@@ -299,6 +299,15 @@ des duels contre un robot (3 niveaux), ou à deux sur un ou deux téléphones.
 - `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
 - `images/` : les planches d'origine, sans recompression.
 
+## Tête-Bêche (`tete-beche/`)
+
+Jeu de cartes à deux valeurs : on pose des séries, on bat celles des autres, et toute carte reprise revient retournée.
+Contre 1 à 4 robots (3 niveaux), ou entre amis (2 à 5, sur un ou plusieurs téléphones). À deux, chacun a deux zones.
+
+- `moteur.js` : le paquet de 40 cartes, les règles et les robots. Aucun affichage.
+- `jeu.js` : le menu, la table, le choix du coup, le demi-tour animé, les scores et les téléphones reliés.
+- `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
+
 ## Dans mon dos ! (`dans-mon-dos/`)
 
 Jeu de déduction : chacun voit les 5 numéros des autres, jamais les siens. Un indice par tour, puis on annonce sa série.

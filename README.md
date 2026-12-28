@@ -13,9 +13,13 @@ Sur un téléphone, à deux téléphones avec un QR code, ou à distance avec un
 
 ## Jeu de piste à deux (`jeu-de-piste/`)
 
-Une personne compose une journée d'enveloppes à ouvrir à heures fixes, l'autre joue sur son téléphone jusqu'au rendez-vous secret (un lieu, ou un appel à distance).
-La mission voyage dans le lien ; quand les deux pages sont ouvertes, on suit la partie en direct et on s'écrit (échanges chiffrés).
-- `jeu.js` : les écrans d'origine (éditeur et enveloppes) ; `direct.js` : la liaison, le suivi, les messages ; `images/` : les photos d'origine, non modifiées.
+Une personne prépare des enveloppes, l'autre les ouvre sur son téléphone jusqu'au rendez-vous secret (un lieu, ou un appel à distance).
+Les enveloppes se répartissent toutes seules entre l'envoi et le rendez-vous, sur un ou plusieurs jours, avec une pause la nuit.
+Quand les deux pages sont ouvertes, on suit la partie en direct et on s'écrit (échanges chiffrés).
+- `horaire.js` : le calcul des dates et les mots qui changent seuls ({quand}, {heure}…) ; `photos.js` : ses propres photos, le cadrage et le coffre ;
+  `jeu.js` : l'éditeur en 4 onglets et les écrans de l'invité(e) ; `direct.js` : la liaison, le suivi, les messages ; `images/` : les photos d'origine, non modifiées.
+- `coffre.sql` : à lancer une seule fois dans Supabase (SQL Editor). Il garde l'invitation et les photos, déjà chiffrées, jusqu'à ce que l'autre les ouvre.
+  Sans lui, le jeu marche aussi : les photos passent en direct quand les deux pages sont ouvertes.
 - L'éditeur est dans l'espace 🔞 ; la personne invitée entre avec son lien, sans mot de passe.
 
 ## 52 nuits (`52-nuits/`)

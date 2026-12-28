@@ -1,139 +1,85 @@
 "use strict";
 /* =====================================================================
-   JEU DE PISTE À DEUX — les écrans du jeu d'origine
-   - « éditeur » : la personne qui invite compose sa journée d'indices ;
-   - « joueur »  : la personne invitée ouvre ses enveloppes aux heures choisies.
-   La liaison entre les deux téléphones et le suivi en direct sont dans direct.js.
+   JEU DE PISTE À DEUX — les écrans
+   - « éditeur » : la personne qui invite prépare tout, en 4 onglets ;
+   - « joueur »  : la personne invitée ouvre ses enveloppes au bon moment.
+   Le calcul des dates est dans horaire.js, les photos dans photos.js,
+   la liaison entre les deux téléphones et le suivi dans direct.js.
    Les textes entre crochets s'accordent tout seuls : [elle|il].
+   Les mots entre accolades se remplissent tout seuls : {quand}, {heure}…
    ===================================================================== */
 function ac(t){return String(t).replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g,function(x,f,h){return mission.genre==="m"?h:f})}
 var ECRAN={set h(v){document.querySelector("#app").innerHTML=ac(v)}};
-/* ================= données ================= */
-var PHOTOS = {
-  enveloppe:{src:"images/enveloppe.jpg", label:"Enveloppe scellée"},
-  petitdej:{src:"images/petitdej.jpg", label:"Petit-déjeuner"},
-  paris:{src:"images/paris.jpg", label:"Paris à l'aube"},
-  cle:{src:"images/cle.jpg", label:"Clé & bougie"},
-  loveroom:{src:"images/loveroom.jpg", label:"Love room"},
-  chambre:{src:"images/chambre.webp", label:"Chambre aux pétales"},
-  spa:{src:"images/spa.webp", label:"Spa aux pétales"},
-  diner:{src:"images/diner.jpg", label:"Dîner aux chandelles"}
-};
-var TYPES = {
-  libre:"Question à réponse libre",
-  choix:"Choix multiple",
-  motdepasse:"Mot de passe",
-  defi:"Défi doux à accomplir",
-  photo:"Photo floue à reconnaître"
-};
-function tomorrow(){ var d=new Date(); d.setDate(d.getDate()+1);
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function demoMission(){ return {
-  v:1, loin:false, genre:"f", code:"", ver:0, from:"Yonel", to:"Ma belle",
-  place:"Le Jardin Secret — Love Room", address:"12 rue des Roses, 75004 Paris",
-  photo:"loveroom", date:tomorrow(), time:"19:00",
-  intro:"Aujourd'hui, tu n'as rien à décider. Laisse-toi guider, enveloppe après enveloppe… et ce soir, tu sauras.",
-  finalMsg:"Tu as suivi chaque indice, et te voilà. Ce soir, cette porte s'ouvre pour nous deux. Je t'attends à l'intérieur, les bougies sont déjà allumées.",
-  steps:[
-    {time:"08:00",title:"L'invitation mystère",photo:"petitdej",type:"defi",
-     text:"Bonjour mon amour. Prépare-toi un café, assieds-toi confortablement : aujourd'hui, je t'ai préparé une journée entière. Ton seul travail ? Ouvrir les enveloppes aux heures dites.",
-     question:"",answer:"",choices:"",hint:"Il n'y a rien à deviner ici, juste à savourer le moment.",
-     rescue:"",fragment:"L"},
-    {time:"10:00",title:"Premier indice",photo:"paris",type:"libre",
-     text:"On commence par un souvenir. Ferme les yeux… et repense à nous.",
-     question:"Dans quelle ville nous sommes-nous embrassés pour la première fois ?",
-     answer:"Paris",choices:"",hint:"La ville lumière, évidemment…",
-     rescue:"Paris, bien sûr. Là où tout a commencé.",fragment:"E"},
-    {time:"12:30",title:"La photo floue",photo:"paris",type:"photo",
-     text:"Cette photo a été prise là où je t'emmène ce soir — ou pas loin. Elle se précisera si tu bloques.",
-     question:"Quel fleuve traverse cette ville ?",
-     answer:"La Seine;Seine",choices:"",hint:"Il coule sous les ponts des amoureux.",
-     rescue:"La Seine. Tu te rapproches…",fragment:"Jardin"},
-    {time:"15:00",title:"Ce que tu porteras",photo:"spa",type:"choix",
-     text:"Un indice sensuel, pour préparer ton sac et ton esprit. Ce soir, je rêve de te voir dans…",
-     question:"À ton avis, laquelle de ces tenues ai-je en tête ?",
-     answer:"Ta robe rouge",choices:"Ta robe rouge\nUn jean et mon t-shirt\nTa tenue de sport",
-     hint:"Celle qui me fait perdre mes mots.",
-     rescue:"Ta robe rouge. Tu sais très bien l'effet qu'elle me fait.",fragment:"19 h"},
-    {time:"17:30",title:"Le défi doux",photo:"cle",type:"defi",
-     text:"Glisse dans ton sac : ton parfum préféré, et quelque chose de doux à porter sous ta robe. Puis envoie-moi un message avec un seul mot : « prête ».",
-     question:"",answer:"",choices:"",hint:"Le parfum que tu portais la première fois.",
-     rescue:"",fragment:"Rue des Roses"},
-    {time:"18:30",title:"La dernière enveloppe",photo:"enveloppe",type:"motdepasse",
-     text:"Plus qu'un mot entre toi et ce soir. Celui que je te murmure quand je te serre contre moi.",
-     question:"Le mot de passe ?",
-     answer:"amour",choices:"",hint:"Cinq lettres, et il dit tout.",
-     rescue:"« Amour ». Évidemment.",fragment:"Secret"}
-  ]
-};}
-/* La même journée, quand on est loin l'un de l'autre : elle se termine par un appel au lieu d'une adresse */
-function demoMissionLoin(){ return {
-  v:1, loin:true, genre:"f", code:"", ver:0, from:"Yonel", to:"Ma belle",
-  place:"Notre dîner aux chandelles, en vidéo", address:"",
-  photo:"diner", date:tomorrow(), time:"20:00",
-  intro:"Des kilomètres entre nous, mais une journée rien que pour nous deux. Laisse-toi guider, enveloppe après enveloppe… et ce soir, tu sauras.",
-  finalMsg:"Allume ta bougie, installe-toi, et décroche. Ce soir, la distance attendra dehors.",
-  steps:[
-    {time:"08:00",title:"L'invitation mystère",photo:"petitdej",type:"defi",
-     text:"Bonjour mon amour. Prépare ton petit déjeuner et imagine que je suis assis en face de toi. Raconte-moi ce que tu as dans ta tasse.",
-     question:"",answer:"",choices:"",hint:"Rien à deviner, juste un petit mot à m'écrire.",rescue:"",fragment:"Ce soir"},
-    {time:"10:30",title:"Notre distance",photo:"paris",type:"choix",
-     text:"Il y a des kilomètres entre nous, mais une chose ne change pas, où que tu sois.",
-     question:"Qu'est-ce qui me manque le plus ?",
-     answer:"Ton rire",choices:"Ton rire\nTa cuisine\nTes réveils à 6 heures",
-     hint:"Je l'entends dans tous tes messages vocaux.",rescue:"Ton rire. Toujours lui.",fragment:"20 h"},
-    {time:"13:00",title:"La photo floue",photo:"diner",type:"photo",
-     text:"Voilà ce qui t'attend ce soir. Regarde bien, l'image se précise si tu bloques.",
-     question:"Qu'est-ce qui éclaire la table ?",
-     answer:"bougies;bougie;des bougies;les bougies;chandelles;chandelle;des chandelles",choices:"",
-     hint:"Ça fond doucement, comme moi.",rescue:"Des bougies. Prépares-en une, tu en auras besoin.",fragment:"une bougie"},
-    {time:"16:00",title:"Le défi doux",photo:"cle",type:"defi",
-     text:"Trouve une bougie et le vêtement qui te rappelle le plus nos soirées. Garde-les près de toi, et dis-moi lequel tu as choisi.",
-     question:"",answer:"",choices:"",hint:"Celui que tu portais la dernière fois, peut-être ?",rescue:"",fragment:"en vidéo"},
-    {time:"19:30",title:"La dernière enveloppe",photo:"enveloppe",type:"motdepasse",
-     text:"Plus qu'un mot entre toi et ce soir. Celui que je te dis avant de raccrocher.",
-     question:"Le mot de passe ?",answer:"je t'aime;je t aime;jetaime;amour",choices:"",
-     hint:"Trois petits mots.",rescue:"« Je t'aime ». Évidemment.",fragment:"toi et moi"}
-  ]
-};}
-var TEMPLATES = [
-  {label:"+ Invitation mystère", step:{time:"08:00",title:"L'invitation mystère",photo:"petitdej",type:"defi",
-    text:"Bonjour mon amour. Aujourd'hui, laisse-toi guider : des enveloppes s'ouvriront au fil de la journée, et ce soir, tu sauras où je t'attends.",
-    question:"",answer:"",choices:"",hint:"Rien à deviner, juste à savourer.",rescue:"",fragment:""}},
-  {label:"+ Énigme personnelle", step:{time:"10:00",title:"Un souvenir à retrouver",photo:"paris",type:"libre",
-    text:"Ferme les yeux et repense à nous…",question:"Où nous sommes-nous rencontrés ?",
-    answer:"",choices:"",hint:"",rescue:"",fragment:""}},
-  {label:"+ Photo floue", step:{time:"12:30",title:"La photo floue",photo:"paris",type:"photo",
-    text:"Cette photo se précisera si tu bloques. Reconnais-tu cet endroit ?",
-    question:"Quel est ce lieu ?",answer:"",choices:"",hint:"",rescue:"",fragment:""}},
-  {label:"+ Tenue suggérée", step:{time:"15:00",title:"Ce que tu porteras",photo:"spa",type:"choix",
-    text:"Un indice pour préparer ton sac, sans rien révéler de la destination…",
-    question:"À ton avis, quelle tenue ai-je en tête ?",answer:"",choices:"\n\n",hint:"",rescue:"",fragment:""}},
-  {label:"+ Défi doux", step:{time:"17:30",title:"Le défi doux",photo:"cle",type:"defi",
-    text:"Glisse dans ton sac ton parfum préféré et quelque chose de doux. Puis envoie-moi un message : « prête ».",
-    question:"",answer:"",choices:"",hint:"",rescue:"",fragment:""}},
-  {label:"+ Dernière enveloppe", step:{time:"18:30",title:"La dernière enveloppe",photo:"enveloppe",type:"motdepasse",
-    text:"Plus qu'un mot entre toi et ce soir.",question:"Le mot de passe ?",answer:"",choices:"",
-    hint:"",rescue:"",fragment:""}}
-];
 
-/* ================= utilitaires ================= */
+/* ================= 1. les textes et la mission de départ ================= */
+var TYPES={libre:"Question à réponse libre",choix:"Choix multiple",motdepasse:"Mot de passe",defi:"Défi à accomplir",photo:"Photo floue à reconnaître",mot:"Simple message, rien à trouver"};
+/* Tous les textes des écrans : chacun peut être changé dans l'onglet Style */
+var TEXTES={
+  accueilTitre:["Grand titre de l'invitation","Quelqu'un t'a préparé une surprise…"],
+  accueilBouton:["Bouton de l'invitation","Ouvrir mon invitation"],
+  journalTitre:["Titre de ses enveloppes","Tes enveloppes"],
+  attente:["Quand il faut patienter","Je penserai à toi en attendant."],
+  faux:["Réponses fausses (une phrase par ligne)","Non… ce n'est pas ça. Réfléchis encore, {mot doux}.\nToujours pas. Tu chauffes, je le sens.\nNon plus. Le bouton « Je suis bloqué[e|] » est là pour toi."],
+  bravo:["Bravo, quand il n'y a pas de fragment","Bravo, {mot doux}"],
+  suite:["Après une enveloppe réussie","Garde-le précieusement. La suite t'attend dans tes enveloppes."],
+  derniere:["Après la dernière enveloppe","C'était la dernière enveloppe. Le secret est à toi…"],
+  secret:["Bouton du secret","Découvrir ton secret"],
+  revelTitre:["Titre de la révélation","{Quand}, {heure}.\nJe t'attends ici."]
+};
+function T(k){var t=mission.textes&&mission.textes[k];if(!t)t=k==="revelTitre"&&mission.loin?"{Quand}, {heure}.\nToi et moi.":TEXTES[k][1];return remplir(t,mission)}
+function demain(n){var d=new Date();d.setDate(d.getDate()+(n||1));return versJour(d)}
+/* Les réglages de base : tout ce qui n'est pas rempli prend ces valeurs */
+function completer(m){
+  var b={v:2,loin:false,genre:"f",code:"",ver:0,from:"",to:"",doux:"mon amour",place:"",address:"",photo:"loveroom",photoAccueil:"enveloppe",photoJournal:"paris",date:demain(),time:"19:00",
+    debut:"envoi",debutJour:"",debutHeure:"",nuit:true,nuitDe:"22:30",nuitA:"08:00",marge:60,filet:30,voir:"jour",enchaine:true,textes:{},intro:"",finalMsg:""};
+  Object.keys(b).forEach(function(k){if(m[k]==null)m[k]=b[k]});return m;
+}
+function env(o){return Object.assign({jour:"",time:"",title:"",photo:"cle",type:"libre",text:"",question:"",answer:"",choices:"",hint:"",rescue:"",fragment:""},o)}
+var MODELES={
+  invitation:["Invitation",{title:"L'invitation mystère",photo:"petitdej",type:"mot",text:"{Salut} {mot doux}. J'ai préparé quelque chose, rien que pour nous deux. Ton seul travail ? Ouvrir les enveloppes quand elles se dévoilent.",fragment:"L"}],
+  souvenir:["Souvenir",{title:"Un souvenir à nous",photo:"paris",type:"libre",text:"On commence par un souvenir. Ferme les yeux… et repense à nous.",question:"Dans quelle ville nous sommes-nous embrassés pour la première fois ?",answer:"Paris",hint:"La ville lumière, évidemment…",rescue:"Paris, bien sûr. Là où tout a commencé.",fragment:"E"}],
+  photo:["Photo floue",{title:"La photo floue",photo:"paris",type:"photo",text:"Regarde bien cette photo. Elle se précisera si tu bloques.",question:"Quel fleuve traverse cette ville ?",answer:"La Seine;Seine",hint:"Il coule sous les ponts des amoureux.",rescue:"La Seine. Tu te rapproches…",fragment:"Jardin"}],
+  tenue:["Tenue",{title:"Ce que tu porteras",photo:"spa",type:"choix",text:"Un indice pour te préparer. {Quand}, je rêve de te voir dans…",question:"À ton avis, laquelle de ces tenues ai-je en tête ?",answer:"Ta [robe rouge|chemise blanche]",choices:"Ta [robe rouge|chemise blanche]\nUn jean et mon t-shirt\nTa tenue de sport",hint:"Celle qui me fait perdre mes mots.",rescue:"Ta [robe rouge|chemise blanche]. Tu sais très bien l'effet que ça me fait.",fragment:"{heure}"}],
+  defi:["Défi doux",{title:"Le défi doux",photo:"cle",type:"defi",text:"Prépare ton sac : ton parfum préféré, et quelque chose de doux à porter. Puis dis-moi que tu es [prête|prêt].",hint:"Le parfum que tu portais la première fois.",fragment:"Rue des Roses"}],
+  fin:["Dernière enveloppe",{title:"La dernière enveloppe",photo:"enveloppe",type:"motdepasse",text:"Plus qu'un mot entre toi et moi. Celui que je te murmure quand je te serre dans mes bras.",question:"Le mot de passe ?",answer:"amour",hint:"Cinq lettres, et il dit tout.",rescue:"« Amour ». Évidemment.",fragment:"Secret"}],
+  vierge:["Vierge",{title:"Nouvelle enveloppe",photo:"cle",type:"libre"}]
+};
+function modele(k){return env(JSON.parse(JSON.stringify(MODELES[k][1])))}
+function demoMission(){return completer({from:"Yonel",to:"Ma belle",place:"Le Jardin Secret, Love Room",address:"12 rue des Roses, 75004 Paris",
+  intro:"Tu n'as rien à décider. Laisse-toi guider, enveloppe après enveloppe… et {quand}, tu sauras.",
+  finalMsg:"Tu as suivi chaque indice, et te voilà. {Quand} à {heure}, cette porte s'ouvre pour nous deux. Je t'attends à l'intérieur, les bougies seront allumées.",
+  steps:["invitation","souvenir","photo","tenue","defi","fin"].map(modele)})}
+/* La même chose quand on est loin l'un de l'autre : à la fin, un appel au lieu d'une adresse */
+function demoMissionLoin(){return completer({loin:true,from:"Yonel",to:"Ma belle",place:"Notre dîner aux chandelles, en vidéo",photo:"diner",time:"20:00",
+  intro:"Des kilomètres entre nous, mais une surprise rien que pour nous deux. Laisse-toi guider… et {quand}, tu sauras.",
+  finalMsg:"Allume ta bougie, installe-toi, et décroche. {Quand}, la distance attendra dehors.",
+  steps:[
+    env({title:"L'invitation mystère",photo:"petitdej",type:"mot",text:"{Salut} {mot doux}. Imagine que je suis assis en face de toi. J'ai préparé quelque chose pour nous.",fragment:"{quand}"}),
+    env({title:"Notre distance",photo:"paris",type:"choix",text:"Il y a des kilomètres entre nous, mais une chose ne change pas, où que tu sois.",question:"Qu'est-ce qui me manque le plus ?",answer:"Ton rire",choices:"Ton rire\nTa cuisine\nTes réveils à 6 heures",hint:"Je l'entends dans tous tes messages vocaux.",rescue:"Ton rire. Toujours lui.",fragment:"{heure}"}),
+    env({title:"La photo floue",photo:"diner",type:"photo",text:"Voilà ce qui t'attend. Regarde bien, l'image se précise si tu bloques.",question:"Qu'est-ce qui éclaire la table ?",answer:"bougies;bougie;des bougies;les bougies;chandelles;chandelle;des chandelles",hint:"Ça fond doucement, comme moi.",rescue:"Des bougies. Prépares-en une, tu en auras besoin.",fragment:"une bougie"}),
+    env({title:"Le défi doux",photo:"cle",type:"defi",text:"Trouve une bougie et le vêtement qui te rappelle le plus nos soirées. Garde-les près de toi, et dis-moi lequel tu as choisi.",hint:"Celui que tu portais la dernière fois, peut-être ?",fragment:"en vidéo"}),
+    env({title:"La dernière enveloppe",photo:"enveloppe",type:"motdepasse",text:"Plus qu'un mot entre toi et moi. Celui que je te dis avant de raccrocher.",question:"Le mot de passe ?",answer:"je t'aime;je t aime;jetaime;amour",hint:"Trois petits mots.",rescue:"« Je t'aime ». Évidemment.",fragment:"toi et moi"})]})}
+/* Une invitation de l'ancienne version, déjà envoyée : on garde ses heures telles quelles */
+function ancienne(m){if(m.v===2)return m;m.steps.forEach(function(s){s.jour=m.date});m.v=2;m.nuit=false;m.filet=-1;m.voir="heure";return completer(m)}
+/* Un brouillon de l'ancienne version : on garde les textes, et les heures se recalculent */
+function reprendreBrouillon(m){
+  if(!m)return demoMission();if(m.v===2)return completer(m);
+  if(/Aujourd'hui, tu n'as rien à décider/.test(m.intro||"")&&m.place==="Le Jardin Secret — Love Room"){var d=demoMission();d.from=m.from||d.from;d.to=m.to||d.to;d.genre=m.genre||"f";return d} // la démo n'avait pas été changée
+  m.v=2;m.steps=m.steps.map(function(s){delete s.jour;return env(s)});if(moment(m.date,m.time)<new Date())m.date=demain();return completer(m);
+}
+
+/* ================= 2. utilitaires ================= */
 function $(s,r){return (r||document).querySelector(s)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-  .toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
-function toast(msg,duree){var t=$("#toast");t.textContent=ac(msg);t.classList.add("show");
-  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},duree||2600)}
-function copyText(txt,msg){
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+/* Un texte écrit par la personne qui invite, prêt à afficher : mots remplis, puis protégé */
+function txt(s){return esc(remplir(s,mission))}
+var lignes=function(s){return txt(s).replace(/\n/g,"<br>")};
+function toast(msg,duree){var t=$("#toast");t.textContent=ac(msg);t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},duree||2600)}
+function copyText(x,msg){
   function done(){toast(msg||"Copié")}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done,function(){fallback()});
-  } else fallback();
-  function fallback(){var ta=document.createElement("textarea");ta.value=txt;
-    ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
-    ta.select();try{document.execCommand("copy");done()}catch(e){toast("Sélectionne le texte et copie-le manuellement")}
-    ta.remove()}
+  function fallback(){var ta=document.createElement("textarea");ta.value=x;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Sélectionne le texte et copie-le")}ta.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(done,fallback);else fallback();
 }
 /* La mission entière voyage dans le lien : on la compresse pour qu'il soit plus court.
    Elle est rendue illisible au premier coup d'œil, mais elle n'est pas chiffrée. */
@@ -146,536 +92,358 @@ async function encodeMission(m){
   if(window.CompressionStream)try{return "z="+enBase64(brouille(await passer(o,new CompressionStream("deflate-raw"))))}catch(e){}
   return "m="+enBase64(brouille(o));
 }
-async function decodeMission(sorte,code){
-  var o=brouille(deBase64(code)); if(sorte==="z")o=await passer(o,new DecompressionStream("deflate-raw"));
-  return JSON.parse(new TextDecoder().decode(o));
-}
-function missionDateTime(m,timeStr){
-  var d=(m.date||tomorrow()).split("-"), t=(timeStr||"19:00").split(":");
-  return new Date(+d[0],+d[1]-1,+d[2],+t[0]||0,+t[1]||0,0);
-}
-function fmtDateFr(m){
-  var d=missionDateTime(m,m.time);
-  return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-}
-function fmtTime(t){var p=String(t||"").split(":");return (p[0]||"").replace(/^0(?=\d)/,"")+" h "+(p[1]&&p[1]!=="00"?p[1]:"")}
+async function decodeMission(sorte,code){var o=brouille(deBase64(code));if(sorte==="z")o=await passer(o,new DecompressionStream("deflate-raw"));return JSON.parse(new TextDecoder().decode(o))}
 function petals(n){
-  for(var i=0;i<(n||26);i++){var p=document.createElement("div");p.className="petal";
-    var s=9+Math.random()*13;p.style.width=s+"px";p.style.height=s*1.25+"px";
-    p.style.left=Math.random()*100+"vw";p.style.animationDuration=(3.4+Math.random()*3.2)+"s";
-    p.style.animationDelay=(Math.random()*1.4)+"s";document.body.appendChild(p);
-    (function(el){setTimeout(function(){el.remove()},9000)})(p);}
+  for(var i=0;i<(n||26);i++){var p=document.createElement("div");p.className="petal";var s=9+Math.random()*13;p.style.width=s+"px";p.style.height=s*1.25+"px";
+    p.style.left=Math.random()*100+"vw";p.style.animationDuration=(3.4+Math.random()*3.2)+"s";p.style.animationDelay=(Math.random()*1.4)+"s";document.body.appendChild(p);
+    (function(el){setTimeout(function(){el.remove()},9000)})(p)}
 }
 
-/* ================= état ================= */
-var mode="editor";            /* editor | player | preview */
-var mission=lireCreateur().brouillon||demoMission();    /* mission en cours d'édition ou jouée */
-var generatedLink="";
-var play=null;                /* {done:[bool], screen, current, attempts, hintLevel, test} */
+/* ================= 3. l'état ================= */
+var mode="editor";                                      /* editor | player | preview | suivi */
+var mission=reprendreBrouillon(lireCreateur().brouillon); /* la mission préparée ou jouée */
+var generatedLink="",onglet=0,ouverte=-1,play=null;       /* play : la progression de l'invité(e) */
+function freshPlay(test){return {done:mission.steps.map(function(){return false}),screen:"welcome",current:-1,attempts:0,hintLevel:0,test:!!test,justSolved:-1,quand:mission.steps.map(function(){return 0}),avance:[],essais:[]}}
+function renderBrokenLink(){mission=demoMission();ECRAN.h='<div class="stage"><img class="bg" src="'+PHOTOS.enveloppe.src+'" alt=""><div class="veil"></div><div class="content"><p class="eyebrow">Jeu de piste à deux</p><h1>Cette enveloppe<br>est illisible…</h1><p class="lede">Le lien semble incomplet ou abîmé. Demande à la personne qui te l\'a envoyé de te le renvoyer en entier, sans le couper.</p></div></div>'}
 
-function freshPlay(test){return {done:mission.steps.map(function(){return false}),
-  screen:"welcome",current:-1,attempts:0,hintLevel:0,test:!!test,justSolved:-1,quand:mission.steps.map(function(){return 0}),avance:[],essais:[]}}
-
-function renderBrokenLink(){
-  ECRAN.h='<div class="stage"><img class="bg" src="'+PHOTOS.enveloppe.src+'" alt="">'+
-   '<div class="veil"></div><div class="content"><p class="eyebrow">Jeu de piste à deux</p>'+
-   '<h1>Cette enveloppe<br>est illisible…</h1>'+
-   '<p class="lede">Le lien semble incomplet ou abîmé. Demande à la personne qui te l\'a envoyé de te le renvoyer en entier, sans le couper.</p></div></div>';
+/* ================= 4. L'ÉDITEUR ================= */
+/* Déjà envoyée ? Les enveloppes déjà ouvertes gardent leur heure, le reste se recalcule. */
+function envoyee(){var E=createur&&createur.envoi;return E&&mission.code&&E.m.code===mission.code?E:null}
+function planifier(){
+  var E=envoyee(),f=[];if(E)E.m.steps.forEach(function(s,i){if(mission.steps[i]&&ouvreA(E.m,i)<=new Date()){f.push(i);mission.steps[i].jour=s.jour;mission.steps[i].time=s.time}});
+  var ok=repartir(mission,f);
+  mission.steps.forEach(function(s){if(!s.time){s.time=mission.time||"19:00";s.jour=mission.date}});return ok;
 }
-
-/* ============================================================
-   ÉDITEUR (l'invitant)
-============================================================ */
+var ONGLETS=[["♥","Rendez-vous"],["✉","Enveloppes"],["✿","Style"],["➤","Envoyer"]];
 function renderEditor(){
-  mode="editor"; pageEditeur();
-  var m=mission, L=m.loin;
-  var photoBtns=Object.keys(PHOTOS).map(function(k){
-    return '<button type="button" data-place-photo="'+k+'" class="'+(m.photo===k?"sel":"")+'" aria-label="'+esc(PHOTOS[k].label)+'">'+
-      '<img src="'+PHOTOS[k].src+'" alt="'+esc(PHOTOS[k].label)+'"><span>'+esc(PHOTOS[k].label)+'</span></button>';
-  }).join("");
-  ECRAN.h =
-  '<header class="hero"><a class="retour" href="../" aria-label="Tous les jeux">✕</a><img class="bg" src="'+PHOTOS.enveloppe.src+'" alt="Enveloppe scellée à la cire, à la lueur d\'une bougie">'+
-    '<div class="veil"></div><div class="inner">'+
-    '<p class="eyebrow">Ton espace secret</p>'+
-    '<h1>Jeu de piste à deux</h1>'+
-    '<p>Compose une journée d\'indices pour [ta compagne|ton compagnon] : des enveloppes qui s\'ouvrent aux heures que tu choisis, '+
-    'des énigmes à résoudre, et au bout du chemin, le lieu secret où tu l\'attends.</p>'+
-    '<div class="roles">'+
-      '<div class="role"><h3>Toi, qui invites</h3><p>Tu vois tout : le lieu, les réponses, les heures. Tu composes ici, puis tu génères son lien d\'invitation.</p></div>'+
-      '<div class="role"><h3>[Elle, l\'invitée|Lui, l\'invité]</h3><p>[Elle|Il] ouvre le lien et ne voit que sa partie : l\'invitation, ses enveloppes, ses fragments. Aucun accès à cet éditeur, aucune trace du secret avant la révélation.</p></div>'+
-    '</div><button type="button" class="btn btn-ghost btn-sm" id="btn-regles" style="margin-top:14px">📖 Comment jouer ?</button></div></header>'+
-  '<main class="wrap">'+carteEnvoyee()+
+  mode="editor";decalage=0;pageEditeur();
+  // le jeu envoyé est terminé : ce qu'on prépare maintenant est un nouveau jeu
+  var E=envoyee();if(E&&rdv(E.m)<new Date(Date.now()-3*36e5))nouveauCode();
+  planifier();
+  ECRAN.h='<header class="hero petit"><a class="retour" href="../" aria-label="Tous les jeux">✕</a><button class="retour droite" id="btn-regles" aria-label="Comment jouer ?">?</button>'+balise(mission.photoAccueil,"bg")+'<div class="veil"></div><div class="inner"><p class="eyebrow">Ton espace secret</p><h1>Jeu de piste à deux</h1></div></header>'
+  +'<main class="wrap">'+(onglet===0?carteEnvoyee():"")+'<div id="page">'+[pageRdv,pageEnveloppes,pageStyle,pageEnvoi][onglet]()+'</div></main>'
+  +'<nav class="onglets">'+ONGLETS.map(function(o,i){return '<button type="button" data-onglet="'+i+'" class="'+(i===onglet?"sel":"")+'" '+(i===onglet?'aria-current="page"':"")+'><i>'+o[0]+'</i>'+o[1]+'</button>'}).join("")+'</nav>';
+  brancherEditeur();garderBrouillon();chargerPhotos((createur.galerie||[]).map(function(p){return p.id}));
+}
+function redessiner(){var y=window.scrollY;renderEditor();window.scrollTo(0,y)}
+function aller(i){onglet=i;renderEditor();window.scrollTo(0,i?Math.max(0,$(".wrap").offsetTop-10):0)}
+/* de petits morceaux de formulaire : data-m relie un champ à la mission */
+function champ(k,nom,plus){return '<label for="c-'+k+'">'+nom+'</label><input type="text" id="c-'+k+'" data-m="'+k+'" value="'+esc(mission[k])+'" '+(plus||"")+'>'}
+function dateHeure(kd,kh,nd,nh){return '<div class="grid2 serre"><div><label for="c-'+kd+'">'+nd+'</label><input type="date" id="c-'+kd+'" data-m="'+kd+'" data-refaire value="'+esc(mission[kd])+'"></div><div><label for="c-'+kh+'">'+nh+'</label><input type="time" id="c-'+kh+'" data-m="'+kh+'" data-refaire value="'+esc(mission[kh])+'"></div></div>'}
+function seg(k,l){return '<div class="bascule n'+l.length+'">'+l.map(function(o){return '<button type="button" data-choix="'+k+'" data-v="'+esc(JSON.stringify(o[0]))+'" class="'+(mission[k]===o[0]?"sel":"")+'" aria-pressed="'+(mission[k]===o[0])+'"><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':"")+'</button>'}).join("")+'</div>'}
+function liste(k,nom,l){return '<label for="c-'+k+'">'+nom+'</label><select id="c-'+k+'" data-m="'+k+'" data-nombre data-refaire>'+l.map(function(o){return '<option value="'+o[0]+'"'+(+mission[k]===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'}
+var titre=function(t,s){return '<div class="sec-head"><h2>'+t+'</h2></div>'+(s?'<p class="sec-sub">'+s+'</p>':"")};
+var MOTS_BOUTONS='<div class="mots" data-mots><span>Ajouter :</span>'+MOTS.map(function(x){return '<button type="button" data-mot="{'+x[0]+'}">'+x[1]+'</button>'}).join("")+'</div>';
+function zone(attr,v,rows){return '<textarea '+attr+' rows="'+(rows||3)+'">'+esc(v)+'</textarea>'}
+var boutonPhoto=function(k,cible,nom){return '<button type="button" class="photo-choisie" data-photo="'+cible+'">'+(k?balise(k,"",""):'<span class="sans">Aucune</span>')+'<span class="lib"><b>'+nom+'</b><small>Toucher pour changer</small></span></button>'};
 
-  '<div class="sec-head"><span class="num">♥</span><h2>Où vous retrouvez-vous ?</h2></div>'+
-  '<div class="bascule" id="choix-loin"><button type="button" data-loin="0" class="'+(L?"":"sel")+'"><b>🗝️ Dans un lieu secret</b><small>Au bout du chemin, une adresse et un itinéraire.</small></button>'+
-  '<button type="button" data-loin="1" class="'+(L?"sel":"")+'"><b>✆ À distance</b><small>Vous êtes loin : la journée se termine par un appel.</small></button></div>'+
-  '<div class="bascule deux" id="choix-genre"><button type="button" data-genre="f" class="'+(m.genre==="m"?"":"sel")+'">Pour elle</button><button type="button" data-genre="m" class="'+(m.genre==="m"?"sel":"")+'">Pour lui</button></div>'+
+/* ----- onglet 1 : le rendez-vous et le rythme ----- */
+function resumeRythme(){
+  var a=depart(mission),r=rdv(mission),al=alertesHoraires(mission);if(isNaN(r)||r<=a)return '<p class="err">'+esc(al[0]||"")+'</p>';
+  return '<p><b>'+mission.steps.length+' enveloppe'+(mission.steps.length>1?"s":"")+'</b> sur '+dureeFr(r-a)+'</p><div class="frise-mini">'+mission.steps.map(function(s,i){var d=ouvreA(mission,i);return '<span><b>'+heureFr(d)+'</b><small>'+esc(jourFr(d,true))+'</small></span>'}).join("")+'<span class="rv"><b>♥ '+heureFr(r)+'</b><small>'+esc(jourFr(r,true))+'</small></span></div>'+(al.length?'<p class="err">'+esc(al.join("\n"))+'</p>':"");
+}
+function pageRdv(){
+  var m=mission,L=m.loin;
+  return titre("Où vous retrouvez-vous ?")+seg("loin",[[false,"Dans un lieu secret","À la fin, une adresse et un itinéraire."],[true,"À distance","À la fin, un appel."]])+seg("genre",[["f","Pour elle"],["m","Pour lui"]])
+  +'<section class="card"><div class="grid2 serre"><div>'+champ("from","Ton prénom")+'</div><div>'+champ("to","Son prénom")+'</div></div>'+champ("doux","Ton petit nom pour [elle|lui]",'placeholder="mon amour"')
+  +champ("place",L?"Votre rendez-vous":"Le lieu secret",'placeholder="'+(L?"Ex. Notre dîner aux chandelles, en vidéo":"Ex. Le Jardin Secret")+'"')+champ("address",L?"Lien ou numéro de l\'appel (facultatif)":"Son adresse",'placeholder="'+(L?"Lien FaceTime, WhatsApp… ou numéro":"N°, rue, ville")+'"')+(L?'<p class="hint-text">Sur iPhone : FaceTime, puis « Créer un lien ».</p>':"")+'</section>'
+  +titre("Quand ?","Les enveloppes se placent toutes seules entre le départ et le rendez-vous.")
+  +'<section class="card">'+dateHeure("date","time","Le rendez-vous","Heure")+'<label>La première enveloppe s\'ouvre</label>'+(envoyee()&&m.debut==="envoi"?'<p class="hint-text" style="margin:0">Déjà partie '+esc(heureRel(depart(m),new Date()))+'.</p>':seg("debut",[["envoi","Dès que j\'envoie"],["date","À un moment précis"]]))+(m.debut==="date"?dateHeure("debutJour","debutHeure","Le départ","Heure"):"")+'<div class="resume" id="resume">'+resumeRythme()+'</div></section>'
+  +titre("Le rythme")+'<section class="card">'+'<label style="margin-top:0">Pause la nuit</label>'+seg("nuit",[[true,"Oui","rien ne s\'ouvre la nuit"],[false,"Non","à toute heure"]])+(m.nuit?dateHeure2():"")
+  +liste("marge","La dernière enveloppe s\'ouvre",[[0,"À l\'heure du rendez-vous"],[15,"15 min avant"],[30,"30 min avant"],[60,"1 h avant"],[90,"1 h 30 avant"],[120,"2 h avant"],[180,"3 h avant"],[360,"6 h avant"]])
+  +liste("filet","Si tout n\'est pas trouvé, le secret se dévoile quand même",[[0,"À l\'heure du rendez-vous"],[15,"15 min avant"],[30,"30 min avant"],[60,"1 h avant"],[120,"2 h avant"],[-1,"Jamais"]])+'<p class="hint-text">Pense au temps de trajet : [elle|il] n\'a l\'adresse qu\'à ce moment-là.</p>'
+  +'<label>Faut-il réussir une enveloppe pour ouvrir la suivante ?</label>'+seg("enchaine",[[true,"Oui"],[false,"Non","l\'heure suffit"]])
+  +'<label>Ce qu\'[elle|il] sait dès le début</label>'+seg("voir",[["rien","Rien"],["jour","Le jour"],["heure","Le jour et l\'heure"]])+'</section>'+suivant(1,"Ses enveloppes");
+}
+function dateHeure2(){return '<div class="grid2 serre"><div><label for="c-nuitDe">De</label><input type="time" id="c-nuitDe" data-m="nuitDe" data-refaire value="'+esc(mission.nuitDe)+'"></div><div><label for="c-nuitA">À</label><input type="time" id="c-nuitA" data-m="nuitA" data-refaire value="'+esc(mission.nuitA)+'"></div></div>'}
+var suivant=function(i,t){return '<button type="button" class="btn btn-gold large" data-onglet="'+i+'">'+t+' →</button>'};
 
-  '<div class="sec-head"><span class="num">1</span><h2>Le rendez-vous secret</h2></div>'+
-  '<p class="sec-sub">Ce qu\'[elle|il] ne découvrira qu\'à la toute fin. La mission ci-dessous est une démonstration complète : personnalise chaque champ.</p>'+
-  '<section class="card">'+
-    '<div class="grid2"><div><label for="f-from">Ton prénom (signature)</label><input type="text" id="f-from" value="'+esc(m.from)+'"></div>'+
-    '<div><label for="f-to">Son prénom</label><input type="text" id="f-to" value="'+esc(m.to)+'"></div></div>'+
-    '<label for="f-place">'+(L?"Votre rendez-vous (ce qui sera révélé)":"Lieu final secret (nom)")+'</label><input type="text" id="f-place" value="'+esc(m.place)+'" placeholder="'+(L?"Ex. Notre dîner aux chandelles, en vidéo":"Ex. Le Jardin Secret — Love Room")+'">'+
-    '<label for="f-address">'+(L?"Lien ou numéro de l\'appel (facultatif)":"Adresse du lieu")+'</label><input type="text" id="f-address" value="'+esc(m.address)+'" placeholder="'+(L?"Lien FaceTime, WhatsApp, Meet… ou numéro de téléphone":"N°, rue, ville — servira au bouton Itinéraire")+'">'+
-    (L?'<p class="hint-text">Sur iPhone : FaceTime → Créer un lien. Sans lien, on lui dira simplement que tu l\'appelles.</p>':"")+
-    '<div class="grid2"><div><label for="f-date">Date du rendez-vous</label><input type="date" id="f-date" value="'+esc(m.date)+'"></div>'+
-    '<div><label for="f-time">Heure du rendez-vous</label><input type="time" id="f-time" value="'+esc(m.time)+'"></div></div>'+
-    '<label>Photo de la révélation finale</label><div class="photo-picker" id="place-photos">'+photoBtns+'</div>'+
-    '<label for="f-intro">Mot d\'accueil (écran d\'invitation, le matin)</label><textarea id="f-intro">'+esc(m.intro)+'</textarea>'+
-    '<label for="f-final">Ton mot final (à la révélation)</label><textarea id="f-final">'+esc(m.finalMsg)+'</textarea>'+
-  '</section>'+
+/* ----- onglet 2 : les enveloppes, dans l'ordre du temps ----- */
+function pageEnveloppes(){
+  var j="",h=titre("Ses enveloppes","Touche une enveloppe pour la modifier. Si tu changes son heure, elle ne bouge plus, et les autres se replacent autour.");
+  mission.steps.forEach(function(s,i){var d=ouvreA(mission,i),x=isNaN(d)?"":jourFr(d);if(x!==j){j=x;h+='<h3 class="jour">'+esc(x||"Sans date")+'</h3>'}h+=carteEnveloppe(s,i)});
+  var r=rdv(mission);if(!isNaN(r)){if(jourFr(r)!==j)h+='<h3 class="jour">'+esc(jourFr(r))+'</h3>';h+='<div class="fin-frise"><b>♥ '+heureFr(r)+'</b> '+esc(mission.place||"Votre rendez-vous")+'</div>'}
+  var al=alertesHoraires(mission);if(al.length)h+='<p class="err">'+esc(al.join("\n"))+'</p>';
+  return h+(mission.steps.some(function(s){return s.fixe})?'<button type="button" class="btn btn-sm" data-act="toutauto" style="margin-top:12px">↻ Tout replacer automatiquement</button>':"")
+  +titre("Ajouter une enveloppe")+'<div class="tpl-row">'+Object.keys(MODELES).map(function(k){return '<button type="button" class="btn btn-sm" data-modele="'+k+'">+ '+MODELES[k][0]+'</button>'}).join("")+'</div>'+suivant(2,"Photos et textes");
+}
+function carteEnveloppe(s,i){
+  var d=ouvreA(mission,i),o=i===ouverte,f=function(k,nom,plus){return '<label>'+nom+'</label><input type="text" data-f="'+k+'" value="'+esc(s[k])+'" '+(plus||"")+'>'},q=s.type!=="defi"&&s.type!=="mot";
+  return '<article class="step-card'+(o?" open":"")+'" data-i="'+i+'"><button type="button" class="tete-env" data-act="ouvrir" aria-expanded="'+o+'">'+(s.photo?balise(s.photo,"mini"):'<span class="mini sans">✉</span>')+'<span class="t">'+(isNaN(d)?"?":heureFr(d))+(s.fixe?'<small>fixée</small>':"")+'</span><span class="ttl"><b data-titre>'+esc(s.title||"Sans titre")+'</b><small>'+TYPES[s.type]+'</small></span><span class="chev">▾</span></button>'
+  +(o?'<div class="step-body"><div class="grid2 serre"><div><label>S\'ouvre le</label><input type="date" data-f="jour" value="'+esc(s.jour)+'"></div><div><label>À</label><input type="time" data-f="time" value="'+esc(s.time)+'"></div></div>'
+    +(s.fixe?'<button type="button" class="btn btn-sm" data-act="auto" style="margin-top:10px">↻ Remettre l\'heure en automatique</button>':'<p class="hint-text">Heure calculée. Change-la pour la fixer.</p>')
+    +'<label>Type d\'épreuve</label><select data-f="type">'+Object.keys(TYPES).map(function(t){return '<option value="'+t+'"'+(s.type===t?" selected":"")+'>'+TYPES[t]+'</option>'}).join("")+'</select>'
+    +'<label>Photo</label>'+boutonPhoto(s.photo,"etape","Photo de l\'enveloppe")+(s.type==="photo"&&!s.photo?'<p class="err">Il faut une photo à reconnaître.</p>':"")
+    +f("title","Titre")+'<label>Ton mot pour [elle|lui]</label>'+zone('data-f="text"',s.text,4)+MOTS_BOUTONS
+    +(q?f("question","Question posée"):"")+(s.type==="choix"?'<label>Choix proposés (un par ligne)</label>'+zone('data-f="choices"',s.choices,4)+'<label>La bonne réponse</label><select data-f="answer">'+optionsChoix(s)+'</select>':q?f("answer",s.type==="motdepasse"?"Le mot de passe":"Réponse attendue",'autocapitalize="off"')+'<p class="hint-text">Accents et majuscules sont ignorés. Plusieurs réponses possibles : sépare-les par un point-virgule.</p>':"")
+    +(s.type==="mot"?"":'<label>Coup de pouce, si [elle|il] bloque</label>'+zone('data-f="hint"',s.hint,2))+(q?'<label>Réponse donnée en douceur, au 2e appui</label>'+zone('data-f="rescue"',s.rescue,2):"")
+    +f("fragment","Fragment du secret à gagner",'placeholder="Une lettre, un bout d\'adresse, {heure}…"')
+    +'<div class="step-tools"><button type="button" class="btn btn-sm" data-act="up"'+(i?"":" disabled")+'>↑ Avant</button><button type="button" class="btn btn-sm" data-act="down"'+(i<mission.steps.length-1?"":" disabled")+'>↓ Après</button><button type="button" class="btn btn-sm" data-act="copie">Dupliquer</button><button type="button" class="btn btn-sm btn-ghost" data-act="del">Supprimer</button></div></div>':"")+'</article>';
+}
+function choixDe(s){return String(s.choices||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function optionsChoix(s){var l=choixDe(s);return '<option value="">À choisir…</option>'+l.map(function(c){return '<option value="'+esc(c)+'"'+(norm(c)===norm(s.answer)?" selected":"")+'>'+esc(ac(c))+'</option>'}).join("")}
 
-  '<div class="sec-head"><span class="num">2</span><h2>Les enveloppes de la journée</h2></div>'+
-  '<p class="sec-sub">Chaque étape se débloque à son heure, seulement si la précédente est réussie. Le fragment gagné révèle un bout du secret : une lettre, un morceau d\'adresse, l\'heure… Les heures sont celles de sa montre, où qu\'[elle|il] soit.</p>'+
-  '<div class="tpl-row" id="templates">'+
-    TEMPLATES.map(function(t,i){return '<button type="button" class="btn btn-sm" data-tpl="'+i+'">'+esc(t.label)+'</button>'}).join("")+
-    '<button type="button" class="btn btn-sm" data-tpl="blank">+ Étape vierge</button>'+
-  '</div>'+
-  '<div id="steps"></div>'+
-
-  '<div class="sec-head"><span class="num">3</span><h2>Vérifier avant d\'envoyer</h2></div>'+
-  '<p class="sec-sub">Regarde exactement ce qu\'[elle|il] verra. L\'aperçu et le mode test n\'existent que de ton côté : jamais dans son lien.</p>'+
-  '<section class="card"><div class="btn-row" style="margin-top:0">'+
-    '<button type="button" class="btn btn-gold" id="btn-preview">Aperçu de son côté</button>'+
-    '<button type="button" class="btn" id="btn-test">Mode test accéléré (tout débloqué)</button>'+
-    '<button type="button" class="btn btn-ghost" id="btn-reset">Repartir de la démo</button>'+
-  '</div></section>'+
-  '<div class="sec-head"><span class="num">4</span><h2>Son invitation</h2></div>'+
-  '<p class="sec-sub">[Elle l\'ouvre|Il l\'ouvre] sur son téléphone et ne voit que sa partie. Toi, tu suis tout en direct.</p>'+
-  '<section class="card">'+
-    '<div class="btn-row" style="margin-top:0"><button type="button" class="btn btn-gold" id="btn-generate">Créer son invitation</button></div>'+
-    '<p class="err" id="gen-err"></p>'+
-    '<div id="gen-out" hidden>'+
-      '<label for="invite-msg">Son message d\'invitation</label><textarea id="invite-msg" rows="6"></textarea>'+
-      '<div class="btn-row"><button type="button" class="btn btn-wine" id="btn-share">Envoyer l\'invitation</button>'+
-        '<button type="button" class="btn" id="btn-copy-link">Copier le lien</button></div>'+
-      '<label>[Elle est|Il est] à côté de toi ?</label><p class="hint-text" style="margin-top:0">Fais-lui scanner ce code avec son appareil photo, en gardant cette page ouverte.</p><div class="qr" id="qr"></div><div class="le-code" id="le-code"></div>'+
-      '<div class="btn-row"><button type="button" class="btn btn-gold" id="btn-suivre">Suivre sa journée en direct</button></div>'+
-      '<div class="note" style="margin-top:18px"><b>À savoir :</b> un site ne peut pas faire sonner son téléphone tout seul. Dans son invitation, un bouton lui propose d\'ajouter les heures à son calendrier, avec une alerte. '+
-      'Tu peux aussi lui envoyer une relance aux heures clés, textes prêts ci-dessous. Le secret est brouillé dans le lien, pas chiffré : garde-le entre vous.</div>'+
-      '<label>Relances prêtes à envoyer aux heures clés</label><div id="relances"></div>'+
-    '</div>'+
-  '</section>'+
-  '</main>';
-
-  bindEditor();
-  renderSteps(); garderBrouillon();
+/* ----- onglet 3 : photos et textes ----- */
+function pageStyle(){
+  var m=mission;
+  return titre("Tes photos","Choisis dans les photos de ton téléphone, ou parmi celles fournies.")+'<section class="card photos-style">'+boutonPhoto(m.photoAccueil,"photoAccueil","L\'invitation")+boutonPhoto(m.photoJournal,"photoJournal","Ses enveloppes")+boutonPhoto(m.photo,"photo","La révélation")
+  +mission.steps.map(function(s,i){return boutonPhoto(s.photo,"s"+i,"Enveloppe "+(i+1))}).join("")+'</section>'
+  +titre("Tes mots","Les mots entre accolades se remplissent tout seuls : {quand} devient « ce soir » ou « demain matin » selon le moment où [elle|il] lit.")
+  +'<section class="card"><label style="margin-top:0">Mot d\'accueil</label>'+zone('data-m="intro"',m.intro,4)+MOTS_BOUTONS+'<label>Ton mot final, à la révélation</label>'+zone('data-m="finalMsg"',m.finalMsg,4)+MOTS_BOUTONS+'</section>'
+  +'<details class="card plus"><summary>Tous les autres textes des écrans</summary>'+Object.keys(TEXTES).map(function(k){return '<label>'+TEXTES[k][0]+'</label>'+'<textarea data-texte="'+k+'" rows="'+(k==="faux"?4:2)+'" placeholder="'+esc(ac(k==="revelTitre"&&m.loin?"{Quand}, {heure}.\nToi et moi.":TEXTES[k][1]))+'">'+esc(m.textes[k]||"")+'</textarea>'}).join("")+'<p class="hint-text">Laisse vide pour garder le texte grisé.</p></details>'+suivant(3,"Vérifier et envoyer");
 }
 
-function bindEditor(){
-  var map={"f-from":"from","f-to":"to","f-place":"place","f-address":"address",
-           "f-date":"date","f-time":"time","f-intro":"intro","f-final":"finalMsg"};
-  Object.keys(map).forEach(function(id){
-    $("#"+id).addEventListener("input",function(e){mission[map[id]]=e.target.value;garderBrouillon()});
-  });
-  $("#place-photos").addEventListener("click",function(e){
-    var b=e.target.closest("[data-place-photo]"); if(!b)return;
-    mission.photo=b.getAttribute("data-place-photo");
-    document.querySelectorAll("#place-photos button").forEach(function(x){
-      x.classList.toggle("sel",x===b)}); garderBrouillon();
-  });
-  brancherAjouts();
-  $("#templates").addEventListener("click",function(e){
-    var b=e.target.closest("[data-tpl]"); if(!b)return;
-    var k=b.getAttribute("data-tpl");
-    var step = k==="blank"
-      ? {time:"12:00",title:"Nouvelle enveloppe",photo:"cle",type:"libre",text:"",question:"",answer:"",choices:"",hint:"",rescue:"",fragment:""}
-      : JSON.parse(JSON.stringify(TEMPLATES[+k].step));
-    mission.steps.push(step); renderSteps(true); garderBrouillon();
-    toast("Enveloppe ajoutée — personnalise-la");
-    var cards=document.querySelectorAll(".step-card");
-    cards[cards.length-1].scrollIntoView({behavior:"smooth",block:"center"});
-  });
-  $("#btn-generate").addEventListener("click",generateLink);
-  $("#btn-copy-link").addEventListener("click",function(){copyText(generatedLink,"Lien d'invitation copié")});
-  $("#btn-share").addEventListener("click",function(){
-    var txt=$("#invite-msg").value;
-    if(navigator.share){navigator.share({title:"Une journée pour toi",text:txt}).catch(function(){})}
-    else copyText(txt,"Message copié — colle-le où tu veux l'envoyer");
-  });
-  $("#btn-preview").addEventListener("click",function(){startPreview(false)});
-  $("#btn-test").addEventListener("click",function(){startPreview(true)});
-  var sur=0; $("#btn-reset").addEventListener("click",function(){
-    if(Date.now()-sur>4000){sur=Date.now();toast("Tout ce que tu as écrit sera remplacé. Touche encore pour confirmer.");return}
-    mission=mission.loin?demoMissionLoin():demoMission(); generatedLink=""; renderEditor(); toast("Nouvelle mission prête à personnaliser")});
+/* ----- onglet 4 : vérifier et envoyer ----- */
+function pageEnvoi(){
+  var e=validateMission(),E=envoyee();
+  return titre("Vérifier","Regarde ce qu\'[elle|il] verra, à l\'heure de ton choix.")+(e.length?'<div class="note rouge"><b>À corriger avant l\'envoi :</b><ul>'+e.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'<p class="okmsg">✓ Tout est prêt.</p>')
+  +'<div class="btn-row"><button type="button" class="btn btn-gold" id="btn-preview">Voir l\'aperçu</button></div>'
+  +titre(E?"Son invitation est partie":"Son invitation",E?"Tu as changé quelque chose ? Mets son jeu à jour : sa progression est gardée.":"[Elle|Il] ouvre le lien et ne voit que sa partie. Toi, tu suis tout en direct.")
+  +'<div class="btn-row"><button type="button" class="btn btn-gold large" id="btn-generate">'+(E?"Mettre à jour son jeu":"Créer son invitation")+'</button></div><p class="err" id="gen-err"></p><div id="gen-out" hidden></div>'
+  +titre("Recommencer")+'<div class="btn-row">'+(E?'<button type="button" class="btn btn-sm" id="btn-nouveau">Nouveau jeu avec ces textes</button>':"")+'<button type="button" class="btn btn-sm btn-ghost" id="btn-reset">Repartir de l\'exemple</button></div>';
 }
+function nouveauCode(){mission.code="";mission.ver=0;delete mission.parti;delete mission.coffre;delete mission.photos;generatedLink="";mission.steps.forEach(function(s){delete s.fixe});if(rdv(mission)<new Date())mission.date=demain();if(mission.debut==="date"&&depart(mission)<new Date())mission.debut="envoi"}
 
-function stepPhotoOptions(sel){
-  return '<option value="">Aucune photo</option>'+Object.keys(PHOTOS).map(function(k){
-    return '<option value="'+k+'"'+(sel===k?" selected":"")+'>'+esc(PHOTOS[k].label)+'</option>'}).join("");
+/* ----- les gestes de l'éditeur ----- */
+var dernierChamp=null;
+function brancherEditeur(){
+  var app=$("#app");$("#btn-regles").onclick=regles;
+  var sauve=function(e){
+    var c=e.target,k=c.dataset.m,i=c.closest("[data-i]"),f=c.dataset.f;
+    if(c.dataset.texte){if(c.value.trim())mission.textes[c.dataset.texte]=c.value;else delete mission.textes[c.dataset.texte]}
+    if(k)mission[k]=c.dataset.nombre!=null?+c.value:c.value;
+    if(f&&i){var s=mission.steps[+i.dataset.i];if(f==="jour"||f==="time")return; // les heures sont prises à la fin de la saisie
+      s[f]=c.value;if(f==="title")i.querySelector("[data-titre]").textContent=c.value||"Sans titre";
+      if(f==="choices"){var o=i.querySelector('select[data-f="answer"]');o.innerHTML=optionsChoix(s)}}
+    garderBrouillon();
+  };
+  app.oninput=sauve;
+  app.onchange=function(e){
+    var c=e.target,i=c.closest("[data-i]"),f=c.dataset.f;sauve(e);
+    if(f==="jour"||f==="time"){if(!c.value)return;var s=mission.steps[+i.dataset.i];s[f]=c.value;s.fixe=true;return redessiner()}
+    if(f==="type")return redessiner();
+    if(c.dataset.refaire!=null){if(c.dataset.m==="date"||c.dataset.m==="time"){if(!c.value)return}
+      if(c.type==="date"||c.type==="time"){planifier();garderBrouillon();var r=$("#resume");if(r)r.innerHTML=ac(resumeRythme());return} // sans tout redessiner, pour ne pas fermer le clavier
+      redessiner()}
+  };
+  app.onfocusin=null;app.addEventListener("focusin",function(e){if(e.target.tagName==="TEXTAREA"||e.target.type==="text")dernierChamp=e.target});
+  app.onclick=function(e){
+    var b=e.target.closest("button");if(!b||mode!=="editor")return;var d=b.dataset;
+    if(d.onglet!=null)return aller(+d.onglet);
+    if(d.choix)return choisir(d.choix,JSON.parse(d.v));
+    if(d.mot){var z=b.closest("[data-mots]").previousElementSibling,p=document.activeElement===z||dernierChamp===z?z.selectionStart:z.value.length;z.value=z.value.slice(0,p)+d.mot+z.value.slice(p);z.dispatchEvent(new Event("input",{bubbles:true}));z.focus();z.setSelectionRange(p+d.mot.length,p+d.mot.length);return}
+    if(d.photo)return changerPhoto(d.photo,b);
+    if(d.modele)return ajouterEnveloppe(d.modele);
+    if(d.act)return gesteEnveloppe(d.act,b.closest("[data-i]")?+b.closest("[data-i]").dataset.i:-1);
+    if(b.id==="btn-preview")startPreview();
+    if(b.id==="btn-generate")generateLink();
+    if(b.id==="btn-nouveau"){nouveauCode();onglet=0;renderEditor();window.scrollTo(0,0);toast("Nouveau jeu : choisis la date du rendez-vous",3500)}
+    if(b.id==="btn-reset"){if(Date.now()-(b._sur||0)>4000){b._sur=Date.now();return toast("Tout ce que tu as écrit sera remplacé. Touche encore pour confirmer.",4000)}mission=mission.loin?demoMissionLoin():demoMission();generatedLink="";onglet=0;renderEditor();window.scrollTo(0,0)}
+  };
 }
-function renderSteps(openLast){
-  var host=$("#steps"); if(!host)return;
-  host.innerHTML=ac(mission.steps.map(function(s,i){
-    var typeOpts=Object.keys(TYPES).map(function(t){
-      return '<option value="'+t+'"'+(s.type===t?" selected":"")+'>'+TYPES[t]+'</option>'}).join("");
-    var answerField = s.type==="defi" ? "" :
-      '<label>Réponse attendue'+(s.type==="choix"?" (doit reprendre un des choix, mot pour mot)":"")+'</label>'+
-      '<input type="text" data-f="answer" value="'+esc(s.answer)+'" placeholder="'+
-        (s.type==="motdepasse"?"Le mot de passe":"La bonne réponse — variantes séparées par ;")+'">'+
-      (s.type==="choix"?'':'<p class="hint-text">Accents et majuscules sont ignorés. Plusieurs réponses acceptées : sépare-les par un point-virgule.</p>');
-    var choicesField = s.type==="choix" ?
-      '<label>Choix proposés (un par ligne)</label><textarea data-f="choices" rows="4">'+esc(s.choices)+'</textarea>' : "";
-    var questionField = s.type==="defi" ? "" :
-      '<label>Question posée</label><input type="text" data-f="question" value="'+esc(s.question)+'">';
-    return '<details class="step-card" data-i="'+i+'"'+((i===0||(openLast&&i===mission.steps.length-1))?" open":"")+'>'+
-      '<summary><span class="t" data-sum-time>'+esc(fmtTime(s.time))+'</span>'+
-      '<span class="ttl" data-sum-title>'+esc(s.title||"Sans titre")+'</span>'+
-      '<span class="chev">▾</span></summary>'+
-      '<div class="step-body">'+
-      '<div class="grid2"><div><label>Heure de déblocage</label><input type="time" data-f="time" value="'+esc(s.time)+'"></div>'+
-      '<div><label>Type d\'épreuve</label><select data-f="type">'+typeOpts+'</select></div></div>'+
-      '<label>Titre de l\'enveloppe</label><input type="text" data-f="title" value="'+esc(s.title)+'">'+
-      '<label>Photo d\'ambiance de l\'étape</label><select data-f="photo">'+stepPhotoOptions(s.photo)+'</select>'+
-      '<label>Texte / indice (ton mot pour [elle|lui])</label><textarea data-f="text">'+esc(s.text)+'</textarea>'+
-      questionField+choicesField+answerField+
-      '<label>Aide si [elle|il] bloque (« Je suis bloqué[e|] », 1er appui)</label><textarea data-f="hint" rows="2">'+esc(s.hint)+'</textarea>'+
-      (s.type==="defi"?"":'<label>Réponse de secours (2e appui : on la lui révèle en douceur)</label><textarea data-f="rescue" rows="2">'+esc(s.rescue)+'</textarea>')+
-      '<label>Fragment révélé quand [elle|il] réussit</label><input type="text" data-f="fragment" value="'+esc(s.fragment)+'" placeholder="Ex. une lettre du lieu, un bout d\'adresse, l\'heure…">'+
-      '<div class="step-tools">'+
-        '<button type="button" class="btn btn-sm" data-act="up">↑ Monter</button>'+
-        '<button type="button" class="btn btn-sm" data-act="down">↓ Descendre</button>'+
-        '<button type="button" class="btn btn-sm btn-ghost" data-act="del">Supprimer l\'enveloppe</button>'+
-      '</div></div></details>';
-  }).join(""));
-
-  host.querySelectorAll(".step-card").forEach(function(card){
-    var i=+card.getAttribute("data-i");
-    card.querySelectorAll("[data-f]").forEach(function(inp){
-      inp.addEventListener("input",function(){
-        var f=inp.getAttribute("data-f"); mission.steps[i][f]=inp.value; garderBrouillon();
-        if(f==="time")card.querySelector("[data-sum-time]").textContent=fmtTime(inp.value);
-        if(f==="title")card.querySelector("[data-sum-title]").textContent=inp.value||"Sans titre";
-      });
-      if(inp.getAttribute("data-f")==="type"){
-        inp.addEventListener("change",function(){renderSteps()});
-      }
-    });
-    card.querySelectorAll("[data-act]").forEach(function(b){
-      b.addEventListener("click",function(){
-        var act=b.getAttribute("data-act"), st=mission.steps;
-        if(act==="del"){ if(st.length<=1){toast("Il faut au moins une enveloppe");return}
-          st.splice(i,1); }
-        if(act==="up"&&i>0){var t=st[i-1];st[i-1]=st[i];st[i]=t}
-        if(act==="down"&&i<st.length-1){var t2=st[i+1];st[i+1]=st[i];st[i]=t2}
-        renderSteps(); garderBrouillon();
-      });
-    });
-  });
+function choisir(k,v){
+  if(mission[k]===v)return;
+  if(k==="loin"){ // si l'exemple n'a pas été touché, on montre l'exemple correspondant ; sinon on garde ce qui est écrit
+    var net=function(m){return JSON.stringify([m.place,m.intro,m.finalMsg,m.steps.map(function(s){return [s.title,s.text,s.question,s.answer]})])};
+    if(net(mission)===net(mission.loin?demoMissionLoin():demoMission())){var a=mission;mission=v?demoMissionLoin():demoMission();["genre","from","to","doux","date"].forEach(function(x){mission[x]=a[x]});return redessiner()}
+  }
+  mission[k]=v;
+  if(k==="debut"&&v==="date"&&!mission.debutJour){var d=new Date(Date.now()+36e5);mission.debutJour=versJour(d);mission.debutHeure=deux(d.getHours())+":00"}
+  redessiner();
 }
-
+function changerPhoto(cible,b){
+  var i=cible==="etape"?+b.closest("[data-i]").dataset.i:/^s\d+$/.test(cible)?+cible.slice(1):-1,o=i>=0?mission.steps[i]:mission,k=i>=0?"photo":cible;
+  choisirPhoto(o[k],i>=0,function(v){(i>=0?mission.steps[i]:mission)[k]=v;redessiner()});
+}
+function ajouterEnveloppe(k){
+  var s=modele(k),n=mission.steps.length; // elle se glisse avant la « dernière enveloppe », sauf si c'en est une
+  var der=n&&mission.steps[n-1].type==="motdepasse"&&k!=="fin"?n-1:n;mission.steps.splice(der,0,s);ouverte=der;redessiner();
+  toast("Enveloppe ajoutée, à toi de la personnaliser");var c=document.querySelector('[data-i="'+der+'"]');if(c)c.scrollIntoView({behavior:"smooth",block:"start"});
+}
+var surSup=-1;
+function gesteEnveloppe(a,i){
+  var st=mission.steps;
+  if(a==="ouvrir")ouverte=ouverte===i?-1:i;
+  if(a==="auto")delete st[i].fixe;if(a==="toutauto")st.forEach(function(s){delete s.fixe});
+  if(a==="copie"){var c=JSON.parse(JSON.stringify(st[i]));delete c.fixe;st.splice(i+1,0,c);ouverte=i+1}
+  if(a==="up"||a==="down"){var j=a==="up"?i-1:i+1;if(j<0||j>=st.length)return; // le contenu change de place, les heures restent
+    var t=st[i];st[i]=st[j];st[j]=t;["jour","time","fixe"].forEach(function(k){var x=st[i][k];st[i][k]=st[j][k];st[j][k]=x});ouverte=j}
+  if(a==="del"){if(st.length<2)return toast("Il faut au moins une enveloppe");if(surSup!==i){surSup=i;setTimeout(function(){surSup=-1},4000);return toast("Touche encore pour supprimer cette enveloppe")}surSup=-1;st.splice(i,1);ouverte=-1}
+  redessiner();
+}
 function validateMission(){
-  var errs=[], m=mission;
-  if(!m.to.trim())errs.push("• Son prénom est vide.");
-  if(!m.place.trim())errs.push(m.loin?"• Le rendez-vous final n'est pas renseigné.":"• Le lieu final secret n'est pas renseigné.");
-  if(!m.loin&&!m.address.trim())errs.push("• L'adresse du lieu est vide (bouton Itinéraire).");
-  if(!m.date)errs.push("• La date du rendez-vous est vide.");
-  if(!m.time)errs.push("• L'heure du rendez-vous est vide.");
-  if(!m.steps.length)errs.push("• Il faut au moins une enveloppe.");
-  m.steps.forEach(function(s,i){
-    if(s.type!=="defi"&&!String(s.answer||"").trim())
-      errs.push("• Enveloppe "+(i+1)+" (« "+(s.title||"sans titre")+" ») : réponse attendue vide.");
-    if(s.type==="choix"){
-      var ch=String(s.choices||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
-      if(ch.length<2)errs.push("• Enveloppe "+(i+1)+" : il faut au moins deux choix.");
-      else if(ch.map(norm).indexOf(norm(s.answer))<0)
-        errs.push("• Enveloppe "+(i+1)+" : la réponse attendue doit reprendre un des choix, mot pour mot.");
-    }
-  });
-  return errs;
+  var m=mission,l=[];if(!m.to.trim())l.push("Son prénom est vide.");
+  if(!m.place.trim())l.push(m.loin?"Votre rendez-vous n'a pas de nom.":"Le lieu secret est vide.");if(!m.loin&&!m.address.trim())l.push("L'adresse du lieu est vide.");
+  l=l.concat(alertesHoraires(m));
+  m.steps.forEach(function(s,i){var n="Enveloppe "+(i+1)+" (« "+(s.title||"sans titre")+" ») : ";
+    if(s.type==="photo"&&!s.photo)l.push(n+"il manque la photo à reconnaître.");
+    if(s.type==="choix"){var c=choixDe(s);if(c.length<2)l.push(n+"il faut au moins deux choix.");else if(!s.answer||c.map(norm).indexOf(norm(s.answer))<0)l.push(n+"choisis la bonne réponse.")}
+    else if(s.type!=="defi"&&s.type!=="mot"&&!String(s.answer||"").split(";").some(norm))l.push(n+"la réponse attendue est vide.")});
+  return l;
 }
-
 async function generateLink(){
-  var errs=validateMission(), errBox=$("#gen-err");
-  if(errs.length){errBox.textContent="Avant de l'envoyer, corrige :\n"+errs.join("\n");
-    errBox.scrollIntoView({behavior:"smooth",block:"center"});return}
-  errBox.textContent="";
-  await preparerEnvoi();
-  generatedLink=location.origin+location.pathname+"#"+await encodeMission(mission);
-  var first=mission.steps[0];
-  $("#invite-msg").value =
-    mission.to+", quelqu'un t'a préparé une journée…\n\n"+
-    ac("Ouvre ton invitation quand tu es [prête|prêt], et laisse-toi guider, enveloppe après enveloppe. ")+
-    "La première s'ouvre à "+fmtTime(first.time).trim()+". Ne triche pas, et garde ce lien pour toi.\n\n— "+(mission.from||"♥")+"\n\n"+generatedLink;
-  afficherQr();
-  $("#relances").innerHTML=mission.steps.map(function(s,i){
-    var txt = i===0
-      ? "C'est l'heure, "+mission.to+"… ta première enveloppe t'attend. Ouvre ton invitation."
-      : "Une nouvelle enveloppe vient de s'ouvrir pour toi… à toi de jouer, "+mission.to+".";
-    return '<div class="relance"><span class="when">'+esc(fmtTime(s.time))+'</span>'+
-      '<p>'+esc(txt)+'</p><button type="button" class="btn btn-sm" data-relance="'+esc(txt)+'">Copier</button></div>';
-  }).join("");
-  document.querySelectorAll("[data-relance]").forEach(function(b){
-    b.addEventListener("click",function(){copyText(b.getAttribute("data-relance"),"Relance copiée")});
-  });
-  $("#gen-out").hidden=false;
-  toast("Son invitation est prête");
-  $("#gen-out").scrollIntoView({behavior:"smooth",block:"start"});
+  var b=$("#btn-generate");if(!b||b.disabled)return;planifier();var errs=validateMission();
+  if(errs.length){$("#gen-err").textContent="Avant de l'envoyer, corrige :\n• "+errs.join("\n• ");return}
+  $("#gen-err").textContent="";b.disabled=true;b.textContent="Je prépare son invitation…";
+  try{
+    await preparerEnvoi();var E=createur.envoi;E.sur=await deposerTout(E);garderCreateur();
+    var racine=location.origin+location.pathname+"#";
+    // avec le coffre, un lien court suffit ; sinon toute la mission est dans le lien
+    generatedLink=racine+(E.sur?"salon="+mission.code+"&c="+mission.coffre:await encodeMission(E.m));
+  }catch(e){b.disabled=false;b.textContent="Réessayer";$("#gen-err").textContent="La préparation n'a pas abouti. Réessaie.";return}
+  if(mode!=="editor"||onglet!==3)return;
+  var m=E.m,un=ouvreA(m,0),ici=new Date(),maj=m.ver>1;
+  var msg=m.to+(maj?", ton invitation a changé un peu…":", quelqu'un t'a préparé une surprise…")+"\n\n"+ac("Ouvre ton invitation et laisse-toi guider, enveloppe après enveloppe. ")+(maj?"":un<=new Date(+ici+12e4)?"La première t'attend déjà. ":"La première s'ouvre "+heureRel(un,ici)+". ")+"Garde ce lien pour toi.\n\n— "+(m.from||"♥")+"\n\n"+generatedLink;
+  var futures=m.steps.map(function(s,i){return[i,ouvreA(m,i)]}).filter(function(x){return x[1]>ici});
+  $("#gen-out").innerHTML=ac('<section class="card"><label style="margin-top:0">Ton message</label><textarea id="invite-msg" rows="7"></textarea><div class="btn-row"><button type="button" class="btn btn-wine large" id="btn-share">Envoyer l\'invitation</button><button type="button" class="btn btn-sm" id="btn-copy-link">Copier le lien</button></div><div id="etat-ph">'+etatPhotos(E)+'</div>'
+  +'<label>[Elle est|Il est] à côté de toi ?</label><p class="hint-text" style="margin-top:0">Fais-lui scanner ce code'+(E.sur?"":", en gardant cette page ouverte")+'.</p><div class="qr" id="qr"></div><div class="le-code" id="le-code"></div><button type="button" class="btn btn-gold large" id="btn-suivre">Suivre en direct</button></section>'
+  +(futures.length?'<section class="card"><h3>Les relances</h3><p class="hint-text">Un site ne peut pas faire sonner son téléphone. Dans son invitation, un bouton ajoute les heures à son calendrier. Tu peux aussi lui écrire au bon moment :</p>'+futures.map(function(x){var t=x[0]?"Une nouvelle enveloppe vient de s'ouvrir pour toi… à toi de jouer, "+m.to+".":"C'est l'heure, "+m.to+"… ta première enveloppe t'attend.";return '<div class="relance"><span class="when">'+heureFr(x[1])+'<small>'+esc(jourFr(x[1],true))+'</small></span><p>'+esc(t)+'</p><button type="button" class="btn btn-sm" data-relance="'+esc(t)+'">Copier</button></div>'}).join("")+'<button type="button" class="btn btn-sm" id="btn-mes-rappels" style="margin-top:12px">🔔 Me rappeler ces heures</button></section>':""));
+  $("#invite-msg").value=msg;afficherQr(E);b.disabled=false;b.textContent="Mettre à jour son jeu";$("#gen-out").hidden=false;
+  $("#btn-share").onclick=function(){var t=$("#invite-msg").value;if(navigator.share)navigator.share({text:t}).catch(function(){});else copyText(t,"Message copié, colle-le où tu veux")};
+  $("#btn-copy-link").onclick=function(){copyText(generatedLink,"Lien copié")};$("#btn-suivre").onclick=renderSuivi;
+  document.querySelectorAll("[data-relance]").forEach(function(x){x.onclick=function(){copyText(x.dataset.relance,"Relance copiée")}});
+  if($("#btn-mes-rappels"))$("#btn-mes-rappels").onclick=function(){calendrier(m,"💌 Relancer "+m.to,"Une enveloppe vient de s'ouvrir. Un petit mot de ta part ?","mes-relances.ics")};
+  toast(maj?"Son jeu est à jour":"Son invitation est prête");$("#gen-out").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-function startPreview(test){
-  var errs=validateMission();
-  if(errs.length){toast("Il manque quelque chose : "+errs[0].slice(2),4200);return}
-  mode="preview"; play=freshPlay(test); renderPlayer();
-  window.scrollTo(0,0);
+/* ----- l'aperçu : on voyage dans le temps, du départ au rendez-vous ----- */
+function startPreview(){
+  planifier();if(isNaN(rdv(mission))||!mission.steps.length)return toast("Choisis d'abord la date du rendez-vous");
+  mode="preview";decalage=Math.max(0,depart(mission)-new Date());play=freshPlay(false);renderPlayer();window.scrollTo(0,0);
 }
-
-/* ============================================================
-   JOUEUSE (l'invitée) — ne voit que sa partie
-============================================================ */
-function stepUnlocked(i){
-  if(play.test)return true;
-  if(i>0&&!play.done[i-1])return false;
-  if(play.avance.indexOf(i)>=0)return true; /* ouverte en avance par la personne qui invite */
-  return new Date()>=missionDateTime(mission,mission.steps[i].time);
-}
-function allDone(){return play.done.every(Boolean)}
 function previewBar(){
   if(mode!=="preview")return "";
-  return '<div class="preview-bar"><b>Aperçu de son côté</b><span>— ce qu\'[elle|il] verra, rien de plus.'+
-    (play.test?" Mode test : toutes les enveloppes sont débloquées.":"")+'</span>'+
-    '<button type="button" class="btn btn-sm" id="pv-test">'+(play.test?"Repasser aux vraies heures":"Débloquer toutes les étapes")+'</button>'+
-    '<button type="button" class="btn btn-sm btn-gold" id="pv-back">Retour à l\'éditeur</button></div>';
+  return '<div class="preview-bar"><span class="h">Aperçu · <b>'+esc(jourFr(maintenant(),true))+', '+heureFr(maintenant())+'</b></span><button type="button" class="btn btn-sm" data-pv="suite">Avancer l\'heure</button><button type="button" class="btn btn-sm" data-pv="tout">'+(play.test?"Aux vraies heures":"Tout ouvrir")+'</button><button type="button" class="btn btn-sm btn-gold" data-pv="fin">Quitter</button></div>';
 }
 function bindPreviewBar(){
-  var back=$("#pv-back"), tst=$("#pv-test");
-  if(back)back.addEventListener("click",function(){renderEditor();window.scrollTo(0,0)});
-  if(tst)tst.addEventListener("click",function(){play.test=!play.test;renderPlayer()});
+  document.querySelectorAll("[data-pv]").forEach(function(b){b.onclick=function(){
+    var a=b.dataset.pv;if(a==="fin"){decalage=0;renderEditor();window.scrollTo(0,0);return}
+    if(a==="tout")play.test=!play.test;
+    if(a==="suite"){ // on saute à la prochaine heure importante
+      var n=+maintenant(),l=mission.steps.map(function(s,i){return +ouvreA(mission,i)}).concat(filet(mission)?+filet(mission):[],+rdv(mission)).filter(function(t){return t>n+500}).sort(function(x,y){return x-y});
+      if(!l.length)return toast("C'est l'heure du rendez-vous");decalage+=l[0]-n+1000;if(play.screen!=="welcome")play.screen="journey"}
+    renderPlayer();window.scrollTo(0,0)}});
 }
-function stageHtml(photoKey,inner,top){
-  var p=PHOTOS[photoKey]||PHOTOS.enveloppe;
-  return previewBar()+'<div class="stage"><img class="bg" src="'+p.src+'" alt="">'+
-    '<div class="veil'+(top?" fonce":"")+'"></div><div class="content'+(top?" top":"")+'">'+inner+'</div></div>';
+
+/* ================= 5. CÔTÉ INVITÉ(E) — ne voit que sa partie ================= */
+function stepUnlocked(i){
+  if(play.test||play.done[i])return true;
+  if(mission.enchaine&&i>0&&!play.done[i-1])return false;
+  return play.avance.indexOf(i)>=0||maintenant()>=ouvreA(mission,i); // ou ouverte en avance par la personne qui invite
 }
-function countdownHtml(){
-  return '<div class="countdown" id="countdown">'+
-    ["heures","minutes","secondes"].map(function(u){
-      return '<div class="cd"><b data-cd="'+u+'">–</b><span>'+u+'</span></div>'}).join("")+'</div>';
-}
-var cdTimer=null;
+function allDone(){return play.done.every(Boolean)}
+/* Le secret est visible : tout est trouvé, ou l'heure du filet de sécurité est passée */
+function secretOuvert(){var f=filet(mission);return allDone()||!!f&&maintenant()>=f}
+function stageHtml(k,inner,top){return previewBar()+'<div class="stage">'+balise(k,"bg","","enveloppe")+'<div class="veil'+(top?" fonce":"")+'"></div><div class="content'+(top?" top":"")+'">'+inner+'</div></div>'}
+/* Un compte à rebours vers un moment donné */
+var cdTimer=null,cdVers=null;
+function countdownHtml(vers,titre){cdVers=vers;return '<p class="cd-titre">'+titre+'</p><div class="countdown" id="countdown"></div>'}
 function startCountdown(){
   clearInterval(cdTimer);
   function tick(){
-    var box=$("#countdown"); if(!box){clearInterval(cdTimer);return}
-    var diff=missionDateTime(mission,mission.time)-new Date();
-    if(diff<=0){box.innerHTML='<div class="cd" style="flex:1"><b>C\'est l\'heure…</b><span>on t\'attend</span></div>';
-      clearInterval(cdTimer);return}
-    var h=Math.floor(diff/36e5),mi=Math.floor(diff%36e5/6e4),se=Math.floor(diff%6e4/1e3);
-    var set=function(k,v){var el=box.querySelector('[data-cd="'+k+'"]');if(el)el.textContent=v};
-    set("heures",h);set("minutes",String(mi).padStart(2,"0"));set("secondes",String(se).padStart(2,"0"));
+    var b=$("#countdown");if(!b){clearInterval(cdTimer);return}var x=cdVers-maintenant();
+    if(x<=0){b.innerHTML='<div class="cd"><b>C\'est l\'heure…</b></div>';clearInterval(cdTimer);return}
+    var j=Math.floor(x/864e5),h=Math.floor(x%864e5/36e5),m=Math.floor(x%36e5/6e4),s=Math.floor(x%6e4/1e3),l=(j?[[j,"jour"+(j>1?"s":"")]]:[]).concat([[j?deux(h):h,"heures"],[deux(m),"minutes"]],j?[]:[[deux(s),"secondes"]]);
+    b.innerHTML=l.map(function(o){return '<div class="cd"><b>'+o[0]+'</b><span>'+o[1]+'</span></div>'}).join("");
   }
-  tick(); cdTimer=setInterval(tick,1000);
+  tick();cdTimer=setInterval(tick,1000);
 }
-
 function renderPlayer(){
-  clearInterval(cdTimer);
-  if(play.screen==="welcome")return renderWelcome();
-  if(play.screen==="step")return renderStep(play.current);
-  if(play.screen==="success")return renderSuccess(play.justSolved);
-  if(play.screen==="reveal")return renderReveal();
-  return renderJourney();
+  clearInterval(cdTimer);clearInterval(renderJourney._t);
+  if(play.screen==="welcome")return renderWelcome();if(play.screen==="step")return renderStep(play.current);
+  if(play.screen==="success")return renderSuccess(play.justSolved);if(play.screen==="reveal")return renderReveal();return renderJourney();
 }
-
+/* Ce qu'on dit du rendez-vous dès le début, selon ton réglage */
+function annonceRdv(){
+  var r=rdv(mission),n=maintenant();if(mission.voir==="rien")return "Un rendez-vous t'attend. Quand ? Où ? Tu le découvriras en chemin.";
+  var j=jourRel(r,n);return "Rendez-vous "+(ecartJours(r,n)>=7?"le ":"")+j+(mission.voir==="heure"?" à "+heureFr(r)+". Le lieu ? C'est le secret.":". L'heure et le lieu ? Tu les découvriras en chemin.");
+}
 function renderWelcome(){
-  var m=mission;
-  ECRAN.h=stageHtml("enveloppe",
-    '<p class="eyebrow">Pour '+esc(m.to)+'</p>'+
-    '<h1>Quelqu\'un t\'a préparé<br>une journée…</h1>'+
-    '<p class="lede">'+esc(m.intro)+'</p>'+
-    '<p class="lede" style="font-family:var(--serif);font-style:italic;font-size:1.3rem">Rendez-vous '+esc(fmtDateFr(m))+', à une heure que tu découvriras en chemin. Le lieu ? C\'est le secret du jour.</p>'+
-    countdownHtml()+
-    '<button type="button" class="btn btn-gold" id="btn-start" style="align-self:flex-start;font-size:1.05rem;padding:15px 32px">Ouvrir ma première enveloppe</button>'+boutonRappels()+
-    '<p class="hint-text" style="color:var(--muted)">'+m.steps.length+' enveloppes t\'attendent au fil de la journée, aux heures choisies par la personne qui t\'invite.</p>');
-  bindPreviewBar(); startCountdown(); brancherRappels();
-  $("#btn-start").addEventListener("click",function(){play.screen="journey";play.entree=true;garderJeu();renderPlayer();window.scrollTo(0,0)});
+  var m=mission,un=ouvreA(m,0),attend=un>maintenant()&&play.avance.indexOf(0)<0;
+  ECRAN.h=stageHtml(m.photoAccueil,'<p class="eyebrow">Pour '+esc(m.to)+'</p><h1>'+esc(T("accueilTitre")).replace(/\n/g,"<br>")+'</h1>'+(m.intro?'<p class="lede">'+lignes(m.intro)+'</p>':"")+'<p class="lede ital">'+esc(annonceRdv())+'</p>'
+    +(attend?countdownHtml(un,"Ta première enveloppe s'ouvre dans"):m.voir==="heure"?countdownHtml(rdv(m),"Notre rendez-vous est dans"):"")
+    +'<button type="button" class="btn btn-gold large" id="btn-start">'+esc(T("accueilBouton"))+'</button>'+boutonRappels());
+  bindPreviewBar();if($("#countdown"))startCountdown();brancherRappels();
+  $("#btn-start").onclick=function(){play.screen="journey";play.entree=true;garderJeu();renderPlayer();window.scrollTo(0,0)};
 }
-
+var SCEAUX={done:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',avail:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>',locked:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
 function renderJourney(){
-  var m=mission, doneCount=play.done.filter(Boolean).length;
-  var envs=m.steps.map(function(s,i){
-    var done=play.done[i], unlocked=stepUnlocked(i);
-    var cls=done?"done":(unlocked?"avail":"locked");
-    var seal=done
-      ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
-      : unlocked
-      ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>'
-      : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-    var sub, frag="";
-    if(done){sub="Réussie";frag=s.fragment?'<span class="frag">'+esc(s.fragment)+'</span>':""}
-    else if(unlocked){sub="À toi de jouer — ouvre-la"}
-    else if(i>0&&!play.done[i-1]&&!play.test){sub="Scellée — réussis d'abord l'enveloppe précédente"}
-    else{sub="Scellée jusqu'à "+fmtTime(s.time)}
-    return '<button type="button" class="env '+cls+'" data-env="'+i+'">'+
-      '<span class="seal">'+seal+'</span><span class="when">'+esc(fmtTime(s.time))+'</span>'+
-      '<span class="what"><b>'+esc(done||unlocked?s.title:"Enveloppe scellée")+'</b><small>'+esc(sub)+'</small></span>'+
-      frag+'</button>';
-  }).join("");
-  var frags=m.steps.map(function(s,i){
-    if(!s.fragment)return "";
-    return play.done[i]
-      ? '<span class="frag-tile">'+esc(s.fragment)+'</span>'
-      : '<span class="frag-tile empty">?</span>';
-  }).join("");
-  var nextLocked=m.steps.findIndex(function(s,i){return !play.done[i]&&!stepUnlocked(i)});
-  var waitMsg="";
-  if(!allDone()&&nextLocked>=0&&play.done.slice(0,nextLocked).every(Boolean)){
-    waitMsg='<p class="lede" style="font-family:var(--serif);font-style:italic">La prochaine enveloppe s\'ouvrira à '+
-      esc(fmtTime(m.steps[nextLocked].time))+'. Reviens à l\'heure dite — je penserai à toi en attendant.</p>';
-  }
-  ECRAN.h=stageHtml(doneCount===0?"petitdej":"paris",
-    '<p class="eyebrow">Ta journée, '+esc(m.to)+'</p>'+
-    '<h2>'+(allDone()?"Tu as tout trouvé…":"Tes enveloppes")+'</h2>'+
-    '<div class="progress"><i style="width:'+Math.round(doneCount/m.steps.length*100)+'%"></i></div>'+
-    '<p style="color:var(--muted);margin:0">'+doneCount+' / '+m.steps.length+' enveloppes ouvertes</p>'+
-    (frags?'<p style="margin:16px 0 0;color:var(--muted)">Les fragments de ton secret :</p><div class="fragments">'+frags+'</div>':"")+
-    '<div class="env-list">'+envs+'</div>'+waitMsg+
-    (allDone()
-      ? '<button type="button" class="btn btn-gold" id="btn-reveal" style="font-size:1.08rem;padding:16px 30px">Découvrir ton secret</button>'
-      : countdownHtml())+
-    (mode==="player"&&doneCount>0&&!allDone()
-      ? '<p class="hint-text" style="color:var(--muted)">Ta progression est gardée sur ce téléphone : rouvre ton invitation quand tu veux, tu reprendras exactement ici.</p>'
-      : "")+(allDone()?"":boutonRappels()), true);
-  bindPreviewBar(); brancherRappels(); if(!allDone())startCountdown();
-  document.querySelectorAll("[data-env]").forEach(function(b){
-    b.addEventListener("click",function(){
-      var i=+b.getAttribute("data-env");
-      if(play.done[i]){toast("Déjà réussie — fragment : "+(mission.steps[i].fragment||"gardé en mémoire"));return}
-      if(!stepUnlocked(i)){
-        toast(i>0&&!play.done[i-1]&&!play.test
-          ? "Scellée : réussis d'abord l'enveloppe précédente"
-          : "Scellée jusqu'à "+fmtTime(mission.steps[i].time)+" — patience, mon amour");
-        return;
-      }
-      if(play.current!==i){play.attempts=0;play.hintLevel=0;play.essais=[]}
-      play.current=i; play.screen="step"; garderJeu();
-      renderPlayer(); window.scrollTo(0,0);
-    });
+  var m=mission,n=play.done.filter(Boolean).length,ici=maintenant(),pret=secretOuvert(),jour="",h="",plusieurs=m.steps.some(function(s,i){return i&&jourFr(ouvreA(m,i))!==jourFr(ouvreA(m,0))});
+  m.steps.forEach(function(s,i){
+    var d=ouvreA(m,i),fait=play.done[i],ouv=stepUnlocked(i),cl=fait?"done":ouv?"avail":"locked",bloque=!ouv&&m.enchaine&&i>0&&!play.done[i-1]&&d<=ici;
+    if(plusieurs&&jourFr(d)!==jour){jour=jourFr(d);h+='<p class="jour-j">'+esc(jourRel(d,ici))+'</p>'}
+    h+='<button type="button" class="env '+cl+'" data-env="'+i+'"><span class="seal">'+SCEAUX[cl]+'</span><span class="what"><b>'+(fait||ouv?txt(s.title):"Enveloppe scellée")+'</b><small>'+(fait?"Réussie":ouv?"À toi de jouer, ouvre-la":bloque?"Réussis d'abord la précédente":"S'ouvre "+esc(heureRel(d,ici)))+'</small></span>'+(fait&&s.fragment?'<span class="frag">'+txt(s.fragment)+'</span>':"")+'</button>';
   });
-  var rv=$("#btn-reveal");
-  if(rv)rv.addEventListener("click",function(){play.screen="reveal";garderJeu();renderPlayer();window.scrollTo(0,0)});
+  var frags=m.steps.map(function(s,i){return s.fragment?'<span class="frag-tile'+(play.done[i]?'">'+txt(s.fragment):' empty">?')+'</span>':""}).join("");
+  // rien à ouvrir pour l'instant : on compte jusqu'à la prochaine
+  var dispo=m.steps.some(function(s,i){return !play.done[i]&&stepUnlocked(i)}),proch=dispo?-1:m.steps.findIndex(function(s,i){return !play.done[i]});
+  ECRAN.h=stageHtml(m.photoJournal,'<p class="eyebrow">Pour '+esc(m.to)+'</p><h2>'+esc(allDone()?T("derniere"):T("journalTitre"))+'</h2><div class="progress"><i style="width:'+Math.round(n/m.steps.length*100)+'%"></i></div><p class="doux">'+n+' / '+m.steps.length+' enveloppe'+(m.steps.length>1?"s":"")+'</p>'
+    +(pret?(allDone()?"":'<p class="lede ital">L\'heure approche : le secret se dévoile, même s\'il te restait des enveloppes.</p>')+'<button type="button" class="btn btn-gold large" id="btn-reveal">'+esc(T("secret"))+'</button>':"")
+    +(!pret&&proch>=0?countdownHtml(ouvreA(m,proch),"Prochaine enveloppe "+esc(heureRel(ouvreA(m,proch),ici))+", dans")+'<p class="lede ital">'+esc(T("attente"))+'</p>':"")
+    +(frags?'<p class="doux" style="margin-top:16px">Les fragments du secret</p><div class="fragments">'+frags+'</div>':"")+'<div class="env-list">'+h+'</div>'
+    +(m.voir==="heure"&&!pret&&proch<0?countdownHtml(rdv(m),"Notre rendez-vous est dans"):"")+(allDone()?"":boutonRappels()),true);
+  bindPreviewBar();brancherRappels();if($("#countdown"))startCountdown();
+  document.querySelectorAll("[data-env]").forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.env;if(!stepUnlocked(i))return toast(mission.enchaine&&i>0&&!play.done[i-1]&&ouvreA(m,i)<=maintenant()?"Réussis d'abord l'enveloppe précédente":"Elle s'ouvrira "+heureRel(ouvreA(m,i),maintenant())+". Patience, "+(m.doux||m.to));
+    if(play.done[i])return relire(i);
+    if(play.current!==i){play.attempts=0;play.hintLevel=0;play.essais=[]}play.current=i;play.screen="step";garderJeu();renderPlayer();window.scrollTo(0,0)}});
+  if($("#btn-reveal"))$("#btn-reveal").onclick=function(){play.screen="reveal";garderJeu();renderPlayer();window.scrollTo(0,0)};
   /* l'heure d'une enveloppe arrive pendant que la page est ouverte : elle s'ouvre toute seule */
-  clearInterval(renderJourney._t);
-  var avant=mission.steps.map(function(_,i){return stepUnlocked(i)}).join();
+  var etat=function(){return m.steps.map(function(_,i){return stepUnlocked(i)}).concat(secretOuvert()).join()},avant=etat();
   renderJourney._t=setInterval(function(){
     if(play.screen!=="journey"||mode==="editor"||mode==="suivi")return clearInterval(renderJourney._t);
-    if(mission.steps.map(function(_,i){return stepUnlocked(i)}).join()!==avant){tinte([659,784,988]);toast("💌 Une nouvelle enveloppe vient de s'ouvrir",4000);renderPlayer()}
-  },3000);
+    if(etat()!==avant){tinte([659,784,988]);toast(secretOuvert()?"♥ Le secret se dévoile":"💌 Une nouvelle enveloppe vient de s'ouvrir",4000);renderPlayer()}
+  },2000);
 }
+/* Relire une enveloppe déjà réussie */
+function relire(i){var s=mission.steps[i];fenetre('<h3>'+txt(s.title)+'</h3>'+(s.photo?'<div class="blur-photo">'+balise(s.photo,"","Photo de l\'enveloppe")+'</div>':"")+'<p>'+lignes(s.text)+'</p>'+(s.fragment?'<p class="grand-mot">'+txt(s.fragment)+'</p>':"")+'<button class="btn btn-gold plein" onclick="fermerFen()">Fermer</button>')}
 
 function renderStep(i){
-  var s=mission.steps[i];
-  var photoKey=s.photo||"cle";
-  var body="";
-  if(s.type==="photo"&&s.photo){
-    var blur=Math.max(2,20-play.attempts*5-play.hintLevel*7);
-    body+='<div class="blur-photo"><img src="'+PHOTOS[s.photo].src+'" alt="Photo à reconnaître" style="filter:blur('+blur+'px) saturate(1.1)"></div>';
-  }
-  body+='<p class="lede" style="white-space:pre-line">'+esc(s.text)+'</p>';
-  if(s.type!=="defi"&&s.question)
-    body+='<p style="font-family:var(--serif);font-size:1.55rem;font-style:italic;color:var(--gold2)">'+esc(s.question)+'</p>';
-
-  if(s.type==="defi"){
-    if(mode==="player")body+='<label for="reponse-defi" style="color:var(--muted)">Un mot pour '+esc(mission.from||"lui répondre")+' (si tu veux)</label><textarea id="reponse-defi" maxlength="300" rows="2" placeholder="Écris ici…"></textarea><div style="height:14px"></div>';
-    body+='<button type="button" class="btn btn-gold" id="btn-defi" style="font-size:1.05rem;padding:15px 30px">C\'est fait, je l\'ai accompli</button>';
-  }else if(s.type==="choix"){
-    var ch=String(s.choices||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
-    body+='<div class="choices">'+ch.map(function(c){
-      return '<button type="button" class="choice" data-choice="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div>';
-  }else{
-    body+='<label for="answer" style="color:var(--muted)">'+(s.type==="motdepasse"?"Le mot de passe":"Ta réponse")+'</label>'+
-      '<input type="text" id="answer" autocomplete="off" placeholder="Écris ta réponse…">'+
-      '<div class="btn-row"><button type="button" class="btn btn-gold" id="btn-answer">Valider</button></div>';
-  }
-  body+='<p class="feedback" id="feedback"></p>'+
-    '<div id="hint-zone"></div>'+
-    '<div class="btn-row">'+
-      '<button type="button" class="btn btn-ghost btn-sm" id="btn-blocked">Je suis bloqué[e|]</button>'+
-      '<button type="button" class="btn btn-ghost btn-sm" id="btn-back">Retour aux enveloppes</button>'+
-    '</div>';
-
-  ECRAN.h=stageHtml(photoKey,
-    '<p class="eyebrow">Enveloppe '+(i+1)+' / '+mission.steps.length+' · '+esc(fmtTime(s.time))+'</p>'+
-    '<h2>'+esc(s.title)+'</h2>'+body, true);
+  var s=mission.steps[i];if(!s){play.screen="journey";return renderPlayer()}
+  var q=s.type!=="defi"&&s.type!=="mot",flou=function(){return Math.max(0,20-play.attempts*5-play.hintLevel*8)},h="";
+  if(s.type==="photo"&&s.photo)h+='<div class="blur-photo" id="floue" style="--flou:'+flou()+'px">'+balise(s.photo,"","Photo à reconnaître")+'</div>';
+  h+='<p class="lede">'+lignes(s.text)+'</p>'+(q&&s.question?'<p class="question">'+lignes(s.question)+'</p>':"");
+  if(s.type==="mot")h+='<button type="button" class="btn btn-gold large" id="btn-defi">J\'ai lu, continuer</button>';
+  else if(s.type==="defi")h+=(mode==="player"?'<label for="reponse-defi">Un mot pour '+esc(mission.from||"répondre")+' (si tu veux)</label><textarea id="reponse-defi" maxlength="300" rows="2" placeholder="Écris ici…"></textarea>':"")+'<button type="button" class="btn btn-gold large" id="btn-defi" style="margin-top:14px">C\'est fait</button>';
+  else if(s.type==="choix")h+='<div class="choices">'+choixDe(s).map(function(c){return '<button type="button" class="choice" data-choice>'+txt(c)+'</button>'}).join("")+'</div>';
+  else h+='<label for="answer">'+(s.type==="motdepasse"?"Le mot de passe":"Ta réponse")+'</label><input type="text" id="answer" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Écris ta réponse…"><button type="button" class="btn btn-gold large" id="btn-answer" style="margin-top:12px">Valider</button>';
+  h+='<p class="feedback" id="feedback" role="status"></p><div id="hint-zone"></div><div class="btn-row">'+(s.type==="mot"?"":'<button type="button" class="btn btn-ghost btn-sm" id="btn-blocked">Je suis bloqué[e|]</button>')+'<button type="button" class="btn btn-ghost btn-sm" id="btn-back">Retour aux enveloppes</button></div>';
+  ECRAN.h=stageHtml(s.photo||mission.photoJournal,'<p class="eyebrow">Enveloppe '+(i+1)+' / '+mission.steps.length+'</p><h2>'+txt(s.title)+'</h2>'+h,true);
   bindPreviewBar();
-
-  function feedback(msg,good){
-    var f=$("#feedback"); f.textContent=ac(msg); f.className="feedback "+(good?"good":"bad");
-  }
+  // sur la photo à reconnaître, le fond de l'écran doit rester flou lui aussi
+  if(s.type==="photo")$(".stage .bg").classList.add("cache");
   function succeed(){
-    var mot=$("#reponse-defi"); if(mot&&mot.value.trim())poster("mot",mot.value.trim(),i);
-    play.done[i]=true; play.quand[i]=Date.now(); play.essais=[]; play.justSolved=i; tinte([523,659,784,1047]); garderJeu();
-    play.screen="success"; renderPlayer(); window.scrollTo(0,0); petals(30);
+    var mot=$("#reponse-defi");if(mot&&mot.value.trim())poster("mot",mot.value.trim(),i);
+    play.done[i]=true;play.quand[i]=Date.now();play.essais=[];play.justSolved=i;tinte([523,659,784,1047]);garderJeu();play.screen="success";renderPlayer();window.scrollTo(0,0);petals(30);
   }
-  function wrong(val){
-    play.attempts++; play.essais=play.essais.concat(String(val).slice(0,60)).slice(-5); garderJeu();
-    feedback(["Non… ce n'est pas ça. Réfléchis encore, mon amour.",
-              "Toujours pas. Tu chauffes, je le sens.",
-              "Non plus. Le bouton « Je suis bloqué[e|] » est là pour toi."][Math.min(play.attempts-1,2)],false);
-    var c=$(".stage .content"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
-    if(s.type==="photo")renderStep(i),feedback("La photo se précise un peu… regarde encore.",false);
+  function check(v){
+    if(!norm(v))return;var bons=ac(remplir(s.answer,mission)).split(";").map(norm).filter(Boolean);if(bons.indexOf(norm(v))>=0)return succeed();
+    play.attempts++;play.essais=play.essais.concat(String(v).slice(0,60)).slice(-5);garderJeu();
+    var l=T("faux").split("\n").filter(Boolean),f=$("#feedback");f.textContent=ac(l[Math.min(play.attempts,l.length)-1]||"Non…")+(s.type==="photo"?" La photo se précise un peu.":"");f.className="feedback bad";
+    var c=$(".stage .content");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");if($("#floue"))$("#floue").style.setProperty("--flou",flou()+"px");
   }
-  function check(val){
-    if(!norm(val))return;
-    var accepted=String(s.answer||"").split(";").map(norm).filter(Boolean);
-    if(accepted.indexOf(norm(val))>=0)succeed(); else wrong(val);
+  function aider(){
+    var z=$("#hint-zone");if($("#floue"))$("#floue").style.setProperty("--flou",flou()+"px");if(!play.hintLevel)return;
+    if(play.hintLevel===1||!q)z.innerHTML=ac('<div class="hintbox"><b>Un coup de pouce :</b> '+(s.hint?lignes(s.hint):"Relis l'indice lentement… la réponse y est cachée.")+(q?'<br><span class="doux">Toujours bloqué[e|] ? Appuie encore, je te donnerai la réponse.</span>':"")+'</div>');
+    else{z.innerHTML=ac('<div class="hintbox"><b>Je te le murmure :</b> '+(s.rescue?lignes(s.rescue):"La réponse était : "+esc(remplir(s.answer,mission).split(";")[0]))+'<div class="btn-row"><button type="button" class="btn btn-wine btn-sm" id="btn-use-rescue">J\'ai compris, continuer</button></div></div>');$("#btn-use-rescue").onclick=succeed}
   }
-  var defi=$("#btn-defi"); if(defi)defi.addEventListener("click",succeed);
-  document.querySelectorAll("[data-choice]").forEach(function(b){
-    b.addEventListener("click",function(){check(b.getAttribute("data-choice"))});
-  });
-  var ba=$("#btn-answer");
-  if(ba){ba.addEventListener("click",function(){check($("#answer").value)});
-    $("#answer").addEventListener("keydown",function(e){if(e.key==="Enter")check(e.target.value)});}
-  $("#btn-back").addEventListener("click",function(){play.screen="journey";renderPlayer();window.scrollTo(0,0)});
-  $("#btn-blocked").addEventListener("click",function(){
-    play.hintLevel++; garderJeu();
-    var zone=$("#hint-zone");
-    if(play.hintLevel===1){
-      zone.innerHTML=ac('<div class="hintbox"><b style="color:var(--gold2)">Un coup de pouce :</b> '+
-        esc(s.hint||"Relis l'indice lentement… la réponse y est cachée.")+
-        (s.type==="defi"?"":'<br><span style="color:var(--muted)">Toujours bloqué[e|] ? Appuie encore, je te révélerai la réponse en douceur.</span>')+'</div>');
-      if(s.type==="photo"){var img=$(".blur-photo img");if(img)img.style.filter="blur(9px) saturate(1.1)"}
-    }else if(s.type!=="defi"){
-      zone.innerHTML=ac('<div class="hintbox"><b style="color:var(--gold2)">Je te le murmure :</b> '+
-        esc(s.rescue||("La réponse était : "+String(s.answer||"").split(";")[0]))+
-        '<div class="btn-row"><button type="button" class="btn btn-wine btn-sm" id="btn-use-rescue">J\'ai compris, continuer</button></div></div>');
-      var img2=$(".blur-photo img"); if(img2)img2.style.filter="blur(2px) saturate(1.1)";
-      $("#btn-use-rescue").addEventListener("click",succeed);
-    }
-  });
+  aider();
+  if($("#btn-defi"))$("#btn-defi").onclick=succeed;
+  document.querySelectorAll("[data-choice]").forEach(function(b){b.onclick=function(){check(b.textContent)}});
+  if($("#btn-answer")){$("#btn-answer").onclick=function(){check($("#answer").value)};$("#answer").onkeydown=function(e){if(e.key==="Enter")check(e.target.value)}}
+  $("#btn-back").onclick=function(){play.screen="journey";garderJeu();renderPlayer();window.scrollTo(0,0)};
+  if($("#btn-blocked"))$("#btn-blocked").onclick=function(){play.hintLevel++;garderJeu();aider()};
 }
-
 function renderSuccess(i){
-  var s=mission.steps[i], last=allDone();
-  ECRAN.h=stageHtml(s.photo||"spa",
-    '<div class="success-frag"><p class="eyebrow">Enveloppe réussie</p>'+
-    (s.fragment
-      ? '<p style="color:var(--muted);margin:14px 0 0">Tu as gagné un fragment du secret :</p><div class="big">'+esc(s.fragment)+'</div>'
-      : '<div class="big" style="font-size:2.6rem">Bravo, mon amour</div>')+
-    '<p class="lede" style="margin:10px auto">'+(last
-      ? "C'était la dernière enveloppe. Le secret est à toi…"
-      : "Garde-le précieusement. La suite t'attend dans tes enveloppes.")+'</p>'+
-    '<button type="button" class="btn btn-gold" id="btn-next" style="font-size:1.05rem;padding:15px 32px">'+
-      (last?"Découvrir ton secret":"Retour à mes enveloppes")+'</button></div>');
-  bindPreviewBar();
-  $("#btn-next").addEventListener("click",function(){
-    play.screen=last?"reveal":"journey"; garderJeu(); renderPlayer(); window.scrollTo(0,0)});
+  var s=mission.steps[i],fin=allDone();if(!s){play.screen="journey";return renderPlayer()}
+  ECRAN.h=stageHtml(s.photo||mission.photoJournal,'<div class="success-frag"><p class="eyebrow">Enveloppe '+(s.type==="mot"?"lue":"réussie")+'</p>'+(s.fragment?'<p class="doux" style="margin:14px 0 0">Tu as gagné un fragment du secret :</p><div class="big">'+txt(s.fragment)+'</div>':'<div class="big" style="font-size:2.6rem">'+esc(T("bravo"))+'</div>')+'<p class="lede" style="margin:10px auto">'+esc(T(fin?"derniere":"suite"))+'</p><button type="button" class="btn btn-gold large" id="btn-next">'+(fin?esc(T("secret")):"Retour à mes enveloppes")+'</button></div>');
+  bindPreviewBar();$("#btn-next").onclick=function(){play.screen=fin?"reveal":"journey";garderJeu();renderPlayer();window.scrollTo(0,0)};
 }
-
 function renderReveal(){
-  var m=mission;
-  var maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m.place+" "+m.address);
-  ECRAN.h=stageHtml(m.photo||"loveroom",
-    '<p class="eyebrow">La révélation</p>'+
-    '<h1>'+(m.time<"17"?"Aujourd\'hui":"Ce soir")+', '+esc(fmtTime(m.time).trim())+'.<br>'+(m.loin?"Toi et moi.":"Je t\'attends ici.")+'</h1>'+
-    '<p class="reveal-meta"><b>'+esc(m.place)+'</b><br>'+(m.loin?"":esc(m.address)+'<br>')+
-    esc(fmtDateFr(m))+' · '+esc(fmtTime(m.time))+'</p>'+
-    '<div class="final-msg">'+esc(m.finalMsg)+'<br><span style="font-size:1.1rem;color:var(--gold2)">— '+esc(m.from)+'</span></div>'+
-    '<div class="btn-row">'+
-      (m.loin?boutonAppel(m.address):'<a class="btn btn-gold" href="'+maps+'" target="_blank" rel="noopener" style="font-size:1.05rem;padding:15px 30px">Itinéraire</a>')+
-      '<button type="button" class="btn" id="btn-again">Revoir mes enveloppes</button>'+
-    '</div>');
-  bindPreviewBar(); petals(46);
-  $("#btn-again").addEventListener("click",function(){play.screen="journey";renderPlayer();window.scrollTo(0,0)});
+  var m=mission,r=rdv(m),maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m.place+" "+m.address);
+  ECRAN.h=stageHtml(m.photo||"loveroom",'<p class="eyebrow">La révélation</p><h1>'+esc(T("revelTitre")).replace(/\n/g,"<br>")+'</h1><p class="reveal-meta"><b>'+esc(m.place)+'</b><br>'+(m.loin?"":esc(m.address)+'<br>')+esc(jourFr(r))+' à '+heureFr(r)+'</p>'
+    +(m.finalMsg?'<div class="final-msg">'+lignes(m.finalMsg)+'<br><span class="signe">— '+esc(m.from)+'</span></div>':"")
+    +(r>maintenant()?countdownHtml(r,"On se retrouve dans"):"")+'<div class="btn-row">'+(m.loin?boutonAppel(m.address):'<a class="btn btn-gold large" href="'+maps+'" target="_blank" rel="noopener">Itinéraire</a>')+'<button type="button" class="btn" id="btn-again">Revoir mes enveloppes</button></div>');
+  bindPreviewBar();petals(46);if($("#countdown"))startCountdown();
+  $("#btn-again").onclick=function(){play.screen="journey";renderPlayer();window.scrollTo(0,0)};
 }

@@ -147,6 +147,7 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
 <a class="jeu qzg" href="grand-camembert/" data-cat="soiree"><i class="ico">🏆</i><b>Le Grand Camembert</b><span>Fais tourner le gros camembert, réponds juste et gagne les 6 parts ! 540 questions (360 adultes, 180 enfants), 6 décors. De 2 à 4 joueurs, sur un téléphone, contre l’ordinateur ou à distance.</span></a>
 <a class="jeu qzg" href="quiz-geant/" data-cat="soiree"><i class="ico">🧠</i><b>Quiz géant</b><span>Plus de 200 questions de culture générale en 9 thèmes, chrono, bonus de rapidité et de série, classement en direct. Jusqu’à 20 joueurs, robots possibles.</span></a>
 <a class="jeu mon" href="meme-onde/" data-cat="soiree"><i class="ico">📻</i><b>Sur la même onde</b><span>Le médium donne un indice pour placer une cible secrète sur une échelle (Froid ↔ Chaud…). Visez juste avec votre aiguille ! Chacun pour soi ou tous ensemble, 2 à 12 joueurs.</span></a>
+<a class="jeu os" href="dans-mon-dos/" data-cat="plateau"><i class="ico">🔢</i><b>Dans mon dos !</b><span>Tout le monde voit tes 5 numéros, sauf toi : déduis-les avant les autres. Robots, défi du jour, énigmes, ou jusqu’à 4, sur un ou plusieurs téléphones.</span></a>
 <a class="jeu os" href="bingomots/" data-cat="mots"><i class="ico">🅱️</i><b>Bingomots</b><span>Écris les mots que les autres ont aussi en tête, coche ta grille et crie Bingo ! Seul contre des robots, ou jusqu’à 8, chacun sur son téléphone.</span></a>
 <a class="jeu usi" href="un-seul-indice/" data-cat="mots"><i class="ico">💡</i><b>Un Seul Indice</b><span>Jeu coopératif : faites deviner un mot avec un seul indice chacun… les indices identiques s’annulent ! De 3 à 10 joueurs, 13 cartes, 3 niveaux de mots.</span></a>
 <a class="jeu scx" href="piment-pile/" data-cat="cartes"><i class="ico">🌶️</i><b>Piment Pile</b><span>Parie combien de plis tu vas gagner et tombe pile… ou récolte des piments ! 22 missions qui chamboulent tout. De 2 à 8, robots possibles. Sur un téléphone, autour de la table avec un QR code, ou à distance.</span></a>
@@ -232,7 +233,7 @@ const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir'
   'tarot', 'rami', 'sixieme-carte', 'defi-7', 'piment-pile', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
   'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo', 'jeu-de-dada', 'champions-barres',
   'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'grand-camembert', 'bon-fil', 'meme-onde', 'dessine-devine',
-  'loto', 'infiltres', 'mix-mystere', 'on-se-connait', 'au-plus-pres', 'ruse-renard', 'bingomots', 'korvath', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise', 'jeu-de-piste', '52-nuits',
+  'loto', 'infiltres', 'mix-mystere', 'on-se-connait', 'au-plus-pres', 'ruse-renard', 'bingomots', 'dans-mon-dos', 'korvath', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise', 'jeu-de-piste', '52-nuits',
   'mot-du-jour', 'un-seul-indice', 'agents', 'fleches-croises', 'croix', 'mots-coupes', 'lettres', '2048', 'demineur', 'sudoku', 'trois-cochons', 'invasion-galactique', 'blocs-tombants', 'mahjong', 'code-secret'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');

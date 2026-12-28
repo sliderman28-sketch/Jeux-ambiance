@@ -299,6 +299,15 @@ des duels contre un robot (3 niveaux), ou à deux sur un ou deux téléphones.
 - `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
 - `images/` : les planches d'origine, sans recompression.
 
+## Dans mon dos ! (`dans-mon-dos/`)
+
+Jeu de déduction : chacun voit les 5 numéros des autres, jamais les siens. Un indice par tour, puis on annonce sa série.
+Contre 1 à 3 robots, entre amis (2 à 4, sur un ou plusieurs téléphones), défi du jour et énigmes à solution unique.
+
+- `moteur.js` : les 60 tuiles, les règles, les robots, le défi du jour et les énigmes. Aucun affichage.
+- `jeu.js` : le menu, la table, la feuille de notes, les scores et les téléphones reliés.
+- `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
+
 ## Bingomots (`bingomots/`)
 
 Le bingo des mots : 3 thèmes, un défi, 18 mots à écrire, et on coche ceux que les autres ont aussi.

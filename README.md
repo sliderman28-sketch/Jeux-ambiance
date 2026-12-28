@@ -288,6 +288,17 @@ Jeu de mots et de bluff, de 3 à 20 joueurs, chacun sur son téléphone. Les Civ
 - 3 paquets : Classique, Cuisine, Enfants (les paires sont dans `mots.js` ; pour en ajouter, ajoutez une ligne « mot | mot »).
 - 6 langues, mots traduits automatiquement.
 
+## Korvath (`korvath/`)
+
+Duel spatial de construction de deck : 5 factions, 54 cartes, une campagne de 8 batailles avec étoiles et arsenal,
+des duels contre un robot (3 niveaux), ou à deux sur un ou deux téléphones.
+
+- `cartes.js` : les cartes, les factions, les chapitres et l'arsenal. C'est ici qu'on change une valeur ou un texte.
+- `regles.js` : les règles et les robots. Aucun affichage.
+- `jeu.js` : les menus, le duel, les animations, la progression et les téléphones reliés.
+- `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
+- `images/` : les planches d'origine, sans recompression.
+
 ## Bingomots (`bingomots/`)
 
 Le bingo des mots : 3 thèmes, un défi, 18 mots à écrire, et on coche ceux que les autres ont aussi.

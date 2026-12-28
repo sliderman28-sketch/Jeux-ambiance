@@ -172,6 +172,7 @@ a.jeu.photo span{padding:0 12px;margin-bottom:12px;-webkit-line-clamp:2;color:#d
 <a class="jeu as" href="agents-en-ligne/" data-cat="mots"><i class="ico">🕵️</i><b>Agents Secrets</b><span>Rouges contre Bleus : le chef espion donne un indice d'un mot, ses agents retrouvent les bons mots… sans tomber sur l'assassin ! 4 à 12 joueurs.</span></a>
 <a class="jeu gl" href="lettres-en-ligne/" data-cat="mots"><i class="ico">🔠</i><b>Grille de Lettres</b><span>Des dés de lettres en 3D : glisse le doigt de lettre en lettre et trouve un maximum de mots. Seul, entre amis ou contre des robots, en 6 langues.</span></a>
 <a class="jeu tc" href="trouducul-en-ligne/" data-cat="cartes"><i class="ico">👑</i><b>Trou du Cul</b><span>Le jeu de cartes du Président et du Trou du Cul : débarrasse-toi de tes cartes le premier ! 3 à 8 joueurs, robots possibles.</span></a>
+<a class="jeu os" href="korvath/" data-cat="cartes"><i class="ico">🚀</i><b>Korvath</b><span>Duel de flottes spatiales : achète des vaisseaux, enchaîne les alliances et brise les boucliers adverses. Campagne de 8 batailles, robots, ou à deux sur un ou deux téléphones.</span></a>
 <a class="jeu os" href="ruse-renard/" data-cat="plateau"><i class="ico">🦊</i><b>Rusé Renard</b><span>Six dés de couleur, cinq zones à remplir et des bonus en chaîne. Seul, contre des robots, ou à 2 à 4 joueurs, chacun sur son téléphone si vous voulez.</span></a>
 <a class="jeu ym" href="yams-en-ligne/" data-cat="plateau"><i class="ico">🎲</i><b>Yams 3D</b><span>Cinq dés en 3D, trois lancers, une feuille à remplir. Seul, entre amis ou contre des robots. Version Classique ou 3 colonnes.</span></a>
 <a class="jeu cf" href="couleurs-en-ligne/" data-cat="cartes"><i class="ico">🌈</i><b>Couleurs Folles</b><span>Le jeu de cartes des couleurs et de la « Dernière ! ». 4 versions : Classique, Recto-Verso, Tout Joker, Sans Pitié. Robots possibles.</span></a>
@@ -231,7 +232,7 @@ const PHOTOS = ['echecs', 'dames', 'jeu-oie', 'belote', 'yams', 'mystere-manoir'
   'tarot', 'rami', 'sixieme-carte', 'defi-7', 'piment-pile', 'solitaire', 'trouducul', 'couleurs', 'skyjo', 'grande-route', 'casino',
   'reversi', 'dominos', 'bataille-navale', 'quatre-suite', 'empire-immo', 'ludo', 'jeu-de-dada', 'champions-barres',
   'menteur-des', '421', 'speedbac', 'juduku', 'pareil-pareil', 'mots-interdits', 'quiz-geant', 'grand-camembert', 'bon-fil', 'meme-onde', 'dessine-devine',
-  'loto', 'infiltres', 'mix-mystere', 'on-se-connait', 'au-plus-pres', 'ruse-renard', 'bingomots', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise', 'jeu-de-piste', '52-nuits',
+  'loto', 'infiltres', 'mix-mystere', 'on-se-connait', 'au-plus-pres', 'ruse-renard', 'bingomots', 'korvath', 'blindtest', 'timesup', 'loup-garou', 'pigeon', 'osmooz', 'douce-braise', 'jeu-de-piste', '52-nuits',
   'mot-du-jour', 'un-seul-indice', 'agents', 'fleches-croises', 'croix', 'mots-coupes', 'lettres', '2048', 'demineur', 'sudoku', 'trois-cochons', 'invasion-galactique', 'blocs-tombants', 'mahjong', 'code-secret'];
 document.querySelectorAll('a.jeu').forEach(a => {
   const nom = a.getAttribute('href').replace(/\/$/, '').replace(/-en-ligne$/, '');

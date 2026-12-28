@@ -288,6 +288,17 @@ Jeu de mots et de bluff, de 3 à 20 joueurs, chacun sur son téléphone. Les Civ
 - 3 paquets : Classique, Cuisine, Enfants (les paires sont dans `mots.js` ; pour en ajouter, ajoutez une ligne « mot | mot »).
 - 6 langues, mots traduits automatiquement.
 
+## Bingomots (`bingomots/`)
+
+Le bingo des mots : 3 thèmes, un défi, 18 mots à écrire, et on coche ceux que les autres ont aussi.
+Contre 2 à 7 robots, ou entre amis (jusqu'à 8), sur un ou plusieurs téléphones.
+
+- `mots.js` : les 75 thèmes, les défis et la comparaison des mots (pluriel, accents, fautes de frappe).
+  Pour ajouter un thème, copier une ligne : `nom|dessin|16 réponses séparées par des virgules`.
+- `moteur.js` : les règles, les bonus et les robots. Aucun affichage.
+- `jeu.js` : le menu, la grille, le chrono, le clavier, les scores et les téléphones reliés.
+- `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
+
 ## Rusé Renard (`ruse-renard/`)
 
 Jeu de dés : six dés de couleur, une feuille à cinq zones, des bonus qui s'enchaînent et des renards.

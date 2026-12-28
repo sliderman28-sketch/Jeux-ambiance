@@ -299,6 +299,16 @@ des duels contre un robot (3 niveaux), ou à deux sur un ou deux téléphones.
 - `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code).
 - `images/` : les planches d'origine, sans recompression.
 
+## Au bout du fil (`bout-du-fil/`)
+
+Jeu de rôles secrets : Amis, Complices et Diva cherchent 4 clés dans une maison, guidés par une voix au téléphone.
+Seul contre 3 à 9 robots, ou entre amis (4 à 10, robots en renfort), sur un ou plusieurs téléphones.
+
+- `moteur.js` : les pièces, les rôles, les règles, les déductions et les robots. Aucun affichage.
+- `jeu.js` : le menu, les appels, les votes, les codes secrets, le dossier et les téléphones reliés.
+- `reseau.js` : la connexion entre téléphones (messages chiffrés, QR code). Les rôles et les codes ne partent jamais chez les autres.
+- `images/` : les trois images d'origine (suspects, téléphone, plan).
+
 ## Tête-Bêche (`tete-beche/`)
 
 Jeu de cartes à deux valeurs : on pose des séries, on bat celles des autres, et toute carte reprise revient retournée.

@@ -109,13 +109,13 @@ async function appelCoffre(nom,args){
 }
 /* de gros morceaux : on convertit par tranches pour ne pas saturer le téléphone */
 function grosB64(o){var s="";for(var i=0;i<o.length;i+=8192)s+=String.fromCharCode.apply(null,o.subarray(i,i+8192));return btoa(s)}
-async function poserCoffre(m,nom,texte){
-  var b=await boite(m.coffre),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},b.cle,octets(texte))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);
-  var r=await appelCoffre("poser",{p_boite:b.id,p_jeton:createur.jeton,p_nom:nom,p_donnees:grosB64(o)});
+async function poserCoffre(secret,jeton,nom,texte){
+  var b=await boite(secret),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},b.cle,octets(texte))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);
+  var r=await appelCoffre("poser",{p_boite:b.id,p_jeton:jeton,p_nom:nom,p_donnees:grosB64(o)});
   coffreLa=r.absent?false:r.erreur?coffreLa:true;return r.data===true;
 }
 async function prendreCoffre(secret,nom){
-  try{var b=await boite(secret),r=await appelCoffre("prendre",{p_boite:b.id,p_nom:nom});if(r.absent)coffreLa=false;if(!r.data)return null;coffreLa=true;
+  try{var b=await boite(secret),r=await appelCoffre("prendre",{p_boite:b.id,p_nom:nom});if(r.absent)coffreLa=false;else if(!r.erreur)coffreLa=true;if(!r.data)return null;
     var o=depuisB64(r.data);return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:o.slice(0,12)},b.cle,o.slice(12)))}catch(e){return null}
 }
 /* Dépose l'invitation et toutes ses photos. Rend vrai si tout y est. */
@@ -123,12 +123,22 @@ async function deposerTout(E){
   if(!createur.jeton){createur.jeton=enHexa(crypto.getRandomValues(new Uint8Array(32)));garderCreateur()}
   E.pose=E.pose||{};
   try{
-    if(!await poserCoffre(E.m,"m",JSON.stringify(E.m)))return false;
-    for(var i=0,l=photosDe(E.m);i<l.length;i++){if(E.pose[l[i]])continue;var v=await sortir(l[i]);if(!v)continue;if(!await poserCoffre(E.m,l[i],v))return false;E.pose[l[i]]=1;garderCreateur()}
+    if(!await poserCoffre(E.m.coffre,createur.jeton,"m",JSON.stringify(E.m)))return false;
+    for(var i=0,l=photosDe(E.m);i<l.length;i++){if(E.pose[l[i]])continue;var v=await sortir(l[i]);if(!v)continue;if(!await poserCoffre(E.m.coffre,createur.jeton,l[i],v))return false;E.pose[l[i]]=1;garderCreateur()}
     return true;
   }catch(e){return false}
 }
-async function viderCoffre(E){var b=await boite(E.m.coffre),r=await appelCoffre("vider",{p_boite:b.id,p_jeton:createur.jeton||""});return r.data===true}
+async function viderCoffre(E){var b=await boite(E.m.coffre),r=await appelCoffre("vider",{p_boite:b.id,p_jeton:createur.jeton||""});
+  await viderRetour(E.m.coffre);return r.data===true}
+
+/* ----- la boîte aux lettres du jeu : les réponses et les mots attendent l'autre -----
+   Une deuxième boîte du coffre, que les deux téléphones savent ouvrir grâce au secret du lien.
+   « j » : ce que dépose la personne invitée ; « c » : ce que dépose la personne qui invite. */
+var secretRetour=function(s){return s+"|retour"};
+async function jetonRetour(s){return enHexa(await empreinte("jeu-de-piste|jeton|"+s))}
+async function poserRetour(s,nom,texte){try{return await poserCoffre(secretRetour(s),await jetonRetour(s),nom,texte)}catch(e){return false}}
+function prendreRetour(s,nom){return prendreCoffre(secretRetour(s),nom)}
+async function viderRetour(s){try{await appelCoffre("vider",{p_boite:(await boite(secretRetour(s))).id,p_jeton:await jetonRetour(s)})}catch(e){}}
 
 /* ================= 5. l'arrivée des photos chez l'autre =================
    D'abord la réserve du téléphone, puis le coffre, puis en direct quand
@@ -144,18 +154,18 @@ async function recuperer(){
 /* L'invité(e) réclame les morceaux qui manquent */
 function reclamer(){
   if(mode!=="player"||!enLigne()||Date.now()-demandeA<2500)return;var id=manquantes()[0];if(!id)return;demandeA=Date.now();
-  var t=morceaux[id],l=t?t.p.map(function(x,i){return x==null?i:-1}).filter(function(i){return i>=0}):[];envoyer({t:"photo?",id:id,l:l.slice(0,12)});
+  var t=morceaux[id],l=t?t.p.map(function(x,i){return x==null?i:-1}).filter(function(i){return i>=0}):[];envoyer({t:"photo?",ph:id,l:l.slice(0,12)});
 }
 var envoiEnCours=false;
 async function servirPhoto(m){
-  if(envoiEnCours||!createur.envoi)return;var id=String(m.id);if(photosDe(createur.envoi.m).indexOf(id)<0)return; // seulement les photos de ce jeu
+  if(envoiEnCours||!createur.envoi)return;var id=String(m.ph);if(photosDe(createur.envoi.m).indexOf(id)<0)return; // seulement les photos de ce jeu
   envoiEnCours=true;var v=await sortir(id);
   if(v){var T=30000,n=Math.ceil(v.length/T),l=Array.isArray(m.l)&&m.l.length?m.l:Array.from({length:Math.min(n,12)},function(_,i){return i});
-    for(var i=0;i<l.length&&i<12;i++){var k=+l[i];if(k>=0&&k<n){envoyer({t:"photo",id:id,n:n,k:k,d:v.slice(k*T,k*T+T)});await new Promise(function(ok){setTimeout(ok,140)})}}}
+    for(var i=0;i<l.length&&i<12;i++){var k=+l[i];if(k>=0&&k<n){envoyer({t:"photo",ph:id,n:n,k:k,d:v.slice(k*T,k*T+T)});await new Promise(function(ok){setTimeout(ok,140)})}}}
   envoiEnCours=false;
 }
 async function morceauRecu(m){
-  var id=String(m.id);if(!mission.photos||!mission.photos[id]||IMG[id]||!(m.n>0&&m.n<60)||!(m.k>=0&&m.k<m.n))return;
+  var id=String(m.ph);if(!mission.photos||!mission.photos[id]||IMG[id]||!(m.n>0&&m.n<60)||!(m.k>=0&&m.k<m.n))return;
   var t=morceaux[id]=morceaux[id]&&morceaux[id].p.length===m.n?morceaux[id]:{p:Array.from({length:m.n},function(){return null})};t.p[m.k]=String(m.d);demandeA=Date.now()-1200;
   if(t.p.every(function(x){return x!=null})){var v=t.p.join("");delete morceaux[id];if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)){await ranger(id,v);montrerPhoto(id)}demandeA=0;reclamer();battre()}
 }

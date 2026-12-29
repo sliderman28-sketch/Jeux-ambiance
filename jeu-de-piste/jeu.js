@@ -103,7 +103,7 @@ function petals(n){
 var mode="editor";                                      /* editor | player | preview | suivi */
 var mission=reprendreBrouillon(lireCreateur().brouillon); /* la mission préparée ou jouée */
 var generatedLink="",onglet=0,ouverte=-1,play=null;       /* play : la progression de l'invité(e) */
-function freshPlay(test){return {done:mission.steps.map(function(){return false}),screen:"welcome",current:-1,attempts:0,hintLevel:0,test:!!test,justSolved:-1,quand:mission.steps.map(function(){return 0}),avance:[],essais:[]}}
+function freshPlay(test){return {done:mission.steps.map(function(){return false}),screen:"welcome",current:-1,attempts:0,hintLevel:0,test:!!test,justSolved:-1,quand:mission.steps.map(function(){return 0}),avance:[],essais:[],rep:mission.steps.map(function(){return null})}}
 function renderBrokenLink(){mission=demoMission();ECRAN.h='<div class="stage"><img class="bg" src="'+PHOTOS.enveloppe.src+'" alt=""><div class="veil"></div><div class="content"><p class="eyebrow">Jeu de piste à deux</p><h1>Cette enveloppe<br>est illisible…</h1><p class="lede">Le lien semble incomplet ou abîmé. Demande à la personne qui te l\'a envoyé de te le renvoyer en entier, sans le couper.</p></div></div>'}
 
 /* ================= 4. L'ÉDITEUR ================= */
@@ -121,7 +121,7 @@ function renderEditor(){
   var E=envoyee();if(E&&rdv(E.m)<new Date(Date.now()-3*36e5))nouveauCode();
   planifier();
   ECRAN.h='<header class="hero petit"><a class="retour" href="../" aria-label="Tous les jeux">✕</a><button class="retour droite" id="btn-regles" aria-label="Comment jouer ?">?</button>'+balise(mission.photoAccueil,"bg")+'<div class="veil"></div><div class="inner"><p class="eyebrow">Ton espace secret</p><h1>Jeu de piste à deux</h1></div></header>'
-  +'<main class="wrap">'+(onglet===0?carteEnvoyee():"")+'<div id="page">'+[pageRdv,pageEnveloppes,pageStyle,pageEnvoi][onglet]()+'</div></main>'
+  +'<main class="wrap">'+(onglet===0?'<div id="carte-envoi">'+carteEnvoyee()+'</div>':"")+'<div id="page">'+[pageRdv,pageEnveloppes,pageStyle,pageEnvoi][onglet]()+'</div></main>'
   +'<nav class="onglets">'+ONGLETS.map(function(o,i){return '<button type="button" data-onglet="'+i+'" class="'+(i===onglet?"sel":"")+'" '+(i===onglet?'aria-current="page"':"")+'><i>'+o[0]+'</i>'+o[1]+'</button>'}).join("")+'</nav>';
   brancherEditeur();garderBrouillon();chargerPhotos((createur.galerie||[]).map(function(p){return p.id}));
 }
@@ -198,7 +198,7 @@ function pageEnvoi(){
   var e=validateMission(),E=envoyee();
   return titre("Vérifier","Regarde ce qu\'[elle|il] verra, à l\'heure de ton choix.")+(e.length?'<div class="note rouge"><b>À corriger avant l\'envoi :</b><ul>'+e.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'<p class="okmsg">✓ Tout est prêt.</p>')
   +'<div class="btn-row"><button type="button" class="btn btn-gold" id="btn-preview">Voir l\'aperçu</button></div>'
-  +titre(E?"Son invitation est partie":"Son invitation",E?"Tu as changé quelque chose ? Mets son jeu à jour : sa progression est gardée.":"[Elle|Il] ouvre le lien et ne voit que sa partie. Toi, tu suis tout en direct.")
+  +titre(E?"Son invitation est partie":"Son invitation",E?"Tu as changé quelque chose ? Mets son jeu à jour : sa progression est gardée.":"[Elle|Il] ouvre le lien et ne voit que sa partie. Ses réponses t\'attendent dans l\'onglet « Rendez-vous ».")
   +'<div class="btn-row"><button type="button" class="btn btn-gold large" id="btn-generate">'+(E?"Mettre à jour son jeu":"Créer son invitation")+'</button></div><p class="err" id="gen-err"></p><div id="gen-out" hidden></div>'
   +titre("Recommencer")+'<div class="btn-row">'+(E?'<button type="button" class="btn btn-sm" id="btn-nouveau">Nouveau jeu avec ces textes</button>':"")+'<button type="button" class="btn btn-sm btn-ghost" id="btn-reset">Repartir de l\'exemple</button></div>';
 }
@@ -296,7 +296,7 @@ async function generateLink(){
   var msg=m.to+(maj?", ton invitation a changé un peu…":", quelqu'un t'a préparé une surprise…")+"\n\n"+ac("Ouvre ton invitation et laisse-toi guider, enveloppe après enveloppe. ")+(maj?"":un<=new Date(+ici+12e4)?"La première t'attend déjà. ":"La première s'ouvre "+heureRel(un,ici)+". ")+"Garde ce lien pour toi.\n\n— "+(m.from||"♥")+"\n\n"+generatedLink;
   var futures=m.steps.map(function(s,i){return[i,ouvreA(m,i)]}).filter(function(x){return x[1]>ici});
   $("#gen-out").innerHTML=ac('<section class="card"><label style="margin-top:0">Ton message</label><textarea id="invite-msg" rows="7"></textarea><div class="btn-row"><button type="button" class="btn btn-wine large" id="btn-share">Envoyer l\'invitation</button><button type="button" class="btn btn-sm" id="btn-copy-link">Copier le lien</button></div><div id="etat-ph">'+etatPhotos(E)+'</div>'
-  +'<label>[Elle est|Il est] à côté de toi ?</label><p class="hint-text" style="margin-top:0">Fais-lui scanner ce code'+(E.sur?"":", en gardant cette page ouverte")+'.</p><div class="qr" id="qr"></div><div class="le-code" id="le-code"></div><button type="button" class="btn btn-gold large" id="btn-suivre">Suivre en direct</button></section>'
+  +'<label>[Elle est|Il est] à côté de toi ?</label><p class="hint-text" style="margin-top:0">Fais-lui scanner ce code'+(E.sur?"":", en gardant cette page ouverte")+'.</p><div class="qr" id="qr"></div><div class="le-code" id="le-code"></div><button type="button" class="btn btn-gold large" id="btn-suivre">Voir ses réponses</button></section>'
   +(futures.length?'<section class="card"><h3>Les relances</h3><p class="hint-text">Un site ne peut pas faire sonner son téléphone. Dans son invitation, un bouton ajoute les heures à son calendrier. Tu peux aussi lui écrire au bon moment :</p>'+futures.map(function(x){var t=x[0]?"Une nouvelle enveloppe vient de s'ouvrir pour toi… à toi de jouer, "+m.to+".":"C'est l'heure, "+m.to+"… ta première enveloppe t'attend.";return '<div class="relance"><span class="when">'+heureFr(x[1])+'<small>'+esc(jourFr(x[1],true))+'</small></span><p>'+esc(t)+'</p><button type="button" class="btn btn-sm" data-relance="'+esc(t)+'">Copier</button></div>'}).join("")+'<button type="button" class="btn btn-sm" id="btn-mes-rappels" style="margin-top:12px">🔔 Me rappeler ces heures</button></section>':""));
   $("#invite-msg").value=msg;afficherQr(E);b.disabled=false;b.textContent="Mettre à jour son jeu";$("#gen-out").hidden=false;
   $("#btn-share").onclick=function(){var t=$("#invite-msg").value;if(navigator.share)navigator.share({text:t}).catch(function(){});else copyText(t,"Message copié, colle-le où tu veux")};
@@ -412,13 +412,16 @@ function renderStep(i){
   bindPreviewBar();
   // sur la photo à reconnaître, le fond de l'écran doit rester flou lui aussi
   if(s.type==="photo")$(".stage .bg").classList.add("cache");
-  function succeed(){
-    var mot=$("#reponse-defi");if(mot&&mot.value.trim())poster("mot",mot.value.trim(),i);
+  // ce que répond la personne invitée est noté, pour que l'autre puisse le lire
+  function noter(){return play.rep[i]=play.rep[i]||{x:"",e:[],a:0}}
+  function succeed(dit){
+    var mot=$("#reponse-defi"),r=noter();r.x=typeof dit==="string"?dit.trim().slice(0,300):mot?mot.value.trim():"";r.a=Math.max(r.a,play.hintLevel);
+    if(mot&&mot.value.trim())poster("mot",mot.value.trim(),i);
     play.done[i]=true;play.quand[i]=Date.now();play.essais=[];play.justSolved=i;tinte([523,659,784,1047]);garderJeu();play.screen="success";renderPlayer();window.scrollTo(0,0);petals(30);
   }
   function check(v){
-    if(!norm(v))return;var bons=ac(remplir(s.answer,mission)).split(";").map(norm).filter(Boolean);if(bons.indexOf(norm(v))>=0)return succeed();
-    play.attempts++;play.essais=play.essais.concat(String(v).slice(0,60)).slice(-5);garderJeu();
+    if(!norm(v))return;var bons=ac(remplir(s.answer,mission)).split(";").map(norm).filter(Boolean);if(bons.indexOf(norm(v))>=0)return succeed(String(v));
+    play.attempts++;play.essais=play.essais.concat(String(v).slice(0,60)).slice(-5);var r=noter();r.e=r.e.concat(String(v).slice(0,60)).slice(-12);garderJeu();
     var l=T("faux").split("\n").filter(Boolean),f=$("#feedback");f.textContent=ac(l[Math.min(play.attempts,l.length)-1]||"Non…")+(s.type==="photo"?" La photo se précise un peu.":"");f.className="feedback bad";
     var c=$(".stage .content");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");if($("#floue"))$("#floue").style.setProperty("--flou",flou()+"px");
   }
@@ -432,7 +435,7 @@ function renderStep(i){
   document.querySelectorAll("[data-choice]").forEach(function(b){b.onclick=function(){check(b.textContent)}});
   if($("#btn-answer")){$("#btn-answer").onclick=function(){check($("#answer").value)};$("#answer").onkeydown=function(e){if(e.key==="Enter")check(e.target.value)}}
   $("#btn-back").onclick=function(){play.screen="journey";garderJeu();renderPlayer();window.scrollTo(0,0)};
-  if($("#btn-blocked"))$("#btn-blocked").onclick=function(){play.hintLevel++;garderJeu();aider()};
+  if($("#btn-blocked"))$("#btn-blocked").onclick=function(){play.hintLevel++;noter().a=Math.max(noter().a,Math.min(2,play.hintLevel));garderJeu();aider()};
 }
 function renderSuccess(i){
   var s=mission.steps[i],fin=allDone();if(!s){play.screen="journey";return renderPlayer()}

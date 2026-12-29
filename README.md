@@ -15,7 +15,7 @@ Sur un téléphone, à deux téléphones avec un QR code, ou à distance avec un
 
 Une personne prépare des enveloppes, l'autre les ouvre sur son téléphone jusqu'au rendez-vous secret (un lieu, ou un appel à distance).
 Les enveloppes se répartissent toutes seules entre l'envoi et le rendez-vous, sur un ou plusieurs jours, avec une pause la nuit.
-Quand les deux pages sont ouvertes, on suit la partie en direct et on s'écrit (échanges chiffrés).
+Les réponses et les messages attendent l'autre dans le coffre (chiffrés) ; quand les deux pages sont ouvertes, ils passent en direct.
 - `horaire.js` : le calcul des dates et les mots qui changent seuls ({quand}, {heure}…) ; `photos.js` : ses propres photos, le cadrage et le coffre ;
   `jeu.js` : l'éditeur en 4 onglets et les écrans de l'invité(e) ; `direct.js` : la liaison, le suivi, les messages ; `images/` : les photos d'origine, non modifiées.
 - `coffre.sql` : à lancer une seule fois dans Supabase (SQL Editor). Il garde l'invitation et les photos, déjà chiffrées, jusqu'à ce que l'autre les ouvre.
